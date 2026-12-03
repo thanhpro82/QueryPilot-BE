@@ -1,0 +1,17 @@
+# 📝 Worklog — QueryPilot (`DATA-01`)
+
+> Nhật ký ghi nhận công việc hàng ngày của các thành viên trong nhóm (**Thành**, **Vũ**, **Hân**, **Mai**).  
+> *(Lưu ý: Lịch sử từng commit chi tiết cũng được tự động ghi nhận song song tại [`PROGRESS.md`](PROGRESS.md)).*
+
+---
+
+## 2026-12-03 (Ngày 1 — Khởi tạo Dự án & Chuẩn bị Kick-off)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | Khởi tạo 2 repository `QueryPilot-BE` và `QueryPilot-FE` trên GitHub | ✅ Done | Repo BE & FE | 0.5h |
+| Nguyễn Tuấn Thành | Biên soạn `PRD.md` v1.0 và kế hoạch 18 ngày `delivery_plan.md` (`03/12 → 21/12`) | ✅ Done | `docs/PRD.md`, `docs/delivery_plan.md` | 1.5h |
+| Nguyễn Tuấn Thành | Thiết lập `GIT_WORKFLOW.md`, PR Template, quy tắc Spec-Driven (`CLAUDE.md`, `.agents/rules/`) | ✅ Done | `docs/GIT_WORKFLOW.md`, `CLAUDE.md` | 1.0h |
+| Nguyễn Tuấn Thành | Tích hợp Git Hooks tự động ghi nhận commit (`PROGRESS.md`) và AI usage (`.ai-log/`) cho 2 repo | ✅ Done | `scripts/setup_hooks.ps1`, `PROGRESS.md` | 1.0h |
+
+**Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
