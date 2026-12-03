@@ -6,3 +6,4 @@
 ---
 
 ## Lịch sử Commit Tự động
+- `2026-12-03 20:30` · `dc7dd0b` (`main`) **Nguyễn Tuấn Thành** — chore(pm): khởi tạo PRD, Delivery Plan, quy tắc Spec-Driven và auto-log hooks · *31 file(s)*
