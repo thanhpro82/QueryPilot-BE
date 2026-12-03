@@ -54,3 +54,12 @@ Execute lặp lại cùng phiên bản trả snapshot hiện hành (200 nếu đ
 Mỗi phần tử items của logs có query_id, conversation_id, user_id, role, question, sql, version, estimated_bytes, processed_bytes, status, approved_by, job_id, error_code và created_at. Giá trị chưa phát sinh trả null. question và sql đã lọc nội dung nhạy cảm. next_cursor là string hoặc null.
 
 Lỗi HTTP bọc trong {"error":{"code":"ACCESS_DENIED","message":"Quyền truy cập không hợp lệ."}}. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND (gồm tài nguyên người khác), 409 STALE_PLAN, 422 INVALID_REQUEST hoặc COST_LIMIT, 429 RATE_LIMITED, 500 INTERNAL_ERROR. Lỗi sau khi đã trả 202 được chuyển thành blocked (chính sách) hoặc failed (dịch vụ) qua snapshot. UI không bật nút chạy ở các trạng thái này.
+
+## Duyệt, sửa SQL và phân trang
+FE gửi version từ preview cuối cùng. Với trạng thái awaiting_approval, approved=false trả 409 APPROVAL_REQUIRED và giữ nguyên preview. Nếu sửa SQL, FE chờ preview mới từ revise rồi mới cho bấm chạy. Khi chuyển sang executing, backend lưu approved_by từ JWT đối với lượt cần duyệt. Lượt chạy thẳng có approved_by=null. Gửi lại execute cho cùng job luôn dùng job_id đã lưu.
+
+GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor vào lần gọi sau. Khi next_cursor=null thì đã hết dữ liệu. Ví dụ một dòng kết quả của Admin:
+
+```json
+{"items":[{"query_id":"q1","conversation_id":"c1","user_id":"u1","role":"analyst","question":"Đếm đơn hàng","sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`","version":1,"estimated_bytes":52428800,"processed_bytes":52428800,"status":"completed","approved_by":"u1","job_id":"job1","error_code":null,"created_at":"2026-12-04T00:00:00Z"}],"next_cursor":null}
+```
