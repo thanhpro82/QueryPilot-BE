@@ -13,3 +13,4 @@
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
 - `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
+- `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
