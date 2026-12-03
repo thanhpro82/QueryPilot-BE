@@ -18,7 +18,7 @@
 | **QP-04** | Xây dựng bộ tài liệu BA (`user_stories.md`, `user_journey.md`, `business_glossary.md`) | Hân (BA/Dev) | High | ⏳ To Do |
 | **QP-05** | Thiết kế `docs/architecture_diagram.md`, `docs/adr/`, khóa `docs/api_spec.md` & `docs/safety_and_hitl.md` | Vũ (Tech Lead) | High | ⏳ To Do |
 | **QP-06** | Viết `docs/evaluation_plan.md` & thiết kế luồng `LlamaIndex` truy xuất schema/few-shot | Mai (QA/Data/RAG) | High | ⏳ To Do |
-| **QP-07** | Khởi tạo khung giao diện `QueryPilot-FE` bám theo User Journey & API Spec | Thành (PM/FE) | Medium | ⏳ To Do |
+| **QP-07** | Khởi tạo khung giao diện `QueryPilot-FE` bám theo User Journey & API Spec | Hân (BA/FE) | Medium | ⏳ To Do |
 
 ---
 

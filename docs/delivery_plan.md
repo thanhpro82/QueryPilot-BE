@@ -43,10 +43,10 @@ flowchart LR
 
 | Thành viên | GitHub | Vai trò trong nhóm | Nhánh sở hữu chính (Ownership) | Người Review PR |
 | :--- | :--- | :--- | :--- | :--- |
-| **Thành** | `@thanhpro82` | **PM + Frontend Dev** | - Quản trị dự án (`PRD`, `delivery_plan`, GitHub Project `#6`, tiến độ Sprint, Slide & Kịch bản Demo, UAT).<br>- Phát triển repo **`QueryPilot-FE`** (Next.js + Recharts + Supabase Auth). | **Vũ** (`@thmvu`) |
+| **Thành** | `@thanhpro82` | **Project Manager (PM)** | - Quản trị dự án (`PRD`, `delivery_plan`, GitHub Project `#6`, theo dõi tiến độ 3 Sprint, review hợp đồng giao tiếp, Slide & Kịch bản Demo, nghiệm thu UAT).<br>- Hỗ trợ gỡ nghẽn (unblock) cho Frontend / Backend ở các mốc cao điểm. | **Vũ** (`@thmvu`) |
 | **Vũ** | `@thmvu` | **Tech Lead + DevOps + Core BE** | - Thiết kế kiến trúc (`architecture_diagram.md`, `adr/`), hợp đồng `api_spec.md` & `safety_and_hitl.md`.<br>- Dựng FastAPI, điều phối LangGraph Agent, tích hợp thực thi & `dry_run` trên BigQuery, ghi log truy vấn runtime.<br>- Thiết lập Docker, CI/CD và triển khai online (Vercel + Render/Railway). | **Mai** (`@meo225`) |
-| **Hân** | `@Nghanle05` | **BA + Dev** | - Xây dựng trọn bộ **Tài liệu BA** (`docs/user_stories.md`, `docs/user_journey.md`, `docs/business_glossary.md`).<br>- Xây dựng lớp `dbt` semantic model chuẩn hóa chỉ số kinh doanh theo `business_glossary.md` và tham gia phát triển tính năng. | **Thành** (`@thanhpro82`) |
-| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot bằng `LlamaIndex` + vector DB (`pgvector`) & phối hợp nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
+| **Hân** | `@Nghanle05` | **BA + Frontend Dev** | - Xây dựng trọn bộ **Tài liệu BA** (`docs/user_stories.md`, `docs/user_journey.md`, `docs/business_glossary.md`).<br>- Phát triển chính repo **`QueryPilot-FE`** (Next.js + Recharts + Supabase Auth) và phối hợp cùng Mai xây dựng lớp `dbt` semantic metrics. | **Thành** (`@thanhpro82`) |
+| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot bằng `LlamaIndex` + vector DB (`pgvector`), phối hợp `dbt` semantic model & nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
 
 ---
 
@@ -61,7 +61,8 @@ flowchart LR
   - **Vũ (`@thmvu`):** Hoàn thành `architecture_diagram.md`, `adr/`, khóa `api_spec.md` + `safety_and_hitl.md` ([BE #3](https://github.com/thanhpro82/QueryPilot-BE/issues/3)).
 - **`05/12 – 08/12` (Khung Ứng dụng & Nối luồng đầu tiên):**
   - **Vũ (`@thmvu`):** Dựng khung FastAPI + CI (`ruff`, `pytest`) + adapter BigQuery chỉ đọc & `dry_run` ([BE #5](https://github.com/thanhpro82/QueryPilot-BE/issues/5)).
-  - **Thành (`@thanhpro82`):** Dựng khung Next.js + Recharts + Supabase Auth + Mock UI theo `api_spec.md` ([FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1)).
+  - **Hân (`@Nghanle05`):** Dựng khung Next.js + Recharts + Supabase Auth + Mock UI theo `user_journey.md` & `api_spec.md` ([FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1)).
+  - **Thành (`@thanhpro82`):** Rà soát sự ăn khớp giữa BA – Data – API Spec, điều phối ghép nối Walking Skeleton cuối Sprint 1.
 
 ---
 
@@ -70,8 +71,8 @@ flowchart LR
 
 - **Vũ (`@thmvu`):** Hoàn thiện luồng LangGraph P0 (nhớ ngữ cảnh hội thoại, phát hiện câu hỏi mơ hồ để hỏi lại, kiểm tra `bytes scanned` qua BigQuery `dry_run`, cổng tạm dừng/tiếp tục **HITL**, ghi log truy vấn runtime) & cấu hình deploy BE.
 - **Mai (`@meo225`):** Tích hợp `LlamaIndex` + vector DB truy xuất đúng bảng/cột và few-shot mẫu tiếng Việt cắm vào LangGraph; chuẩn bị bộ câu hỏi kiểm thử P0.
-- **Hân (`@Nghanle05`):** Chuẩn hóa mô tả ý nghĩa bảng/cột tiếng Việt phục vụ RAG & trang Admin, kiểm thử nghiệp vụ các kịch bản hỏi lại và phân quyền `Analyst` / `Admin`.
-- **Thành (`@thanhpro82`):** Nối API thật cho toàn bộ màn Chat đa lượt, thẻ xác nhận SQL **HITL**, Bảng kết quả + Biểu đồ **Recharts** + Lời giải thích, trang **Admin** quản lý Schema/Logs & deploy lên Vercel.
+- **Hân (`@Nghanle05`):** Nối API thật trên `QueryPilot-FE` cho toàn bộ màn Chat đa lượt, thẻ xác nhận SQL **HITL**, Bảng kết quả + Biểu đồ **Recharts** + Lời giải thích, trang **Admin** quản lý Schema/Logs & phối hợp Vũ deploy lên Vercel.
+- **Thành (`@thanhpro82`):** Kiểm thử nghiệm thu nghiệp vụ (UAT) toàn bộ luồng `Analyst` / `Admin`, hỗ trợ Hân & Vũ gỡ nghẽn tích hợp FE–BE ở cổng chốt P0 ngày `14/12`.
 
 ---
 
@@ -80,7 +81,7 @@ flowchart LR
 
 - **`15/12 – 17/12` (Triển khai P1):**
   - **Mai & Vũ:** Nhánh Multi-Agent tự sửa lỗi SQL khi truy vấn thất bại (**Self-Correction** có giới hạn số vòng retry) và luồng tự học thêm few-shot từ phản hồi người dùng.
-  - **Hân:** Xây dựng `dbt` Semantic Model chuẩn hóa tập chỉ số nghiệp vụ trên BigQuery theo `business_glossary.md`.
+  - **Hân & Mai:** Xây dựng `dbt` Semantic Model chuẩn hóa tập chỉ số nghiệp vụ trên BigQuery theo `business_glossary.md`.
 - **`17/12 – 18/12` (Đo lường Eval & Đóng băng Tính năng):**
   - **Mai:** Chạy tự động bộ đánh giá độ chính xác trên tập câu hỏi mẫu tiếng Việt (Spider-like), xuất báo cáo `eval/results/report.md`.
   - **Hết ngày `18/12` (Feature Freeze):** Ngừng thêm tính năng mới, toàn đội rà soát lỗi biên, an toàn phân quyền và ổn định bản deploy.

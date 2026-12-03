@@ -15,5 +15,6 @@
 | Nguyễn Tuấn Thành | Tích hợp Git Hooks tự động ghi nhận commit (`PROGRESS.md`) và AI usage (`.ai-log/`) cho 2 repo | ✅ Done | `scripts/setup_hooks.ps1`, `PROGRESS.md` | 1.0h |
 | Nguyễn Tuấn Thành | Tự động hóa AI chạy `setup_hooks` khi mới clone, chặn push thẳng `main`/`develop` và thêm GitHub Action kiểm tra `WORKLOG.md` trên mọi PR | ✅ Done | `.agents/rules/workflow-and-worklog.md`, `.github/workflows/pr-governance.yml` | 0.5h |
 | Nguyễn Tuấn Thành | Thiết lập bảng GitHub Project `#6` nối 2 repo, gán tài khoản thành viên và đồng bộ Roadmap 3 Sprint (`03-08/12`, `09-14/12`, `15-21/12`) | ✅ Done | [Project #6](https://github.com/users/thanhpro82/projects/6), `docs/delivery_plan.md` | 0.5h |
+| Nguyễn Tuấn Thành | Chốt phân công Hân (`@Nghanle05`) phụ trách chính `QueryPilot-FE` (sau khi hoàn tất BA Docs) và đồng bộ toàn bộ Issues + Project `#6` | ✅ Done | [FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1), `docs/delivery_plan.md` | 0.2h |
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
