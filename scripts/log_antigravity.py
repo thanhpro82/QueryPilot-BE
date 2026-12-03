@@ -134,12 +134,12 @@ def _conv_cwds(transcript: Path) -> set[str]:
                     continue
                 for tc in (entry.get("tool_calls") or []):
                     args = tc.get("args") or {}
-                    cwd = args.get("Cwd") or args.get("cwd")
-                    cwd = _unquote_arg(cwd)
-                    if isinstance(cwd, str):
-                        n = _normalize(cwd)
-                        if n:
-                            cwds.add(n)
+                    for key in ("Cwd", "cwd", "Path", "path", "TargetFile", "SearchPath", "DirectoryPath"):
+                        val = _unquote_arg(args.get(key))
+                        if isinstance(val, str):
+                            n = _normalize(val)
+                            if len(n) > 3:
+                                cwds.add(n)
     except OSError:
         pass
     return cwds
