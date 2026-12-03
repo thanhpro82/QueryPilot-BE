@@ -18,3 +18,15 @@
 | Nguyễn Tuấn Thành | Chốt phân công Hân (`@Nghanle05`) phụ trách chính `QueryPilot-FE` (sau khi hoàn tất BA Docs) và đồng bộ toàn bộ Issues + Project `#6` | ✅ Done | [FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1), `docs/delivery_plan.md` | 0.2h |
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
+
+---
+
+## 2026-12-04 (Ngày 2 — Sprint 1: Bộ tài liệu Phân tích Nghiệp vụ)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Xây dựng `business_glossary.md`: 29 chỉ số nghiệp vụ tiếng Việt ánh xạ công thức chuẩn trên TheLook, quy ước chung, ánh xạ giá trị & kỳ thời gian, 8 quyết định BA và 4 câu hỏi mở cần chốt | 🔍 Chờ review | `docs/business_glossary.md` | 2.5h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Đặc tả `user_journey.md`: 3 persona, bản đồ trạng thái theo `api_spec.md`, 5 luồng chính (hỏi đáp đa lượt, hỏi lại khi mơ hồ, duyệt HITL, từ chối vượt trần/vi phạm quyền, quản trị Admin) kèm sơ đồ Mermaid và 4 khoảng trống hợp đồng API | 🔍 Chờ review | `docs/user_journey.md` | 2.0h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Viết `user_stories.md`: 9 Epic, 28 user story (25 P0 · 3 P1) với Acceptance Criteria Given/When/Then, 4 yêu cầu phi chức năng và ma trận truy vết PRD | 🔍 Chờ review | `docs/user_stories.md` | 2.0h |
+
+**Tổng kết ngày (Hân):** Hoàn thành bộ 3 tài liệu BA của Issue #2, thống nhất thuật ngữ với `PRD.md`, `data_model.md`, `api_spec.md` và `safety_and_hitl.md`; nêu rõ các điểm cần Vũ/Mai/Thành chốt (giá vốn trong chỉ số lợi nhuận, nguồn bảng BigQuery, ngưỡng sắp hết hàng, endpoint quản trị schema).
