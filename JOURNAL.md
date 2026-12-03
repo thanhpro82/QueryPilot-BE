@@ -14,10 +14,11 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **QP-01** | Khởi tạo 2 repo BE/FE, hoàn thiện `PRD.md` và `delivery_plan.md` 18 ngày | Thành (PM) | High | ✅ Done |
 | **QP-02** | Thiết lập quy trình Git, luật Vibe Code Spec-Driven & Git Hooks auto-log (`PROGRESS.md`, `.ai-log/`) | Thành (PM) | High | ✅ Done |
-| **QP-03** | Chốt bộ dữ liệu lớn trên BigQuery, viết `docs/data_model.md` & từ điển cột tiếng Việt | Hân (BA/Data) | High | ⏳ To Do |
-| **QP-04** | Thiết kế `docs/architecture_diagram.md`, `docs/adr/`, khóa `docs/api_spec.md` & `docs/safety_and_hitl.md` | Vũ (Tech Lead) | High | ⏳ To Do |
-| **QP-05** | Viết `docs/evaluation_plan.md` (bộ câu hỏi mẫu đo độ chính xác SQL) & thiết kế luồng `LlamaIndex` RAG | Mai (QA/RAG) | High | ⏳ To Do |
-| **QP-06** | Khởi tạo khung giao diện `QueryPilot-FE` ngay sau khi chốt hợp đồng API | Thành (PM/FE) | Medium | ⏳ To Do |
+| **QP-03** | Khảo sát & chốt Dataset lớn (chốt domain), nạp lên BigQuery & viết `docs/data_model.md` | Mai (QA/Data/RAG) | High | ⏳ To Do |
+| **QP-04** | Xây dựng bộ tài liệu BA (`user_stories.md`, `user_journey.md`, `business_glossary.md`) | Hân (BA/Dev) | High | ⏳ To Do |
+| **QP-05** | Thiết kế `docs/architecture_diagram.md`, `docs/adr/`, khóa `docs/api_spec.md` & `docs/safety_and_hitl.md` | Vũ (Tech Lead) | High | ⏳ To Do |
+| **QP-06** | Viết `docs/evaluation_plan.md` & thiết kế luồng `LlamaIndex` truy xuất schema/few-shot | Mai (QA/Data/RAG) | High | ⏳ To Do |
+| **QP-07** | Khởi tạo khung giao diện `QueryPilot-FE` bám theo User Journey & API Spec | Thành (PM/FE) | Medium | ⏳ To Do |
 
 ---
 

@@ -10,7 +10,7 @@
 
 ## 1. Bối cảnh & Nỗi đau Thực tế (Problem Statement)
 
-Tại các doanh nghiệp có khối lượng giao dịch và danh mục hàng hóa lớn (như doanh nghiệp Bất động sản hoặc chuỗi Đại lý Ô tô), nhân viên kinh doanh và quản lý cần tra cứu số liệu bán hàng, tồn kho hàng ngày nhưng không biết viết SQL. Mọi yêu cầu ngoài báo cáo cố định đều phải chờ đội Data xử lý mất từ **1–3 ngày**.
+Tại các doanh nghiệp có khối lượng giao dịch và danh mục dữ liệu lớn *(hiện nhóm đang khảo sát để chốt domain dataset cụ thể trên BigQuery như Bất động sản, Ô tô, Bán lẻ/Thương mại điện tử...)*, nhân viên nghiệp vụ và quản lý cần tra cứu số liệu bán hàng, vận hành, tồn kho hàng ngày nhưng không biết viết SQL. Mọi yêu cầu ngoài báo cáo cố định đều phải chờ đội Data xử lý mất từ **1–3 ngày**.
 
 Trong khi đó, nếu cho AI tự sinh SQL chạy thẳng trên Data Warehouse quy mô lớn mà thiếu lớp kiểm soát:
 - Câu hỏi tiếng Việt đời thường hay mơ hồ, dễ sinh ra số liệu sai lệch giữa các lần hỏi.
@@ -77,9 +77,10 @@ Quỹ thời gian toàn dự án là **18 ngày (`03/12 → 21/12/2026`)**. Nhó
 
 ---
 
-## 6. Đầu việc Chuyển giao cho Buổi Kick-off Nhóm (`03/12 – 04/12`)
+## 6. Đầu việc Chuyển giao cho Từng Vai trò Ngay Giai đoạn Mở màn (`03/12 – 05/12`)
 
-Tài liệu PRD này khóa **bài toán, quyền hạn và phạm vi tính năng**. Chi tiết kỹ thuật do từng đầu mối chuyên môn thiết kế tiếp ngay sau buổi Kick-off:
-- **Hân (BA + Data):** Chốt chủ đề & bộ dữ liệu lớn nạp lên BigQuery, đặc tả chi tiết tên bảng/cột và ý nghĩa nghiệp vụ trong `docs/data_model.md`.
-- **Vũ (Tech Lead + DevOps):** Thiết kế sơ đồ hệ thống trong `docs/architecture_diagram.md`, ghi nhận quyết định kỹ thuật `docs/adr/`, khóa hợp đồng JSON giữa FE–BE tại `docs/api_spec.md` và ngưỡng kiểm soát cụ thể tại `docs/safety_and_hitl.md`.
-- **Mai (QA + RAG):** Thiết kế kế hoạch đo độ chính xác và bộ câu hỏi mẫu tại `docs/evaluation_plan.md`, cùng cơ chế truy xuất ngữ cảnh schema/few-shot.
+Tài liệu PRD này khóa **mục tiêu sản phẩm, quyền hạn và phạm vi tính năng**. Domain dữ liệu và các đặc tả chi tiết do từng thành viên phụ trách xây dựng ngay trong giai đoạn đầu:
+- **Mai (QA + Data/RAG):** Tìm kiếm, đánh giá và đề xuất bộ **Dataset lớn** phù hợp để chốt domain dự án, đẩy dữ liệu lên BigQuery, viết `docs/data_model.md`, thiết kế truy xuất `LlamaIndex` RAG và lập `docs/evaluation_plan.md`.
+- **Hân (BA + Dev):** Xây dựng trọn bộ tài liệu Phân tích Nghiệp vụ (**BA Docs**: `docs/user_stories.md` kèm Acceptance Criteria, `docs/user_journey.md` luồng hội thoại/hỏi lại/duyệt HITL, `docs/business_glossary.md` từ điển chỉ số nghiệp vụ tiếng Việt cho semantic layer) và tham gia phát triển tính năng/semantic model.
+- **Vũ (Tech Lead + DevOps):** Thiết kế kiến trúc hệ thống trong `docs/architecture_diagram.md`, ghi nhận quyết định kỹ thuật `docs/adr/`, khóa hợp đồng JSON giữa FE–BE tại `docs/api_spec.md` và quy tắc kiểm soát an toàn tại `docs/safety_and_hitl.md`.
+- **Thành (PM + FE):** Điều phối tiến độ chung, nghiệm thu sự ăn khớp giữa tài liệu BA – Data – API và triển khai giao diện `QueryPilot-FE`.

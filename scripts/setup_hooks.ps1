@@ -1,4 +1,4 @@
-﻿# Cài đặt Git pre-push & post-commit hooks tự động ghi log (Windows PowerShell).
+# Cài đặt Git pre-push & post-commit hooks tự động ghi log (Windows PowerShell).
 # Chạy 1 lần sau khi clone: powershell -ExecutionPolicy Bypass -File scripts\setup_hooks.ps1
 
 $ErrorActionPreference = 'Stop'

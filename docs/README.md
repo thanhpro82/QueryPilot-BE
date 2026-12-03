@@ -10,22 +10,22 @@
 
 ## ⚠️ Nguyên tắc "Một Nguồn Sự Thật Duy Nhất" (Single Source of Truth)
 
-Thư mục `docs/` tại repo **`QueryPilot-BE`** là nơi lưu trữ tập trung toàn bộ tài liệu sản phẩm và hợp đồng kỹ thuật của cả dự án để tránh lệch phiên bản giữa FE và BE.
+Thư mục `docs/` tại repo **`QueryPilot-BE`** là nơi lưu trữ tập trung toàn bộ tài liệu sản phẩm, phân tích nghiệp vụ và hợp đồng kỹ thuật của cả dự án để tránh lệch phiên bản giữa FE và BE.
 
 ---
 
 ## 🗂️ Danh mục Tài liệu & Trạng thái Sở hữu
 
 ### 1. Quản trị Sản phẩm & Quy trình Nhóm *(PM — Nguyễn Tuấn Thành)*
-- ✅ **[PRD.md](PRD.md)** — Bài toán nghiệp vụ, phân quyền 2 vai trò (`Analyst` / `Admin`), phạm vi P0 (Cơ bản) vs P1 (Nâng cao) vs Cắt bỏ, và tiêu chí nghiệm thu.
+- ✅ **[PRD.md](PRD.md)** — Bài toán tổng quan, phân quyền 2 vai trò (`Analyst` / `Admin`), phạm vi P0 (Cơ bản) vs P1 (Nâng cao) vs Cắt bỏ, và tiêu chí nghiệm thu.
 - ✅ **[delivery_plan.md](delivery_plan.md)** — Lộ trình đếm ngược 18 ngày (`03/12 → 21/12`), bảng phân vai 4 thành viên và đầu việc mở màn.
 - ✅ **[GIT_WORKFLOW.md](GIT_WORKFLOW.md)** — Chiến lược phân nhánh, chuẩn commit, quy trình PR và hướng dẫn bật Git Hooks tự động ghi log.
 
-### 2. Đặc tả Kỹ thuật, Dữ liệu & Kiểm thử *(Bàn giao sau buổi Kick-off Ngày 1–2)*
-- ⏳ **`architecture_diagram.md` & `adr/`** *(Phụ trách: **Vũ — Tech Lead**)* — Sơ đồ kiến trúc tổng thể (Mermaid) và các quyết định kiến trúc cốt lõi.
-- ⏳ **`api_spec.md` & `safety_and_hitl.md`** *(Phụ trách: **Vũ — Tech Lead**)* — Hợp đồng API giữa FE–BE và quy tắc chặn SQL nguy hiểm / ngưỡng duyệt HITL.
-- ⏳ **`data_model.md`** *(Phụ trách: **Hân — BA & Data**)* — Thiết kế các bảng dữ liệu lớn trên BigQuery, `dbt` semantic model và từ điển mô tả bảng/cột tiếng Việt.
-- ⏳ **`evaluation_plan.md`** *(Phụ trách: **Mai — QA & RAG**)* — Bộ câu hỏi mẫu tiếng Việt đo Execution Accuracy (Spider-like) và thiết kế truy xuất `LlamaIndex` schema/few-shot.
+### 2. Phân tích Nghiệp vụ, Dữ liệu, Kiến trúc & Kiểm thử *(Bàn giao Ngày 1–3)*
+- ⏳ **Bộ Tài liệu BA: `user_stories.md`, `user_journey.md`, `business_glossary.md`** *(Phụ trách: **Hân — BA & Dev**)* — Đặc tả câu chuyện người dùng + tiêu chí chấp nhận (Acceptance Criteria), hành trình tương tác hỏi đáp/hỏi lại/HITL và từ điển thuật ngữ chỉ số kinh doanh tiếng Việt.
+- ⏳ **Khảo sát Dataset & `data_model.md`** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Tìm kiếm, chốt domain & bộ dataset quy mô lớn nạp lên BigQuery, đặc tả schema các bảng/cột trong `data_model.md`.
+- ⏳ **`evaluation_plan.md` & Thiết kế RAG** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Kế hoạch đo độ chính xác Execution Accuracy (Spider-like) và luồng `LlamaIndex` truy xuất schema/few-shot.
+- ⏳ **`architecture_diagram.md`, `adr/`, `api_spec.md` & `safety_and_hitl.md`** *(Phụ trách: **Vũ — Tech Lead & DevOps**)* — Sơ đồ kiến trúc tổng thể (Mermaid), quyết định kỹ thuật, hợp đồng API giữa FE–BE và quy tắc chặn SQL nguy hiểm / ngưỡng duyệt HITL.
 
 ### 3. Quy trình Spec-Driven cho Từng Tính năng *(Cả nhóm)*
 - 📂 `docs/superpowers/specs/` — Thiết kế ngắn (Brainstorming Spec) trước khi code từng ticket mới.

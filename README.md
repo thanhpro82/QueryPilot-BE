@@ -56,5 +56,5 @@ Xem mục lục đầy đủ tại **[`docs/README.md`](docs/README.md)**:
 | :--- | :--- |
 | **Nguyễn Tuấn Thành** | PM + Frontend Dev |
 | **Vũ** | Tech Lead + DevOps + Core Backend Dev |
-| **Hân** | Business Analyst + Data Engineer (BigQuery & dbt) |
-| **Mai** | QA Lead + AI/RAG Engineer (LlamaIndex & Evaluation) |
+| **Hân** | Business Analyst (BA Docs & Semantic Metrics) + Dev |
+| **Mai** | QA Lead + Data/RAG Engineer (Dataset, Data Model, LlamaIndex & Eval) |
