@@ -4,9 +4,9 @@
 
 ---
 
-## 🏃‍♂️ Giai đoạn 1 (Kick-off & Foundation): `2026-12-03` → `2026-12-08`
+## 🏃‍♂️ Sprint 1 (Foundation, Dataset, Specs & Walking Skeleton): `2026-12-03` → `2026-12-08`
 
-> **Mục tiêu giai đoạn:** Khởi tạo 2 repository (`QueryPilot-BE`, `QueryPilot-FE`), chốt `PRD`, lộ trình 18 ngày (`delivery_plan`), quy trình Spec-Driven + Git Hooks tự động ghi log, hoàn tất các tài liệu hợp đồng kỹ thuật (`architecture_diagram`, `api_spec`, `data_model`, `evaluation_plan`) và dựng luồng dọc đầu tiên (Walking Skeleton).
+> **Mục tiêu Sprint 1:** Khởi tạo 2 repository (`QueryPilot-BE`, `QueryPilot-FE`) và bảng GitHub Project `#6` theo cấu trúc 3 Sprint (`03–08/12`, `09–14/12`, `15–21/12`), chốt Domain Dataset lớn trên BigQuery, hoàn tất bộ tài liệu BA + Architecture + API Spec + Eval Plan và dựng luồng dọc cơ bản đầu tiên.
 
 ### 📋 Danh sách Đầu việc Mở màn (Kick-off Tasks)
 

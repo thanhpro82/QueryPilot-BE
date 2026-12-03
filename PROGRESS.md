@@ -10,3 +10,4 @@
 - `2026-12-03 20:34` · `ec25f3a` (`main`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật phân công Mai (Dataset + Data Model), Hân (BA Docs) và Vũ (Architecture + API) · *6 file(s)*
 - `2026-12-03 20:37` · `095e7bf` (`main`) **Nguyễn Tuấn Thành** — fix(hooks): hỗ trợ nhận diện Path của Antigravity 2.0 trong log_antigravity.py · *1 file(s)*
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
+- `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
