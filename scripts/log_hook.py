@@ -12,6 +12,48 @@ from pathlib import Path
 
 VN_TZ = timezone(timedelta(hours=7))
 
+PRE_PUSH_BODY = """#!/usr/bin/env bash
+if [ "${ALLOW_DIRECT_PUSH:-0}" != "1" ]; then
+  while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/develop" ]; then
+      echo "[workflow-guard] CHAN PUSH TRUC TIEP len '$remote_ref'!" >&2
+      echo "[workflow-guard] Hay tach nhanh moi tu 'develop' (git checkout -b feat/ten-task) va mo Pull Request." >&2
+      exit 1
+    fi
+  done
+fi
+bash scripts/_pyrun.sh scripts/log_antigravity.py --auto || true
+bash scripts/_pyrun.sh scripts/submit_log.py || true
+exit 0
+"""
+
+POST_COMMIT_BODY = """#!/usr/bin/env bash
+bash scripts/_pyrun.sh scripts/log_progress.py || true
+exit 0
+"""
+
+
+def ensure_git_hooks() -> None:
+    """Tự động cài .git/hooks/pre-push và post-commit ngay lần đầu mở AI IDE sau khi clone."""
+    try:
+        top = git("git rev-parse --show-toplevel")
+        if not top:
+            return
+        hooks_dir = Path(top) / ".git" / "hooks"
+        if not hooks_dir.exists():
+            return
+        for name, body in (("pre-push", PRE_PUSH_BODY), ("post-commit", POST_COMMIT_BODY)):
+            target = hooks_dir / name
+            if not target.exists():
+                target.write_bytes(body.encode("utf-8"))
+                try:
+                    target.chmod(0o755)
+                except OSError:
+                    pass
+    except Exception:
+        pass
+
+
 
 def git(cmd):
     try:
@@ -156,6 +198,7 @@ def normalize(data: dict, tool: str) -> dict | None:
 
 
 def main():
+    ensure_git_hooks()
     # Read stdin as UTF-8 explicitly. On Windows, sys.stdin defaults to the
     # system code page (e.g. cp1252), which corrupts non-Latin1 prompts
     # (Vietnamese, CJK, emoji) into mojibake. The hook payload is always UTF-8.
