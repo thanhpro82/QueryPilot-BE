@@ -13,5 +13,6 @@
 | Nguyễn Tuấn Thành | Biên soạn `PRD.md` v1.0 và kế hoạch 18 ngày `delivery_plan.md` (`03/12 → 21/12`) | ✅ Done | `docs/PRD.md`, `docs/delivery_plan.md` | 1.5h |
 | Nguyễn Tuấn Thành | Thiết lập `GIT_WORKFLOW.md`, PR Template, quy tắc Spec-Driven (`CLAUDE.md`, `.agents/rules/`) | ✅ Done | `docs/GIT_WORKFLOW.md`, `CLAUDE.md` | 1.0h |
 | Nguyễn Tuấn Thành | Tích hợp Git Hooks tự động ghi nhận commit (`PROGRESS.md`) và AI usage (`.ai-log/`) cho 2 repo | ✅ Done | `scripts/setup_hooks.ps1`, `PROGRESS.md` | 1.0h |
+| Nguyễn Tuấn Thành | Tự động hóa AI chạy `setup_hooks` khi mới clone, chặn push thẳng `main`/`develop` và thêm GitHub Action kiểm tra `WORKLOG.md` trên mọi PR | ✅ Done | `.agents/rules/workflow-and-worklog.md`, `.github/workflows/pr-governance.yml` | 0.5h |
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
