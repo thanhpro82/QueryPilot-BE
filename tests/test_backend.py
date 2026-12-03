@@ -1,0 +1,63 @@
+from unittest.mock import Mock
+
+import pytest
+from fastapi.testclient import TestClient
+
+from querypilot.main import app
+from querypilot.warehouse import Warehouse, validate
+
+SQL = "SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`"
+
+
+def test_health_and_missing_token():
+    client = TestClient(app)
+    assert client.get("/api/v1/healthz").json() == {"status": "ok"}
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "DELETE FROM orders",
+        SQL + "; SELECT 1",
+        SQL.replace("orders", "users"),
+        SQL.replace("COUNT(*)", "email"),
+        SQL.replace("COUNT(*)", "*"),
+        SQL.replace("COUNT(*)", "cost"),
+        SQL + " WHERE email IS NOT NULL",
+    ],
+)
+def test_validator(statement):
+    with pytest.raises(ValueError):
+        validate(statement)
+
+
+@pytest.mark.parametrize(
+    ("size", "approved", "status"),
+    [
+        (0, False, "completed"),
+        (52428799, False, "completed"),
+        (52428800, False, "awaiting_approval"),
+        (209715200, True, "completed"),
+        (209715201, True, "blocked"),
+    ],
+)
+def test_cost_and_audit(size, approved, status):
+    client = Mock()
+    estimate = Mock(total_bytes_processed=size)
+    execution = Mock(total_bytes_processed=size)
+    execution.result.return_value = [{"n": 3}]
+    client.query.side_effect = [estimate, execution]
+    audit = Mock()
+    result = Warehouse(client, audit).run(SQL, "q1", "u1", approved)
+    assert result["status"] == status
+    assert client.query.call_args_list[0].kwargs["job_config"].dry_run
+    assert audit.call_args.args[0]["status"] == status
+    if status == "completed":
+        assert (
+            client.query.call_args.kwargs["job_config"].maximum_bytes_billed
+            == 209715200
+        )
+        assert result["rows"] == [{"n": 3}]
+    else:
+        assert client.query.call_count == 1
