@@ -81,6 +81,6 @@ Quỹ thời gian toàn dự án là **18 ngày (`03/12 → 21/12/2026`)**. Nhó
 
 Tài liệu PRD này khóa **mục tiêu sản phẩm, quyền hạn và phạm vi tính năng**. Domain dữ liệu và các đặc tả chi tiết do từng thành viên phụ trách xây dựng ngay trong giai đoạn đầu:
 - **Mai (QA + Data/RAG):** Tìm kiếm, đánh giá và đề xuất bộ **Dataset lớn** phù hợp để chốt domain dự án, đẩy dữ liệu lên BigQuery, viết `docs/data_model.md`, thiết kế truy xuất `LlamaIndex` RAG và lập `docs/evaluation_plan.md`.
-- **Hân (BA + Dev):** Xây dựng trọn bộ tài liệu Phân tích Nghiệp vụ (**BA Docs**: `docs/user_stories.md` kèm Acceptance Criteria, `docs/user_journey.md` luồng hội thoại/hỏi lại/duyệt HITL, `docs/business_glossary.md` từ điển chỉ số nghiệp vụ tiếng Việt cho semantic layer) và tham gia phát triển tính năng/semantic model.
+- **Hân (BA + Frontend Dev):** Xây dựng trọn bộ tài liệu Phân tích Nghiệp vụ (**BA Docs**: `docs/user_stories.md` kèm Acceptance Criteria, `docs/user_journey.md` luồng hội thoại/hỏi lại/duyệt HITL, `docs/business_glossary.md` từ điển chỉ số nghiệp vụ tiếng Việt), phát triển giao diện `QueryPilot-FE` và phối hợp cùng Mai ở tầng semantic metrics.
 - **Vũ (Tech Lead + DevOps):** Thiết kế kiến trúc hệ thống trong `docs/architecture_diagram.md`, ghi nhận quyết định kỹ thuật `docs/adr/`, khóa hợp đồng JSON giữa FE–BE tại `docs/api_spec.md` và quy tắc kiểm soát an toàn tại `docs/safety_and_hitl.md`.
-- **Thành (PM + FE):** Điều phối tiến độ chung, nghiệm thu sự ăn khớp giữa tài liệu BA – Data – API và triển khai giao diện `QueryPilot-FE`.
+- **Thành (PM):** Điều phối tiến độ 3 Sprint trên GitHub Project `#6`, kiểm soát chất lượng PR, nghiệm thu nghiệp vụ (UAT), phụ trách báo cáo/Slide/Demo và hỗ trợ gỡ nghẽn kỹ thuật cho các nhánh khi cần.
