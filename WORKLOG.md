@@ -18,3 +18,11 @@
 | Nguyễn Tuấn Thành | Chốt phân công Hân (`@Nghanle05`) phụ trách chính `QueryPilot-FE` (sau khi hoàn tất BA Docs) và đồng bộ toàn bộ Issues + Project `#6` | ✅ Done | [FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1), `docs/delivery_plan.md` | 0.2h |
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
+
+---
+
+## 2026-12-04 (Ngày 2 — Chốt Domain Dataset & Đặc tả Kỹ thuật / BA)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | Khảo sát 6 bộ dataset thương mại điện tử/bán lẻ, chốt domain **TheLook E-Commerce** (7 bảng, ~3,2M+ dòng), nạp lên BigQuery `querypilot-data01.thelook_ecommerce_dw` (Partition `RANGE_BUCKET` + Cluster, kiểm chứng `dry_run`: `1,002.13 KB` / `145.52 MB` / `295.92 MB`) và hoàn thiện `docs/data_model.md` (`#1`) | ✅ Done | `docs/data_model.md`, `scripts/bq_setup_thelook.sql`, `querypilot-data01.thelook_ecommerce_dw` | 2.5h |
