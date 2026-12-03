@@ -1,0 +1,56 @@
+# Hợp đồng FE–BE v1 · bản đề nghị review
+Đường dẫn bên dưới dùng tiền tố /api/v1. JSON UTF-8, thời điểm UTC ISO 8601, ID là chuỗi opaque. Trừ healthz, mọi endpoint yêu cầu Authorization: Bearer <Supabase access token>. FE đăng nhập qua Supabase. Backend kiểm tra chủ sở hữu trên mọi tài nguyên hội thoại. Trường có dấu ? trong bảng là tùy chọn. Các endpoint Agent là hợp đồng bàn giao cho FE, #5 chỉ dựng nền tảng.
+
+| Method và path | Body hoặc query | Thành công |
+|---|---|---|
+| GET /healthz | — | 200 {"status":"ok"} (liveness) |
+| GET /auth/me | — | 200 {"id":"u1","email":"demo@example.org","role":"analyst"}; role là analyst hoặc admin |
+| POST /query/plan | {"question":"Đếm đơn hàng","conversation_id":"c1"}; bỏ conversation_id ở lượt đầu | 202 {"query_id":"q1","conversation_id":"c1","status":"analyzing"} |
+| GET /query/{query_id} | — | 200 snapshot mô tả bên dưới |
+| GET /query/{query_id}/events | Accept: text/event-stream | 200 SSE |
+| POST /query/{query_id}/revise | {"version":1,"sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`"} | 202 snapshot analyzing; xử lý lại SQL, tăng version |
+| POST /query/execute | {"query_id":"q1","version":1,"approved":true} | 202 snapshot executing; ready có thể gửi approved=false, awaiting_approval bắt buộc true |
+| POST /query/{query_id}/cancel | {"version":1} | 200 snapshot cancelled khi ready hoặc awaiting_approval |
+| GET /conversations | — | 200 {"items":[{"id":"c1","title":"Đếm đơn hàng"}]} chỉ phiên của user |
+| GET /conversations/{id} | — | 200 {"id":"c1","turns":[]} với turns là snapshot theo thứ tự thời gian |
+| POST /feedback | {"query_id":"q1","rating":"up"} | 204; up hoặc down, upsert theo user và query đã hoàn thành |
+| GET /logs | cursor? chuỗi opaque | 200 {"items":[],"next_cursor":null}; admin, mới nhất trước |
+
+## Snapshot và cách dựng mock
+Mọi snapshot có query_id, conversation_id, question và status. Trạng thái quyết định phần còn lại.
+- analyzing, generating_sql, executing, cancelled chỉ cần trường chung. FE hiển thị tiến trình hoặc đóng lượt.
+- clarification thêm clarification_question (string). FE gửi câu trả lời như lượt plan kế tiếp cùng conversation_id.
+- ready và awaiting_approval thêm sql, version (integer từ 1), estimated_bytes (integer), requires_approval (boolean). Ví dụ:
+
+```json
+{"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","status":"awaiting_approval","sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`","version":1,"estimated_bytes":52428800,"requires_approval":true}
+```
+
+- completed có thêm result. columns là danh sách tên cột theo thứ tự, mỗi row là object theo tên cột, giá trị chuỗi/số hữu hạn/boolean/null. Decimal và số nguyên ngoài miền an toàn của JavaScript trả chuỗi. chart_spec là null hoặc object có type (bar hoặc line), x, y trỏ đến cột trả về. Dữ liệu trống trả rows rỗng, chart_spec null.
+
+```json
+{"query_id":"q2","conversation_id":"c1","question":"Đếm đơn theo trạng thái","status":"completed","result":{"columns":["status","orders"],"rows":[{"status":"Complete","orders":120}],"chart_spec":{"type":"bar","x":"status","y":"orders"},"insight":"Có 120 đơn hoàn tất trong kết quả mẫu."}}
+```
+
+- blocked hoặc failed thêm error theo cùng định dạng lỗi HTTP. Ví dụ:
+
+```json
+{"query_id":"q3","conversation_id":"c1","question":"Xem giá vốn","status":"blocked","error":{"code":"ACCESS_DENIED","message":"Bạn không có quyền xem cột này."}}
+```
+
+## SSE và retry
+Dùng fetch với Bearer header. Mỗi event tên snapshot có id tăng dần theo query và data là JSON snapshot cùng schema với GET. Server gửi trạng thái hiện tại ngay khi kết nối. Đóng stream ở ready, awaiting_approval, clarification, cancelled, blocked, failed hoặc completed. FE kết nối lại sau execute/revise. Sau mất mạng đọc snapshot hiện hành rồi nối lại nếu đang xử lý.
+
+```text
+id: 1
+event: snapshot
+data: {"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","status":"generating_sql"}
+
+```
+
+Execute lặp lại cùng phiên bản trả snapshot hiện hành (200 nếu đã hoàn thành, 202 nếu đang chạy). Phiên bản lỗi thời trả 409. Kiểm tra quyền trước khi trả snapshot. Khi 401, FE làm mới session hoặc yêu cầu đăng nhập. Khi 429, dùng Retry-After nếu có.
+
+## Audit và lỗi
+Mỗi phần tử items của logs có query_id, conversation_id, user_id, role, question, sql, version, estimated_bytes, processed_bytes, status, approved_by, job_id, error_code và created_at. Giá trị chưa phát sinh trả null. question và sql đã lọc nội dung nhạy cảm. next_cursor là string hoặc null.
+
+Lỗi HTTP bọc trong {"error":{"code":"ACCESS_DENIED","message":"Quyền truy cập không hợp lệ."}}. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND (gồm tài nguyên người khác), 409 STALE_PLAN, 422 INVALID_REQUEST hoặc COST_LIMIT, 429 RATE_LIMITED, 500 INTERNAL_ERROR. Lỗi sau khi đã trả 202 được chuyển thành blocked (chính sách) hoặc failed (dịch vụ) qua snapshot. UI không bật nút chạy ở các trạng thái này.
