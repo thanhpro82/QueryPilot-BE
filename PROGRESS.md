@@ -8,3 +8,4 @@
 ## Lịch sử Commit Tự động
 - `2026-12-03 20:30` · `dc7dd0b` (`main`) **Nguyễn Tuấn Thành** — chore(pm): khởi tạo PRD, Delivery Plan, quy tắc Spec-Driven và auto-log hooks · *31 file(s)*
 - `2026-12-03 20:34` · `ec25f3a` (`main`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật phân công Mai (Dataset + Data Model), Hân (BA Docs) và Vũ (Architecture + API) · *6 file(s)*
+- `2026-12-03 20:37` · `095e7bf` (`main`) **Nguyễn Tuấn Thành** — fix(hooks): hỗ trợ nhận diện Path của Antigravity 2.0 trong log_antigravity.py · *1 file(s)*
