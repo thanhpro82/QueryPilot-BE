@@ -1,0 +1,42 @@
+name: PR Governance & Worklog Check
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+jobs:
+  governance:
+    name: Kiểm tra Chuẩn Nhánh, Tiêu đề PR & WORKLOG.md
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Kiểm tra tiêu đề PR theo Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "PR Title: $PR_TITLE"
+          if ! echo "$PR_TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|chore)(\([^)]+\))?: .+'; then
+            echo "::error::Tiêu đề PR phải theo chuẩn Conventional Commits, ví dụ: feat(agent): thêm bộ lọc SQL (#3)"
+            exit 1
+          fi
+
+      - name: Kiểm tra đã cập nhật WORKLOG.md (khi merge vào develop)
+        if: github.base_ref == 'develop'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=50
+          CHANGED_FILES=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          echo "Các file thay đổi trong PR:"
+          echo "$CHANGED_FILES"
+          if ! echo "$CHANGED_FILES" | grep -qx "WORKLOG.md"; then
+            echo "::error::PR chưa cập nhật WORKLOG.md! Vui lòng ghi nhận công việc bạn vừa hoàn thành vào WORKLOG.md trước khi merge để PM theo dõi tiến độ."
+            exit 1
+          fi
+          echo "✅ Đã cập nhật WORKLOG.md hợp lệ!"
