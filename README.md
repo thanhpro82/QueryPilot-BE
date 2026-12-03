@@ -54,7 +54,7 @@ Xem mục lục đầy đủ tại **[`docs/README.md`](docs/README.md)**:
 
 | Thành viên | Vai trò |
 | :--- | :--- |
-| **Nguyễn Tuấn Thành** | PM + Frontend Dev |
-| **Vũ** | Tech Lead + DevOps + Core Backend Dev |
-| **Hân** | Business Analyst (BA Docs & Semantic Metrics) + Dev |
-| **Mai** | QA Lead + Data/RAG Engineer (Dataset, Data Model, LlamaIndex & Eval) |
+| **Nguyễn Tuấn Thành** (`@thanhpro82`) | Project Manager (PM) |
+| **Từ Hữu Minh Vũ** (`@thmvu`) | Tech Lead + DevOps + Core Backend Dev |
+| **Lê Ngọc Hân** (`@Nghanle05`) | Business Analyst + Frontend Dev (`QueryPilot-FE`) |
+| **Vũ Thị Ngọc Mai** (`@meo225`) | QA Lead + Data/RAG Engineer (BigQuery Dataset, Data Model, LlamaIndex & Eval) |
