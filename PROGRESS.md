@@ -12,3 +12,4 @@
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
+- `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
