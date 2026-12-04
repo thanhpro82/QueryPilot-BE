@@ -18,3 +18,6 @@ GET http://localhost:8000/api/v1/healthz trả trạng thái tiến trình. Swag
 
 ## Kiểm thử
 Chạy ruff check . và pytest -q trong virtualenv. CI dùng Python 3.11, build Docker và chạy test với Auth, PostgREST và BigQuery giả lập. Kiểm chứng live cần project Supabase, project GCP và tài khoản thử do nhóm cấu hình.
+
+## Kiểm chứng BigQuery của nhóm
+Ngày 04/12/2026, service account kết nối được dataset querypilot-data01.thelook_ecommerce_dw ở US và liệt kê đủ bảy bảng. Adapter xác thực SELECT COUNT(order_id) từ orders và gọi dry-run qua client thật, ước tính 1.000.960 byte. Giá trị phụ thuộc snapshot. Kiểm tra này không thực thi job đọc kết quả, không xác minh quyền IAM chỉ đọc và không dùng dịch vụ Supabase.

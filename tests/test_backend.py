@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from querypilot.main import app
 from querypilot.warehouse import Warehouse, validate
 
-SQL = "SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`"
+SQL = "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"
 
 
 def test_health_and_missing_token():
@@ -20,6 +20,10 @@ def test_health_and_missing_token():
     [
         "DELETE FROM orders",
         SQL + "; SELECT 1",
+        SQL.replace(
+            "querypilot-data01.thelook_ecommerce_dw",
+            "bigquery-public-data.thelook_ecommerce",
+        ),
         SQL.replace("orders", "users"),
         SQL.replace("COUNT(*)", "email"),
         SQL.replace("COUNT(*)", "*"),

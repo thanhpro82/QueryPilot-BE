@@ -45,7 +45,10 @@ def validate(sql: str) -> str:
     if len(tables) != 1:
         raise ValueError("Expected one source")
     table = tables[0]
-    if (table.catalog, table.db) != ("bigquery-public-data", "thelook_ecommerce"):
+    if (table.catalog, table.db) != (
+        settings().bigquery_project,
+        settings().bigquery_dataset,
+    ):
         raise ValueError("Source is not authorized")
     allowed = COLUMNS.get(table.name)
     if not allowed:
@@ -84,9 +87,14 @@ class Warehouse:
 
     @classmethod
     def configured(cls):
-        return cls(
-            bigquery.Client(project=settings().bigquery_project or None), write_audit
-        )
+        cfg = settings()
+        if cfg.google_application_credentials:
+            client = bigquery.Client.from_service_account_json(
+                cfg.google_application_credentials, project=cfg.bigquery_project
+            )
+        else:
+            client = bigquery.Client(project=cfg.bigquery_project)
+        return cls(client, write_audit)
 
     def run(
         self, sql: str, query_id: str, user_id: str, approved: bool = False
