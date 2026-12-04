@@ -1,5 +1,5 @@
 # Chính sách an toàn và duyệt truy vấn
-Nguồn mặc định là `bigquery-public-data.thelook_ecommerce`. Bảy bảng gồm orders, order_items, inventory_items, products, distribution_centers, users và events. Project tạo job lấy từ cấu hình. Khả năng đọc bảng công khai của Google không thay thế phân quyền trong ứng dụng.
+Nguồn mặc định là `querypilot-data01.thelook_ecommerce_dw`. Bảy bảng gồm orders, order_items, inventory_items, products, distribution_centers, users và events. Project tạo job lấy từ cấu hình. Khả năng đọc bảng công khai của Google không thay thế phân quyền trong ứng dụng.
 
 1. Tài khoản dịch vụ chỉ có quyền tạo job và đọc nguồn được duyệt. Ưu tiên authorized views giới hạn cột khi nhóm có dataset quản trị riêng.
 2. FastAPI xác minh JWT Supabase, lấy role từ metadata do server quản lý. RAG chỉ nhận metadata theo allowlist. Analyst và Admin đều bị chặn thông tin nhận diện, địa chỉ cá nhân, email, IP và giá vốn trong chat. Admin được quản trị schema và đọc audit. Chỉ mở cột đã phân loại.

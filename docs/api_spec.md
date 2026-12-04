@@ -8,7 +8,7 @@
 | POST /query/plan | {"question":"Đếm đơn hàng","conversation_id":"c1"}; bỏ conversation_id ở lượt đầu | 202 {"query_id":"q1","conversation_id":"c1","status":"analyzing"} |
 | GET /query/{query_id} | — | 200 snapshot mô tả bên dưới |
 | GET /query/{query_id}/events | Accept: text/event-stream | 200 SSE |
-| POST /query/{query_id}/revise | {"version":1,"sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`"} | 202 snapshot analyzing; xử lý lại SQL, tăng version |
+| POST /query/{query_id}/revise | {"version":1,"sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"} | 202 snapshot analyzing; xử lý lại SQL, tăng version |
 | POST /query/execute | {"query_id":"q1","version":1,"approved":true} | 202 snapshot executing; ready có thể gửi approved=false, awaiting_approval bắt buộc true |
 | POST /query/{query_id}/cancel | {"version":1} | 200 snapshot cancelled khi ready hoặc awaiting_approval |
 | GET /conversations | — | 200 {"items":[{"id":"c1","title":"Đếm đơn hàng"}]} chỉ phiên của user |
@@ -23,7 +23,7 @@ Mọi snapshot có query_id, conversation_id, question và status. Trạng thái
 - ready và awaiting_approval thêm sql, version (integer từ 1), estimated_bytes (integer), requires_approval (boolean). Ví dụ:
 
 ```json
-{"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","status":"awaiting_approval","sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`","version":1,"estimated_bytes":52428800,"requires_approval":true}
+{"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","status":"awaiting_approval","sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`","version":1,"estimated_bytes":52428800,"requires_approval":true}
 ```
 
 - completed có thêm result. columns là danh sách tên cột theo thứ tự, mỗi row là object theo tên cột, giá trị chuỗi/số hữu hạn/boolean/null. Decimal và số nguyên ngoài miền an toàn của JavaScript trả chuỗi. chart_spec là null hoặc object có type (bar hoặc line), x, y trỏ đến cột trả về. Dữ liệu trống trả rows rỗng, chart_spec null.
@@ -61,5 +61,5 @@ FE gửi version từ preview cuối cùng. Với trạng thái awaiting_approva
 GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor vào lần gọi sau. Khi next_cursor=null thì đã hết dữ liệu. Ví dụ một dòng kết quả của Admin:
 
 ```json
-{"items":[{"query_id":"q1","conversation_id":"c1","user_id":"u1","role":"analyst","question":"Đếm đơn hàng","sql":"SELECT COUNT(*) AS n FROM `bigquery-public-data.thelook_ecommerce.orders`","version":1,"estimated_bytes":52428800,"processed_bytes":52428800,"status":"completed","approved_by":"u1","job_id":"job1","error_code":null,"created_at":"2026-12-04T00:00:00Z"}],"next_cursor":null}
+{"items":[{"query_id":"q1","conversation_id":"c1","user_id":"u1","role":"analyst","question":"Đếm đơn hàng","sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`","version":1,"estimated_bytes":52428800,"processed_bytes":52428800,"status":"completed","approved_by":"u1","job_id":"job1","error_code":null,"created_at":"2026-12-04T00:00:00Z"}],"next_cursor":null}
 ```
