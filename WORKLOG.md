@@ -21,8 +21,8 @@
 
 ---
 
-## 2026-12-04 (Ngày 2 — Chốt Domain Dataset & Đặc tả Kỹ thuật / BA)
+## 2026-12-04 — Ngày 2: Chốt miền dữ liệu và xây dựng tài liệu đặc tả
 
-| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | :--- | :--- | :--- | :--- | :--- |
-| Vũ Thị Ngọc Mai | Khảo sát 6 bộ dataset thương mại điện tử/bán lẻ, chốt domain **TheLook E-Commerce** (7 bảng, ~3,2M+ dòng), nạp lên BigQuery `querypilot-data01.thelook_ecommerce_dw` (Partition `RANGE_BUCKET` + Cluster, kiểm chứng `dry_run`: `1,002.13 KB` / `145.52 MB` / `295.92 MB`) và hoàn thiện `docs/data_model.md` (`#1`) | ✅ Done | `docs/data_model.md`, `scripts/bq_setup_thelook.sql`, `querypilot-data01.thelook_ecommerce_dw` | 2.5h |
+| Vũ Thị Ngọc Mai | Khảo sát 6 bộ dữ liệu bán lẻ và thương mại điện tử, chốt chọn `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu dòng, khởi tạo kho `querypilot-data01.thelook_ecommerce_dw` trên BigQuery có phân vùng và gom cụm, kiểm chứng `dry_run` thực tế và hoàn thiện `docs/data_model.md` cho Issue #1 | Hoàn thành | `docs/data_model.md`, `scripts/bq_setup_thelook.sql`, `querypilot-data01.thelook_ecommerce_dw` | 2.5h |

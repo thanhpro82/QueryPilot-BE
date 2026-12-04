@@ -1,32 +1,31 @@
 -- =============================================================================
--- QueryPilot (DATA-01) — Google BigQuery Setup Script (TheLook E-Commerce)
--- GCP Project ID: `querypilot-data01` (Tương thích 100% BigQuery Free Sandbox!)
--- Phụ trách: Mai (@meo225) — Issue #1
+-- Kịch bản khởi tạo kho dữ liệu phân tích cho dự án QueryPilot
+-- Dự án Google Cloud: querypilot-data01
+-- Kho dữ liệu đích: thelook_ecommerce_dw tại vùng lưu trữ US
+-- Phụ trách: Vũ Thị Ngọc Mai, Issue #1
 --
--- LƯU Ý KỸ THUẬT QUAN TRỌNG (TẠI SAO DÙNG `RANGE_BUCKET` THEO `created_ym`):
---   Trong chế độ BigQuery Free Sandbox (không gắn thẻ thanh toán), Google áp
---   cứng `partition_expiration_days = 60` lên bảng `PARTITION BY DATE(...)`,
---   làm mất toàn bộ dữ liệu lịch sử cũ hơn 60 ngày (2019 -> Quý 3/2026).
---   Giải pháp chuẩn: Tạo cột phân vùng số nguyên `created_ym` (YYYYMM, ví dụ
---   202509) kết hợp `PARTITION BY RANGE_BUCKET(created_ym, ...)` + `CLUSTER BY`:
---     1. Giữ nguyên vẹn 100% ~3,2+ triệu dòng (2019-2026) trên Free Sandbox!
---     2. Vẫn thực hiện Partition Pruning thật theo tháng/quý/năm khi `dry_run`!
+-- Ghi chú thiết kế phân vùng:
+--   Trên môi trường BigQuery Sandbox miễn phí, cấu hình phân vùng theo kiểu DATE
+--   bị tự động xóa các phân vùng cũ hơn 60 ngày. Kịch bản này tạo cột số nguyên
+--   created_ym theo định dạng YYYYMM kết hợp PARTITION BY RANGE_BUCKET và
+--   CLUSTER BY nhằm bảo toàn trọn vẹn hơn 3,2 triệu bản ghi lịch sử giai đoạn
+--   2019-2026 đồng thời đảm bảo cơ chế cắt tỉa phân vùng khi ước tính dry-run.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- PHẦN 1: TẠO DATASET ĐÍCH (Location = US để khớp bigquery-public-data)
+-- Phần 1: Khởi tạo kho dữ liệu đích tại vùng US
 -- -----------------------------------------------------------------------------
 CREATE SCHEMA IF NOT EXISTS `thelook_ecommerce_dw`
 OPTIONS (
   location = 'US',
-  description = 'QueryPilot (DATA-01) — TheLook E-Commerce Analytics Warehouse (Partitioned & Clustered)'
+  description = 'Kho dữ liệu phân tích TheLook E-Commerce cho hệ thống QueryPilot'
 );
 
 -- -----------------------------------------------------------------------------
--- PHẦN 2: SAO CHÉP ĐẦY ĐỦ 7 BẢNG VỚI PARTITION (RANGE_BUCKET YYYYMM) & CLUSTER
+-- Phần 2: Sao chép bảy bảng dữ liệu kèm cấu hình phân vùng và gom cụm
 -- -----------------------------------------------------------------------------
 
--- 2.1. distribution_centers (Dimension nhỏ — 10 dòng)
+-- 2.1. Bảng trung tâm phân phối gồm 10 bản ghi
 CREATE OR REPLACE TABLE `thelook_ecommerce_dw.distribution_centers` AS
 SELECT
   id,
@@ -35,7 +34,7 @@ SELECT
   longitude
 FROM `bigquery-public-data.thelook_ecommerce.distribution_centers`;
 
--- 2.2. products (Dimension — ~29.120 dòng)
+-- 2.2. Bảng danh mục sản phẩm khoảng 29.120 bản ghi
 CREATE OR REPLACE TABLE `thelook_ecommerce_dw.products`
 CLUSTER BY department, category, brand AS
 SELECT
@@ -50,7 +49,7 @@ SELECT
   distribution_center_id
 FROM `bigquery-public-data.thelook_ecommerce.products`;
 
--- 2.3. users (Dimension — ~100.000 dòng)
+-- 2.3. Bảng hồ sơ khách hàng khoảng 100.000 bản ghi
 DROP TABLE IF EXISTS `thelook_ecommerce_dw.users`;
 CREATE TABLE `thelook_ecommerce_dw.users`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
@@ -74,7 +73,7 @@ SELECT
   EXTRACT(YEAR FROM created_at) * 100 + EXTRACT(MONTH FROM created_at) AS created_ym
 FROM `bigquery-public-data.thelook_ecommerce.users`;
 
--- 2.4. orders (Fact — ~125.000+ dòng)
+-- 2.4. Bảng đơn hàng khoảng 125.000 bản ghi
 DROP TABLE IF EXISTS `thelook_ecommerce_dw.orders`;
 CREATE TABLE `thelook_ecommerce_dw.orders`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
@@ -92,7 +91,7 @@ SELECT
   num_of_item
 FROM `bigquery-public-data.thelook_ecommerce.orders`;
 
--- 2.5. order_items (Fact chính tính doanh thu — ~181.000+ dòng)
+-- 2.5. Bảng chi tiết đơn hàng khoảng 181.000 bản ghi
 DROP TABLE IF EXISTS `thelook_ecommerce_dw.order_items`;
 CREATE TABLE `thelook_ecommerce_dw.order_items`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
@@ -112,7 +111,7 @@ SELECT
   sale_price
 FROM `bigquery-public-data.thelook_ecommerce.order_items`;
 
--- 2.6. inventory_items (Fact tồn kho vật lý — ~490.000+ dòng)
+-- 2.6. Bảng hàng tồn kho vật lý khoảng 490.000 bản ghi
 DROP TABLE IF EXISTS `thelook_ecommerce_dw.inventory_items`;
 CREATE TABLE `thelook_ecommerce_dw.inventory_items`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
@@ -133,7 +132,7 @@ SELECT
   product_distribution_center_id
 FROM `bigquery-public-data.thelook_ecommerce.inventory_items`;
 
--- 2.7. events (Fact clickstream lớn nhất — ~2.430.000+ dòng)
+-- 2.7. Bảng nhật ký hành vi web hơn 2.430.000 bản ghi
 DROP TABLE IF EXISTS `thelook_ecommerce_dw.events`;
 CREATE TABLE `thelook_ecommerce_dw.events`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
@@ -156,8 +155,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.events`;
 
 -- -----------------------------------------------------------------------------
--- PHẦN 3: KIỂM TRA SỐ LƯỢNG BẢN GHI & DUNG LƯỢNG SAU KHI NẠP
--- (Kỳ vọng: bảng `events` có ~2.4 triệu dòng, tổng 7 bảng ~3.2+ triệu dòng!)
+-- Phần 3: Kiểm tra số lượng bản ghi và dung lượng từng bảng sau khi khởi tạo
 -- -----------------------------------------------------------------------------
 SELECT
   table_id AS table_name,
@@ -167,11 +165,10 @@ FROM `thelook_ecommerce_dw.__TABLES__`
 ORDER BY row_count DESC;
 
 -- -----------------------------------------------------------------------------
--- PHẦN 4: 3 TRUY VẤN KIỂM CHỨNG `dry_run` (totalBytesProcessed)
--- (Copy từng câu sang 1 tab SQL trống mới để xem góc phải trên: "This query will process X MB")
+-- Phần 4: Ba kịch bản kiểm chứng dung lượng quét dry-run
 -- -----------------------------------------------------------------------------
 
--- [CASE A — NHẸ / PARTITION PRUNING 1 QUÝ]: Kỳ vọng ~1 - 5 MB (< 50 MB -> Auto-run)
+-- Kịch bản A: Truy vấn có cắt tỉa phân vùng theo quý, kết quả đo 1.002,13 KB
 SELECT
   p.category,
   COUNT(DISTINCT oi.order_id) AS total_orders,
@@ -185,7 +182,7 @@ GROUP BY p.category
 ORDER BY net_revenue_usd DESC
 LIMIT 10;
 
--- [CASE B — TRUNG BÌNH / QUÉT PHỄU WEB TOÀN THỜI GIAN 4 CỘT]: Kỳ vọng ~100 - 150 MB (50–200 MB -> HITL)
+-- Kịch bản B: Truy vấn phễu sự kiện trên toàn thời gian với 4 cột, kết quả đo 145,52 MB
 SELECT
   e.traffic_source,
   e.event_type,
@@ -196,7 +193,7 @@ GROUP BY e.traffic_source, e.event_type
 ORDER BY total_sessions DESC
 LIMIT 50;
 
--- [CASE C — NẶNG / FULL TABLE SCAN KHÔNG LỌC PARTITION NHIỀU CỘT]: Kỳ vọng ~280 - 350 MB (> 200 MB -> Chặn vượt trần)
+-- Kịch bản C: Truy vấn quét toàn bảng nhiều cột không lọc phân vùng, kết quả đo 295,92 MB
 SELECT
   e.session_id,
   e.ip_address,

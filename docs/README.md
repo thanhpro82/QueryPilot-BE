@@ -23,7 +23,7 @@ Thư mục `docs/` tại repo **`QueryPilot-BE`** là nơi lưu trữ tập trun
 
 ### 2. Phân tích Nghiệp vụ, Dữ liệu, Kiến trúc & Kiểm thử *(Bàn giao Ngày 1–3)*
 - ⏳ **Bộ Tài liệu BA: `user_stories.md`, `user_journey.md`, `business_glossary.md`** *(Phụ trách: **Hân — BA & Dev**)* — Đặc tả câu chuyện người dùng + tiêu chí chấp nhận (Acceptance Criteria), hành trình tương tác hỏi đáp/hỏi lại/HITL và từ điển thuật ngữ chỉ số kinh doanh tiếng Việt.
-- ✅ **[data_model.md](data_model.md)** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Chốt domain **TheLook E-Commerce** (7 bảng, ~3,2+ triệu dòng) trên BigQuery (`PARTITION`/`CLUSTER`), đặc tả đầy đủ ERD + schema BigQuery & Supabase PostgreSQL (`pgvector`), kèm script khởi tạo [`scripts/bq_setup_thelook.sql`](../scripts/bq_setup_thelook.sql).
+- **[data_model.md](data_model.md)** — Phụ trách: Mai. Chốt miền dữ liệu `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu dòng trên BigQuery, đặc tả lược đồ BigQuery và Supabase PostgreSQL kèm kịch bản khởi tạo [scripts/bq_setup_thelook.sql](../scripts/bq_setup_thelook.sql).
 - ⏳ **`evaluation_plan.md` & Thiết kế RAG** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Kế hoạch đo độ chính xác Execution Accuracy (Spider-like) và luồng `LlamaIndex` truy xuất schema/few-shot.
 - ⏳ **`architecture_diagram.md`, `adr/`, `api_spec.md` & `safety_and_hitl.md`** *(Phụ trách: **Vũ — Tech Lead & DevOps**)* — Sơ đồ kiến trúc tổng thể (Mermaid), quyết định kỹ thuật, hợp đồng API giữa FE–BE và quy tắc chặn SQL nguy hiểm / ngưỡng duyệt HITL.
 
