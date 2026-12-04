@@ -26,3 +26,5 @@ Vũ đồng ý với nội dung kiến trúc và hợp đồng API trong buổi 
 | Kiểm thử dịch vụ | Issue #5 phụ trách kiểm chứng FastAPI, Supabase Auth, audit và BigQuery |
 
 [Theo dõi PR #14](https://github.com/thanhpro82/QueryPilot-BE/pull/14)
+
+[Bài giải thích kiến trúc cho Tech Lead và PO, kèm ba hình PNG](kien-truc-cho-tech-lead-va-po.md)
