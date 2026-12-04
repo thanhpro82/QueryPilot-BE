@@ -1,17 +1,42 @@
 # Kiến trúc QueryPilot
 ```mermaid
-flowchart LR
- FE[Next.js] --> Auth[Supabase Auth]
- FE --> API[FastAPI REST và SSE]
- API --> Auth
- API --> Graph[LangGraph]
- Graph --> RAG[LlamaIndex]
- RAG --> PG[(Supabase Postgres và pgvector)]
- Graph --> Guard[sqlglot và chính sách quyền]
- Guard --> BQ[(BigQuery TheLook)]
- Graph --> PG
- API --> PG
+flowchart TB
+    subgraph FE["FRONTEND  ·  HÂN"]
+      UI["Giao diện · Next.js + Recharts<br/>Chat, duyệt SQL, xem kết quả"]
+      CLIENT["API client · TypeScript<br/>Gửi JWT và nhận tiến trình qua SSE"]
+      UI --> CLIENT
+    end
+    subgraph BE["BACKEND  ·  VŨ"]
+      API["API · FastAPI + Pydantic<br/>Xác minh JWT và kiểm tra request"]
+      SERVICE["Application Service · LangGraph<br/>Lập kế hoạch, tạm dừng và tiếp tục lượt hỏi"]
+      RAG["LlamaIndex + LLM<br/>Tìm schema và đề xuất SQL"]
+      POLICY["Business Logic · sqlglot + HITL<br/>Kiểm tra quyền, SQL và ngưỡng duyệt"]
+      ADAPTER["BigQuery adapter<br/>Dry-run và chạy job với trần bytes"]
+      API --> SERVICE
+      SERVICE --> RAG
+      RAG -->|SQL đề xuất| POLICY
+      SERVICE -->|Duyệt phiên bản SQL| POLICY
+      POLICY --> ADAPTER
+    end
+    CLIENT -->|REST · hợp đồng FE–BE| API
+    PG[("Supabase Postgres + pgvector<br/>Schema, hội thoại, checkpoint và audit")]
+    BQ[("Google BigQuery<br/>Kho TheLook của nhóm")]
+    RAG -.->|Tra cứu schema| PG
+    SERVICE -.->|Lưu trạng thái| PG
+    ADAPTER --> BQ
+    classDef client fill:#eef6ff,stroke:#40668a,color:#152c42
+    classDef server fill:#eef8f5,stroke:#477b6a,color:#183b30
+    classDef data fill:#fff7e6,stroke:#917338,color:#433511
+    class UI,CLIENT client
+    class API,SERVICE,RAG,POLICY,ADAPTER server
+    class PG,BQ data
+    style FE fill:#fafcff,stroke:#98b2ca,color:#18324c
+    style BE fill:#fbfdfc,stroke:#91b8aa,color:#204638
 ```
+
+**Đọc từ trên xuống.** Hân phụ trách giao diện và client. Vũ phụ trách API, điều phối, chính sách và adapter. Mai bàn giao schema, mô tả nghiệp vụ dữ liệu và ví dụ truy vấn để nhóm tích hợp.
+
+Supabase Auth cấp JWT khi người dùng đăng nhập. FastAPI xác minh danh tính trước khi gọi service. Trong bước lập kế hoạch, policy kiểm tra quyền trước dry-run rồi dùng số byte ước tính để chọn chạy, chờ duyệt hoặc chặn. Khi thực thi, service kiểm tra lại đúng người và phiên bản SQL. Kết quả đã lọc trở về giao diện qua API.
 
 ## Lượt hỏi và duyệt
 ```mermaid
