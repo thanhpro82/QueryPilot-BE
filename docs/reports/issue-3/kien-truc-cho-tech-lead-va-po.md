@@ -10,7 +10,7 @@ Mốc đã kiểm chứng là backend nền tảng và một dry-run thật. Sơ
 
 ![Kiến trúc mục tiêu theo trách nhiệm của hai dev](images/01-kien-truc.png)
 
-*Mũi tên chính biểu thị một thành phần gọi sang thành phần kế tiếp. Đường nét đứt biểu thị phụ thuộc xác thực, tra cứu hoặc lưu trữ. Các tầng BE là ranh giới trách nhiệm trong cùng ứng dụng FastAPI; sơ đồ không yêu cầu triển khai mỗi ô thành một dịch vụ mạng.* [Nguồn Mermaid của ba sơ đồ](../../architecture_diagram.md)
+*Mũi tên chính biểu thị một thành phần gọi sang thành phần kế tiếp. Đường nét đứt biểu thị phụ thuộc xác thực, tra cứu hoặc lưu trữ. Các tầng BE là ranh giới trách nhiệm trong cùng ứng dụng FastAPI; sơ đồ không yêu cầu triển khai mỗi ô thành một dịch vụ mạng.* [Nguồn Mermaid của bốn sơ đồ](../../architecture_diagram.md)
 
 ## 2. Đọc sơ đồ từ trên xuống
 
@@ -73,6 +73,21 @@ Audit cần đủ thông tin để trả lời ai hỏi, ai duyệt, phiên bả
 | **05–08/12 · Khung ứng dụng** | Hân nối đăng nhập và API nền tảng. Vũ nối Auth, audit, BigQuery và CI. | Trên môi trường tích hợp, xác nhận được danh tính, proof dry-run và bản ghi audit. |
 | **09–14/12 · Agent P0** | Mai cung cấp truy xuất schema. Vũ nối LangGraph, phê duyệt và execute. Hân hoàn thiện SSE, kết quả và lịch sử. | Analyst hỏi → duyệt → nhận kết quả; Admin tra lại; người khác không mở được phiên. |
 | **15–21/12 · Đánh giá và bàn giao** | Đo độ chính xác, kiểm tra lỗi, tự sửa SQL có giới hạn, khóa tính năng và chuẩn bị demo. | Báo cáo eval, demo, bằng chứng phục hồi và vận hành theo kế hoạch nhóm. |
+
+### Các bước bên trong từng phase
+
+| Phase | Thứ tự thực hiện và bàn giao | Điều kiện qua phase |
+|---|---|---|
+| Khóa spec | Mai và Hân thống nhất bảng, cột, cách tính → Vũ khóa JSON và policy → Hân dựng bộ mock theo cùng ví dụ | Review chéo BA, Data và API trên cùng các ca hỏi rõ, hỏi lại, chờ duyệt và bị chặn |
+| Khung ứng dụng | Hân nối màn đăng nhập → API client gửi JWT → FastAPI xác minh → adapter kiểm tra BigQuery → ghi và đối chiếu audit | Chạy luồng nền tảng trên develop, lưu bằng chứng dịch vụ thật riêng với kết quả mock |
+| Agent P0 | **09–11/12** ưu tiên câu hỏi → RAG → SQL → preview. **12–14/12** ưu tiên duyệt/sửa/hủy → execute → kết quả và audit. Đây là mốc chia việc đề xuất trong Sprint 2 | Hân và Vũ chạy E2E cho hai vai trò; Thành nghiệm thu bản deploy |
+| Đánh giá và bàn giao | **15–17/12** hoàn thiện P1 → **17–18/12** đo độ chính xác và khóa tính năng → **19–21/12** ổn định bản deploy, đóng gói và demo | Mai bàn giao báo cáo eval; nhóm trình bày demo theo delivery plan |
+
+### Trạng thái nghiệp vụ dùng khi nghiệm thu P0
+
+![Trạng thái của một lượt truy vấn](images/04-trang-thai.png)
+
+Hân dùng trạng thái để hiển thị hành động; Vũ kiểm tra lại điều kiện ở server. Khi cần làm rõ, FE gửi câu trả lời bằng lượt plan mới trong cùng hội thoại. Khi sửa SQL, FE chờ preview phiên bản mới. Khi gửi lại execute, BE đối chiếu chủ sở hữu, phiên bản và job đã lưu. Đây là hành vi mục tiêu để thiết kế test tích hợp.
 
 ## 8. Bằng chứng và điều kiện nghiệm thu
 

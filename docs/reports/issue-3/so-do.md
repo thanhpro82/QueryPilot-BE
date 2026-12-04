@@ -91,3 +91,27 @@ sequenceDiagram
  B->>A: Cập nhật kết quả hoặc lỗi
 ```
 Mỗi lượt thuộc một user và conversation. FE có thể đọc lại trạng thái sau mất kết nối. Nếu bước ghi nhận trước thực thi thất bại, dừng trước khi gửi job.
+
+## Trạng thái của một query_id
+
+```mermaid
+stateDiagram-v2
+    [*] --> analyzing : plan
+    analyzing --> clarification : thiếu thông tin
+    analyzing --> generating_sql : đủ ngữ cảnh
+    analyzing --> failed : lỗi dịch vụ
+    generating_sql --> ready : dưới 50 MiB
+    generating_sql --> awaiting_approval : 50 đến hết 200 MiB
+    generating_sql --> blocked : ngoài quyền hoặc vượt trần
+    generating_sql --> failed : lỗi dịch vụ
+    ready --> executing : execute
+    awaiting_approval --> executing : duyệt đúng phiên bản
+    ready --> analyzing : sửa SQL
+    awaiting_approval --> analyzing : sửa SQL
+    ready --> cancelled : hủy
+    awaiting_approval --> cancelled : hủy
+    executing --> completed : có kết quả
+    executing --> failed : đã xác định lỗi
+```
+
+Clarification kết thúc lượt hiện tại. Câu trả lời làm rõ mở lượt plan mới trong cùng hội thoại. Sửa SQL tăng version. Execute lặp cùng phiên bản trả snapshot hiện hành. Mất kết nối khi đang chạy cần đối soát job_id trước khi kết luận failed.

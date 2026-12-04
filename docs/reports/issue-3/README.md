@@ -4,7 +4,7 @@ Vũ đồng ý với nội dung kiến trúc và hợp đồng API trong buổi 
 
 ## Tài liệu bàn giao
 
-- [Ba sơ đồ kiến trúc, truy vấn và audit](so-do.md)
+- [Bốn sơ đồ kiến trúc, luồng hỏi, audit và trạng thái](so-do.md)
 - [Đặc tả kiến trúc gốc](../../architecture_diagram.md)
 - [ADR về nền tảng và phân quyền](../../adr/001-tech-stack-and-security.md)
 - [Hợp đồng REST/SSE cho Frontend](../../api_spec.md)
@@ -20,11 +20,11 @@ Vũ đồng ý với nội dung kiến trúc và hợp đồng API trong buổi 
 
 | Hạng mục | Kết quả |
 |---|---|
-| Sơ đồ Mermaid | Ba sơ đồ được parser chấp nhận |
+| Sơ đồ Mermaid | Ba sơ đồ ban đầu được parser chấp nhận; sơ đồ trạng thái bổ sung đã render bằng Mermaid CLI |
 | Ví dụ JSON | Bốn ví dụ đọc được, gồm preview HITL, kết quả có biểu đồ, lỗi phân quyền và audit |
 | GitHub Actions | [CI kiểm tra nhánh, tiêu đề PR và WORKLOG.md đã đạt](https://github.com/thanhpro82/QueryPilot-BE/actions/runs/47136607155/job/144360299482) tại bản nghiệm thu đặc tả |
 | Kiểm thử dịch vụ | Issue #5 phụ trách kiểm chứng FastAPI, Supabase Auth, audit và BigQuery |
 
 [Theo dõi PR #14](https://github.com/thanhpro82/QueryPilot-BE/pull/14)
 
-[Bài giải thích kiến trúc cho Tech Lead và PO, kèm ba hình PNG](kien-truc-cho-tech-lead-va-po.md)
+[Bài giải thích kiến trúc cho Tech Lead và PO, kèm bốn hình PNG](kien-truc-cho-tech-lead-va-po.md)
