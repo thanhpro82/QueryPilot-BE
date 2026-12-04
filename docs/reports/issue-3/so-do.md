@@ -18,6 +18,9 @@ flowchart TB
       SERVICE -->|Duyệt phiên bản SQL| POLICY
       POLICY --> ADAPTER
     end
+    AUTH["Supabase Auth · Danh tính và JWT"]
+    UI -.->|Đăng nhập| AUTH
+    API -.->|Xác minh phiên| AUTH
     CLIENT -->|REST · hợp đồng FE–BE| API
     PG[("Supabase Postgres + pgvector<br/>Schema, hội thoại, checkpoint và audit")]
     BQ[("Google BigQuery<br/>Kho TheLook của nhóm")]
