@@ -18,3 +18,4 @@
 - `2026-12-04 07:55` · `fcdeba7` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): align API and policy with team warehouse (#3) · *3 file(s)*
 - `2026-12-04 08:20` · `e562aef` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): explain architecture for PO and export diagrams (#3) · *5 file(s)*
 - `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
+- `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
