@@ -24,3 +24,11 @@
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ | #5 FastAPI, xác thực, audit, adapter BigQuery và CI | Chờ review | Ruff đạt, 19 test đạt, healthz qua HTTP local đạt. [Hướng dẫn](docs/reports/issue-5/README.md) | Chưa thống kê |
+## 2026-12-04
+
+| Thành viên | Công việc | Trạng thái | Đầu ra | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #3 kiến trúc, ADR, hợp đồng REST/SSE và ngưỡng HITL | Chờ review | [API](docs/api_spec.md), [kiến trúc](docs/architecture_diagram.md), [an toàn](docs/safety_and_hitl.md) | Chưa thống kê |
+
+## 2026-12-05 · Phản hồi review kiến trúc #3
+Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.

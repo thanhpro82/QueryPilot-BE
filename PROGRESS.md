@@ -14,3 +14,12 @@
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
 - `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
 - `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
+- `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
+- `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
+- `2026-12-03 22:25` · `8119427` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): collect issue 3 diagrams and acceptance results · *2 file(s)*
+- `2026-12-04 07:55` · `fcdeba7` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): align API and policy with team warehouse (#3) · *3 file(s)*
+- `2026-12-04 08:20` · `e562aef` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): explain architecture for PO and export diagrams (#3) · *5 file(s)*
+- `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
+- `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
+- `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
+- `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
