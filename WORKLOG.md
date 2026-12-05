@@ -32,6 +32,11 @@
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ | Sửa setup BigQuery theo review của #16 và tách ca chi phí/phân quyền | Chờ review lại | Dry-run ca C 245.414.620 byte. Setup bỏ qua bảng đã tồn tại. | Chưa thống kê |
+## 2026-12-04 · Backend #5
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #5 FastAPI, xác thực, audit, adapter BigQuery và CI | Chờ review | Ruff đạt, 19 test đạt, healthz qua HTTP local đạt. [Hướng dẫn](docs/reports/issue-5/README.md) | Chưa thống kê |
 ## 2026-12-04
 
 | Thành viên | Công việc | Trạng thái | Đầu ra | Thời lượng |

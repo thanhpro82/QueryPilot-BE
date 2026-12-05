@@ -16,6 +16,8 @@
 - `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
 - `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
 - `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
+- `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
+- `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
 - `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
 - `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
 - `2026-12-03 22:25` · `8119427` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): collect issue 3 diagrams and acceptance results · *2 file(s)*
