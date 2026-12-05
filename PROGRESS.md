@@ -27,3 +27,4 @@
 - `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
 - `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
 - `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
+- `2026-12-05 17:45` · `c6a0d3e` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): viết evaluation_plan và thiết kế RAG schema/few-shot (#4) · *8 file(s)*
