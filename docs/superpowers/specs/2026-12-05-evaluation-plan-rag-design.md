@@ -13,6 +13,10 @@ Ràng buộc từ tài liệu đang hiệu lực:
 - Công thức chỉ số theo business_glossary.md (PR #17). Nếu PR đó đổi công thức khi hợp nhất thì đáp án chuẩn cập nhật theo.
 - Kho vector dùng hai bảng schema_metadata và few_shot_examples trong data_model.md, không thêm bảng.
 
+Nguyên tắc trình bày: mỗi tài liệu chỉ trả lời đúng câu hỏi của tên file. Lịch thực hiện để ở delivery_plan.md, test hợp đồng API duyệt, sửa, hủy để ở #18, chỉ số chất lượng truy xuất chỉ định nghĩa trong evaluation_plan.md.
+
+Kiểm chứng giá trị của từng thành phần bằng thí nghiệm so sánh bốn cấu hình: toàn bộ schema trong prompt, truy xuất schema, thêm ví dụ mẫu, thêm tự sửa lỗi. Lược đồ chỉ 78 cột nên cấu hình đưa toàn bộ schema là mốc so sánh bắt buộc.
+
 Ca biên đã xử lý: câu hỏi nối tiếp do Planner viết lại thành câu độc lập; kỳ thời gian tương đối bị loại khỏi EX vì kết quả đổi theo ngày chạy; tồn kho thấp đếm bằng COUNTIF rồi HAVING để giữ cặp đã về 0; câu hỏi đánh giá không được trùng ví dụ mẫu, kiểm tra bằng cosine từ 0,95; LlamaIndex PGVectorStore không dùng vì tự quản lý bảng riêng và làm lệch nguồn sự thật.
 
 Câu hỏi mở: mã lỗi cho câu lệnh không phải SELECT (O-01), nhà cung cấp embedding (R-01), cách đánh dấu dòng cần nhúng lại (R-02).
