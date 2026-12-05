@@ -141,7 +141,7 @@ def test_invalid_thresholds_rejected():
 
 def test_ambiguous_range_variable_is_denied():
     client = Mock()
-    sql = f"SELECT status FROM `{SOURCE}.orders` AS status"
+    sql = f"SELECT status FROM `{SOURCE}.orders` AS STATUS"
     assert (
         Warehouse(client, Mock()).preview(sql, "q", "u").error_code == "ACCESS_DENIED"
     )

@@ -122,7 +122,9 @@ def _check_scope(scope: Scope) -> None:
             event_sources.add(alias)
     if not sources or (event_sources and len(sources) != 1):
         raise PolicyDenied("Unsupported sources")
-    if set(sources).intersection(set().union(*sources.values())):
+    aliases = {alias.casefold() for alias in sources}
+    column_names = {name.casefold() for names in sources.values() for name in names}
+    if aliases.intersection(column_names):
         raise PolicyDenied("Range variables must not shadow column names")
     for projection in select.expressions:
         for value in projection.find_all(exp.Literal):
