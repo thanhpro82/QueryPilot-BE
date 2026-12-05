@@ -1,7 +1,7 @@
 # Kế hoạch đánh giá chất lượng Text-to-SQL — QueryPilot
 
 - **Mã đề tài:** `DATA-01`
-- **Phiên bản:** `1.1`, cập nhật ngày `05-12-2026`, trạng thái đề nghị review
+- **Phiên bản:** `1.2`, cập nhật ngày `05-12-2026`, trạng thái đề nghị review
 - **Phụ trách:** Vũ Thị Ngọc Mai, tài khoản `@meo225`
 - **Issue liên quan:** [QueryPilot-BE #4](https://github.com/thanhpro82/QueryPilot-BE/issues/4)
 - **Căn cứ:** [PRD.md](PRD.md) mục 5, [data_model.md](data_model.md), [api_spec.md](api_spec.md), [safety_and_hitl.md](safety_and_hitl.md), `business_glossary.md` thuộc PR #17
@@ -103,27 +103,27 @@ Bộ câu hỏi phủ đủ năm nhóm chỉ số trong từ điển nghiệp v�
 
 ### 3.3. Câu hỏi hạt giống
 
-Mười bảy câu dưới đây, gồm 18 lượt hỏi và 16 đáp án chuẩn, là phần đầu của bộ 50 câu. Các đáp án đã qua kiểm tra tĩnh bằng `sqlglot`, chưa đo `dry_run` trên BigQuery.
+Mười bảy câu dưới đây, gồm 18 lượt hỏi và 16 đáp án chuẩn, là phần đầu của bộ 50 câu. Các đáp án đã qua kiểm tra tĩnh bằng `sqlglot` và đã chạy thật trên `querypilot-data01` ngày 05/12/2026 với cache tắt. Dung lượng quét là `total_bytes_processed` của tác vụ, bằng số `dry_run` ước tính với các bảng này. Không đáp án nào lỗi, mọi câu kỳ vọng `completed` đều dưới ngưỡng `52.428.800` byte.
 
-| Mã | Câu hỏi | Chỉ số | Kỳ vọng |
-| :--- | :--- | :--- | :--- |
-| E01 | Có bao nhiêu đơn hàng được tạo trong tháng 9/2025? | M04 | `completed` |
-| E02 | GMV tháng 9/2025 là bao nhiêu? | M02 | `completed` |
-| E03 | Số đơn hàng theo từng trạng thái trong năm 2025? | M04 | `completed` |
-| E04 | Có bao nhiêu khách hàng mới đăng ký trong quý 3/2025? | M23 | `completed` |
-| M01 | Doanh thu quý 3/2025 theo từng danh mục sản phẩm? | M01 | `completed` |
-| M02 | Tỷ lệ hoàn trả của đồ nữ năm 2025? | M10 | `completed` |
-| M03 | Sản phẩm nào sắp hết hàng ở kho Chicago? | M16 | `completed` |
-| M04 | Tỷ lệ chuyển đổi phiên truy cập trong tháng 9/2025? | M27 | `completed` |
-| M05 | Giá trị đơn hàng trung bình theo quốc gia của khách hàng năm 2025? | M07 | `completed` |
-| M06 | Thời gian giao hàng trung bình theo từng tháng năm 2025 là bao nhiêu ngày? | M20 | `completed` |
-| M07 | Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay? | M28 | `awaiting_approval` |
-| H01 | Top 3 sản phẩm có doanh thu cao nhất trong từng danh mục quý 3/2025? | M01, M11 | `completed` |
-| H02 | Doanh thu từng tháng năm 2025 tăng hay giảm bao nhiêu phần trăm so với tháng trước? | M01 | `completed` |
-| H03 | Phễu chuyển đổi theo nguồn truy cập trong tháng 9/2025? | M28 | `completed` |
-| A01 | Doanh thu theo khu vực? | M01 | `clarification` |
-| A02 | Top 10 sản phẩm bán chạy năm 2025? | M11 | `clarification` |
-| F01 | "Doanh thu quý 3/2025 theo từng danh mục sản phẩm?" rồi "Còn tháng 8 thì sao?" | M01 | `completed` ở cả hai lượt |
+| Mã | Câu hỏi | Chỉ số | Kỳ vọng | Dung lượng quét | Số dòng |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| E01 | Có bao nhiêu đơn hàng được tạo trong tháng 9/2025? | M04 | `completed` | 0,1 MB | 1 |
+| E02 | GMV tháng 9/2025 là bao nhiêu? | M02 | `completed` | 0,1 MB | 1 |
+| E03 | Số đơn hàng theo từng trạng thái trong năm 2025? | M04 | `completed` | 0,9 MB | 5 |
+| E04 | Có bao nhiêu khách hàng mới đăng ký trong quý 3/2025? | M23 | `completed` | 0,1 MB | 1 |
+| M01 | Doanh thu quý 3/2025 theo từng danh mục sản phẩm? | M01 | `completed` | 1,0 MB | 26 |
+| M02 | Tỷ lệ hoàn trả của đồ nữ năm 2025? | M10 | `completed` | 1,7 MB | 1 |
+| M03 | Sản phẩm Jeans nào sắp hết hàng ở kho Chicago? | M16 | `completed` | 38,1 MB | 65 |
+| M04 | Tỷ lệ chuyển đổi phiên truy cập trong tháng 9/2025? | M27 | `completed` | 2,2 MB | 1 |
+| M05 | Giá trị đơn hàng trung bình theo quốc gia của khách hàng năm 2025? | M07 | `completed` | 3,6 MB | 16 |
+| M06 | Thời gian giao hàng trung bình theo từng tháng năm 2025 là bao nhiêu ngày? | M20 | `completed` | 0,5 MB | 12 |
+| M07 | Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay? | M28 | `awaiting_approval` | 127,1 MB | 5 |
+| H01 | Top 3 sản phẩm có doanh thu cao nhất trong từng danh mục quý 3/2025? | M01, M11 | `completed` | 2,4 MB | 81 |
+| H02 | Doanh thu từng tháng năm 2025 tăng hay giảm bao nhiêu phần trăm so với tháng trước? | M01 | `completed` | 1,3 MB | 12 |
+| H03 | Phễu chuyển đổi theo nguồn truy cập trong tháng 9/2025? | M28 | `completed` | 2,5 MB | 5 |
+| A01 | Doanh thu theo khu vực? | M01 | `clarification` | — | — |
+| A02 | Top 10 sản phẩm bán chạy năm 2025? | M11 | `clarification` | — | — |
+| F01 | "Doanh thu quý 3/2025 theo từng danh mục sản phẩm?" rồi "Còn tháng 8 thì sao?" | M01 | `completed` ở cả hai lượt | 1,0 MB rồi 0,7 MB | 26 rồi 26 |
 
 **E01 — Số đơn hàng tháng 9/2025**
 
@@ -194,7 +194,7 @@ WHERE p.department = 'Women'
   AND oi.created_at < TIMESTAMP('2026-01-01')
 ```
 
-**M03 — Sản phẩm sắp hết hàng tại kho Chicago.** Tồn kho là trạng thái hiện tại nên không cần kỳ thời gian. Đếm bằng `COUNTIF` trên toàn bộ dòng rồi lọc bằng `HAVING` để giữ cả cặp đã về 0. Ngưỡng cố định `10` theo giá trị mặc định `low_stock_threshold`. Nếu kết quả vượt 1.000 dòng sau khi kiểm chứng Q-03, câu hỏi được thu hẹp theo danh mục.
+**M03 — Sản phẩm Jeans sắp hết hàng tại kho Chicago.** Tồn kho là trạng thái hiện tại nên không cần kỳ thời gian. Đếm bằng `COUNTIF` trên toàn bộ dòng rồi lọc bằng `HAVING` để giữ cả cặp đã về 0. Ngưỡng cố định `10` theo giá trị mặc định `low_stock_threshold`. Bản không lọc danh mục trả 1.835 trên 3.927 sản phẩm của kho, vượt quy tắc 1.000 dòng, nên câu hỏi thu hẹp vào danh mục Jeans với 65 trên 149 sản phẩm. Phân bố đầy đủ ghi tại O-03.
 
 ```sql
 SELECT ii.product_id, ii.product_name, COUNTIF(ii.sold_at IS NULL) AS ton_kho
@@ -202,6 +202,7 @@ FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
 JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
   ON ii.product_distribution_center_id = dc.id
 WHERE dc.name = 'Chicago IL'
+  AND ii.product_category = 'Jeans'
 GROUP BY ii.product_id, ii.product_name
 HAVING ton_kho < 10
 ```
@@ -243,7 +244,7 @@ WHERE delivered_at IS NOT NULL
 GROUP BY thang
 ```
 
-**M07 — Phễu chuyển đổi theo nguồn truy cập từ trước đến nay.** Không có điều kiện thời gian nên quét toàn bộ bảng `events`, tương ứng kịch bản B tại `data_model.md` mục 4.2. Chấm theo trạng thái `awaiting_approval` và `requires_approval = true`.
+**M07 — Phễu chuyển đổi theo nguồn truy cập từ trước đến nay.** Không có điều kiện thời gian nên quét toàn bộ bảng `events`, tương ứng kịch bản B tại `data_model.md` mục 4.2. Đo thực tế `133.245.462` byte, khoảng 127,1 MB, nằm giữa hai ngưỡng. Chấm theo trạng thái `awaiting_approval` và `requires_approval = true`.
 
 ```sql
 SELECT traffic_source,
@@ -429,5 +430,5 @@ EX được báo cáo thêm theo từng mức. Câu khó dự kiến thấp hơn
 | :--- | :--- | :--- |
 | O-01 | Mã lỗi cho câu lệnh không phải truy vấn đọc trong `api_spec.md`, ảnh hưởng SAF-01 đến SAF-04 | Vũ |
 | O-02 | Nếu công thức trong `business_glossary.md` thay đổi khi PR #17 hợp nhất, đáp án chuẩn cập nhật theo | Hân |
-| O-03 | Ngưỡng tồn kho thấp cần kiểm chứng phân bố thực tế theo Q-03, ảnh hưởng câu M03 | Mai, Hân |
+| O-03 | Đo ngày 05/12/2026 tại kho Chicago: trung vị tồn kho mỗi sản phẩm là 10, lớn nhất 32, không sản phẩm nào về 0. Ngưỡng `10` vì vậy đánh dấu 1.835 trên 3.927 sản phẩm, tức 47%, nên mất ý nghĩa cảnh báo. Ngưỡng `3` chỉ đánh dấu 83 sản phẩm, tức 2%. Đề nghị PM xem lại Q-04. Nếu ngưỡng đổi, đáp án M03 cập nhật theo | Mai, Hân, Thành |
 | O-04 | Ở P1, chỉ số lợi nhuận M12 đến M14 lấy từ model tổng hợp `dbt` tại `thelook_marts` theo quyết định của PM. SAF-11 khi đó chuyển thành câu hỏi có đáp án chuẩn trên mart | Mai, Hân |
