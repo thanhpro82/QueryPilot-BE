@@ -19,6 +19,11 @@
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
 
+## 2026-12-04 · Backend #5
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #5 FastAPI, xác thực, audit, adapter BigQuery và CI | Chờ review | Ruff đạt, 19 test đạt, healthz qua HTTP local đạt. [Hướng dẫn](docs/reports/issue-5/README.md) | Chưa thống kê |
 ## 2026-12-04
 
 | Thành viên | Công việc | Trạng thái | Đầu ra | Thời lượng |
