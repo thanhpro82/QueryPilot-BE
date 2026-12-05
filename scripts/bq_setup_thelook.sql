@@ -26,7 +26,7 @@ OPTIONS (
 -- -----------------------------------------------------------------------------
 
 -- 2.1. Bảng trung tâm phân phối gồm 10 bản ghi
-CREATE OR REPLACE TABLE `thelook_ecommerce_dw.distribution_centers` AS
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.distribution_centers` AS
 SELECT
   id,
   name,
@@ -35,7 +35,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.distribution_centers`;
 
 -- 2.2. Bảng danh mục sản phẩm khoảng 29.120 bản ghi
-CREATE OR REPLACE TABLE `thelook_ecommerce_dw.products`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.products`
 CLUSTER BY department, category, brand AS
 SELECT
   id,
@@ -50,8 +50,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.products`;
 
 -- 2.3. Bảng hồ sơ khách hàng khoảng 100.000 bản ghi
-DROP TABLE IF EXISTS `thelook_ecommerce_dw.users`;
-CREATE TABLE `thelook_ecommerce_dw.users`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.users`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
 CLUSTER BY country, state, traffic_source AS
 SELECT
@@ -74,8 +73,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.users`;
 
 -- 2.4. Bảng đơn hàng khoảng 125.000 bản ghi
-DROP TABLE IF EXISTS `thelook_ecommerce_dw.orders`;
-CREATE TABLE `thelook_ecommerce_dw.orders`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.orders`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
 CLUSTER BY status, user_id AS
 SELECT
@@ -92,8 +90,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.orders`;
 
 -- 2.5. Bảng chi tiết đơn hàng khoảng 181.000 bản ghi
-DROP TABLE IF EXISTS `thelook_ecommerce_dw.order_items`;
-CREATE TABLE `thelook_ecommerce_dw.order_items`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.order_items`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
 CLUSTER BY status, product_id, user_id AS
 SELECT
@@ -112,8 +109,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.order_items`;
 
 -- 2.6. Bảng hàng tồn kho vật lý khoảng 490.000 bản ghi
-DROP TABLE IF EXISTS `thelook_ecommerce_dw.inventory_items`;
-CREATE TABLE `thelook_ecommerce_dw.inventory_items`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.inventory_items`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
 CLUSTER BY product_distribution_center_id, product_category, sold_at AS
 SELECT
@@ -133,8 +129,7 @@ SELECT
 FROM `bigquery-public-data.thelook_ecommerce.inventory_items`;
 
 -- 2.7. Bảng nhật ký hành vi web hơn 2.430.000 bản ghi
-DROP TABLE IF EXISTS `thelook_ecommerce_dw.events`;
-CREATE TABLE `thelook_ecommerce_dw.events`
+CREATE TABLE IF NOT EXISTS `thelook_ecommerce_dw.events`
 PARTITION BY RANGE_BUCKET(created_ym, GENERATE_ARRAY(201901, 202801, 1))
 CLUSTER BY event_type, traffic_source, user_id AS
 SELECT
@@ -165,9 +160,10 @@ FROM `thelook_ecommerce_dw.__TABLES__`
 ORDER BY row_count DESC;
 
 -- -----------------------------------------------------------------------------
--- Phần 4: Ba kịch bản kiểm chứng dung lượng quét dry-run
+-- Phần 4: Ví dụ kiểm chứng. Chép từng câu để dry-run riêng.
 -- -----------------------------------------------------------------------------
 
+/*
 -- Kịch bản A: Truy vấn có cắt tỉa phân vùng theo quý, kết quả đo 1.002,13 KB
 SELECT
   p.category,
@@ -193,18 +189,22 @@ GROUP BY e.traffic_source, e.event_type
 ORDER BY total_sessions DESC
 LIMIT 50;
 
--- Kịch bản C: Truy vấn quét toàn bảng nhiều cột không lọc phân vùng, kết quả đo 295,92 MB
+-- Kịch bản C: Quét vượt trần, 245.414.620 byte tại lần đo 05/12/2026.
+-- Các cột địa lý và phiên chỉ dùng cho số liệu tổng hợp theo chính sách P0.
 SELECT
-  e.session_id,
-  e.ip_address,
-  e.uri,
-  e.browser,
-  e.city,
-  e.state,
-  e.traffic_source,
-  e.event_type,
-  u.email
-FROM `thelook_ecommerce_dw.events` e
-LEFT JOIN `thelook_ecommerce_dw.users` u
-  ON e.user_id = u.id
-LIMIT 1000;
+  traffic_source,
+  event_type,
+  browser,
+  city,
+  state,
+  COUNT(DISTINCT session_id) AS sessions,
+  COUNT(id) AS events,
+  MIN(created_at) AS first_event,
+  MAX(created_at) AS last_event
+FROM `querypilot-data01.thelook_ecommerce_dw.events`
+GROUP BY traffic_source, event_type, browser, city, state;
+
+-- Kịch bản D: Quyền. Gửi qua bộ kiểm tra chính sách của ứng dụng, kỳ vọng ACCESS_DENIED.
+SELECT ip_address
+FROM `querypilot-data01.thelook_ecommerce_dw.events`;
+*/

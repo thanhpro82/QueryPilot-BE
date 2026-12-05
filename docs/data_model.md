@@ -333,13 +333,18 @@ erDiagram
 
 ### 4.2. Kết quả thực nghiệm kiểm chứng dung lượng quét trên querypilot-data01
 
-Ba mẫu truy vấn đại diện trong [scripts/bq_setup_thelook.sql](../scripts/bq_setup_thelook.sql) đã được kiểm chứng trực tiếp trên kho `querypilot-data01.thelook_ecommerce_dw` để xác thực sự chênh lệch về `totalBytesProcessed` ứng với ba mức kiểm soát chi phí của hệ thống:
+Ba mẫu đo chi phí trong [scripts/bq_setup_thelook.sql](../scripts/bq_setup_thelook.sql) đã được kiểm chứng trực tiếp trên kho `querypilot-data01.thelook_ecommerce_dw` để xác thực sự chênh lệch về `totalBytesProcessed` ứng với ba mức kiểm soát chi phí của hệ thống:
 
 | Kịch bản kiểm chứng | Nội dung truy vấn | Phạm vi đọc dữ liệu | Kết quả đo `dry_run` thực tế | Hành vi xử lý của hệ thống |
 | :--- | :--- | :--- | ---: | :--- |
 | Kịch bản A — Truy vấn nhẹ có cắt tỉa phân vùng | Tính doanh thu thuần và số đơn theo danh mục trong quý 3 năm 2025 với điều kiện `oi.created_ym BETWEEN 202507 AND 202509` | Chỉ đọc đúng 3 phân vùng tháng của bảng `order_items` kết hợp bảng `products` | `1.002,13 KB` | Thực thi tự động không cần chờ duyệt |
 | Kịch bản B — Truy vấn trung bình trên bảng lớn | Thống kê phễu hành vi theo nguồn truy cập và loại sự kiện trên toàn bộ thời gian của bảng `events` gồm 4 cột | Đọc toàn bộ hơn 2,43 triệu dòng trên 4 cột cần thiết của bảng `events` | `145,52 MB` | Tạm dừng luồng để hiển thị câu SQL kèm dung lượng ước tính và chờ người dùng xác nhận HITL |
-| Kịch bản C — Truy vấn nặng quét toàn bảng nhiều cột | Truy vấn chi tiết nhiều cột văn bản dài của bảng `events` kết hợp bảng `users` mà không có điều kiện lọc phân vùng | Quét toàn bộ phân vùng của bảng `events` và `users` | `295,92 MB` | Từ chối thực thi do vượt hạn mức `maximum_bytes_billed`, đồng thời gợi ý thu hẹp khoảng thời gian |
+| Kịch bản C — Vượt trần quét | Thống kê tổng hợp sự kiện theo nguồn, loại, trình duyệt và khu vực | Quét toàn bộ phân vùng events, kết quả không chứa định danh phiên hoặc cột PII | `245.414.620 byte` (khoảng `234,05 MiB`, đo 05/12/2026) | `COST_LIMIT` sau dry-run khi truy vấn được quyền theo allowlist P0 |
+| Kịch bản D — Vượt quyền | Yêu cầu đọc IP trên bảng events | Chặn tại lớp quyền trước khi gọi BigQuery | — | `ACCESS_DENIED` |
+
+Kịch bản C đo trực tiếp bằng BigQuery dry-run. Tập truy vấn của adapter #5 còn giới hạn ở một số bảng, nên ca này là tiêu chí tích hợp P0 khi allowlist hỗ trợ truy vấn tổng hợp trên events. Số byte phụ thuộc snapshot dữ liệu.
+
+Script setup chỉ tạo bảng chưa tồn tại. Khi cần đổi kiểu phân vùng hoặc nạp lại bảng có sẵn, dùng migration riêng với bảng staging, xác minh schema và số dòng trước khi chuyển sang bảng mới. Các ví dụ dry-run nằm trong khối comment để chạy setup không vô tình thực thi chúng.
 
 > **Ngưỡng kiểm soát dung lượng quét thống nhất với tài liệu an toàn của Backend:**
 > - Dưới `50 MiB`, tức từ `0` đến `52.428.799` byte: Cho phép chạy tự động.
