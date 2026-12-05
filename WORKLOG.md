@@ -19,6 +19,19 @@
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
 
+---
+
+## 2026-12-04 — Ngày 2: Chốt miền dữ liệu và xây dựng tài liệu đặc tả
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | Khảo sát 6 bộ dữ liệu bán lẻ và thương mại điện tử, chốt chọn `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu dòng, khởi tạo kho `querypilot-data01.thelook_ecommerce_dw` trên BigQuery có phân vùng và gom cụm, kiểm chứng `dry_run` thực tế và hoàn thiện `docs/data_model.md` cho Issue #1 | Hoàn thành | `docs/data_model.md`, `scripts/bq_setup_thelook.sql`, `querypilot-data01.thelook_ecommerce_dw` | 2.5h |
+
+## 2026-12-05 · Xử lý review #16
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | Sửa setup BigQuery theo review của #16 và tách ca chi phí/phân quyền | Chờ review lại | Dry-run ca C 245.414.620 byte. Setup bỏ qua bảng đã tồn tại. | Chưa thống kê |
 ## 2026-12-04 · Backend #5
 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |

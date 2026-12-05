@@ -12,6 +12,10 @@
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
+- `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
+- `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
+- `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
+- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
 - `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
 - `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
 - `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*

@@ -1,37 +1,41 @@
-# 📚 Trung tâm Tài liệu Dự án — QueryPilot (DATA-01)
+# Trung tâm tài liệu dự án — QueryPilot
 
-> **AI Agent Text-to-SQL Self-Service Analytics cho Dữ liệu Doanh nghiệp**  
-> **Thời gian thực hiện:** `03/12/2026` → `21/12/2026` (18 ngày)  
-> **Mô hình 2 Repository:**
-> - **Backend & Tài liệu Trung tâm:** [`thanhpro82/QueryPilot-BE`](https://github.com/thanhpro82/QueryPilot-BE)
-> - **Frontend Web App:** [`thanhpro82/QueryPilot-FE`](https://github.com/thanhpro82/QueryPilot-FE)
-
----
-
-## ⚠️ Nguyên tắc "Một Nguồn Sự Thật Duy Nhất" (Single Source of Truth)
-
-Thư mục `docs/` tại repo **`QueryPilot-BE`** là nơi lưu trữ tập trung toàn bộ tài liệu sản phẩm, phân tích nghiệp vụ và hợp đồng kỹ thuật của cả dự án để tránh lệch phiên bản giữa FE và BE.
+- **Mã đề tài:** `DATA-01` — Hệ thống tác tử AI chuyển đổi ngôn ngữ tự nhiên sang SQL phục vụ tự khai thác dữ liệu doanh nghiệp
+- **Thời gian thực hiện:** Từ ngày `03-12-2026` đến ngày `21-12-2026`, tổng cộng 18 ngày
+- **Cấu trúc kho mã nguồn:**
+  - Kho Backend và tài liệu trung tâm: [thanhpro82/QueryPilot-BE](https://github.com/thanhpro82/QueryPilot-BE)
+  - Kho ứng dụng giao diện web: [thanhpro82/QueryPilot-FE](https://github.com/thanhpro82/QueryPilot-FE)
 
 ---
 
-## 🗂️ Danh mục Tài liệu & Trạng thái Sở hữu
+## Nguyên tắc một nguồn sự thật duy nhất
 
-### 1. Quản trị Sản phẩm & Quy trình Nhóm *(PM — Nguyễn Tuấn Thành)*
-- ✅ **[PRD.md](PRD.md)** — Bài toán tổng quan, phân quyền 2 vai trò (`Analyst` / `Admin`), phạm vi P0 (Cơ bản) vs P1 (Nâng cao) vs Cắt bỏ, và tiêu chí nghiệm thu.
-- ✅ **[delivery_plan.md](delivery_plan.md)** — Lộ trình đếm ngược 18 ngày (`03/12 → 21/12`), bảng phân vai 4 thành viên và đầu việc mở màn.
-- ✅ **[GIT_WORKFLOW.md](GIT_WORKFLOW.md)** — Chiến lược phân nhánh, chuẩn commit, quy trình PR và hướng dẫn bật Git Hooks tự động ghi log.
+Thư mục `docs/` tại kho `QueryPilot-BE` là nơi lưu trữ tập trung toàn bộ tài liệu yêu cầu sản phẩm, phân tích nghiệp vụ và hợp đồng kỹ thuật của dự án nhằm đảm bảo tính nhất quán giữa nhánh phát triển giao diện và nhánh phát triển hệ thống phía máy chủ.
 
-### 2. Phân tích Nghiệp vụ, Dữ liệu, Kiến trúc & Kiểm thử *(Bàn giao Ngày 1–3)*
-- ⏳ **Bộ Tài liệu BA: `user_stories.md`, `user_journey.md`, `business_glossary.md`** *(Phụ trách: **Hân — BA & Dev**)* — Đặc tả câu chuyện người dùng + tiêu chí chấp nhận (Acceptance Criteria), hành trình tương tác hỏi đáp/hỏi lại/HITL và từ điển thuật ngữ chỉ số kinh doanh tiếng Việt.
-- ⏳ **Khảo sát Dataset & `data_model.md`** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Tìm kiếm, chốt domain & bộ dataset quy mô lớn nạp lên BigQuery, đặc tả schema các bảng/cột trong `data_model.md`.
-- ⏳ **`evaluation_plan.md` & Thiết kế RAG** *(Phụ trách: **Mai — QA & Data/RAG Dev**)* — Kế hoạch đo độ chính xác Execution Accuracy (Spider-like) và luồng `LlamaIndex` truy xuất schema/few-shot.
-- ⏳ **`architecture_diagram.md`, `adr/`, `api_spec.md` & `safety_and_hitl.md`** *(Phụ trách: **Vũ — Tech Lead & DevOps**)* — Sơ đồ kiến trúc tổng thể (Mermaid), quyết định kỹ thuật, hợp đồng API giữa FE–BE và quy tắc chặn SQL nguy hiểm / ngưỡng duyệt HITL.
+---
 
-### 3. Quy trình Spec-Driven cho Từng Tính năng *(Cả nhóm)*
-- 📂 `docs/superpowers/specs/` — Thiết kế ngắn (Brainstorming Spec) trước khi code từng ticket mới.
-- 📂 `docs/superpowers/plans/` — Kế hoạch triển khai từng bước (TDD Plan) tương ứng.
+## Danh mục tài liệu và phân công phụ trách
 
-### 4. Theo dõi Tiến độ & Nhật ký Tự động
-- 📈 **[PROGRESS.md](../PROGRESS.md)** — Nhật ký commit tự động sinh bởi `post-commit` git hook.
-- 📓 **[JOURNAL.md](../JOURNAL.md)** — Nhật ký tổng kết theo tuần / Sprint.
-- 📝 **[WORKLOG.md](../WORKLOG.md)** — Nhật ký công việc hàng ngày của 4 thành viên.
+### 1. Quản trị sản phẩm và quy trình làm việc nhóm — Phụ trách: Nguyễn Tuấn Thành
+
+- **[PRD.md](PRD.md):** Trạng thái hoàn thành. Xác định bài toán nghiệp vụ, mô hình phân quyền hai vai trò `Analyst` và `Admin`, ranh giới phạm vi cơ bản `P0`, nâng cao `P1`, hạng mục loại trừ và tiêu chí nghiệm thu sản phẩm.
+- **[delivery_plan.md](delivery_plan.md):** Trạng thái hoàn thành. Quy hoạch lộ trình thực hiện 18 ngày chia thành 3 Sprint, phân vai trách nhiệm và quy tắc kiểm tra chéo cho 4 thành viên.
+- **[GIT_WORKFLOW.md](GIT_WORKFLOW.md):** Trạng thái hoàn thành. Quy định chiến lược tách nhánh, quy ước thông điệp commit, quy trình mở Pull Request và cơ chế tự động ghi nhận nhật ký làm việc.
+
+### 2. Phân tích nghiệp vụ, mô hình dữ liệu, kiến trúc và kế hoạch kiểm thử
+
+- **Bộ tài liệu phân tích nghiệp vụ gồm `user_stories.md`, `user_journey.md`, `business_glossary.md` — Phụ trách: Lê Ngọc Hân:** Trạng thái đang thực hiện. Đặc tả danh sách câu chuyện người dùng kèm tiêu chí chấp nhận, hành trình tương tác hỏi đáp đa lượt, luồng làm rõ câu hỏi mơ hồ, xác nhận HITL và từ điển công thức tính chỉ số kinh doanh tiếng Việt.
+- **[data_model.md](data_model.md) — Phụ trách: Vũ Thị Ngọc Mai:** Trạng thái hoàn thành. Chốt miền dữ liệu `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu bản ghi trên Google BigQuery, đặc tả sơ đồ quan hệ và chi tiết trường dữ liệu trên BigQuery cùng Supabase PostgreSQL, đi kèm kịch bản khởi tạo [scripts/bq_setup_thelook.sql](../scripts/bq_setup_thelook.sql).
+- **Kế hoạch đánh giá `evaluation_plan.md` và thiết kế truy xuất ngữ cảnh RAG — Phụ trách: Vũ Thị Ngọc Mai:** Trạng thái đang thực hiện. Quy định phương pháp đo độ chính xác thực thi câu lệnh SQL trên BigQuery và thiết kế luồng `LlamaIndex` truy xuất mô tả bảng cột cùng cặp ví dụ mẫu.
+- **Tài liệu kiến trúc `architecture_diagram.md`, thư mục quyết định kỹ thuật `adr/`, hợp đồng `api_spec.md` và chính sách `safety_and_hitl.md` — Phụ trách: Từ Hữu Minh Vũ:** Trạng thái đang thực hiện. Đặc tả sơ đồ kiến trúc hệ thống bằng Mermaid, quyết định công nghệ nền tảng, hợp đồng giao tiếp giữa Frontend và Backend cùng quy tắc kiểm tra cú pháp chỉ đọc và hạn mức phê duyệt HITL.
+
+### 3. Tài liệu thiết kế theo từng tính năng — Phụ trách: Cả nhóm
+
+- Thư mục `docs/superpowers/specs/`: Lưu bản đặc tả thiết kế kỹ thuật ngắn trước khi cài đặt từng tính năng mới.
+- Thư mục `docs/superpowers/plans/`: Lưu kế hoạch triển khai kiểm thử và lập trình theo từng bước tương ứng.
+
+### 4. Theo dõi tiến độ và nhật ký dự án
+
+- **[PROGRESS.md](../PROGRESS.md):** Nhật ký lịch sử commit được cập nhật tự động thông qua cơ chế Git hook sau mỗi lần commit.
+- **[JOURNAL.md](../JOURNAL.md):** Nhật ký tổng kết kết quả đạt được theo từng tuần và từng mốc Sprint.
+- **[WORKLOG.md](../WORKLOG.md):** Bảng ghi nhận đầu việc thực hiện hằng ngày của từng thành viên trong nhóm.
