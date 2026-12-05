@@ -28,3 +28,4 @@
 - `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
 - `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
 - `2026-12-05 20:45` · `f45ac8a` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — feat(warehouse): validate TheLook previews and enforce dry-run decisions (#18) · *7 file(s)*
+- `2026-12-05 20:46` · `9f81e00` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — fix(warehouse): respect BigQuery case-insensitive range names · *2 file(s)*
