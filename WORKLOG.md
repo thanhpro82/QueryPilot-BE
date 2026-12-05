@@ -45,3 +45,9 @@
 
 ## 2026-12-05 · Phản hồi review kiến trúc #3
 Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.
+
+## 2026-12-05 · Kế hoạch đánh giá và thiết kế RAG #4
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ Thị Ngọc Mai | #4 viết `docs/evaluation_plan.md` gồm phương pháp Execution Accuracy kiểu Spider, cấu trúc 50 câu hỏi tiếng Việt, 17 câu hỏi hạt giống với 16 đáp án chuẩn, 23 ca kiểm thử an toàn và 20 ca HITL; viết `docs/rag_design.md` gồm lưu trữ pgvector, luồng truy xuất LlamaIndex và hợp đồng `ContextRetriever` với #18 | Chờ review | 16 đáp án chuẩn qua kiểm tra tĩnh sqlglot: một câu SELECT/WITH, bảng đầy đủ, cột đúng `data_model.md`, không cột bị chặn, có `created_ym` khi lọc thời gian. Chưa đo `dry_run` trên BigQuery. [Kế hoạch đánh giá](docs/evaluation_plan.md), [thiết kế RAG](docs/rag_design.md) | Chưa thống kê |

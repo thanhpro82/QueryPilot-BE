@@ -655,4 +655,4 @@ Cho phép quản trị viên điều chỉnh linh hoạt các ngưỡng bảo v�
 - [x] Khởi tạo tài khoản dịch vụ chỉ đọc trên Google Cloud IAM và bàn giao thông tin kết nối nội bộ cho nhóm phát triển Backend.
 - [ ] Phân tích nghiệp vụ và Frontend đối chiếu mục 3 và mục 5 để hoàn thiện `docs/business_glossary.md`, `docs/user_stories.md` và `docs/user_journey.md`.
 - [ ] Kiến trúc và Backend đối chiếu mục 4 và mục 6 để đồng bộ nguồn `querypilot-data01.thelook_ecommerce_dw`, hạn mức byte quét và lược đồ bảng kiểm toán trên Supabase.
-- [ ] Kiểm thử chất lượng và RAG tiếp tục xây dựng `docs/evaluation_plan.md` cùng luồng truy xuất `LlamaIndex` tại Issue #4.
+- [x] Kiểm thử chất lượng và RAG hoàn thành thiết kế [evaluation_plan.md](evaluation_plan.md) và [rag_design.md](rag_design.md) tại Issue #4. Phần triển khai bộ đánh giá và lớp truy xuất `LlamaIndex` thực hiện trong Sprint 2.
