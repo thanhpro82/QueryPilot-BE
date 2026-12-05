@@ -15,3 +15,4 @@
 - `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
 - `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
 - `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
+- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
