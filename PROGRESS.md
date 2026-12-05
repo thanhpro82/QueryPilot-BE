@@ -20,3 +20,4 @@
 - `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
 - `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
 - `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
+- `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
