@@ -18,3 +18,12 @@
 | Nguyễn Tuấn Thành | Chốt phân công Hân (`@Nghanle05`) phụ trách chính `QueryPilot-FE` (sau khi hoàn tất BA Docs) và đồng bộ toàn bộ Issues + Project `#6` | ✅ Done | [FE #1](https://github.com/thanhpro82/QueryPilot-FE/issues/1), `docs/delivery_plan.md` | 0.2h |
 
 **Tổng kết ngày:** Hoàn tất bộ khung quản trị dự án của PM trên cả 2 repo, sẵn sàng tổ chức họp Kick-off và bàn giao đầu việc chuyên môn cho Vũ, Hân, Mai.
+
+## 2026-12-04
+
+| Thành viên | Công việc | Trạng thái | Đầu ra | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #3 kiến trúc, ADR, hợp đồng REST/SSE và ngưỡng HITL | Chờ review | [API](docs/api_spec.md), [kiến trúc](docs/architecture_diagram.md), [an toàn](docs/safety_and_hitl.md) | Chưa thống kê |
+
+## 2026-12-05 · Phản hồi review kiến trúc #3
+Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.
