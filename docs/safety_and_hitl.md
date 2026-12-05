@@ -17,3 +17,6 @@ MiB là mebibyte. 1 MiB bằng 1.048.576 byte. Xét tổng byte dự kiến củ
 Mọi job thực thi đặt maximum_bytes_billed bằng trần cấu hình, mặc định 209.715.200. Dry-run lỗi hoặc thiếu thống kê thì dừng. SQL chỉnh sửa tạo phiên bản mới, chạy lại validator và dry-run, hủy quyền thực thi bản cũ. Hủy truy vấn đang chờ thì kết thúc lượt đó.
 
 Audit ghi query_id, conversation_id, user_id, role, thời điểm UTC, câu hỏi/SQL đã làm sạch, phiên bản, bytes ước tính/thực tế, trạng thái, người duyệt, job_id và mã lỗi. Ghi cả lượt bị chặn. Chỉ giao một job cho mỗi phiên bản được duyệt. Kiểm tra lại chủ sở hữu, quyền, phiên bản và trạng thái tại server trong bước chuyển sang executing.
+
+### Chỉ số giá vốn và lợi nhuận (BA Q-01)
+Theo quyết định đang hiệu lực, chat của cả Analyst và Admin chặn truy cập giá vốn, kể cả qua phép tổng hợp. M12–M14 (giá vốn hàng bán, lợi nhuận gộp, biên lợi nhuận gộp) trả ACCESS_DENIED. Đề xuất mở các chỉ số tổng hợp chờ quyết định của PO và Tech Lead về vai trò, nguồn số liệu tổng hợp và mức chi tiết được phép. Việc chỉnh schema qua API Admin không cấp ngoại lệ cho chính sách này.

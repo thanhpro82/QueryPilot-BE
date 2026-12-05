@@ -26,10 +26,10 @@ Mọi snapshot có query_id, conversation_id, question và status. Trạng thái
 {"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","status":"awaiting_approval","sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`","version":1,"estimated_bytes":52428800,"requires_approval":true}
 ```
 
-- completed có thêm result. columns là danh sách tên cột theo thứ tự, mỗi row là object theo tên cột, giá trị chuỗi/số hữu hạn/boolean/null. Decimal và số nguyên ngoài miền an toàn của JavaScript trả chuỗi. chart_spec là null hoặc object có type (bar hoặc line), x, y trỏ đến cột trả về. Dữ liệu trống trả rows rỗng, chart_spec null.
+- completed luôn trả sql (string SQL đã thực thi), version (integer từ 1), estimated_bytes (integer không âm từ dry-run của đúng phiên bản) và result. Cùng bộ trường áp dụng cho GET /query/{query_id}, turns của GET /conversations/{id}, snapshot SSE và phản hồi execute lặp. FE có thể tải lại trang và hiển thị SQL cùng ước tính ban đầu. columns là danh sách tên cột theo thứ tự, mỗi row là object theo tên cột, giá trị chuỗi/số hữu hạn/boolean/null. Decimal và số nguyên ngoài miền an toàn của JavaScript trả chuỗi. chart_spec là null hoặc object có type (bar hoặc line), x, y trỏ đến cột trả về. Dữ liệu trống trả rows rỗng, chart_spec null.
 
 ```json
-{"query_id":"q2","conversation_id":"c1","question":"Đếm đơn theo trạng thái","status":"completed","result":{"columns":["status","orders"],"rows":[{"status":"Complete","orders":120}],"chart_spec":{"type":"bar","x":"status","y":"orders"},"insight":"Có 120 đơn hoàn tất trong kết quả mẫu."}}
+{"query_id":"q2","conversation_id":"c1","question":"Đếm đơn theo trạng thái","status":"completed","sql":"SELECT status, COUNT(*) AS orders FROM `querypilot-data01.thelook_ecommerce_dw.orders` GROUP BY status","version":1,"estimated_bytes":1000960,"result":{"columns":["status","orders"],"rows":[{"status":"Complete","orders":120}],"chart_spec":{"type":"bar","x":"status","y":"orders"},"insight":"Có 120 đơn hoàn tất trong kết quả mẫu."}}
 ```
 
 - blocked hoặc failed thêm error theo cùng định dạng lỗi HTTP. Ví dụ:
@@ -63,3 +63,18 @@ GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor 
 ```json
 {"items":[{"query_id":"q1","conversation_id":"c1","user_id":"u1","role":"analyst","question":"Đếm đơn hàng","sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`","version":1,"estimated_bytes":52428800,"processed_bytes":52428800,"status":"completed","approved_by":"u1","job_id":"job1","error_code":null,"created_at":"2026-12-04T00:00:00Z"}],"next_cursor":null}
 ```
+
+## Quản trị schema và ngưỡng P0 (G-01)
+
+Bốn endpoint dưới đây dùng tiền tố /api/v1 và kiểm tra JWT ở backend. Thiếu hoặc sai token trả 401 UNAUTHENTICATED. Analyst nhận 403 ACCESS_DENIED. PATCH nhận application/json, chỉ chấp nhận trường được liệt kê và phải có ít nhất một thay đổi. Lỗi kiểu, trường lạ, body rỗng hoặc ngưỡng sai trả 422 INVALID_REQUEST kèm message tiếng Việt. Cập nhật hợp lệ được lưu nguyên tử; backend ghi người sửa từ JWT và thời gian UTC.
+
+| Endpoint | Request | Response 200 |
+|---|---|---|
+| GET /admin/schema | Không có body | {"items":[{"id":"orders.status","table_name":"orders","column_name":"status","business_name_vi":"Trạng thái đơn","description_vi":"Trạng thái hiện tại của đơn hàng","sample_values":["Complete"],"is_allowed":true,"updated_by":null,"updated_at":null}]} |
+| PATCH /admin/schema | {"id":"orders.status","description_vi":"Trạng thái của đơn theo TheLook"} | Bản ghi đã lưu, cùng cấu trúc một phần tử items của GET |
+| GET /admin/settings | Không có body | {"hitl_threshold_bytes":52428800,"max_bytes_billed":209715200,"low_stock_threshold":10} |
+| PATCH /admin/settings | {"hitl_threshold_bytes":41943040} | {"hitl_threshold_bytes":41943040,"max_bytes_billed":209715200,"low_stock_threshold":10} |
+
+Schema có id dạng chuỗi do server cấp. Bản ghi mô tả bảng có column_name=null. PATCH yêu cầu id và một hoặc nhiều trường business_name_vi (string), description_vi (string), sample_values (mảng chuỗi đã lọc dữ liệu nhạy cảm), is_allowed (boolean). id không tồn tại trả 404 NOT_FOUND. updated_by và updated_at là chuỗi hoặc null khi chưa từng sửa. Tắt bảng làm mất quyền dùng các cột của bảng. Lượt plan tiếp theo phải dùng metadata mới; execute kiểm tra lại quyền trước khi chạy. Chính sách bảo vệ PII và giá vốn là giới hạn của server: yêu cầu bật nguồn bị cấm trả 403 ACCESS_DENIED.
+
+Settings nhận một hoặc nhiều trường số nguyên dương như phản hồi GET. Kiểm tra trên toàn bộ cấu hình sau khi ghép phần cập nhật: hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed. low_stock_threshold tính theo đơn vị sản phẩm; 10 là mặc định đề xuất trong BA Q-04. FE đổi MiB sang byte trước khi gửi. Áp dụng cấu hình mới cho lượt plan kế tiếp và kiểm tra lại giới hạn đang hiệu lực trước execute.

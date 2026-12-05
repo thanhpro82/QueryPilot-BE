@@ -43,7 +43,7 @@ LangGraph trả lời câu hỏi “bước nào được chạy tiếp?”. Lla
 3. Agent đề xuất SQL. Backend kiểm tra cú pháp, quyền và nguồn dữ liệu trước dry-run. Yêu cầu đọc email bị chặn ngay ở lớp quyền. Lỗi schema có thể sửa tối đa một lần theo thiết kế; SQL đã sửa phải qua lại bước kiểm tra.
 4. BigQuery trả số byte ước tính. Backend lưu SQL, phiên bản và quyết định. FE hiện preview. Ở trạng thái chờ duyệt, người sở hữu có thể sửa, hủy hoặc xác nhận. Sửa tạo phiên bản mới và làm mất hiệu lực quyết định cũ.
 5. Khi gọi execute, BE kiểm tra chủ sở hữu, trạng thái và phiên bản; lưu dấu vết trước khi gửi job với trần bytes. Sau khi có kết quả, BE lọc đầu ra rồi trả columns, rows, chart_spec và insight. Nếu dữ liệu rỗng, FE vẫn hiển thị kết quả rỗng hợp lệ.
-6. Khi kết nối FE gián đoạn, client đọc snapshot rồi nối lại stream nếu lượt đang xử lý. Hợp đồng vẫn cần làm rõ các trường SQL và bytes của snapshot completed để người dùng mở lại lịch sử sau reload.
+6. Khi kết nối FE gián đoạn, client đọc snapshot rồi nối lại stream nếu lượt đang xử lý. Snapshot completed chứa SQL đã thực thi, phiên bản và bytes ước tính để FE mở lại lịch sử sau reload.
 
 ## 5. Bảng quyết định an toàn
 
@@ -96,7 +96,7 @@ Hân dùng trạng thái để hiển thị hành động; Vũ kiểm tra lại 
 | FastAPI | Đã gọi healthz qua HTTP local; handler auth/me và test vai trò đã có. | Token thật từ Supabase của nhóm đến FE và BE. |
 | BigQuery | Service account liệt kê được 7 bảng; dry-run thật qua adapter để đếm order_id từ orders ước tính **1.000.960 byte** tại thời điểm đo. | Chạy job được duyệt và xác minh IAM chỉ đọc. Số byte trên không đại diện cho ví dụ quý 3 hay mọi snapshot. |
 | Validator và audit | Ruff và 20 test local đạt sau đổi dataset; dùng mock cho các biên chi phí và audit. Adapter hỗ trợ tập SQL hẹp trên orders, order_items và products. | Ghi log thật, lọc đầu ra, hỗ trợ các phép tính nghiệp vụ cần thiết, phục hồi job và kiểm thử quyền xuyên suốt. |
-| Agent và giao diện | Có hợp đồng REST/SSE, sơ đồ checkpoint, HITL và kết quả. | LangGraph + LlamaIndex + FE chạy đầu cuối. Cần đồng bộ API quản trị schema với yêu cầu màn Admin. |
+| Agent và giao diện | Có hợp đồng REST/SSE, sơ đồ checkpoint, HITL và kết quả. | LangGraph + LlamaIndex + FE chạy đầu cuối. API quản trị schema và ngưỡng đã được đặc tả ở mục G-01; triển khai và kiểm thử phân quyền thuộc giai đoạn P0. |
 
 **Thông điệp cho PO:** Nhóm đã thống nhất cách kiểm soát một câu hỏi từ lúc đăng nhập đến lúc trả số liệu và đã kiểm chứng kết nối kho thật. Mốc nghiệm thu tiếp theo là cùng một tài khoản dùng giao diện hỏi, duyệt, nhận kết quả và tra được đúng lượt trong audit. Chỉ khi các bước ấy chạy liên tục trên môi trường tích hợp mới có bằng chứng cho toàn bộ hành trình.
 
