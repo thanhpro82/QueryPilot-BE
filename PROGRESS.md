@@ -32,3 +32,4 @@
 - `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
 - `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*- `2026-12-06 11:36` · `2d282ce` (`docs/ba-user-docs`) **nghan** — docs(ba): tách ca COST_LIMIT/ACCESS_DENIED (Case C) và cập nhật trạng thái câu hỏi mở theo review PR #17 · *2 file(s)*
+- `2026-12-06 11:41` · `f8149ae` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả xử lý review PR #17 · *1 file(s)*
