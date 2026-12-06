@@ -1,6 +1,7 @@
 # 🧭 User Journey — Hành trình Người dùng QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.1` (`06/12/2026`) — cập nhật theo review PR #17: Case C mới, tách ca vi phạm quyền, trạng thái mã Q/G theo quyết định PM
+- **Phiên bản:** `v1.2` (`06/12/2026`) — vòng 2 review PR #17: body đủ trường cho `POST /query/execute` và `POST /feedback`, ngưỡng sắp hết hàng mặc định 3 theo O-03
+- **Phiên bản trước:** `v1.1` (`06/12/2026`) — cập nhật theo review PR #17: Case C mới, tách ca vi phạm quyền, trạng thái mã Q/G theo quyết định PM
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) (§2–§5) · [`api_spec.md`](api_spec.md) (trạng thái `status` & mã lỗi) · [`safety_and_hitl.md`](safety_and_hitl.md) (ngưỡng dry-run) · [`data_model.md`](data_model.md) (§4.2 số đo thực tế)
@@ -60,6 +61,8 @@ stateDiagram-v2
 
 > **Quy định giao diện (theo `api_spec.md`):** Không bật nút chạy ở các trạng thái `blocked`, `failed`, `cancelled`. Ngưỡng dry-run lấy từ `safety_and_hitl.md`: `0 – 52.428.799` byte → `ready`; `52.428.800 – 209.715.200` byte → `awaiting_approval`; từ `209.715.201` byte → `blocked`.
 
+> **Quy ước gọi API của một lượt (theo `api_spec.md`):** `POST /query/execute` luôn gửi đủ `{"query_id","version","approved"}`. Giao diện lấy `query_id` và `version` từ snapshot mới nhất của đúng lượt đó (phản hồi `POST /query/plan` hoặc `revise`, SSE, hoặc `GET /query/{query_id}`). Lượt ở `ready` → giao diện tự gửi `approved=false`; lượt ở `awaiting_approval` → chỉ gửi khi người dùng bấm **Xác nhận chạy**, với `approved=true` (gửi `approved=false` trả `409 APPROVAL_REQUIRED`). Gửi `version` cũ trả `409 STALE_PLAN`. `POST /feedback` gửi `{"query_id","rating"}` với `query_id` của lượt `completed` đang được đánh giá và `rating` là `"up"` hoặc `"down"`; gửi lại cho cùng lượt thì cập nhật, không tạo bản ghi trùng.
+
 ---
 
 ## 3. Luồng 1 — Câu hỏi rõ nghĩa → Bảng + Biểu đồ + Diễn giải → Hỏi nối tiếp nhiều lượt
@@ -73,11 +76,11 @@ stateDiagram-v2
 | 1 | Đăng nhập, mở hội thoại mới, gõ câu hỏi | `POST /query/plan` (không kèm `conversation_id` ở lượt đầu) | `analyzing` | Câu hỏi hiện bên phải; trạng thái tiến trình bên trái |
 | 2 | — | Nhận diện thuật ngữ "doanh thu" = **M01 Doanh thu thuần**, chiều "danh mục" = `products.category`, kỳ = Q3/2025 | `generating_sql` | "Đang tạo truy vấn…" |
 | 3 | — | Sinh SQL, kiểm tra chỉ đọc, dry-run ≈ 1 MiB (< 50 MiB) | `ready` | "Ước tính quét 1,0 MiB — dưới ngưỡng, đang chạy" |
-| 4 | — | Giao diện tự gửi `POST /query/execute` (`approved=false`) | `executing` | "Đang chạy truy vấn…" |
+| 4 | — | Giao diện tự gửi `POST /query/execute` `{"query_id":"q1","version":1,"approved":false}`, `query_id` và `version` lấy từ snapshot `ready` của lượt này | `executing` | "Đang chạy truy vấn…" |
 | 5 | Đọc kết quả | Trả `result`: `columns`, `rows`, `chart_spec`, `insight` | `completed` | Xem khung kết quả bên dưới |
 | 6 | Gõ tiếp: *"Còn quý 2 thì sao?"* | `POST /query/plan` **kèm cùng `conversation_id`**; Agent kế thừa chỉ số + chiều của lượt trước, chỉ đổi kỳ | `analyzing` → … → `completed` | Không hỏi lại |
 | 7 | Gõ tiếp: *"So sánh hai quý trên cùng biểu đồ"* | Agent dùng ngữ cảnh 2 lượt trước | … → `completed` | Biểu đồ cột nhóm 2 quý |
-| 8 | Bấm 👍 | `POST /feedback` `{"rating":"up"}` | — | Nút 👍 được tô màu, "Cảm ơn phản hồi của bạn" |
+| 8 | Bấm 👍 | `POST /feedback` `{"query_id":"q1","rating":"up"}` (`query_id` của lượt `completed` vừa xem; bấm 👎 gửi `"down"`) | — | Nút 👍 được tô màu, "Cảm ơn phản hồi của bạn" |
 
 **Khung kết quả hiển thị (thứ tự từ trên xuống):**
 
@@ -98,8 +101,8 @@ sequenceDiagram
     BE-->>FE: analyzing → generating_sql
     BE->>BQ: dry-run
     BQ-->>BE: ≈ 1 MiB
-    BE-->>FE: ready (sql, estimated_bytes, requires_approval=false)
-    FE->>BE: POST /query/execute (approved=false)
+    BE-->>FE: ready (query_id, sql, version=1, estimated_bytes, requires_approval=false)
+    FE->>BE: POST /query/execute (query_id, version=1, approved=false)
     BE->>BQ: Chạy truy vấn với trần bytes
     BQ-->>BE: Kết quả
     BE-->>FE: completed (bảng, chart_spec, insight)
@@ -159,7 +162,7 @@ sequenceDiagram
 | 1 | Gõ "Doanh thu theo khu vực" | `POST /query/plan` | `analyzing` |
 | 2 | — | Phát hiện thiếu kỳ + từ đa nghĩa "khu vực" | `clarification` (kèm `clarification_question`) |
 | 3 | Bấm gợi ý "Theo quốc gia – năm nay" | Giao diện gửi câu trả lời như **lượt `plan` kế tiếp cùng `conversation_id`** | `analyzing` |
-| 4 | — | Ghép ngữ cảnh: M01 × `users.country` × năm hiện tại | `generating_sql` → `ready` → `executing` → `completed` |
+| 4 | — | Ghép ngữ cảnh: M01 × `users.country` × năm hiện tại. Lượt plan mới ở `ready` → giao diện tự gửi `POST /query/execute` với `query_id`, `version` lấy từ snapshot `ready` của lượt này và `approved=false` | `generating_sql` → `ready` → `executing` → `completed` |
 | 5 | Đọc kết quả | Diễn giải nêu rõ: *"…theo quốc gia của khách hàng, năm 2026, đã loại đơn hủy và hoàn trả"* | `completed` |
 
 ```mermaid
@@ -173,7 +176,9 @@ sequenceDiagram
     FE-->>L: Câu hỏi làm rõ + nút gợi ý
     L->>FE: Bấm "Theo quốc gia – năm nay"
     FE->>BE: POST /query/plan (cùng conversation_id)
-    BE-->>FE: generating_sql → ready → executing → completed
+    BE-->>FE: generating_sql → ready (query_id, version=1)
+    FE->>BE: POST /query/execute (query_id, version=1, approved=false)
+    BE-->>FE: executing → completed
     FE-->>L: Diễn giải nêu rõ giả định + Biểu đồ + Bảng
 ```
 
@@ -210,9 +215,9 @@ sequenceDiagram
 | :-: | :--- | :--- | :--- |
 | 1 | Gõ câu hỏi | `POST /query/plan` | `analyzing` → `generating_sql` |
 | 2 | — | Dry-run ≈ 145,5 MiB → cần duyệt | `awaiting_approval` (`sql`, `version=1`, `estimated_bytes`, `requires_approval=true`) |
-| 3a | Bấm **Xác nhận chạy** | `POST /query/execute` `{"version":1,"approved":true}`; hệ thống ghi `approved_by` = người bấm | `executing` → `completed` |
+| 3a | Bấm **Xác nhận chạy** | `POST /query/execute` `{"query_id":"q1","version":1,"approved":true}`, `query_id` và `version` lấy từ snapshot `awaiting_approval` đang hiển thị trên thẻ duyệt; hệ thống ghi `approved_by` = người bấm | `executing` → `completed` |
 | 3b | Bấm **Hủy** | `POST /query/{query_id}/cancel` | `cancelled`; lượt vẫn được ghi nhật ký |
-| 3c | Bấm **Sửa SQL**, thêm điều kiện lọc 1 quý, gửi | `POST /query/{query_id}/revise`; hệ thống **kiểm tra lại & dry-run lại**, tạo `version=2`, vô hiệu bản cũ | `analyzing` → `ready` (nếu < 50 MiB) **hoặc** `awaiting_approval` (`version=2`) |
+| 3c | Bấm **Sửa SQL**, thêm điều kiện lọc 1 quý, gửi | `POST /query/{query_id}/revise`; hệ thống **kiểm tra lại & dry-run lại**, tạo `version=2`, vô hiệu bản cũ. Lần chạy sau gửi `version=2` (`approved=false` nếu `ready`, `approved=true` nếu `awaiting_approval`) | `analyzing` → `ready` (nếu < 50 MiB) **hoặc** `awaiting_approval` (`version=2`) |
 | 4 | — | Kết quả phễu: biểu đồ cột theo bước, bảng số phiên & tỷ lệ | `completed` |
 
 ```mermaid
@@ -229,7 +234,7 @@ sequenceDiagram
     FE-->>L: Thẻ duyệt HITL
     alt Xác nhận chạy
         L->>FE: Bấm "Xác nhận chạy"
-        FE->>BE: POST /query/execute (version=1, approved=true)
+        FE->>BE: POST /query/execute (query_id, version=1, approved=true)
         BE->>BQ: Chạy với maximum_bytes_billed = 200 MiB
         BE-->>FE: completed
     else Sửa SQL
@@ -249,7 +254,7 @@ sequenceDiagram
 | Tình huống | Mã / Hành vi | Thông báo cho người dùng |
 | :--- | :--- | :--- |
 | Bấm chạy trên bản SQL cũ sau khi đã sửa | `409 STALE_PLAN` | *"Câu truy vấn đã được cập nhật. Vui lòng xem lại phiên bản mới nhất trước khi chạy."* |
-| Gửi chạy mà không xác nhận (`approved=false`) | `409 APPROVAL_REQUIRED`, giữ nguyên thẻ duyệt | *"Truy vấn này cần bạn xác nhận trước khi chạy."* |
+| Gửi `POST /query/execute` khi lượt đang `awaiting_approval` với body vẫn đủ `query_id`, `version`, `approved=false` (ca lỗi cố ý: thiếu xác nhận, không phải thiếu trường) | `409 APPROVAL_REQUIRED`, giữ nguyên thẻ duyệt | *"Truy vấn này cần bạn xác nhận trước khi chạy."* |
 | SQL sửa tay có lệnh ghi/xóa (`DELETE`, `UPDATE`…) | `blocked` | *"Hệ thống chỉ cho phép truy vấn đọc dữ liệu."* |
 | SQL sửa tay vượt trần 200 MiB | `blocked` (`COST_LIMIT`) | Chuyển sang Luồng 4 |
 | Bấm "Xác nhận" 2 lần liên tiếp | Hệ thống chỉ chạy **một** job cho mỗi phiên bản | Không hiển thị kết quả trùng |
@@ -308,7 +313,7 @@ sequenceDiagram
         FE->>BE: POST /query/plan (cùng conversation_id)
         BE->>BQ: dry-run lại
         BE-->>FE: ready (< 50 MiB) hoặc awaiting_approval (50 – 200 MiB, cần duyệt như Luồng 3)
-        FE->>BE: POST /query/execute
+        FE->>BE: POST /query/execute (query_id và version của lượt mới, approved=false nếu ready, true nếu awaiting_approval)
         BE-->>FE: executing → completed
     end
 ```
@@ -327,7 +332,7 @@ sequenceDiagram
 | 4 | Xem tổng quan chi phí | **P0:** giao diện tự tổng hợp trên các trang nhật ký đã tải: tổng dung lượng quét, số lượt bị chặn, số lượt cần duyệt; endpoint thống kê là **P1** (G-04) | Thẻ số liệu đầu trang, ghi rõ "tính trên dữ liệu đã tải" |
 | 5 | Vào **Quản lý Schema** | `GET /admin/schema` — danh sách bảng/cột với tên & mô tả tiếng Việt, giá trị mẫu, trạng thái cho phép | Bảng có ô chỉnh sửa và công tắc "Cho phép Agent sử dụng" |
 | 6 | Sửa mô tả tiếng Việt của cột `sale_price`, tắt cột `users.email` | `PATCH /admin/schema` lưu vào `schema_metadata` (`business_name_vi`, `description_vi`, `is_allowed`); bật cột PII/giá vốn bị server từ chối `403 ACCESS_DENIED` | Thông báo "Đã lưu"; lượt hỏi tiếp theo của Agent dùng mô tả mới |
-| 7 | Vào **Cấu hình ngưỡng** | `GET/PATCH /admin/settings`: `hitl_threshold_bytes`, `max_bytes_billed`, `low_stock_threshold`; ngưỡng duyệt lớn hơn trần trả `422 INVALID_REQUEST` | Ô nhập theo MiB, hiển thị kèm số byte |
+| 7 | Vào **Cấu hình ngưỡng** | `GET/PATCH /admin/settings`: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định **3** đơn vị theo O-03); ngưỡng duyệt lớn hơn trần trả `422 INVALID_REQUEST` | Ô nhập theo MiB, hiển thị kèm số byte |
 | 8 | Vẫn dùng chức năng hỏi đáp | Như `analyst` (PRD §3) | Trang hỏi đáp như Luồng 1–4 |
 
 ```mermaid
@@ -344,7 +349,7 @@ flowchart LR
     D --> D3[Thêm ví dụ mẫu câu hỏi và SQL]
     E --> E1[Ngưỡng duyệt HITL 50 MiB]
     E --> E2[Trần chặn 200 MiB]
-    E --> E3[Ngưỡng sắp hết hàng 10 đơn vị]
+    E --> E3[Ngưỡng sắp hết hàng mặc định 3 đơn vị]
 ```
 
 > ✅ **Phạm vi:** Các bước 5–7 dùng endpoint `GET/PATCH /admin/schema` và `GET/PATCH /admin/settings` trong `api_spec.md` mục "Quản trị schema và ngưỡng P0" (G-01 đã giải quyết).
@@ -368,7 +373,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Q-01** | Chỉ số dùng giá vốn (M12–M14) | ✅ P0: chặn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`; P1: chỉ số tổng hợp lấy qua lớp `dbt` `thelook_marts` | Luồng 4 (§6.1, dòng cột bị hạn chế) |
 | **Q-02** | Bảng nguồn Agent truy vấn | ✅ `querypilot-data01.thelook_ecommerce_dw` (theo `safety_and_hitl.md`) | Số đo Case A/B/C trong các luồng |
-| **Q-04** | Nơi lưu ngưỡng "sắp hết hàng" | ✅ Khóa `low_stock_threshold` (mặc định 10) trong `/admin/settings` | Luồng 5, bước 7 |
+| **Q-04** | Nơi lưu ngưỡng "sắp hết hàng" | ✅ Khóa `low_stock_threshold` trong `/admin/settings`, mặc định **3** theo quyết định O-03 của PM (PR #19): cảnh báo khi tồn kho hiện tại < ngưỡng đang cấu hình, tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. `api_spec.md` hiện vẫn ghi 10, Vũ sẽ đồng bộ | Luồng 5, bước 7 |
 | **Q-05** | Số lần tự sửa lỗi SQL tối đa | ✅ Tối đa **2** lần thử lại | Lượt lỗi hết số lần thử → `failed` |
 
 ---

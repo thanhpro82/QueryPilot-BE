@@ -235,11 +235,11 @@
 #### US-23 — Cấu hình ngưỡng duyệt, trần chặn & ngưỡng sắp hết hàng · `P0`
 **Là** quản trị viên, **tôi muốn** điều chỉnh ngưỡng duyệt HITL, trần chặn và ngưỡng cảnh báo tồn kho, **để** cân bằng giữa chi phí, an toàn và nhu cầu nghiệp vụ.
 
-- **AC1 — Given** tôi là `admin`, **When** mở trang Cấu hình, **Then** thấy giá trị hiện tại: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định 10 — Q-04 trong glossary).
+- **AC1 — Given** tôi là `admin`, **When** mở trang Cấu hình, **Then** thấy giá trị hiện tại: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định **3** — quyết định O-03 của PM, Q-04 trong glossary; `api_spec.md` hiện vẫn ghi 10, Vũ sẽ đồng bộ).
 - **AC2 — Given** tôi nhập ngưỡng duyệt **lớn hơn** trần chặn, **When** bấm Lưu, **Then** hệ thống từ chối và báo lỗi bằng tiếng Việt.
 - **AC3 — Given** tôi đổi ngưỡng duyệt và lưu thành công, **When** có câu hỏi mới, **Then** hệ thống áp dụng ngưỡng mới.
 
-> ⚠️ Phụ thuộc **G-01** và **Q-04**.
+> ⚠️ Phụ thuộc **G-01** và **Q-04** (cả hai đã chốt; mặc định ngưỡng tồn kho theo O-03).
 
 ---
 

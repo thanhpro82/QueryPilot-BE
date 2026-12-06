@@ -1,6 +1,7 @@
 # 📖 Business Glossary — Từ điển Chỉ số Nghiệp vụ QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.0` (`04/12/2026`)
+- **Phiên bản:** `v1.1` (`06/12/2026`) — ngưỡng sắp hết hàng mặc định 3 theo O-03 (review PR #17 vòng 2)
+- **Phiên bản trước:** `v1.0` (`04/12/2026`)
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) · [`data_model.md`](data_model.md) (Mục 3 & Mục 5) · [`safety_and_hitl.md`](safety_and_hitl.md) · [`api_spec.md`](api_spec.md)
@@ -75,7 +76,7 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 | Mã | Thuật ngữ chuẩn | Người dùng hay gọi là | Định nghĩa nghiệp vụ | Công thức chuẩn (BigQuery) | Bảng / Cột nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **M15** | **Tồn kho hiện tại** | tồn kho, còn bao nhiêu hàng, hàng trong kho, stock | Số đơn vị sản phẩm chưa bán, đang nằm tại kho phân phối | `COUNTIF(ii.sold_at IS NULL)` `GROUP BY ii.product_id, ii.product_distribution_center_id` | `inventory_items.sold_at`, `inventory_items.product_id`, `inventory_items.product_distribution_center_id` | ✅ |
-| **M16** | **Sản phẩm sắp hết hàng** | sắp hết hàng, tồn thấp, cần nhập thêm, low stock | Cặp (sản phẩm, kho) có tồn kho hiện tại **thấp hơn ngưỡng cảnh báo** (mặc định **10 đơn vị**, Admin cấu hình được) — **bao gồm cả cặp đã về 0** | `SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho FROM inventory_items GROUP BY 1, 2 HAVING ton_kho < 10` | như M15 | ✅ *(ngưỡng cần kiểm chứng — Q-03)* |
+| **M16** | **Sản phẩm sắp hết hàng** | sắp hết hàng, tồn thấp, cần nhập thêm, low stock | Cặp (sản phẩm, kho) có tồn kho hiện tại **thấp hơn ngưỡng đang cấu hình** `low_stock_threshold` (mặc định **3 đơn vị** theo O-03, Admin cấu hình được) — **bao gồm cả cặp đã về 0** | `SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho FROM inventory_items GROUP BY 1, 2 HAVING ton_kho < low_stock_threshold` (giá trị cấu hình tại thời điểm plan, mặc định 3) | như M15 | ✅ *(ngưỡng mặc định 3 — Q-03, O-03)* |
 | M17 | Giá trị tồn kho (theo giá niêm yết) | giá trị hàng tồn, tồn kho bao nhiêu tiền | Tổng giá bán lẻ niêm yết của các đơn vị còn trong kho | `SUM(ii.product_retail_price)` `WHERE ii.sold_at IS NULL` | `inventory_items.product_retail_price` | ✅ |
 | M18 | Tuổi tồn kho trung bình (ngày) | hàng tồn lâu, tồn bao lâu, hàng chậm bán | Số ngày trung bình kể từ khi nhập kho của các đơn vị chưa bán | `AVG(DATE_DIFF(CURRENT_DATE(), DATE(ii.created_at), DAY))` `WHERE ii.sold_at IS NULL` | `inventory_items.created_at`, `inventory_items.sold_at` | ✅ |
 | M19 | Số ngày bán được hàng trung bình | bao lâu thì bán được, vòng quay hàng | Số ngày trung bình từ lúc nhập kho đến lúc bán, với các đơn vị đã bán | `AVG(DATE_DIFF(DATE(ii.sold_at), DATE(ii.created_at), DAY))` `WHERE ii.sold_at IS NOT NULL` | `inventory_items.created_at`, `inventory_items.sold_at` | ✅ |
@@ -244,7 +245,7 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 | Mã | Vấn đề | Quyết định | Lý do | Ảnh hưởng tới |
 | :--- | :--- | :--- | :--- | :--- |
 | **D-01** | "Doanh thu" không kèm định nghĩa thì tính thế nào? | **Doanh thu thuần (M01)** = loại `Cancelled` và `Returned`. Định nghĩa thêm GMV (M02) và Doanh thu đã hoàn tất (M03) làm thuật ngữ riêng. | Người dùng chính là nhân viên kinh doanh (PRD §3), cần "doanh số bán ra thực" gồm cả đơn đang xử lý/đang giao; chỉ tính `Complete` sẽ làm các tháng gần nhất thấp bất thường do đơn chưa giao xong. Một định nghĩa mặc định duy nhất giúp số liệu nhất quán giữa các lần hỏi (PRD §1). | Prompt, golden SQL bộ Eval, `dbt fct_order_items.is_net_revenue` |
-| **D-02** | Ngưỡng "sắp hết hàng" | Tồn kho hiện tại **< 10 đơn vị**, Admin cấu hình được. | Đề xuất của `data_model.md` §5.3; dữ liệu không có ngưỡng đặt hàng lại. Giá trị sẽ được kiểm chứng bằng phân bố thực tế (Q-03). | M16, trang Admin, `system_settings` |
+| **D-02** | Ngưỡng "sắp hết hàng" | Tồn kho hiện tại **< ngưỡng đang cấu hình** (`low_stock_threshold`, mặc định **3 đơn vị**), tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. Admin cấu hình được. | Dữ liệu không có ngưỡng đặt hàng lại; ban đầu BA đề xuất 10. Số đo O-03 (`evaluation_plan.md`, 05/12/2026, kho Chicago): ngưỡng 10 đánh dấu 1.835/3.927 sản phẩm (47%), mất ý nghĩa cảnh báo; ngưỡng 3 đánh dấu 83 sản phẩm (2%). PM chốt mặc định 3 (PR #19). | M16, trang Admin, `system_settings` |
 | **D-03** | Tồn kho tính theo độ hạt nào? | Theo cặp **(sản phẩm × kho phân phối)**. Có thể cộng gộp lên sản phẩm hoặc kho khi người dùng yêu cầu. | 10 kho ở các bang khác nhau: một kho hết hàng thì kho đó không giao được dù kho khác còn. | M15, M16, `dbt fct_inventory_status` |
 | **D-04** | "Khu vực / vùng / miền" | **Không tự đoán** — Agent hỏi lại: theo quốc gia của khách hàng hay theo kho phân phối. | Dữ liệu có 3 loại địa lý khác nhau (khách hàng, phiên web, kho); đoán sai sẽ trả số liệu sai bản chất. | Luồng 2 trong `user_journey.md` |
 | **D-05** | Doanh thu ghi nhận theo ngày nào? | Theo **ngày đặt hàng** (`created_at`). | Có sẵn với mọi dòng (ngày giao bị `NULL` với đơn chưa giao); khớp cột phân vùng `created_ym`. | Mọi chỉ số bán hàng |
@@ -258,10 +259,10 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Q-01** | Agent có được tính **chỉ số tổng hợp** dùng giá vốn (M12–M14) không? | `safety_and_hitl.md` mục 2 chặn "giá vốn trong chat" cho cả 2 vai trò; `data_model.md` §5.2 lại định nghĩa Lợi nhuận gộp từ `inventory_items.cost`. | Cho phép **chỉ số tổng hợp** (tổng lợi nhuận gộp, biên lợi nhuận %) ở mức nhóm (danh mục, kho, tháng); **vẫn chặn** hiển thị giá vốn của từng sản phẩm / từng dòng. Nếu không được chấp thuận, chuyển M12–M14 sang P1 hoặc chỉ cho `Admin`. | Vũ, Thành | ✅ **Đã chốt (PM):** P0 chặn giá vốn kể cả tổng hợp (`ACCESS_DENIED`, cả `Analyst` lẫn `Admin`); P1 cung cấp chỉ số tổng hợp qua lớp `dbt` `thelook_marts` |
 | **Q-02** | Agent truy vấn bảng nào: `bigquery-public-data.thelook_ecommerce` hay `querypilot-data01.thelook_ecommerce_dw`? | `safety_and_hitl.md` và `api_spec.md` dùng bảng công khai; `data_model.md` §4.1 dùng bảng DW có cột phân vùng `created_ym` và đã đo `dry_run` trên đó. | Dùng **bảng DW** để tận dụng `created_ym` giảm `bytes scanned`, khớp số đo ngưỡng HITL. | Vũ, Mai | ✅ **Đã chốt:** nguồn mặc định `querypilot-data01.thelook_ecommerce_dw` (`safety_and_hitl.md`) |
-| **Q-03** | Ngưỡng "sắp hết hàng" 10 đơn vị có hợp lý với dữ liệu thực tế không? | Chưa có số liệu phân bố tồn kho theo (sản phẩm, kho). | Mai chạy truy vấn bên dưới; chọn ngưỡng sao cho khoảng 10–20% cặp (sản phẩm, kho) thấp nhất được cảnh báo. | Mai, Hân | ⏳ |
-| **Q-04** | Lưu ngưỡng "sắp hết hàng" ở đâu để Admin cấu hình? | `system_settings` (`data_model.md` §6.2 mục 8) chưa có khóa này. | Thêm khóa `low_stock_threshold` = `10`. | Vũ, Mai | ✅ **Đã chốt:** khóa `low_stock_threshold` (mặc định 10) trong `GET/PATCH /admin/settings` (`api_spec.md`). Giá trị ngưỡng vẫn theo Q-03 |
+| **Q-03** | Ngưỡng "sắp hết hàng" 10 đơn vị có hợp lý với dữ liệu thực tế không? | Đã đo tại O-03 (`evaluation_plan.md`, 05/12/2026): trung vị tồn mỗi sản phẩm ở kho Chicago là 10, lớn nhất 32. | Mai chạy truy vấn bên dưới; chọn ngưỡng sao cho khoảng 10–20% cặp (sản phẩm, kho) thấp nhất được cảnh báo. | Mai, Hân | ✅ **Đã chốt (PM, O-03, PR #19):** mặc định 3. Ngưỡng 10 đánh dấu 47% sản phẩm, ngưỡng 3 đánh dấu 2% (thấp hơn mức 10–20% BA đề xuất ban đầu, PM chấp nhận để cảnh báo có ý nghĩa) |
+| **Q-04** | Lưu ngưỡng "sắp hết hàng" ở đâu để Admin cấu hình? | `system_settings` (`data_model.md` §6.2 mục 8) chưa có khóa này. | Thêm khóa `low_stock_threshold`, mặc định `3` (O-03). | Vũ, Mai | ✅ **Đã chốt:** khóa `low_stock_threshold` trong `GET/PATCH /admin/settings`, mặc định **3** theo quyết định O-03 của PM (PR #19). `api_spec.md` hiện vẫn ghi 10, Vũ sẽ đồng bộ |
 
-Truy vấn kiểm chứng cho **Q-03**:
+Truy vấn kiểm chứng cho **Q-03** (đã chạy, kết quả tại O-03 trong `evaluation_plan.md`):
 
 ```sql
 SELECT APPROX_QUANTILES(ton_kho, 10) AS phan_vi_ton_kho
@@ -283,7 +284,7 @@ FROM (
 | "GMV tháng 9/2025 là bao nhiêu?" | M02 · Mục 5 | Trả 1 con số |
 | "Top 10 sản phẩm bán chạy năm 2025" | M11 · D-07 | **Hỏi lại**: theo số lượng hay theo doanh thu? |
 | "Doanh thu theo khu vực" | D-04 · D-07 | **Hỏi lại** cả kỳ thời gian lẫn nghĩa "khu vực" (gộp trong 1 câu hỏi làm rõ) |
-| "Sản phẩm nào sắp hết hàng ở kho Chicago?" | M16 · `distribution_centers.name = 'Chicago IL'` | Danh sách sản phẩm có tồn < 10, gồm cả tồn = 0 |
+| "Sản phẩm nào sắp hết hàng ở kho Chicago?" | M16 · `distribution_centers.name = 'Chicago IL'` | Danh sách sản phẩm có tồn < ngưỡng cấu hình (mặc định 3), gồm cả tồn = 0 |
 | "Tỷ lệ hoàn trả của đồ nữ năm 2025" | M10 · `products.department = 'Women'` | Trả phần trăm 1 chữ số thập phân |
 | "Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay" | M28 · `events.traffic_source` | Quét ~145 MiB → **duyệt HITL** |
 | "Còn tháng 8 thì sao?" *(nối tiếp)* | Kế thừa chỉ số & chiều của lượt trước · D-07 | Không hỏi lại; chỉ đổi kỳ thời gian |
