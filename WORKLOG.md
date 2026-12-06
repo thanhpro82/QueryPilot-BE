@@ -56,6 +56,12 @@
 ## 2026-12-05 · Phản hồi review kiến trúc #3
 Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.
 
+## 2026-12-05 · Khởi động sớm Sprint 2
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #18 · Kiểm tra SQL và phân loại dry-run trên bốn ca TheLook của #1 | Chờ review phần validator và preview | Ruff đạt, 50 test đạt. BigQuery dry-run A 1.026.178, B 152.587.462, C 245.414.620 byte. Ca D bị chặn trước BigQuery. [Báo cáo cho PO](docs/reports/sprint-1/brief-po-2026-12-07.md) | Chưa thống kê |
+
 ## 2026-12-05 · Kế hoạch đánh giá và thiết kế RAG #4
 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
