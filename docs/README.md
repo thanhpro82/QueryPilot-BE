@@ -29,6 +29,8 @@ Thư mục `docs/` tại kho `QueryPilot-BE` là nơi lưu trữ tập trung to�
 - **[evaluation_plan.md](evaluation_plan.md) và [rag_design.md](rag_design.md) — Phụ trách: Vũ Thị Ngọc Mai:** Trạng thái chờ review. Quy định phương pháp đo độ chính xác thực thi câu lệnh SQL trên BigQuery, cấu trúc bộ câu hỏi chuẩn tiếng Việt, bộ kiểm thử an toàn và cổng HITL, cùng thiết kế luồng `LlamaIndex` truy xuất mô tả bảng cột và cặp ví dụ mẫu trên `pgvector` kèm hợp đồng giao diện với luồng LangGraph.
 - **Tài liệu kiến trúc `architecture_diagram.md`, thư mục quyết định kỹ thuật `adr/`, hợp đồng `api_spec.md` và chính sách `safety_and_hitl.md` — Phụ trách: Từ Hữu Minh Vũ:** Trạng thái đang thực hiện. Đặc tả sơ đồ kiến trúc hệ thống bằng Mermaid, quyết định công nghệ nền tảng, hợp đồng giao tiếp giữa Frontend và Backend cùng quy tắc kiểm tra cú pháp chỉ đọc và hạn mức phê duyệt HITL.
 
+- **[Sơ đồ kiến trúc Sprint 1 (SVG)](reports/sprint-1/po-2026-12-07/kien-truc-querypilot.svg)** trình bày kiến trúc đích, từ Workspace và xác thực đến điều phối, duyệt SQL, kho TheLook và audit.
+
 ### 3. Tài liệu thiết kế theo từng tính năng — Phụ trách: Cả nhóm
 
 - Thư mục `docs/superpowers/specs/`: Lưu bản đặc tả thiết kế kỹ thuật ngắn trước khi cài đặt từng tính năng mới.
