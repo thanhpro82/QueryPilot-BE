@@ -61,3 +61,12 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ Thị Ngọc Mai | #4 viết `docs/evaluation_plan.md` gồm phương pháp Execution Accuracy kiểu Spider, cấu trúc 50 câu hỏi tiếng Việt, 17 câu hỏi hạt giống với 16 đáp án chuẩn, 15 ca kiểm thử an toàn, 10 ca HITL và thí nghiệm so sánh 4 cấu hình; viết `docs/rag_design.md` gồm lưu trữ pgvector, luồng truy xuất LlamaIndex và hợp đồng `ContextRetriever` với #18 | Chờ review | 16 đáp án chuẩn qua kiểm tra tĩnh sqlglot: một câu SELECT/WITH, bảng đầy đủ, cột đúng `data_model.md`, không cột bị chặn, có `created_ym` khi lọc thời gian. Chưa đo `dry_run` trên BigQuery. [Kế hoạch đánh giá](docs/evaluation_plan.md), [thiết kế RAG](docs/rag_design.md) | Chưa thống kê |
+
+---
+
+## 2026-12-06 (Ngày 4 — Sprint 1: Xử lý review PR #17)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Đồng bộ `develop` vào nhánh PR #17, gỡ conflict `WORKLOG.md`/`PROGRESS.md` giữ đủ lịch sử của cả nhóm | 🔍 Chờ review | Commit merge trên `docs/ba-user-docs` | 0.5h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Sửa theo review của Vũ: tách ca vượt trần (Case C ≈ 234,05 MiB, `COST_LIMIT`) khỏi ca đọc IP/email (`ACCESS_DENIED` trước dry-run), cập nhật sequence Luồng 4; cập nhật trạng thái Q-01, Q-02, Q-04, Q-05, G-01 → G-04 theo quyết định PM | 🔍 Chờ review | `docs/user_journey.md`, `docs/business_glossary.md` | 1h |
