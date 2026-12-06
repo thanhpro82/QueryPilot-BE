@@ -13,3 +13,22 @@
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
 - `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
+- `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
+- `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
+- `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
+- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
+- `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
+- `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
+- `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
+- `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
+- `2026-12-03 22:25` · `8119427` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): collect issue 3 diagrams and acceptance results · *2 file(s)*
+- `2026-12-04 07:55` · `fcdeba7` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): align API and policy with team warehouse (#3) · *3 file(s)*
+- `2026-12-04 08:20` · `e562aef` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): explain architecture for PO and export diagrams (#3) · *5 file(s)*
+- `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
+- `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
+- `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
+- `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
+- `2026-12-05 17:45` · `c6a0d3e` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): viết evaluation_plan và thiết kế RAG schema/few-shot (#4) · *8 file(s)*
+- `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
+- `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
+- `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*

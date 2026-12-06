@@ -30,3 +30,34 @@
 | Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Viết `user_stories.md`: 9 Epic, 28 user story (25 P0 · 3 P1) với Acceptance Criteria Given/When/Then, 4 yêu cầu phi chức năng và ma trận truy vết PRD | 🔍 Chờ review | `docs/user_stories.md` | 2.0h |
 
 **Tổng kết ngày (Hân):** Hoàn thành bộ 3 tài liệu BA của Issue #2, thống nhất thuật ngữ với `PRD.md`, `data_model.md`, `api_spec.md` và `safety_and_hitl.md`; nêu rõ các điểm cần Vũ/Mai/Thành chốt (giá vốn trong chỉ số lợi nhuận, nguồn bảng BigQuery, ngưỡng sắp hết hàng, endpoint quản trị schema).
+
+## 2026-12-04 — Ngày 2: Chốt miền dữ liệu và xây dựng tài liệu đặc tả
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | Khảo sát 6 bộ dữ liệu bán lẻ và thương mại điện tử, chốt chọn `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu dòng, khởi tạo kho `querypilot-data01.thelook_ecommerce_dw` trên BigQuery có phân vùng và gom cụm, kiểm chứng `dry_run` thực tế và hoàn thiện `docs/data_model.md` cho Issue #1 | Hoàn thành | `docs/data_model.md`, `scripts/bq_setup_thelook.sql`, `querypilot-data01.thelook_ecommerce_dw` | 2.5h |
+
+## 2026-12-05 · Xử lý review #16
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | Sửa setup BigQuery theo review của #16 và tách ca chi phí/phân quyền | Chờ review lại | Dry-run ca C 245.414.620 byte. Setup bỏ qua bảng đã tồn tại. | Chưa thống kê |
+## 2026-12-04 · Backend #5
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #5 FastAPI, xác thực, audit, adapter BigQuery và CI | Chờ review | Ruff đạt, 19 test đạt, healthz qua HTTP local đạt. [Hướng dẫn](docs/reports/issue-5/README.md) | Chưa thống kê |
+## 2026-12-04
+
+| Thành viên | Công việc | Trạng thái | Đầu ra | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #3 kiến trúc, ADR, hợp đồng REST/SSE và ngưỡng HITL | Chờ review | [API](docs/api_spec.md), [kiến trúc](docs/architecture_diagram.md), [an toàn](docs/safety_and_hitl.md) | Chưa thống kê |
+
+## 2026-12-05 · Phản hồi review kiến trúc #3
+Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.
+
+## 2026-12-05 · Kế hoạch đánh giá và thiết kế RAG #4
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ Thị Ngọc Mai | #4 viết `docs/evaluation_plan.md` gồm phương pháp Execution Accuracy kiểu Spider, cấu trúc 50 câu hỏi tiếng Việt, 17 câu hỏi hạt giống với 16 đáp án chuẩn, 15 ca kiểm thử an toàn, 10 ca HITL và thí nghiệm so sánh 4 cấu hình; viết `docs/rag_design.md` gồm lưu trữ pgvector, luồng truy xuất LlamaIndex và hợp đồng `ContextRetriever` với #18 | Chờ review | 16 đáp án chuẩn qua kiểm tra tĩnh sqlglot: một câu SELECT/WITH, bảng đầy đủ, cột đúng `data_model.md`, không cột bị chặn, có `created_ym` khi lọc thời gian. Chưa đo `dry_run` trên BigQuery. [Kế hoạch đánh giá](docs/evaluation_plan.md), [thiết kế RAG](docs/rag_design.md) | Chưa thống kê |
