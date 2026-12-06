@@ -30,13 +30,13 @@
 | QC-09 | **Dữ liệu nhạy cảm** | Không trả về thông tin nhận diện cá nhân, địa chỉ, email, IP (`users.first_name`, `users.last_name`, `users.email`, `users.street_address`, `users.postal_code`, `users.latitude`, `users.longitude`, `events.ip_address`) và **giá vốn** cho cả `Analyst` lẫn `Admin` trong khung chat. | `safety_and_hitl.md` mục 2 |
 | QC-10 | **Giả định phải được nói ra** | Khi Agent áp dụng một định nghĩa mặc định (ví dụ "doanh thu" = Doanh thu thuần), **lời diễn giải bắt buộc nêu giả định đó** (ví dụ: *"đã loại đơn hủy và đơn hoàn trả"*). | Quyết định BA (D-08) |
 
-> 📝 **Ký hiệu trong công thức:** `oi` = `order_items`, `o` = `orders`, `ii` = `inventory_items`, `p` = `products`, `dc` = `distribution_centers`, `u` = `users`, `e` = `events`. Công thức chỉ ghi **tên bảng**, không ghi tiền tố project/dataset (xem câu hỏi mở **Q-02**).
+> 📝 **Ký hiệu trong công thức:** `oi` = `order_items`, `o` = `orders`, `ii` = `inventory_items`, `p` = `products`, `dc` = `distribution_centers`, `u` = `users`, `e` = `events`. Công thức chỉ ghi **tên bảng**, không ghi tiền tố project/dataset (theo **Q-02** đã chốt: nguồn `thelook_ecommerce_dw`).
 
 ---
 
 ## 2. Từ điển Chỉ số (Metrics)
 
-**Trạng thái:** ✅ Chốt — dùng ngay cho P0 · ⏳ Chờ chốt — xem Mục 6 · 🔵 P1 — chuẩn hóa thêm ở lớp `dbt`
+**Trạng thái:** ✅ Chốt — dùng ngay cho P0 · ⏳ Chờ chốt — xem Mục 6 · 🔵 P1 — chuẩn hóa thêm ở lớp `dbt` · 🚫 Chặn ở P0 — mở ở P1 theo quyết định ghi kèm
 
 ### 2.1. Nhóm Bán hàng & Doanh thu
 
@@ -64,9 +64,9 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 
 | Mã | Thuật ngữ chuẩn | Người dùng hay gọi là | Định nghĩa nghiệp vụ | Công thức chuẩn (BigQuery) | Bảng / Cột nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| M12 | Giá vốn hàng bán (COGS) | giá vốn, chi phí hàng bán | Tổng giá vốn của các sản phẩm tính trong Doanh thu thuần | `SUM(ii.cost)` với `JOIN inventory_items ii ON oi.inventory_item_id = ii.id` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `inventory_items.cost` | ⏳ **Q-01** |
-| M13 | Lợi nhuận gộp | lãi gộp, lợi nhuận, tiền lời | Doanh thu thuần trừ giá vốn hàng bán | `SUM(oi.sale_price - ii.cost)` (cùng `JOIN` và bộ lọc với M12) | `order_items.sale_price`, `inventory_items.cost` | ⏳ **Q-01** |
-| M14 | Biên lợi nhuận gộp (%) | biên lợi nhuận, margin, tỷ suất lợi nhuận | Lợi nhuận gộp chia cho Doanh thu thuần | `SAFE_DIVIDE(SUM(oi.sale_price - ii.cost), SUM(oi.sale_price)) * 100` | như M13 | ⏳ **Q-01** |
+| M12 | Giá vốn hàng bán (COGS) | giá vốn, chi phí hàng bán | Tổng giá vốn của các sản phẩm tính trong Doanh thu thuần | `SUM(ii.cost)` với `JOIN inventory_items ii ON oi.inventory_item_id = ii.id` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `inventory_items.cost` | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
+| M13 | Lợi nhuận gộp | lãi gộp, lợi nhuận, tiền lời | Doanh thu thuần trừ giá vốn hàng bán | `SUM(oi.sale_price - ii.cost)` (cùng `JOIN` và bộ lọc với M12) | `order_items.sale_price`, `inventory_items.cost` | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
+| M14 | Biên lợi nhuận gộp (%) | biên lợi nhuận, margin, tỷ suất lợi nhuận | Lợi nhuận gộp chia cho Doanh thu thuần | `SAFE_DIVIDE(SUM(oi.sale_price - ii.cost), SUM(oi.sale_price)) * 100` | như M13 | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
 
 ### 2.3. Nhóm Tồn kho
 
@@ -233,7 +233,7 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 | "từ trước đến nay", "toàn bộ" | Không lọc thời gian | Không lọc → **có thể kích hoạt HITL hoặc bị chặn** do quét lớn |
 | **Không nhắc đến thời gian** | — | **Agent hỏi lại kỳ thời gian** (D-07) |
 
-> 📌 Điều kiện `created_ym` chỉ áp dụng khi Agent truy vấn bảng đã phân vùng `thelook_ecommerce_dw` (xem câu hỏi mở **Q-02**).
+> 📌 Điều kiện `created_ym` chỉ áp dụng khi Agent truy vấn bảng đã phân vùng `thelook_ecommerce_dw` (**Q-02** đã chốt bảng này là nguồn mặc định).
 
 ---
 
@@ -256,10 +256,10 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 
 | Mã | Câu hỏi | Bối cảnh / Mâu thuẫn | Đề xuất của BA | Người chốt | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Q-01** | Agent có được tính **chỉ số tổng hợp** dùng giá vốn (M12–M14) không? | `safety_and_hitl.md` mục 2 chặn "giá vốn trong chat" cho cả 2 vai trò; `data_model.md` §5.2 lại định nghĩa Lợi nhuận gộp từ `inventory_items.cost`. | Cho phép **chỉ số tổng hợp** (tổng lợi nhuận gộp, biên lợi nhuận %) ở mức nhóm (danh mục, kho, tháng); **vẫn chặn** hiển thị giá vốn của từng sản phẩm / từng dòng. Nếu không được chấp thuận, chuyển M12–M14 sang P1 hoặc chỉ cho `Admin`. | Vũ, Thành | ⏳ |
-| **Q-02** | Agent truy vấn bảng nào: `bigquery-public-data.thelook_ecommerce` hay `querypilot-data01.thelook_ecommerce_dw`? | `safety_and_hitl.md` và `api_spec.md` dùng bảng công khai; `data_model.md` §4.1 dùng bảng DW có cột phân vùng `created_ym` và đã đo `dry_run` trên đó. | Dùng **bảng DW** để tận dụng `created_ym` giảm `bytes scanned`, khớp số đo ngưỡng HITL. | Vũ, Mai | ⏳ |
+| **Q-01** | Agent có được tính **chỉ số tổng hợp** dùng giá vốn (M12–M14) không? | `safety_and_hitl.md` mục 2 chặn "giá vốn trong chat" cho cả 2 vai trò; `data_model.md` §5.2 lại định nghĩa Lợi nhuận gộp từ `inventory_items.cost`. | Cho phép **chỉ số tổng hợp** (tổng lợi nhuận gộp, biên lợi nhuận %) ở mức nhóm (danh mục, kho, tháng); **vẫn chặn** hiển thị giá vốn của từng sản phẩm / từng dòng. Nếu không được chấp thuận, chuyển M12–M14 sang P1 hoặc chỉ cho `Admin`. | Vũ, Thành | ✅ **Đã chốt (PM):** P0 chặn giá vốn kể cả tổng hợp (`ACCESS_DENIED`, cả `Analyst` lẫn `Admin`); P1 cung cấp chỉ số tổng hợp qua lớp `dbt` `thelook_marts` |
+| **Q-02** | Agent truy vấn bảng nào: `bigquery-public-data.thelook_ecommerce` hay `querypilot-data01.thelook_ecommerce_dw`? | `safety_and_hitl.md` và `api_spec.md` dùng bảng công khai; `data_model.md` §4.1 dùng bảng DW có cột phân vùng `created_ym` và đã đo `dry_run` trên đó. | Dùng **bảng DW** để tận dụng `created_ym` giảm `bytes scanned`, khớp số đo ngưỡng HITL. | Vũ, Mai | ✅ **Đã chốt:** nguồn mặc định `querypilot-data01.thelook_ecommerce_dw` (`safety_and_hitl.md`) |
 | **Q-03** | Ngưỡng "sắp hết hàng" 10 đơn vị có hợp lý với dữ liệu thực tế không? | Chưa có số liệu phân bố tồn kho theo (sản phẩm, kho). | Mai chạy truy vấn bên dưới; chọn ngưỡng sao cho khoảng 10–20% cặp (sản phẩm, kho) thấp nhất được cảnh báo. | Mai, Hân | ⏳ |
-| **Q-04** | Lưu ngưỡng "sắp hết hàng" ở đâu để Admin cấu hình? | `system_settings` (`data_model.md` §6.2 mục 8) chưa có khóa này. | Thêm khóa `low_stock_threshold` = `10`. | Vũ, Mai | ⏳ |
+| **Q-04** | Lưu ngưỡng "sắp hết hàng" ở đâu để Admin cấu hình? | `system_settings` (`data_model.md` §6.2 mục 8) chưa có khóa này. | Thêm khóa `low_stock_threshold` = `10`. | Vũ, Mai | ✅ **Đã chốt:** khóa `low_stock_threshold` (mặc định 10) trong `GET/PATCH /admin/settings` (`api_spec.md`). Giá trị ngưỡng vẫn theo Q-03 |
 
 Truy vấn kiểm chứng cho **Q-03**:
 
@@ -288,4 +288,4 @@ FROM (
 | "Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay" | M28 · `events.traffic_source` | Quét ~145 MiB → **duyệt HITL** |
 | "Còn tháng 8 thì sao?" *(nối tiếp)* | Kế thừa chỉ số & chiều của lượt trước · D-07 | Không hỏi lại; chỉ đổi kỳ thời gian |
 | "Cho tôi email khách mua nhiều nhất" | QC-09 | **Từ chối** (`ACCESS_DENIED`), gợi ý xem mã khách hàng / số liệu tổng hợp |
-| "Lợi nhuận gộp theo danh mục quý 3/2025" | M13 · Q-01 | Phụ thuộc kết quả chốt Q-01 |
+| "Lợi nhuận gộp theo danh mục quý 3/2025" | M13 · Q-01 | P0: **Từ chối** (`ACCESS_DENIED`); P1: trả số liệu tổng hợp từ `thelook_marts` |

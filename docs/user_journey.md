@@ -1,6 +1,6 @@
 # 🧭 User Journey — Hành trình Người dùng QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.0` (`04/12/2026`)
+- **Phiên bản:** `v1.1` (`06/12/2026`) — cập nhật theo review PR #17: Case C mới, tách ca vi phạm quyền, trạng thái mã Q/G theo quyết định PM
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) (§2–§5) · [`api_spec.md`](api_spec.md) (trạng thái `status` & mã lỗi) · [`safety_and_hitl.md`](safety_and_hitl.md) (ngưỡng dry-run) · [`data_model.md`](data_model.md) (§4.2 số đo thực tế)
@@ -253,7 +253,7 @@ sequenceDiagram
 | SQL sửa tay có lệnh ghi/xóa (`DELETE`, `UPDATE`…) | `blocked` | *"Hệ thống chỉ cho phép truy vấn đọc dữ liệu."* |
 | SQL sửa tay vượt trần 200 MiB | `blocked` (`COST_LIMIT`) | Chuyển sang Luồng 4 |
 | Bấm "Xác nhận" 2 lần liên tiếp | Hệ thống chỉ chạy **một** job cho mỗi phiên bản | Không hiển thị kết quả trùng |
-| Để thẻ duyệt quá lâu không phản hồi | `data_model.md` §6.2 đặt hạn **15 phút** (`expires_at`) | *"Yêu cầu duyệt đã hết hạn, vui lòng gửi lại câu hỏi."* — xem **G-02** (Mục 8) |
+| Để thẻ duyệt quá lâu không phản hồi | `data_model.md` §6.2 đặt hạn **15 phút** (`expires_at`); hết hạn → lượt chuyển `cancelled` kèm thông báo, **không thêm trạng thái mới** (G-02, Mục 8) | *"Yêu cầu duyệt đã hết hạn, vui lòng gửi lại câu hỏi."* |
 
 ---
 
@@ -265,12 +265,14 @@ sequenceDiagram
 
 | Tình huống | Ví dụ câu hỏi | Kết quả hệ thống | Thông báo cho người dùng (tiếng Việt, thân thiện) | Gợi ý thu hẹp |
 | :--- | :--- | :--- | :--- | :--- |
-| **Vượt trần chi phí quét** (> 200 MiB) | "Liệt kê chi tiết toàn bộ lượt truy cập web kèm thông tin khách hàng" (≈ 296 MiB, Case C) | `blocked`, `COST_LIMIT` | *"Truy vấn cần quét khoảng 296 MiB, vượt giới hạn 200 MiB cho phép."* | `Giới hạn trong 1 tháng` · `Chỉ xem số liệu tổng hợp` · `Bỏ bớt cột chi tiết` |
-| **Truy vấn cột bị hạn chế** (thông tin cá nhân, giá vốn) | "Cho tôi email của 10 khách mua nhiều nhất" | `blocked`, `ACCESS_DENIED` | *"Bạn không có quyền xem thông tin cá nhân của khách hàng."* | `Xem mã khách hàng và tổng chi tiêu` · `Xem số khách theo quốc gia` |
+| **Vượt trần chi phí quét** (> 200 MiB) | "Thống kê số phiên và số sự kiện web theo nguồn truy cập, loại sự kiện, trình duyệt và thành phố/bang của phiên từ trước đến nay" (Case C, `data_model.md` §4.2: `245.414.620` byte ≈ **234,05 MiB**, đo 05/12/2026; chỉ số tổng hợp, không đọc cột PII/IP) | Qua kiểm tra quyền → dry-run → `blocked`, `COST_LIMIT` | *"Truy vấn cần quét khoảng 234 MiB, vượt giới hạn 200 MiB cho phép."* | `Giới hạn trong 1 tháng` · `Bỏ bớt chiều phân tích` (ví dụ bỏ trình duyệt) |
+| **Truy vấn cột bị hạn chế** (thông tin cá nhân, IP, giá vốn) | "Cho tôi email của 10 khách mua nhiều nhất" · "Liệt kê chi tiết toàn bộ lượt truy cập web kèm thông tin khách hàng" (đọc `events.ip_address`, `users.email` — Case D) · "Lợi nhuận gộp theo danh mục quý 3/2025" (giá vốn, chặn ở P0 theo Q-01) | `blocked`, `ACCESS_DENIED` — chặn tại lớp quyền **trước dry-run**, không gọi BigQuery | *"Bạn không có quyền xem thông tin cá nhân của khách hàng."* / *"Bạn không có quyền xem số liệu giá vốn."* | `Xem mã khách hàng và tổng chi tiêu` · `Xem số phiên theo nguồn truy cập` · `Xem số khách theo quốc gia` |
 | **Yêu cầu thay đổi dữ liệu** | "Xóa các đơn hàng bị hủy" | `blocked` | *"QueryPilot chỉ hỗ trợ đọc và phân tích dữ liệu, không thể thêm, sửa hoặc xóa."* | `Đếm số đơn bị hủy` |
 | **`Analyst` vào chức năng của `Admin`** | Mở trang Nhật ký truy vấn | `403 ACCESS_DENIED` | *"Chức năng này chỉ dành cho Quản trị viên."* | Quay về trang hỏi đáp |
 | **Hỏi quá nhiều trong thời gian ngắn** | Gửi liên tục | `429 RATE_LIMITED` | *"Bạn đang gửi quá nhanh, vui lòng thử lại sau X giây."* | — |
 | **Câu hỏi nằm ngoài dữ liệu** | "Doanh thu năm 2018" (trước thời điểm có dữ liệu) | `completed` với kết quả rỗng | *"Không có dữ liệu cho kỳ đã chọn."* | Gợi ý kỳ có dữ liệu |
+
+> 📌 **Case C** là tiêu chí tích hợp P0 khi allowlist của adapter hỗ trợ truy vấn tổng hợp trên `events` (`data_model.md` §4.2). Số byte phụ thuộc snapshot dữ liệu nên thông báo hiển thị theo `estimated_bytes` thực tế, không cố định 234 MiB.
 
 ### 6.2. Nguyên tắc thông báo từ chối
 
@@ -285,21 +287,30 @@ sequenceDiagram
     participant FE as Giao diện Web
     participant BE as QueryPilot Agent
     participant BQ as BigQuery
-    L->>FE: "Toàn bộ lượt truy cập web kèm thông tin khách hàng"
-    FE->>BE: POST /query/plan
-    BE->>BE: Kiểm tra quyền & cột được phép
-    alt Vi phạm quyền
+    alt Vi phạm quyền (Case D)
+        L->>FE: "Liệt kê chi tiết toàn bộ lượt truy cập web kèm thông tin khách hàng"
+        FE->>BE: POST /query/plan
+        BE->>BE: Kiểm tra quyền & cột được phép (đọc IP, email)
+        Note over BE,BQ: Chặn trước dry-run, không gọi BigQuery
         BE-->>FE: blocked (ACCESS_DENIED)
-    else Hợp lệ
+        BE->>BE: Ghi nhật ký lượt bị chặn
+        FE-->>L: Lý do từ chối + gợi ý câu hỏi tổng hợp
+    else Vượt trần chi phí (Case C)
+        L->>FE: "Số phiên, số sự kiện theo nguồn, loại, trình duyệt, thành phố/bang từ trước đến nay"
+        FE->>BE: POST /query/plan
+        BE->>BE: Kiểm tra quyền & cột được phép (hợp lệ)
         BE->>BQ: dry-run
-        BQ-->>BE: ≈ 296 MiB (> 200 MiB)
+        BQ-->>BE: 245.414.620 byte ≈ 234,05 MiB (> 200 MiB)
         BE-->>FE: blocked (COST_LIMIT)
+        BE->>BE: Ghi nhật ký lượt bị chặn
+        FE-->>L: Lý do từ chối + nút gợi ý thu hẹp
+        L->>FE: Bấm "Giới hạn trong 1 tháng"
+        FE->>BE: POST /query/plan (cùng conversation_id)
+        BE->>BQ: dry-run lại
+        BE-->>FE: ready (< 50 MiB) hoặc awaiting_approval (50 – 200 MiB, cần duyệt như Luồng 3)
+        FE->>BE: POST /query/execute
+        BE-->>FE: executing → completed
     end
-    BE->>BE: Ghi nhật ký lượt bị chặn
-    FE-->>L: Lý do từ chối + nút gợi ý thu hẹp
-    L->>FE: Bấm "Giới hạn trong 1 tháng"
-    FE->>BE: POST /query/plan (cùng conversation_id)
-    BE-->>FE: ready → executing → completed
 ```
 
 ---
@@ -312,11 +323,11 @@ sequenceDiagram
 | :-: | :--- | :--- | :--- |
 | 1 | Đăng nhập | `GET /auth/me` → `role = "admin"` | Thanh điều hướng hiển thị thêm mục **Quản trị** (Analyst không thấy) |
 | 2 | Vào **Nhật ký truy vấn** | `GET /logs` — tối đa 50 dòng/trang, mới nhất trước | Bảng: thời điểm, người hỏi, vai trò, câu hỏi, SQL (đã lọc thông tin nhạy cảm), dung lượng ước tính / thực tế, trạng thái, người duyệt, mã lỗi |
-| 3 | Lọc / xem trang tiếp | Gửi nguyên `next_cursor`; hết dữ liệu khi `next_cursor = null` | Nút "Tải thêm" |
-| 4 | Xem tổng quan chi phí | Tổng hợp từ nhật ký: tổng dung lượng quét, số lượt bị chặn, số lượt cần duyệt | Thẻ số liệu đầu trang |
-| 5 | Vào **Quản lý Schema** | Danh sách bảng/cột với tên & mô tả tiếng Việt, giá trị mẫu, trạng thái cho phép | Bảng có ô chỉnh sửa và công tắc "Cho phép Agent sử dụng" |
-| 6 | Sửa mô tả tiếng Việt của cột `sale_price`, tắt cột `users.email` | Lưu vào `schema_metadata` (`business_name_vi`, `description_vi`, `is_allowed`) | Thông báo "Đã lưu"; lượt hỏi tiếp theo của Agent dùng mô tả mới |
-| 7 | Vào **Cấu hình ngưỡng** | Đọc/ghi `system_settings`: `hitl_threshold_bytes`, `max_bytes_billed`, `low_stock_threshold` | Ô nhập theo MiB, hiển thị kèm số byte |
+| 3 | Xem trang tiếp | Gửi nguyên `next_cursor`; hết dữ liệu khi `next_cursor = null`. **P0:** lọc trên dữ liệu đã tải ở giao diện; lọc nâng cao phía server là **P1** (G-03) | Nút "Tải thêm" |
+| 4 | Xem tổng quan chi phí | **P0:** giao diện tự tổng hợp trên các trang nhật ký đã tải: tổng dung lượng quét, số lượt bị chặn, số lượt cần duyệt; endpoint thống kê là **P1** (G-04) | Thẻ số liệu đầu trang, ghi rõ "tính trên dữ liệu đã tải" |
+| 5 | Vào **Quản lý Schema** | `GET /admin/schema` — danh sách bảng/cột với tên & mô tả tiếng Việt, giá trị mẫu, trạng thái cho phép | Bảng có ô chỉnh sửa và công tắc "Cho phép Agent sử dụng" |
+| 6 | Sửa mô tả tiếng Việt của cột `sale_price`, tắt cột `users.email` | `PATCH /admin/schema` lưu vào `schema_metadata` (`business_name_vi`, `description_vi`, `is_allowed`); bật cột PII/giá vốn bị server từ chối `403 ACCESS_DENIED` | Thông báo "Đã lưu"; lượt hỏi tiếp theo của Agent dùng mô tả mới |
+| 7 | Vào **Cấu hình ngưỡng** | `GET/PATCH /admin/settings`: `hitl_threshold_bytes`, `max_bytes_billed`, `low_stock_threshold`; ngưỡng duyệt lớn hơn trần trả `422 INVALID_REQUEST` | Ô nhập theo MiB, hiển thị kèm số byte |
 | 8 | Vẫn dùng chức năng hỏi đáp | Như `analyst` (PRD §3) | Trang hỏi đáp như Luồng 1–4 |
 
 ```mermaid
@@ -326,7 +337,7 @@ flowchart LR
     B --> D[Quản lý Schema]
     B --> E[Cấu hình ngưỡng]
     B --> F[Hỏi đáp như Analyst]
-    C --> C1[Lọc theo người dùng, trạng thái, thời gian]
+    C --> C1[Lọc trên dữ liệu đã tải - lọc nâng cao P1]
     C1 --> C2[Xem chi tiết SQL, dung lượng quét, người duyệt]
     D --> D1[Sửa tên và mô tả tiếng Việt]
     D --> D2[Bật hoặc tắt cột cho Agent]
@@ -336,18 +347,29 @@ flowchart LR
     E --> E3[Ngưỡng sắp hết hàng 10 đơn vị]
 ```
 
-> ⚠️ **Lưu ý phạm vi:** `api_spec.md` hiện mới có `GET /logs` cho Admin. Các bước 5–7 (quản lý schema, cấu hình ngưỡng) **chưa có endpoint** — ghi nhận tại **G-01** (Mục 8).
+> ✅ **Phạm vi:** Các bước 5–7 dùng endpoint `GET/PATCH /admin/schema` và `GET/PATCH /admin/settings` trong `api_spec.md` mục "Quản trị schema và ngưỡng P0" (G-01 đã giải quyết).
 
 ---
 
-## 8. Khoảng trống cần bổ sung vào Hợp đồng Kỹ thuật (Gaps)
+## 8. Khoảng trống Hợp đồng Kỹ thuật (Gaps) & Câu hỏi mở
 
-| Mã | Khoảng trống | Ảnh hưởng | Đề xuất | Người xử lý |
-| :--- | :--- | :--- | :--- | :--- |
-| **G-01** | `api_spec.md` chưa có endpoint quản lý schema (`schema_metadata`) và cấu hình ngưỡng (`system_settings`) | Không dựng được Luồng 5 bước 5–7, trong khi PRD §3 và §4 (P0 mục 5) yêu cầu Admin quản lý schema | Bổ sung `GET/PATCH /admin/schema` và `GET/PATCH /admin/settings` (chỉ `admin`) | Vũ |
-| **G-02** | `api_spec.md` chưa có trạng thái "hết hạn duyệt" trong khi `data_model.md` §6.2 có `hitl_approvals.expires_at` (15 phút) | Giao diện không biết hiển thị gì khi thẻ duyệt hết hạn | Thống nhất: hết hạn → `cancelled` kèm lý do, hoặc thêm trạng thái `expired` | Vũ, Mai |
-| **G-03** | `GET /logs` chưa có tham số lọc (người dùng, trạng thái, khoảng thời gian) | Admin khó tra cứu khi log nhiều | Bổ sung tham số lọc tùy chọn | Vũ |
-| **G-04** | Chưa có endpoint thống kê chi phí tổng hợp cho Admin | Bước 4 Luồng 5 phải tự cộng ở giao diện | P0: giao diện tự tổng hợp trên trang đã tải; P1: thêm endpoint thống kê | Vũ, Hân |
+### 8.1. Khoảng trống (Gaps)
+
+| Mã | Khoảng trống | Ảnh hưởng | Đề xuất | Người xử lý | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **G-01** | `api_spec.md` chưa có endpoint quản lý schema (`schema_metadata`) và cấu hình ngưỡng (`system_settings`) | Không dựng được Luồng 5 bước 5–7, trong khi PRD §3 và §4 (P0 mục 5) yêu cầu Admin quản lý schema | Bổ sung `GET/PATCH /admin/schema` và `GET/PATCH /admin/settings` (chỉ `admin`) | Vũ | ✅ Đã giải quyết — `api_spec.md` mục "Quản trị schema và ngưỡng P0" |
+| **G-02** | `api_spec.md` chưa có trạng thái "hết hạn duyệt" trong khi `data_model.md` §6.2 có `hitl_approvals.expires_at` (15 phút) | Giao diện không biết hiển thị gì khi thẻ duyệt hết hạn | Thống nhất: hết hạn → `cancelled` kèm lý do, hoặc thêm trạng thái `expired` | Vũ, Mai | ✅ Đã chốt (PM): hết hạn → `cancelled` kèm thông báo, **không thêm enum** |
+| **G-03** | `GET /logs` chưa có tham số lọc (người dùng, trạng thái, khoảng thời gian) | Admin khó tra cứu khi log nhiều | Bổ sung tham số lọc tùy chọn | Vũ | ✅ Đã chốt (PM): P0 giao diện lọc trên trang đã tải; lọc nâng cao là P1 |
+| **G-04** | Chưa có endpoint thống kê chi phí tổng hợp cho Admin | Bước 4 Luồng 5 phải tự cộng ở giao diện | P0: giao diện tự tổng hợp trên trang đã tải; P1: thêm endpoint thống kê | Vũ, Hân | ✅ Đã chốt (PM): P0 giao diện tổng hợp trang hiện tại; endpoint thống kê là P1 |
+
+### 8.2. Câu hỏi mở liên quan (chi tiết tại `business_glossary.md` §6.2)
+
+| Mã | Nội dung | Quyết định của PM | Ảnh hưởng tới hành trình |
+| :--- | :--- | :--- | :--- |
+| **Q-01** | Chỉ số dùng giá vốn (M12–M14) | ✅ P0: chặn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`; P1: chỉ số tổng hợp lấy qua lớp `dbt` `thelook_marts` | Luồng 4 (§6.1, dòng cột bị hạn chế) |
+| **Q-02** | Bảng nguồn Agent truy vấn | ✅ `querypilot-data01.thelook_ecommerce_dw` (theo `safety_and_hitl.md`) | Số đo Case A/B/C trong các luồng |
+| **Q-04** | Nơi lưu ngưỡng "sắp hết hàng" | ✅ Khóa `low_stock_threshold` (mặc định 10) trong `/admin/settings` | Luồng 5, bước 7 |
+| **Q-05** | Số lần tự sửa lỗi SQL tối đa | ✅ Tối đa **2** lần thử lại | Lượt lỗi hết số lần thử → `failed` |
 
 ---
 
