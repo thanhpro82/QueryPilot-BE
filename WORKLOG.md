@@ -51,3 +51,9 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ | #18 · Kiểm tra SQL và phân loại dry-run trên bốn ca TheLook của #1 | Chờ review phần validator và preview | Ruff đạt, 50 test đạt. BigQuery dry-run A 1.026.178, B 152.587.462, C 245.414.620 byte. Ca D bị chặn trước BigQuery. [Báo cáo cho PO](docs/reports/sprint-1/brief-po-2026-12-07.md) | Chưa thống kê |
+
+## 2026-12-05 · Kế hoạch đánh giá và thiết kế RAG #4
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ Thị Ngọc Mai | #4 viết `docs/evaluation_plan.md` gồm phương pháp Execution Accuracy kiểu Spider, cấu trúc 50 câu hỏi tiếng Việt, 17 câu hỏi hạt giống với 16 đáp án chuẩn, 15 ca kiểm thử an toàn, 10 ca HITL và thí nghiệm so sánh 4 cấu hình; viết `docs/rag_design.md` gồm lưu trữ pgvector, luồng truy xuất LlamaIndex và hợp đồng `ContextRetriever` với #18 | Chờ review | 16 đáp án chuẩn qua kiểm tra tĩnh sqlglot: một câu SELECT/WITH, bảng đầy đủ, cột đúng `data_model.md`, không cột bị chặn, có `created_ym` khi lọc thời gian. Chưa đo `dry_run` trên BigQuery. [Kế hoạch đánh giá](docs/evaluation_plan.md), [thiết kế RAG](docs/rag_design.md) | Chưa thống kê |
