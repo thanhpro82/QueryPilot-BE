@@ -634,6 +634,21 @@ Cho phép quản trị viên điều chỉnh linh hoạt các ngưỡng bảo v�
 
 ---
 
+### 6.3. Snapshot lập kế hoạch truy vấn — `query_previews`
+
+[Migration 002](../migrations/002_query_previews.sql) tạo bảng phục vụ API plan, đọc trạng thái và SSE. Mỗi dòng là một lượt hỏi. API hậu kiểm quyền sở hữu theo `user_id` khi đọc, cập nhật và tải lịch sử.
+
+| Cột | Kiểu | Ý nghĩa |
+| --- | --- | --- |
+| `query_id` | UUID, khóa chính | Mã lượt hỏi |
+| `user_id` | UUID | Chủ sở hữu lấy từ JWT đã xác minh |
+| `conversation_id` | UUID | Gom các lượt trong cùng hội thoại |
+| `created_at` | TIMESTAMPTZ | Mốc sắp xếp lịch sử |
+| `revision` | INTEGER | Phiên bản nội bộ, tăng theo trạng thái để tránh ghi đè snapshot mới |
+| `snapshot` | JSONB | Trạng thái và dữ liệu của lượt theo hợp đồng API |
+
+Chỉ mục `(user_id, conversation_id, created_at DESC, query_id DESC)` phục vụ lịch sử. Bảng bật RLS và chỉ cấp quyền đọc, thêm, cập nhật cho `service_role`. Mã hội thoại ở bước preview do API quản lý. Việc nối với `chat_sessions` và `hitl_approvals` thuộc luồng thực thi.
+
 ## 7. Định hướng lớp mô hình ngữ nghĩa dbt ở giai đoạn nâng cao
 
 Ở giai đoạn cơ bản trong Sprint 1 và Sprint 2, tác tử sinh truy vấn trực tiếp trên bảy bảng đã phân vùng tại kho `thelook_ecommerce_dw`. Sang Sprint 3, nhóm xây dựng thêm lớp mô hình `dbt` tại kho `querypilot-data01.thelook_marts` để đóng gói sẵn các công thức chuẩn từ `docs/business_glossary.md`:

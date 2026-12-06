@@ -1,5 +1,7 @@
 # #18 · Một lượt hỏi tới SQL preview
-JWT xác định người sở hữu. POST /query/plan tạo lượt analyzing, trả 202. GET và SSE đọc snapshot từ Supabase theo user_id. LangGraph gọi planner với ngữ cảnh hội thoại, hỏi lại tối đa một lần, lấy schema qua ContextRetriever rồi sinh SQL và gọi Warehouse.preview của #20. Chỉ dry-run. Khi retriever của Mai chưa triển khai, dùng baseline C0 với schema tĩnh của tập cột đã duyệt. Chỉ gửi câu hỏi và schema tới endpoint mô hình do nhóm cấu hình. Lỗi dịch vụ kết thúc lượt failed. Quyền kho và ngưỡng quét do validator quyết định.
+JWT xác định người sở hữu. POST /query/plan tạo lượt analyzing, trả 202. GET và SSE đọc snapshot từ Supabase theo user_id. LangGraph gọi planner với ngữ cảnh hội thoại, hỏi lại tối đa một lần, lấy schema qua ContextRetriever rồi sinh SQL và gọi Warehouse.preview của #20. Chỉ dry-run. Dùng schema tĩnh từ danh sách cột đã duyệt trong thời gian tích hợp retriever. Cấu hình tĩnh này tách biệt với cấu hình đánh giá C0. Hợp đồng dùng chung nằm trong `querypilot.retrieval` theo mục 5 của `rag_design.md`. Lỗi dịch vụ kết thúc lượt failed. Quyền kho và ngưỡng quét do validator quyết định.
+
+Nếu lượt kết thúc blocked hoặc failed trước khi chuyển sang Warehouse.preview, query plan ghi audit với query_id, user_id, trạng thái và mã lỗi. Chỉ lưu các trường này cho lỗi sớm. Warehouse.preview ghi quyết định của các lượt đã tiếp nhận. Khi ghi audit lỗi, vẫn lưu snapshot để người dùng thấy trạng thái cuối.
 
 ## Chạy thử trên môi trường dev
 

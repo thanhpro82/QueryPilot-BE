@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
-from querypilot.query_plan import Services, baseline, dependencies
+from querypilot.query_plan import Services, StaticSchemaRetriever, dependencies
+from querypilot.sql_policy import PolicyDenied
 from querypilot.warehouse import ScanPreview, Warehouse
 
 
@@ -34,7 +35,9 @@ def api():
     user = {"id": "u", "role": "analyst"}
     model = AsyncMock()
     warehouse = Mock()
-    services = Services(Memory(), model, baseline(), lambda: warehouse)
+    services = Services(
+        Memory(), model, StaticSchemaRetriever(), lambda: warehouse, warehouse.audit
+    )
     app.dependency_overrides.update(
         {current_user: lambda: user, dependencies: lambda: services}
     )
@@ -76,6 +79,7 @@ def test_http_preview(api, status, size, error):
             snap["sql"],
             snap["requires_approval"],
         ) == (1, size, sql, status == "awaiting_approval")
+    warehouse.audit.assert_not_called()
     assert "event: snapshot" in client.get(path + "/events").text
     user["id"] = "other"
     assert (
@@ -136,7 +140,7 @@ def test_plan_uses_only_a_bigquery_dry_run(api):
 
 
 def test_repeat_clarification_blocks_without_generating_sql(api):
-    client, model, warehouse, _ = api
+    client, model, warehouse, user = api
     model.plan.return_value = {"clarification": "Kỳ nào?"}
     first = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
     second = client.post(
@@ -149,16 +153,40 @@ def test_repeat_clarification_blocks_without_generating_sql(api):
     assert model.plan.call_args.args[2] is False
     model.sql.assert_not_called()
     warehouse.preview.assert_not_called()
+    warehouse.audit.assert_called_once_with(
+        {
+            "query_id": second["query_id"],
+            "user_id": user["id"],
+            "status": "blocked",
+            "error_code": "INVALID_REQUEST",
+        }
+    )
 
 
-def test_dependency_failure_updates_snapshot(api):
-    client, model, warehouse, _ = api
-    model.plan.side_effect = TimeoutError()
+@pytest.mark.parametrize(
+    "exception,status,code",
+    [
+        (TimeoutError(), "failed", "INTERNAL_ERROR"),
+        (PolicyDenied("Restricted"), "blocked", "ACCESS_DENIED"),
+    ],
+)
+def test_dependency_failure_updates_snapshot_and_audits(api, exception, status, code):
+    client, model, warehouse, user = api
+    model.plan.return_value = {"question": "Đếm đơn"}
+    model.sql.side_effect = exception
     receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
     snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
-    assert snapshot["status"] == "failed"
-    assert snapshot["error"]["code"] == "INTERNAL_ERROR"
+    assert snapshot["status"] == status
+    assert snapshot["error"]["code"] == code
     warehouse.preview.assert_not_called()
+    warehouse.audit.assert_called_once_with(
+        {
+            "query_id": receipt["query_id"],
+            "user_id": user["id"],
+            "status": status,
+            "error_code": code,
+        }
+    )
 
 
 def test_plan_requires_login_and_valid_body(api):

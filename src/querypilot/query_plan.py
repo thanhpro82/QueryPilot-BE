@@ -3,7 +3,7 @@ import json
 import logging
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
-from typing import Annotated, Literal, Protocol, TypedDict
+from typing import Annotated, TypedDict
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
@@ -15,8 +15,15 @@ from starlette.concurrency import run_in_threadpool
 from .config import settings
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
+from .retrieval import (
+    ColumnContext,
+    ContextRetriever,
+    RetrievalContext,
+    RetrievalRequest,
+    TableContext,
+)
 from .sql_policy import PUBLIC_COLUMNS, PolicyDenied
-from .warehouse import Warehouse
+from .warehouse import Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
 ERROR_MESSAGE = {
@@ -27,45 +34,33 @@ ERROR_MESSAGE = {
 }
 
 
-@dataclass(frozen=True, slots=True)
-class RetrievalRequest:
-    question: str
-    role: Literal["analyst", "admin"]
-    conversation_id: str | None = None
-    top_k_columns: int = 15
-    top_k_examples: int = 3
-
-
-class RetrievalContext(Protocol):
-    def to_prompt_block(self) -> str: ...
-
-
-class ContextRetriever(Protocol):
-    async def aretrieve(self, request: RetrievalRequest) -> RetrievalContext: ...
-
-
-@dataclass(frozen=True, slots=True)
-class StaticContext:
-    schema: str
-
-    def to_prompt_block(self) -> str:
-        return self.schema
-
-
 class StaticSchemaRetriever:
     async def aretrieve(self, request: RetrievalRequest) -> RetrievalContext:
         cfg = settings()
         namespace = f"{cfg.bigquery_project}.{cfg.bigquery_dataset}"
-        return StaticContext(
-            "\n".join(
-                f"`{namespace}.{name}`: {', '.join(sorted(columns))}"
-                for name, columns in PUBLIC_COLUMNS.items()
+        tables = tuple(
+            TableContext(
+                table_name=name,
+                fq_name=f"{namespace}.{name}",
+                business_name_vi="",
+                description_vi="",
+                partition_column="created_ym" if "created_ym" in columns else None,
+                columns=tuple(
+                    ColumnContext(column, "", "", "", (), None)
+                    for column in sorted(columns)
+                ),
+                score=0.0,
             )
+            for name, columns in sorted(PUBLIC_COLUMNS.items())
         )
-
-
-def baseline() -> ContextRetriever:
-    return StaticSchemaRetriever()
+        return RetrievalContext(
+            tables,
+            (),
+            (),
+            low_confidence=False,
+            retriever_version="static-allowlist",
+            latency_ms=0,
+        )
 
 
 @dataclass(frozen=True)
@@ -74,10 +69,17 @@ class Services:
     model: PreviewModel
     retriever: ContextRetriever
     warehouse: Callable[[], Warehouse]
+    audit: Callable[[dict], None]
 
 
 def dependencies() -> Services:
-    return Services(PreviewStore(), PreviewModel(), baseline(), Warehouse.configured)
+    return Services(
+        PreviewStore(),
+        PreviewModel(),
+        StaticSchemaRetriever(),
+        Warehouse.configured,
+        write_audit,
+    )
 
 
 class PlanBody(BaseModel):
@@ -102,6 +104,8 @@ def failure(status: str, code: str) -> Snapshot:
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
+    handed_to_warehouse = False
+
     async def publish(update: Snapshot) -> None:
         await services.store.save(user["id"], {**snapshot, **update})
 
@@ -156,12 +160,12 @@ async def process_plan(
         }
 
     async def estimate(state: PlanState) -> PlanState:
-        def preview():
-            return services.warehouse().preview(
-                state["sql"], snapshot["query_id"], user["id"]
-            )
-
-        verdict = await run_in_threadpool(preview)
+        nonlocal handed_to_warehouse
+        warehouse = await run_in_threadpool(services.warehouse)
+        handed_to_warehouse = True
+        verdict = await run_in_threadpool(
+            warehouse.preview, state["sql"], snapshot["query_id"], user["id"]
+        )
         if verdict.error_code:
             return {"outcome": failure("blocked", verdict.error_code)}
         return {
@@ -197,6 +201,19 @@ async def process_plan(
     except Exception as exc:  # noqa: BLE001 - finalize accepted background work
         logger.warning("Preview processing failed: %s", type(exc).__name__)
         outcome = failure("failed", "INTERNAL_ERROR")
+    if not handed_to_warehouse and outcome["status"] in {"blocked", "failed"}:
+        try:
+            await run_in_threadpool(
+                services.audit,
+                {
+                    "query_id": snapshot["query_id"],
+                    "user_id": user["id"],
+                    "status": outcome["status"],
+                    "error_code": outcome["error"]["code"],
+                },
+            )
+        except Exception as exc:  # noqa: BLE001 - publish the outcome despite audit failure
+            logger.error("Preview audit failed: %s", type(exc).__name__)
     try:
         await publish(outcome)
     except HTTPException as exc:

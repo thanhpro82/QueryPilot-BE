@@ -63,3 +63,4 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ | #18 · Nối POST query plan, GET snapshot và SSE với LangGraph và bước BigQuery dry-run | Chờ review | Ruff đạt, 59 test đạt. HTTP local nhận 202 rồi ready với 36.208 byte từ BigQuery thật. [Đặc tả và cách chạy](docs/superpowers/specs/2026-12-06-query-plan-design.md) | Chưa thống kê |
+| Vũ | #18 · Xử lý review PR #22 về audit trước dry-run, bảng query_previews, hợp đồng retriever và tên chế độ schema tĩnh | Đã kiểm tra cục bộ | Ruff đạt, 60 test đạt. Chờ PR #20 vào develop để đồng bộ PR #22. | Chưa thống kê |
