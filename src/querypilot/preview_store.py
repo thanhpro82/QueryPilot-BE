@@ -1,0 +1,80 @@
+from typing import Any
+
+import httpx
+from fastapi import HTTPException
+
+from .config import settings
+
+Snapshot = dict[str, Any]
+
+
+class PreviewStore:
+    async def request(self, method: str, params: dict, **kwargs):
+        cfg = settings()
+        key = cfg.supabase_service_role_key.get_secret_value()
+        if not cfg.supabase_url or not key:
+            raise HTTPException(500, "Chưa cấu hình kho lưu bản xem trước.")
+        try:
+            async with httpx.AsyncClient(timeout=5) as client:
+                response = await client.request(
+                    method,
+                    cfg.supabase_url.rstrip("/") + "/rest/v1/query_previews",
+                    params=params,
+                    headers={"apikey": key, "Authorization": "Bearer " + key},
+                    **kwargs,
+                )
+                response.raise_for_status()
+                return response
+        except httpx.HTTPError as exc:
+            raise HTTPException(
+                500, "Chưa thể truy cập kho lưu bản xem trước."
+            ) from exc
+
+    async def create(self, user: str, snap: Snapshot) -> None:
+        await self.request(
+            "POST",
+            {},
+            json={
+                "query_id": snap["query_id"],
+                "conversation_id": snap["conversation_id"],
+                "user_id": user,
+                "snapshot": snap,
+            },
+        )
+
+    async def save(self, user: str, snap: Snapshot) -> None:
+        revision = {"generating_sql": 2}.get(snap["status"], 3)
+        await self.request(
+            "PATCH",
+            {
+                "user_id": f"eq.{user}",
+                "query_id": f"eq.{snap['query_id']}",
+                "revision": f"lt.{revision}",
+            },
+            json={"snapshot": snap, "revision": revision},
+        )
+
+    async def get(self, user: str, qid: str) -> Snapshot | None:
+        result = await self.request(
+            "GET",
+            {
+                "user_id": f"eq.{user}",
+                "query_id": f"eq.{qid}",
+                "select": "snapshot",
+            },
+        )
+        rows = result.json()
+        return rows[0]["snapshot"] if rows else None
+
+    async def history(self, user: str, conversation: str) -> list[Snapshot]:
+        result = await self.request(
+            "GET",
+            {
+                "user_id": f"eq.{user}",
+                "conversation_id": f"eq.{conversation}",
+                "select": "snapshot",
+                "order": "created_at.desc,query_id.desc",
+                "limit": 10,
+            },
+        )
+        return [row["snapshot"] for row in reversed(result.json())]
