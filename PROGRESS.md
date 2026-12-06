@@ -12,6 +12,7 @@
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
+- `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
 - `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
 - `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
 - `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
@@ -35,3 +36,7 @@
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*
 - `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
 - `2026-12-06 16:38` · `b73aa78` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — fix(agent): address query plan review feedback · *6 file(s)*
+- `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*- `2026-12-06 11:36` · `2d282ce` (`docs/ba-user-docs`) **nghan** — docs(ba): tách ca COST_LIMIT/ACCESS_DENIED (Case C) và cập nhật trạng thái câu hỏi mở theo review PR #17 · *2 file(s)*
+- `2026-12-06 11:41` · `f8149ae` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả xử lý review PR #17 · *1 file(s)*
+- `2026-12-06 12:17` · `e2187c2` (`docs/ba-user-docs`) **nghan** — docs(ba): đủ body execute/feedback và ngưỡng tồn kho mặc định 3 theo O-03 (review PR #17) · *3 file(s)*
+- `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*

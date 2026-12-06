@@ -21,6 +21,16 @@
 
 ---
 
+## 2026-12-04 (Ngày 2 — Sprint 1: Bộ tài liệu Phân tích Nghiệp vụ)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Xây dựng `business_glossary.md`: 29 chỉ số nghiệp vụ tiếng Việt ánh xạ công thức chuẩn trên TheLook, quy ước chung, ánh xạ giá trị & kỳ thời gian, 8 quyết định BA và 4 câu hỏi mở cần chốt | 🔍 Chờ review | `docs/business_glossary.md` | 2.5h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Đặc tả `user_journey.md`: 3 persona, bản đồ trạng thái theo `api_spec.md`, 5 luồng chính (hỏi đáp đa lượt, hỏi lại khi mơ hồ, duyệt HITL, từ chối vượt trần/vi phạm quyền, quản trị Admin) kèm sơ đồ Mermaid và 4 khoảng trống hợp đồng API | 🔍 Chờ review | `docs/user_journey.md` | 2.0h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Viết `user_stories.md`: 9 Epic, 28 user story (25 P0 · 3 P1) với Acceptance Criteria Given/When/Then, 4 yêu cầu phi chức năng và ma trận truy vết PRD | 🔍 Chờ review | `docs/user_stories.md` | 2.0h |
+
+**Tổng kết ngày (Hân):** Hoàn thành bộ 3 tài liệu BA của Issue #2, thống nhất thuật ngữ với `PRD.md`, `data_model.md`, `api_spec.md` và `safety_and_hitl.md`; nêu rõ các điểm cần Vũ/Mai/Thành chốt (giá vốn trong chỉ số lợi nhuận, nguồn bảng BigQuery, ngưỡng sắp hết hàng, endpoint quản trị schema).
+
 ## 2026-12-04 — Ngày 2: Chốt miền dữ liệu và xây dựng tài liệu đặc tả
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
@@ -63,4 +73,13 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ | #18 · Nối POST query plan, GET snapshot và SSE với LangGraph và bước BigQuery dry-run | Chờ review | Ruff đạt, 59 test đạt. HTTP local nhận 202 rồi ready với 36.208 byte từ BigQuery thật. [Đặc tả và cách chạy](docs/superpowers/specs/2026-12-06-query-plan-design.md) | Chưa thống kê |
-| Vũ | #18 · Xử lý review PR #22 về audit trước dry-run, bảng query_previews, hợp đồng retriever và tên chế độ schema tĩnh | Đã kiểm tra cục bộ | Ruff đạt, 60 test đạt. Chờ PR #20 vào develop để đồng bộ PR #22. | Chưa thống kê |
+| Vũ | #18 · Xử lý review PR #22 về audit trước dry-run, bảng query_previews, hợp đồng retriever và tên chế độ schema tĩnh | Đã kiểm tra cục bộ | Ruff đạt, 60 test đạt sau khi đồng bộ với develop tại `402102a`. Kiểm tra đồng bộ lại sau khi PR #20 merge. | Chưa thống kê |
+---
+
+## 2026-12-06 (Ngày 4 — Sprint 1: Xử lý review PR #17)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Đồng bộ `develop` vào nhánh PR #17, gỡ conflict `WORKLOG.md`/`PROGRESS.md` giữ đủ lịch sử của cả nhóm | 🔍 Chờ review | Commit merge trên `docs/ba-user-docs` | 0.5h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Sửa theo review của Vũ: tách ca vượt trần (Case C ≈ 234,05 MiB, `COST_LIMIT`) khỏi ca đọc IP/email (`ACCESS_DENIED` trước dry-run), cập nhật sequence Luồng 4; cập nhật trạng thái Q-01, Q-02, Q-04, Q-05, G-01 → G-04 theo quyết định PM | 🔍 Chờ review | `docs/user_journey.md`, `docs/business_glossary.md` | 1h |
+| Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Sửa vòng 2 theo review của Vũ: đủ body `POST /query/execute` (`query_id`, `version`, `approved`) ở Luồng 1, 2, 3 và Case C, `POST /feedback` (`query_id`, `rating`); đổi ngưỡng tồn kho mặc định 10 → 3 theo O-03 (M16, D-02, Q-03, Q-04, US-23) | 🔍 Chờ review | `docs/user_journey.md` v1.2, `docs/business_glossary.md` v1.1, `docs/user_stories.md` | 0.5h |
