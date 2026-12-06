@@ -33,3 +33,4 @@
 - `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
 - `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*
+- `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
