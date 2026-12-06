@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     bigquery_project: str = "querypilot-data01"
     bigquery_dataset: str = "thelook_ecommerce_dw"
     google_application_credentials: str = ""
+    llm_base_url: str = ""
+    llm_model: str = ""
+    llm_api_key: SecretStr = SecretStr("")
     allowed_origins: str = "http://localhost:3000,http://localhost:5173"
 
 

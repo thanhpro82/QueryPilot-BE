@@ -2,12 +2,14 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException
 
 from .config import settings
+from .query_plan import query_router
 
 app = FastAPI(title="QueryPilot")
 app.add_middleware(
@@ -20,7 +22,13 @@ app.add_middleware(
 
 @app.exception_handler(HTTPException)
 async def error(request: Request, exc: HTTPException):
-    codes = {401: "UNAUTHENTICATED", 403: "ACCESS_DENIED", 503: "SERVICE_UNAVAILABLE"}
+    codes = {
+        401: "UNAUTHENTICATED",
+        403: "ACCESS_DENIED",
+        404: "NOT_FOUND",
+        500: "INTERNAL_ERROR",
+        503: "SERVICE_UNAVAILABLE",
+    }
     return JSONResponse(
         {
             "error": {
@@ -29,6 +37,19 @@ async def error(request: Request, exc: HTTPException):
             }
         },
         status_code=exc.status_code,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        {
+            "error": {
+                "code": "INVALID_REQUEST",
+                "message": "Dữ liệu gửi lên không hợp lệ.",
+            }
+        },
+        status_code=422,
     )
 
 
@@ -72,3 +93,6 @@ def health():
 @app.get("/api/v1/auth/me")
 def me(user: Annotated[dict, Depends(current_user)]):
     return user
+
+
+app.include_router(query_router(current_user))
