@@ -41,3 +41,4 @@
 - `2026-12-06 12:17` · `e2187c2` (`docs/ba-user-docs`) **nghan** — docs(ba): đủ body execute/feedback và ngưỡng tồn kho mặc định 3 theo O-03 (review PR #17) · *3 file(s)*
 - `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*
 - `2026-12-07 20:23` · `0b74ff2` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): document verified Supabase shared setup for #24 · *2 file(s)*
+- `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*
