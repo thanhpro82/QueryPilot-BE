@@ -83,3 +83,12 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 | Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Đồng bộ `develop` vào nhánh PR #17, gỡ conflict `WORKLOG.md`/`PROGRESS.md` giữ đủ lịch sử của cả nhóm | 🔍 Chờ review | Commit merge trên `docs/ba-user-docs` | 0.5h |
 | Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Sửa theo review của Vũ: tách ca vượt trần (Case C ≈ 234,05 MiB, `COST_LIMIT`) khỏi ca đọc IP/email (`ACCESS_DENIED` trước dry-run), cập nhật sequence Luồng 4; cập nhật trạng thái Q-01, Q-02, Q-04, Q-05, G-01 → G-04 theo quyết định PM | 🔍 Chờ review | `docs/user_journey.md`, `docs/business_glossary.md` | 1h |
 | Lê Ngọc Hân | [#2](https://github.com/thanhpro82/QueryPilot-BE/issues/2) Sửa vòng 2 theo review của Vũ: đủ body `POST /query/execute` (`query_id`, `version`, `approved`) ở Luồng 1, 2, 3 và Case C, `POST /feedback` (`query_id`, `rating`); đổi ngưỡng tồn kho mặc định 10 → 3 theo O-03 (M16, D-02, Q-03, Q-04, US-23) | 🔍 Chờ review | `docs/user_journey.md` v1.2, `docs/business_glossary.md` v1.1, `docs/user_stories.md` | 0.5h |
+
+---
+
+## 2026-12-07 (Ngày 5 — Sprint 1: Khởi tạo Hạ tầng Supabase & Chuẩn hóa Board)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | Rà soát & chuẩn hóa GitHub Project `#6` (tạo Issue `#24` `[INFRA/ENV]`, thêm `[QA/UAT-P0]`, cập nhật trạng thái Sprint 1 và mô tả Draft Sprint 2–3) | ✅ Done | [Project #6](https://github.com/users/thanhpro82/projects/6), [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) | 0.5h |
+| Nguyễn Tuấn Thành | [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) Khởi tạo Supabase Project chung (`querypilot-data01`), bật `pgvector`, chạy migration `001` & `002`, tạo 2 tài khoản `analyst`/`admin` gắn `app_metadata.role` và kiểm chứng Auth + REST API 200 OK | 🔄 Đang thực hiện *(còn chốt LLM API Key)* | `docs/infra_supabase_setup.md`, kiểm chứng HTTP 200 cho Auth & 2 bảng REST | 1.0h |
