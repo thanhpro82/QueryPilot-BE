@@ -54,6 +54,12 @@ Project Supabase mới cấp cặp **Publishable key** (`sb_publishable_...`) v�
 
 ---
 
-## 5. Phần còn lại của Issue `#24`
+## 5. Cấu hình LLM & Embedding dùng chung (đã kiểm chứng)
 
-- Chốt nguồn **LLM API Key** (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) và **Embedding 1536 chiều** dùng chung với Vũ (`#18`) và Mai (`#21`).
+Cả luồng Text-to-SQL (`#18`) và RAG (`#21`) dùng chung một **OpenAI API Key** (bàn giao qua kênh nội bộ, không commit vào Git):
+
+| Biến / Tham số | Giá trị chuẩn | Mục đích & Kết quả kiểm chứng |
+| :--- | :--- | :--- |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint OpenAI-compatible cho `QueryPilot-BE` |
+| `LLM_MODEL` | `gpt-5.4-mini` | Sinh kế hoạch/SQL JSON mode (`POST /v1/chat/completions` → **HTTP 200**, ~2.1s) |
+| Embedding model (`#21`) | `text-embedding-3-small` | `POST /v1/embeddings` → **HTTP 200**, đúng **1536 chiều** (khớp `R-01` & `vector(1536)`) |
