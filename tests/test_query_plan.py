@@ -1,9 +1,12 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
+from querypilot.preview_store import PreviewStore
 from querypilot.query_plan import Services, StaticSchemaRetriever, dependencies
 from querypilot.sql_policy import PolicyDenied
 from querypilot.warehouse import ScanPreview, Warehouse
@@ -28,6 +31,16 @@ class Memory:
 
     async def get(self, user, qid):
         return self.rows.get((user, qid))
+
+    async def transition(self, user, current, updated):
+        key = user, current["query_id"]
+        row = self.rows.get(key)
+        if row is None or any(
+            row.get(field) != current.get(field) for field in ("status", "version")
+        ):
+            return False
+        self.rows[key] = updated.copy()
+        return True
 
 
 @pytest.fixture
@@ -67,6 +80,7 @@ def test_http_preview(api, status, size, error):
         set(data) == {"query_id", "conversation_id", "status"}
         and data["status"] == "analyzing"
     )
+
     path = "/api/v1/query/" + data["query_id"]
     snap = client.get(path).json()
     assert snap["status"] == status
@@ -91,6 +105,141 @@ def test_http_preview(api, status, size, error):
             json={"question": "tiếp", "conversation_id": data["conversation_id"]},
         ).status_code
         == 404
+    )
+
+
+def start_execution_preview(api, status="awaiting_approval"):
+    client, model, warehouse, _ = api
+    sql = "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"
+    model.plan.return_value = {"question": "Đếm đơn"}
+    model.sql.return_value = sql
+    warehouse.preview.return_value = ScanPreview(status, sql, 52428800)
+    receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"})
+    assert receipt.status_code == 202
+    return receipt.json()["query_id"], sql
+
+
+def test_execute_requires_owner_approval_and_current_version(api):
+    client, _, warehouse, user = api
+    query_id, _ = start_execution_preview(api)
+    body = {"query_id": query_id, "version": 1, "approved": False}
+    response = client.post("/api/v1/query/execute", json=body)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "APPROVAL_REQUIRED"
+    assert (
+        client.get(f"/api/v1/query/{query_id}").json()["status"] == "awaiting_approval"
+    )
+    response = client.post(
+        "/api/v1/query/execute", json={**body, "version": 2, "approved": True}
+    )
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "STALE_PLAN"
+    user["id"] = "other"
+    assert client.post("/api/v1/query/execute", json=body).status_code == 404
+    warehouse.run.assert_not_called()
+
+
+def test_execute_returns_snapshot_and_does_not_submit_twice(api):
+    client, _, warehouse, _ = api
+    query_id, sql = start_execution_preview(api)
+    warehouse.run.return_value = {
+        "status": "completed",
+        "columns": ["n"],
+        "rows": [{"n": 42}],
+        "truncated": False,
+    }
+    body = {"query_id": query_id, "version": 1, "approved": True}
+    response = client.post("/api/v1/query/execute", json=body)
+    assert response.status_code == 202
+    assert response.json()["status"] == "executing"
+    result = client.get(f"/api/v1/query/{query_id}").json()
+    assert result["status"] == "completed"
+    assert result["sql"] == sql
+    assert result["result"]["rows"] == [{"n": 42}]
+    assert "id: 5" in client.get(f"/api/v1/query/{query_id}/events").text
+    replay = client.post("/api/v1/query/execute", json=body)
+    assert replay.status_code == 200
+    assert replay.json() == result
+    warehouse.run.assert_called_once()
+    assert warehouse.run.call_args.kwargs["job_id"] == f"qp_{query_id}_v1"
+
+
+def test_execute_replay_while_job_is_running(api):
+    client, _, warehouse, _ = api
+    query_id, _ = start_execution_preview(api)
+    started = Event()
+    finish = Event()
+
+    def run(*args, **kwargs):
+        started.set()
+        assert finish.wait(timeout=5)
+        return {"status": "completed", "columns": ["n"], "rows": [], "truncated": False}
+
+    warehouse.run.side_effect = run
+    body = {"query_id": query_id, "version": 1, "approved": True}
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(client.post, "/api/v1/query/execute", json=body)
+        try:
+            assert started.wait(timeout=5)
+            replay = client.post("/api/v1/query/execute", json=body)
+            assert replay.status_code == 202
+            assert replay.json()["status"] == "executing"
+        finally:
+            finish.set()
+        assert first.result(timeout=5).status_code == 202
+    assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "completed"
+    warehouse.run.assert_called_once()
+
+
+def test_cost_increase_requires_new_approval(api):
+    client, _, warehouse, _ = api
+    query_id, _ = start_execution_preview(api, status="ready")
+    warehouse.run.return_value = {
+        "status": "awaiting_approval",
+        "estimated_bytes": 80 * 1024**2,
+    }
+    body = {"query_id": query_id, "version": 1, "approved": True}
+    assert client.post("/api/v1/query/execute", json=body).status_code == 202
+    assert warehouse.run.call_args.args[3] is False
+    assert (
+        client.get(f"/api/v1/query/{query_id}").json()["status"] == "awaiting_approval"
+    )
+
+
+def test_expired_approval_must_not_execute(api, monkeypatch):
+    monkeypatch.setattr(
+        "querypilot.query_plan.approval_expires_at", lambda: "2000-01-01T00:00:00+00:00"
+    )
+    client, _, warehouse, _ = api
+    query_id, _ = start_execution_preview(api)
+    body = {"query_id": query_id, "version": 1, "approved": True}
+    assert client.post("/api/v1/query/execute", json=body).status_code == 409
+    assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "cancelled"
+    warehouse.run.assert_not_called()
+
+
+def test_store_transition_filters_owner_status_and_version():
+    import asyncio
+
+    store = PreviewStore()
+    store.request = AsyncMock(
+        side_effect=[Mock(json=lambda: [{"query_id": "q"}]), Mock(json=list)]
+    )
+    preview = {"query_id": "q", "version": 1, "status": "awaiting_approval"}
+    executing = {**preview, "status": "executing", "_job_id": "qp_q_v1"}
+    assert asyncio.run(store.transition("u", preview, executing))
+    assert not asyncio.run(store.transition("u", preview, executing))
+    store.request.assert_called_with(
+        "PATCH",
+        {
+            "user_id": "eq.u",
+            "query_id": "eq.q",
+            "snapshot->>status": "eq.awaiting_approval",
+            "snapshot->>version": "eq.1",
+            "select": "query_id",
+        },
+        prefer="return=representation",
+        json={"snapshot": executing, "revision": 4},
     )
 
 
