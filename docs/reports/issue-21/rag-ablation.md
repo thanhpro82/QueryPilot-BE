@@ -216,7 +216,8 @@ Kết quả đo trên `gemini-3.5-flash-lite`, 3 lần chạy. Mô hình sản p
 | :--- | :--- | :--- |
 | Hoàn tất lần chạy 2 và 3, cập nhật kết quả đa số | Mai | Đã xong |
 | Chạy migration 003 trên Supabase | Thành | Chưa làm |
-| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` | Mai | Chờ migration |
+| Viết script nạp dữ liệu và cài đặt `SchemaIndexer.areindex` | Mai | Đã xong, `src/querypilot/rag_indexer.py` |
+| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` trên Supabase | Mai | Chờ migration 003, lệnh `python -m querypilot.rag_indexer` |
 | Quyết định tích hợp phiên bản 3 vào luồng plan và mở rộng bộ kiểm tra SQL | Vũ | Chưa làm |
 | Mở PR về `develop` | Mai | Chưa làm |
 

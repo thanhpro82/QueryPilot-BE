@@ -409,7 +409,8 @@ class SupabaseRagStore:
             async with self._client() as client:
                 response = await client.request(method, self.base + path, **kwargs)  # type: ignore[arg-type]
                 response.raise_for_status()
-                data = response.json()
+                # Prefer return=minimal trả thân rỗng khi ghi.
+                data = response.json() if response.content else []
         except (httpx.HTTPError, ValueError) as error:
             raise RetrievalUnavailableError("Vector store unavailable") from error
         if not isinstance(data, list):
