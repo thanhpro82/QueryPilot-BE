@@ -46,3 +46,4 @@
 - `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*
 - `2026-12-08 08:01` · `d18a812` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): add midterm demo plan for 2026-12-10 · *2 file(s)*
 - `2026-12-08 08:04` · `02d68d5` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): remove Excel references from 10/12 demo plan · *1 file(s)*
+- `2026-12-08 21:54` · `90594af` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): nạp schema, few-shot và cài đặt tầng truy xuất pgvector (#21) · *12 file(s)*
