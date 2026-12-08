@@ -50,3 +50,4 @@
 - `2026-12-08 20:01` · `dd9c717` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): truyền current_date_utc giữ đúng kỳ thời gian và tăng timeout kết nối (#18) · *4 file(s)*
 - `2026-12-08 20:28` · `a2b73ae` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): chặn sớm thao tác cấm, tinh chỉnh prompt phễu/toàn thời gian và bỏ cột toàn 0 khỏi biểu đồ (#18) · *5 file(s)*
 - `2026-12-08 22:25` · `2a0f53d` (`docs/ba-user-journey-fixes`) **nghan** — docs(ba): đồng bộ user_journey, user_stories, glossary theo BE #18 · *4 file(s)*
+- `2026-12-08 22:31` · `727ab9b` (`docs/ba-user-journey-fixes`) **nghan** — docs(worklog): ghi số PR đồng bộ tài liệu BA · *1 file(s)*
