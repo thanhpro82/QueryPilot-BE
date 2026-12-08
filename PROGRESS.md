@@ -42,3 +42,5 @@
 - `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*
 - `2026-12-07 20:23` · `0b74ff2` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): document verified Supabase shared setup for #24 · *2 file(s)*
 - `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*
+- `2026-12-08 08:01` · `d18a812` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): add midterm demo plan for 2026-12-10 · *2 file(s)*
+- `2026-12-08 08:04` · `02d68d5` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): remove Excel references from 10/12 demo plan · *1 file(s)*
