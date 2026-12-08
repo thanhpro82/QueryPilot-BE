@@ -41,8 +41,11 @@ NODES = {
     exp.Alias,
     exp.Join,
     exp.Where,
+    exp.Having,
     exp.And,
+    exp.Or,
     exp.EQ,
+    exp.NEQ,
     exp.GT,
     exp.GTE,
     exp.LT,
@@ -50,12 +53,23 @@ NODES = {
     exp.Between,
     exp.In,
     exp.Not,
+    exp.Is,
+    exp.Null,
+    exp.Paren,
+    exp.Add,
+    exp.Sub,
+    exp.Mul,
+    exp.Div,
+    exp.SafeDivide,
+    exp.If,
+    exp.Case,
     exp.Literal,
     exp.Group,
     exp.Order,
     exp.Ordered,
     exp.Limit,
     exp.Count,
+    exp.CountIf,
     exp.Star,
     exp.Distinct,
     exp.Sum,
@@ -66,6 +80,17 @@ NODES = {
     exp.With,
     exp.CTE,
 }
+COMPARISON_NODES = (
+    exp.EQ,
+    exp.NEQ,
+    exp.GT,
+    exp.GTE,
+    exp.LT,
+    exp.LTE,
+    exp.In,
+    exp.Between,
+)
+ARITHMETIC_NODES = (exp.Add, exp.Sub, exp.Mul, exp.Div, exp.SafeDivide)
 
 
 class PolicyDenied(ValueError):
@@ -81,7 +106,7 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     parent = column.parent
     if isinstance(parent, exp.Distinct):
         parent = parent.parent
-    if name in {"session_id", "id"} and not isinstance(parent, exp.Count):
+    if name in {"session_id", "id"} and column.find_ancestor(exp.Count) is None:
         raise PolicyDenied("Event identifiers are count-only")
     if name == "created_at" and not isinstance(parent, (exp.Min, exp.Max)):
         raise PolicyDenied("Event timestamps require aggregation")
@@ -98,6 +123,24 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
             and isinstance(parent, (exp.Select, exp.Group, exp.Alias))
         ):
             raise PolicyDenied("Event geography requires grouped metrics")
+
+
+def _allowed_projection_literal(
+    value: exp.Literal, projection: exp.Expression
+) -> bool:
+    parent = value.parent
+    if isinstance(parent, exp.Round) and parent.args.get("decimals") is value:
+        return True
+    if projection.find(exp.AggFunc) is None:
+        return False
+    if (
+        isinstance(parent, COMPARISON_NODES)
+        and value.find_ancestor(exp.AggFunc) is not None
+    ):
+        return True
+    return not value.is_string and isinstance(
+        parent, (*ARITHMETIC_NODES, exp.If, exp.Case)
+    )
 
 
 def _check_scope(scope: Scope) -> None:
@@ -128,10 +171,7 @@ def _check_scope(scope: Scope) -> None:
         raise PolicyDenied("Range variables must not shadow column names")
     for projection in select.expressions:
         for value in projection.find_all(exp.Literal):
-            if not (
-                isinstance(value.parent, exp.Round)
-                and value.parent.args.get("decimals") is value
-            ):
+            if not _allowed_projection_literal(value, projection):
                 raise PolicyDenied("Literal output is not an approved warehouse metric")
     for col in select.find_all(exp.Column):
         if col.find_ancestor(exp.Select) is not select:

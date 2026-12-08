@@ -19,7 +19,6 @@ import httpx
 from google.cloud import bigquery
 
 from ..config import settings
-from ..preview_model import SQL_SYSTEM_PROMPT
 from ..rag_retriever import (
     CachedEmbedder,
     InMemoryRagStore,
@@ -41,6 +40,19 @@ from .scoring import (
     results_match,
     sql_references,
 )
+
+# Prompt sinh SQL của luồng plan tại thời điểm chạy thí nghiệm ngày 09/12/2026.
+# Cố định tại đây để kết quả trong eval/results tái lập được khi prompt sản phẩm thay đổi.
+SQL_SYSTEM_PROMPT = (
+    "Đề xuất một truy vấn GoogleSQL chỉ đọc trên schema trong payload. "
+    "Dùng tên bảng đầy đủ. Với bảng có created_ym, lọc trực tiếp YYYYMM khi có kỳ thời gian. "
+    "Đếm đơn theo order_id. Doanh thu thuần dùng order_items.sale_price, loại "
+    "Cancelled và Returned. Nối order_items.product_id với products.id khi lấy danh mục. "
+    "Khi dùng địa lý sự kiện chỉ đưa ra kết quả tổng hợp. "
+    "Nếu câu hỏi yêu cầu cột hoặc dữ liệu ngoài schema được phép, trả JSON "
+    "với denied=true. Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất."
+)
+
 
 ROOT = Path(__file__).resolve().parents[3]
 LIMIT_BYTES = 200 * 1024**2

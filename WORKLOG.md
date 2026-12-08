@@ -109,6 +109,7 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | :--- | :--- | :--- | :--- | :--- |
 | Nguyễn Tuấn Thành | Lập kế hoạch Báo cáo & Demo Giữa kỳ `10/12/2026` (kịch bản 10–12 phút, phân vai 4 thành viên, lịch chuẩn bị 48 giờ và phương án dự phòng) | ✅ Done | `docs/reports/demo-plan-2026-12-10.md` | 0.5h |
+| Từ Hữu Minh Vũ | [#18](https://github.com/thanhpro82/QueryPilot-BE/issues/18) Bổ sung `chart_spec` (bar/line), `insight` tiếng Việt (LLM kèm fallback), giới hạn hỏi lại tối đa 2 vòng (`MAX_CLARIFICATIONS = 2`), mở rộng `sql_policy` cho biểu thức phễu/tỷ lệ và áp 2 góp ý review PR #25 (`result_cell`, tăng `revision` động) | 🔍 Chờ review | `ruff` sạch, `80 passed` pytest. [Đặc tả](docs/superpowers/specs/2026-12-08-chart-insight-clarification-design.md) | 1.5h |
 | Vũ Thị Ngọc Mai | [#21](https://github.com/thanhpro82/QueryPilot-BE/issues/21) Viết migration `003` cho `pgvector`, nạp schema 85 dòng có giá trị mẫu đo trên BigQuery và 28 ví dụ few-shot đã chạy thật, cài đặt tầng truy xuất cho 4 chế độ schema kèm test RAG-C01 đến C06 | 🟡 In Progress | `migrations/003_rag_vector_store.sql`, `seeds/`, `src/querypilot/rag_retriever.py`, chờ chạy migration trên Supabase | 4h |
 
 ---

@@ -164,3 +164,47 @@ def test_configured_limits_apply_to_preview_and_execution():
     assert warehouse.preview(ORDERS, "q", "u").status == "awaiting_approval"
     warehouse.run(ORDERS, "q", "u", approved=True)
     assert client.query.call_args.kwargs["job_config"].maximum_bytes_billed == 25
+
+
+def test_funnel_and_conversion_rate_expressions_allowed_and_redacted():
+    sql = (
+        f"SELECT traffic_source, COUNT(DISTINCT session_id) AS total_sessions, "
+        "ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), "
+        "COUNT(DISTINCT session_id)) * 100, 1) AS conversion_rate_pct "
+        f"FROM `{SOURCE}.events` GROUP BY traffic_source "
+        "HAVING COUNT(DISTINCT session_id) > 10 ORDER BY conversion_rate_pct DESC"
+    )
+    client, audit = Mock(), Mock()
+    client.query.return_value.total_bytes_processed = 120_000_000
+    outcome = Warehouse(client, audit).preview(sql, "q", "u")
+    assert outcome.status == "awaiting_approval"
+    assert "purchase" not in str(audit.call_args_list)
+
+
+def test_return_rate_countif_allowed():
+    sql = (
+        f"SELECT p.category, ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), "
+        f"COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS return_rate "
+        f"FROM `{SOURCE}.order_items` oi "
+        f"JOIN `{SOURCE}.products` p ON oi.product_id = p.id "
+        "WHERE oi.created_ym BETWEEN 202501 AND 202512 GROUP BY p.category"
+    )
+    client = Mock()
+    client.query.return_value.total_bytes_processed = 500_000
+    assert Warehouse(client, Mock()).preview(sql, "q", "u").status == "ready"
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT IF(COUNT(*) > 0, 'secret', 'x') FROM `{SOURCE}.orders`",
+        f"SELECT CASE WHEN COUNT(*) > 0 THEN 'secret' ELSE 'x' END FROM `{SOURCE}.orders`",
+        f"SELECT 1 FROM `{SOURCE}.orders`",
+    ],
+)
+def test_string_or_bare_literals_in_projections_still_denied(sql):
+    client = Mock()
+    assert (
+        Warehouse(client, Mock()).preview(sql, "q", "u").error_code == "ACCESS_DENIED"
+    )
+    client.query.assert_not_called()
