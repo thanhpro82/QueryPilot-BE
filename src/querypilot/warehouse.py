@@ -1,70 +1,34 @@
 from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Literal
 
 import httpx
 from google.cloud import bigquery
-from sqlglot import exp, parse
-from sqlglot.errors import ParseError
 
 from .config import settings
+from .sql_policy import InvalidQuery, PolicyDenied, audit_sql, checked_tree, validate
+
+__all__ = [
+    "APPROVAL",
+    "LIMIT",
+    "MIB",
+    "ScanPreview",
+    "Warehouse",
+    "validate",
+    "write_audit",
+]
 
 MIB = 1024**2
 APPROVAL = 50 * MIB
 LIMIT = 200 * MIB
-COLUMNS = {
-    "orders": {"order_id", "status", "created_at", "num_of_item"},
-    "order_items": {"order_id", "product_id", "status", "created_at", "sale_price"},
-    "products": {"id", "category", "brand", "retail_price", "department"},
-}
-NODES = (
-    exp.Select,
-    exp.Column,
-    exp.Identifier,
-    exp.From,
-    exp.Table,
-    exp.Count,
-    exp.Star,
-    exp.Alias,
-    exp.Group,
-    exp.Sum,
-    exp.Avg,
-    exp.Min,
-    exp.Max,
-)
 
 
-def validate(sql: str) -> str:
-    """Compile the supported aggregate/projection subset back to GoogleSQL."""
-    try:
-        statements = parse(sql, read="bigquery")
-    except ParseError as exc:
-        raise ValueError("Invalid SQL") from exc
-    if len(statements) != 1 or type(statements[0]) is not exp.Select:
-        raise ValueError("Expected one SELECT")
-    tree = statements[0]
-    tables = list(tree.find_all(exp.Table))
-    if len(tables) != 1:
-        raise ValueError("Expected one source")
-    table = tables[0]
-    if (table.catalog, table.db) != (
-        settings().bigquery_project,
-        settings().bigquery_dataset,
-    ):
-        raise ValueError("Source is not authorized")
-    allowed = COLUMNS.get(table.name)
-    if not allowed:
-        raise ValueError("Unknown source")
-    for node in tree.walk():
-        if type(node) not in NODES:
-            raise ValueError("Unsupported expression")
-        if isinstance(node, exp.Column) and (
-            node.name not in allowed or len(node.parts) != 1
-        ):
-            raise ValueError("Column is not authorized")
-        if type(node) is exp.Star and type(node.parent) is not exp.Count:
-            raise ValueError("Wildcard projection")
-        if isinstance(node, exp.Select) and node is not tree:
-            raise ValueError("Nested query")
-    return tree.sql(dialect="bigquery", comments=False)
+@dataclass(frozen=True)
+class ScanPreview:
+    status: Literal["ready", "awaiting_approval", "blocked"]
+    sql: str | None = None
+    estimated_bytes: int | None = None
+    error_code: str | None = None
 
 
 def write_audit(event: dict) -> None:
@@ -81,7 +45,18 @@ def write_audit(event: dict) -> None:
 
 
 class Warehouse:
-    def __init__(self, client: bigquery.Client, audit: Callable[[dict], None]):
+    def __init__(
+        self,
+        client: bigquery.Client,
+        audit: Callable[[dict], None],
+        *,
+        approval_bytes: int = APPROVAL,
+        limit_bytes: int = LIMIT,
+    ):
+        if not 0 < approval_bytes <= limit_bytes:
+            raise ValueError("Invalid warehouse scan thresholds")
+        self.approval_bytes = approval_bytes
+        self.limit_bytes = limit_bytes
         self.client = client
         self.audit = audit
 
@@ -96,37 +71,73 @@ class Warehouse:
             client = bigquery.Client(project=cfg.bigquery_project)
         return cls(client, write_audit)
 
+    def _assess(self, sql: str, event: dict) -> ScanPreview:
+        self.audit({**event, "status": "planning"})
+        try:
+            tree = checked_tree(sql)
+        except InvalidQuery:
+            return ScanPreview("blocked", error_code="INVALID_REQUEST")
+        except PolicyDenied:
+            return ScanPreview("blocked", error_code="ACCESS_DENIED")
+        checked = tree.sql(dialect="bigquery", comments=False)
+        event["sql"] = audit_sql(tree)
+        try:
+            config = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+            size = self.client.query(checked, job_config=config).total_bytes_processed
+            if type(size) is not int or size < 0:
+                raise RuntimeError("Missing scan estimate")
+        except Exception:
+            self.audit({**event, "status": "failed", "error_code": "INTERNAL_ERROR"})
+            raise
+        event["estimated_bytes"] = size
+        if size > self.limit_bytes:
+            return ScanPreview("blocked", estimated_bytes=size, error_code="COST_LIMIT")
+        status = "awaiting_approval" if size >= self.approval_bytes else "ready"
+        return ScanPreview(status, checked, size)
+
+    def _record_decision(self, event: dict, preview: ScanPreview) -> None:
+        self.audit(
+            {**event, "status": preview.status, "error_code": preview.error_code}
+        )
+
+    def preview(self, sql: str, query_id: str, user_id: str) -> ScanPreview:
+        """Validate and estimate. This entry point never submits an execution job."""
+        event = {"query_id": query_id, "user_id": user_id}
+        preview = self._assess(sql, event)
+        self._record_decision(event, preview)
+        return preview
+
     def run(
         self, sql: str, query_id: str, user_id: str, approved: bool = False
     ) -> dict:
         """Trusted caller supplies persisted ownership and approval for this exact SQL version."""
         event = {"query_id": query_id, "user_id": user_id}
-        self.audit({**event, "status": "planning"})
+        preview = self._assess(sql, event)
+        if preview.status == "blocked" or (
+            preview.status == "awaiting_approval" and not approved
+        ):
+            self._record_decision(event, preview)
+            if preview.error_code == "ACCESS_DENIED":
+                raise PolicyDenied("SQL is not authorized")
+            if preview.error_code == "INVALID_REQUEST":
+                raise InvalidQuery("Invalid GoogleSQL syntax")
+            return {
+                "status": preview.status,
+                "estimated_bytes": preview.estimated_bytes,
+            }
         try:
-            checked = validate(sql)
-        except ValueError:
-            self.audit({**event, "status": "blocked", "error_code": "INVALID_SQL"})
-            raise
-        event["sql"] = checked
-        try:
-            config = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
-            size = self.client.query(checked, job_config=config).total_bytes_processed
-            if size is None or size < 0:
-                raise RuntimeError("Missing scan estimate")
-            event["estimated_bytes"] = size
-            if size > LIMIT or (size >= APPROVAL and not approved):
-                status = "blocked" if size > LIMIT else "awaiting_approval"
-                self.audit({**event, "status": status})
-                return {"status": status, "estimated_bytes": size}
             job_id = "qp_" + query_id
             event.update(
-                job_id=job_id, approved_by=user_id if size >= APPROVAL else None
+                job_id=job_id,
+                approved_by=user_id if preview.status == "awaiting_approval" else None,
             )
             self.audit({**event, "status": "executing"})
             job = self.client.query(
-                checked,
+                preview.sql,
                 job_id=job_id,
-                job_config=bigquery.QueryJobConfig(maximum_bytes_billed=LIMIT),
+                job_config=bigquery.QueryJobConfig(
+                    maximum_bytes_billed=self.limit_bytes
+                ),
             )
             rows = [dict(row) for row in job.result()]
             self.audit(

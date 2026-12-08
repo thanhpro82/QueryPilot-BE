@@ -1,0 +1,220 @@
+"""Read-only GoogleSQL subset for the reviewed TheLook sources."""
+
+import re
+
+from sqlglot import exp, parse
+from sqlglot.errors import ParseError, SqlglotError
+from sqlglot.optimizer.scope import Scope, traverse_scope
+
+from .config import settings
+
+PUBLIC_COLUMNS = {
+    "orders": {"order_id", "status", "created_at", "created_ym", "num_of_item"},
+    "order_items": {
+        "order_id",
+        "product_id",
+        "status",
+        "created_at",
+        "created_ym",
+        "sale_price",
+    },
+    "products": {"id", "category", "brand", "retail_price", "department"},
+    "events": {
+        "id",
+        "session_id",
+        "created_at",
+        "created_ym",
+        "traffic_source",
+        "event_type",
+        "browser",
+        "city",
+        "state",
+    },
+}
+NODES = {
+    exp.Select,
+    exp.From,
+    exp.Table,
+    exp.TableAlias,
+    exp.Column,
+    exp.Identifier,
+    exp.Alias,
+    exp.Join,
+    exp.Where,
+    exp.And,
+    exp.EQ,
+    exp.GT,
+    exp.GTE,
+    exp.LT,
+    exp.LTE,
+    exp.Between,
+    exp.In,
+    exp.Not,
+    exp.Literal,
+    exp.Group,
+    exp.Order,
+    exp.Ordered,
+    exp.Limit,
+    exp.Count,
+    exp.Star,
+    exp.Distinct,
+    exp.Sum,
+    exp.Avg,
+    exp.Min,
+    exp.Max,
+    exp.Round,
+    exp.With,
+    exp.CTE,
+}
+
+
+class PolicyDenied(ValueError):
+    """SQL touches a source, column or operation outside the reviewed policy."""
+
+
+class InvalidQuery(ValueError):
+    """The SQL parser could not produce a query."""
+
+
+def _check_event_column(column: exp.Column, select: exp.Select) -> None:
+    name = column.name
+    parent = column.parent
+    if isinstance(parent, exp.Distinct):
+        parent = parent.parent
+    if name in {"session_id", "id"} and not isinstance(parent, exp.Count):
+        raise PolicyDenied("Event identifiers are count-only")
+    if name == "created_at" and not isinstance(parent, (exp.Min, exp.Max)):
+        raise PolicyDenied("Event timestamps require aggregation")
+    if name in {"city", "state"}:
+        group = select.args.get("group")
+        grouped = group and any(
+            isinstance(key, exp.Column) and key.name == name
+            for key in group.expressions
+        )
+        metric = any(item.find(exp.AggFunc) for item in select.expressions)
+        if not (
+            grouped
+            and metric
+            and isinstance(parent, (exp.Select, exp.Group, exp.Alias))
+        ):
+            raise PolicyDenied("Event geography requires grouped metrics")
+
+
+def _check_scope(scope: Scope) -> None:
+    select = scope.expression
+    sources = {}
+    event_sources = set()
+    cfg = settings()
+    for alias, (_, source) in scope.selected_sources.items():
+        if isinstance(source, Scope):
+            sources[alias] = set(source.expression.named_selects)
+            continue
+        if (
+            source.catalog
+            and source.catalog != cfg.bigquery_project
+            or source.db != cfg.bigquery_dataset
+            or source.name not in PUBLIC_COLUMNS
+        ):
+            raise PolicyDenied("Source is not authorized")
+        source.set("catalog", exp.to_identifier(cfg.bigquery_project, quoted=True))
+        sources[alias] = PUBLIC_COLUMNS[source.name]
+        if source.name == "events":
+            event_sources.add(alias)
+    if not sources or (event_sources and len(sources) != 1):
+        raise PolicyDenied("Unsupported sources")
+    aliases = {alias.casefold() for alias in sources}
+    column_names = {name.casefold() for names in sources.values() for name in names}
+    if aliases.intersection(column_names):
+        raise PolicyDenied("Range variables must not shadow column names")
+    for projection in select.expressions:
+        for value in projection.find_all(exp.Literal):
+            if not (
+                isinstance(value.parent, exp.Round)
+                and value.parent.args.get("decimals") is value
+            ):
+                raise PolicyDenied("Literal output is not an approved warehouse metric")
+    for col in select.find_all(exp.Column):
+        if col.find_ancestor(exp.Select) is not select:
+            continue
+        if (
+            not col.table
+            and isinstance(col.parent, exp.Ordered)
+            and col.parent.parent is select.args.get("order")
+            and col.name in select.named_selects
+        ):
+            continue  # The projection defining the ORDER BY name is checked separately.
+        matches = [
+            alias
+            for alias, names in sources.items()
+            if col.name in names and (not col.table or col.table == alias)
+        ]
+        if len(matches) != 1 or len(col.parts) > 2:
+            raise PolicyDenied("Unknown, restricted or ambiguous column")
+        if matches[0] in event_sources:
+            _check_event_column(col, select)
+
+
+def checked_tree(sql: str) -> exp.Select:
+    try:
+        statements = parse(sql, read="bigquery")
+        if len(statements) != 1 or type(statements[0]) is not exp.Select:
+            raise PolicyDenied("Expected one SELECT")
+        tree = statements[0]
+        for node in tree.walk():
+            if type(node) not in NODES:
+                raise PolicyDenied("Unsupported expression")
+            if isinstance(node, exp.Star) and type(node.parent) is not exp.Count:
+                raise PolicyDenied("Wildcard projection")
+            if isinstance(node, exp.TableAlias) and node.args.get("columns"):
+                raise PolicyDenied("Column renaming lists are unsupported")
+            if isinstance(node, exp.Join) and (
+                node.args.get("using")
+                or node.args.get("method")
+                or not node.args.get("on")
+            ):
+                raise PolicyDenied("Joins require explicit checked ON predicates")
+            if isinstance(node, exp.Table) and not isinstance(
+                node.this, exp.Identifier
+            ):
+                raise PolicyDenied("Expected a named physical table or CTE")
+            if isinstance(node, exp.With) and node.args.get("recursive"):
+                raise PolicyDenied("Recursive CTEs are unsupported")
+            if (
+                isinstance(node, exp.Select)
+                and node is not tree
+                and not isinstance(node.parent, exp.CTE)
+            ):
+                raise PolicyDenied("Only named CTEs are supported")
+            if isinstance(node, exp.Identifier) and not (
+                re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", node.name)
+                or node.name == settings().bigquery_project
+            ):
+                raise PolicyDenied("Unsupported identifier")
+        for scope in traverse_scope(tree):
+            _check_scope(scope)
+        return tree
+    except ParseError as exc:
+        raise InvalidQuery("Invalid GoogleSQL syntax") from exc
+    except SqlglotError as exc:
+        raise PolicyDenied("Invalid or ambiguous SQL") from exc
+
+
+def validate(sql: str) -> str:
+    return checked_tree(sql).sql(dialect="bigquery", comments=False)
+
+
+def audit_sql(tree: exp.Select) -> str:
+    # Retain known schema and operations. User-supplied literals and names can contain PII.
+    known = set(PUBLIC_COLUMNS).union(
+        *PUBLIC_COLUMNS.values(),
+        {settings().bigquery_project, settings().bigquery_dataset},
+    )
+
+    def redact(node: exp.Expression) -> exp.Expression:
+        if isinstance(node, exp.Literal):
+            return exp.Placeholder()
+        if isinstance(node, exp.Identifier) and node.name not in known:
+            return exp.to_identifier("redacted")
+        return node
+
+    return tree.transform(redact).sql(dialect="bigquery", comments=False)

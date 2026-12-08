@@ -28,11 +28,18 @@
 - `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
 - `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
 - `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
+- `2026-12-05 20:45` · `f45ac8a` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — feat(warehouse): validate TheLook previews and enforce dry-run decisions (#18) · *7 file(s)*
+- `2026-12-05 20:46` · `9f81e00` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — fix(warehouse): respect BigQuery case-insensitive range names · *2 file(s)*
 - `2026-12-05 17:45` · `c6a0d3e` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): viết evaluation_plan và thiết kế RAG schema/few-shot (#4) · *8 file(s)*
 - `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
 - `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
+- `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*
+- `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
+- `2026-12-06 16:38` · `b73aa78` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — fix(agent): address query plan review feedback · *6 file(s)*
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*- `2026-12-06 11:36` · `2d282ce` (`docs/ba-user-docs`) **nghan** — docs(ba): tách ca COST_LIMIT/ACCESS_DENIED (Case C) và cập nhật trạng thái câu hỏi mở theo review PR #17 · *2 file(s)*
 - `2026-12-06 11:41` · `f8149ae` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả xử lý review PR #17 · *1 file(s)*
 - `2026-12-06 12:17` · `e2187c2` (`docs/ba-user-docs`) **nghan** — docs(ba): đủ body execute/feedback và ngưỡng tồn kho mặc định 3 theo O-03 (review PR #17) · *3 file(s)*
 - `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*
 - `2026-12-06 15:39` · `4d803dc` (`docs/project-output`) **Từ Hữu Minh Vũ** — docs(architecture): add Sprint 1 overview diagram · *3 file(s)*
+- `2026-12-07 20:23` · `0b74ff2` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): document verified Supabase shared setup for #24 · *2 file(s)*
+- `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*

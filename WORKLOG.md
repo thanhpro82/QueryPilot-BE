@@ -56,12 +56,24 @@
 ## 2026-12-05 · Phản hồi review kiến trúc #3
 Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL khi tải lịch sử và trạng thái quyết định Q-01 theo review của Mai trong PR #14.
 
+## 2026-12-05 · Khởi động sớm Sprint 2
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #18 · Kiểm tra SQL và phân loại dry-run trên bốn ca TheLook của #1 | Chờ review phần validator và preview | Ruff đạt, 50 test đạt. BigQuery dry-run A 1.026.178, B 152.587.462, C 245.414.620 byte. Ca D bị chặn trước BigQuery. [Báo cáo cho PO](docs/reports/sprint-1/brief-po-2026-12-07.md) | Chưa thống kê |
+
 ## 2026-12-05 · Kế hoạch đánh giá và thiết kế RAG #4
 
 | Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
 |---|---|---|---|---|
 | Vũ Thị Ngọc Mai | #4 viết `docs/evaluation_plan.md` gồm phương pháp Execution Accuracy kiểu Spider, cấu trúc 50 câu hỏi tiếng Việt, 17 câu hỏi hạt giống với 16 đáp án chuẩn, 15 ca kiểm thử an toàn, 10 ca HITL và thí nghiệm so sánh 4 cấu hình; viết `docs/rag_design.md` gồm lưu trữ pgvector, luồng truy xuất LlamaIndex và hợp đồng `ContextRetriever` với #18 | Chờ review | 16 đáp án chuẩn qua kiểm tra tĩnh sqlglot: một câu SELECT/WITH, bảng đầy đủ, cột đúng `data_model.md`, không cột bị chặn, có `created_ym` khi lọc thời gian. Chưa đo `dry_run` trên BigQuery. [Kế hoạch đánh giá](docs/evaluation_plan.md), [thiết kế RAG](docs/rag_design.md) | Chưa thống kê |
 
+## 2026-12-06 · Query plan #18
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #18 · Nối POST query plan, GET snapshot và SSE với LangGraph và bước BigQuery dry-run | Chờ review | Ruff đạt, 59 test đạt. HTTP local nhận 202 rồi ready với 36.208 byte từ BigQuery thật. [Đặc tả và cách chạy](docs/superpowers/specs/2026-12-06-query-plan-design.md) | Chưa thống kê |
+| Vũ | #18 · Xử lý review PR #22 về audit trước dry-run, bảng query_previews, hợp đồng retriever và tên chế độ schema tĩnh | Đã kiểm tra cục bộ | Ruff đạt, 60 test đạt sau khi đồng bộ với develop tại `402102a`. Kiểm tra đồng bộ lại sau khi PR #20 merge. | Chưa thống kê |
 ---
 
 ## 2026-12-06 (Ngày 4 — Sprint 1: Xử lý review PR #17)
@@ -75,3 +87,11 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 ## 2026-12-06 · Sơ đồ kiến trúc Sprint 1
 
 Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-truc-querypilot.svg) để nhóm đọc luồng từ giao diện đến kho TheLook và tìm chi tiết trong tài liệu kiến trúc. Bản vẽ thể hiện kiến trúc đích.
+---
+
+## 2026-12-07 (Ngày 5 — Sprint 1: Khởi tạo Hạ tầng Supabase & Chuẩn hóa Board)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | Rà soát & chuẩn hóa GitHub Project `#6` (tạo Issue `#24` `[INFRA/ENV]`, thêm `[QA/UAT-P0]`, cập nhật trạng thái Sprint 1 và mô tả Draft Sprint 2–3) | ✅ Done | [Project #6](https://github.com/users/thanhpro82/projects/6), [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) | 0.5h |
+| Nguyễn Tuấn Thành | [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) Khởi tạo Supabase Project chung (`querypilot-data01`), bật `pgvector`, chạy migration `001` & `002`, tạo 2 tài khoản `analyst`/`admin` gắn `app_metadata.role`, chốt OpenAI key (`gpt-5.4-mini` + `text-embedding-3-small` 1536 chiều) và kiểm chứng toàn bộ HTTP 200 | ✅ Done | `docs/infra_supabase_setup.md`, kiểm chứng HTTP 200 cho Auth, REST, LLM JSON & Embedding | 1.2h |
