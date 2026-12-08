@@ -48,3 +48,4 @@
 - `2026-12-08 08:04` · `02d68d5` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): remove Excel references from 10/12 demo plan · *1 file(s)*
 - `2026-12-08 21:54` · `90594af` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): nạp schema, few-shot và cài đặt tầng truy xuất pgvector (#21) · *12 file(s)*
 - `2026-12-08 21:54` · `d37c124` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): bộ câu hỏi 51 lượt và bộ chạy thí nghiệm so sánh RAG (#21) · *14 file(s)*
+- `2026-12-08 23:23` · `1c95f6a` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): báo cáo thí nghiệm RAG lần chạy 1 trên 6 cấu hình (#21) · *9 file(s)*
