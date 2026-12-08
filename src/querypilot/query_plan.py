@@ -16,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from .config import settings
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
+from .result_presentation import build_chart_spec, fallback_insight
 from .retrieval import (
     ColumnContext,
     ContextRetriever,
@@ -36,6 +37,7 @@ ERROR_MESSAGE = {
     "APPROVAL_REQUIRED": "Bạn cần xác nhận chạy phiên bản SQL này.",
 }
 APPROVAL_TTL = timedelta(minutes=15)
+MAX_CLARIFICATIONS = 2
 
 
 class StaticSchemaRetriever:
@@ -108,8 +110,19 @@ class PlanState(TypedDict, total=False):
     sql: str
 
 
-def failure(status: str, code: str) -> Snapshot:
-    return {"status": status, "error": {"code": code, "message": ERROR_MESSAGE[code]}}
+def failure(status: str, code: str, message: str | None = None) -> Snapshot:
+    text = message.strip()[:500] if isinstance(message, str) and message.strip() else ERROR_MESSAGE[code]
+    return {"status": status, "error": {"code": code, "message": text}}
+
+
+def consecutive_clarifications(history: list[Snapshot]) -> int:
+    count = 0
+    for turn in reversed(history):
+        if turn.get("status") == "clarification":
+            count += 1
+        else:
+            break
+    return count
 
 
 def public_snapshot(snapshot: Snapshot) -> Snapshot:
@@ -147,18 +160,42 @@ async def process_execute(
         match result["status"]:
             case "completed":
                 rows = result["rows"]
-                if result["truncated"]:
-                    insight = "Đang hiển thị 1.000 dòng đầu."
-                elif rows:
-                    insight = f"Truy vấn trả về {len(rows)} dòng."
-                else:
-                    insight = "Không có dữ liệu phù hợp."
+                columns = result["columns"]
+                truncated = result["truncated"]
+                chart_spec = build_chart_spec(
+                    columns,
+                    rows,
+                    question=running["question"],
+                    sql=running["sql"],
+                )
+                insight = fallback_insight(
+                    columns,
+                    rows,
+                    truncated=truncated,
+                    chart_spec=chart_spec,
+                )
+                if rows:
+                    try:
+                        candidate = await asyncio.wait_for(
+                            services.model.summarize(
+                                running["question"],
+                                running["sql"],
+                                columns,
+                                rows,
+                                truncated,
+                            ),
+                            timeout=15,
+                        )
+                        if isinstance(candidate, str) and candidate.strip():
+                            insight = candidate.strip()[:1000]
+                    except Exception as exc:  # noqa: BLE001 - keep query result if insight fails
+                        logger.warning("Insight synthesis failed: %s", type(exc).__name__)
                 update = {
                     "status": "completed",
                     "result": {
-                        "columns": result["columns"],
+                        "columns": columns,
                         "rows": rows,
-                        "chart_spec": None,
+                        "chart_spec": chart_spec,
                         "insight": insight,
                     },
                 }
@@ -211,10 +248,11 @@ async def process_plan(
             }
             for turn in history
         ]
-        can_clarify = not history or history[-1]["status"] != "clarification"
+        can_clarify = consecutive_clarifications(history) < MAX_CLARIFICATIONS
         decision = await services.model.plan(
             snapshot["question"], previous, can_clarify
         )
+        summary = decision.get("summary")
         clarification = decision.get("clarification")
         if isinstance(clarification, str) and clarification.strip():
             if can_clarify:
@@ -224,7 +262,9 @@ async def process_plan(
                         "clarification_question": clarification.strip()[:500],
                     }
                 }
-            return {"outcome": failure("blocked", "INVALID_REQUEST")}
+            return {"outcome": failure("blocked", "INVALID_REQUEST", clarification)}
+        if isinstance(summary, str) and summary.strip():
+            return {"outcome": failure("blocked", "INVALID_REQUEST", summary)}
         question = decision.get("question")
         if (
             not isinstance(question, str)

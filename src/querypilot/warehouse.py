@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, time
@@ -33,14 +34,16 @@ def result_cell(value: object) -> str | int | float | bool | None:
     if isinstance(value, (date, time)):
         return value.isoformat()
     if isinstance(value, Decimal) or (
-        isinstance(value, int) and abs(value) > MAX_SAFE_INTEGER
+        isinstance(value, int) and not isinstance(value, bool) and abs(value) > MAX_SAFE_INTEGER
     ):
         return str(value)
     if isinstance(value, float) and not isfinite(value):
         return None
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
-    raise ValueError("Unsupported BigQuery result type")
+    if isinstance(value, (list, dict, tuple)):
+        return json.dumps(value, ensure_ascii=False, default=str)
+    return str(value)
 
 
 @dataclass(frozen=True)

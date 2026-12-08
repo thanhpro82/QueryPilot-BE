@@ -65,13 +65,17 @@ class PreviewStore:
             {
                 "user_id": f"eq.{user}",
                 "query_id": f"eq.{qid}",
-                "select": "snapshot,created_at",
+                "select": "snapshot,created_at,revision",
             },
         )
         rows = result.json()
         if not rows:
             return None
-        return {**rows[0]["snapshot"], "_created_at": rows[0]["created_at"]}
+        row = rows[0]
+        snap = {**row["snapshot"], "_created_at": row["created_at"]}
+        if "revision" in row:
+            snap["_revision"] = row["revision"]
+        return snap
 
     async def transition(self, user: str, current: Snapshot, updated: Snapshot) -> bool:
         params = {
@@ -83,13 +87,18 @@ class PreviewStore:
         }
         if current["status"] == "executing":
             params["snapshot->>_job_id"] = f"eq.{current['_job_id']}"
+        next_revision = int(current.get("_revision", 3)) + 1
         result = await self.request(
             "PATCH",
             params,
             prefer="return=representation",
             json={
-                "snapshot": {k: v for k, v in updated.items() if k != "_created_at"},
-                "revision": 4,
+                "snapshot": {
+                    k: v
+                    for k, v in updated.items()
+                    if k not in {"_created_at", "_revision"}
+                },
+                "revision": next_revision,
             },
         )
         return bool(result.json())

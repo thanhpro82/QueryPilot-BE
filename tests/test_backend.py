@@ -82,3 +82,11 @@ def test_execution_limits_and_serializes_results():
     assert client.query.call_args.kwargs["job_id"] == "qp_q1_v1"
     assert client.query.call_args.kwargs["job_retry"] is None
     assert job.result.call_args.kwargs["max_results"] == 1001
+
+
+def test_result_cell_serializes_complex_bigquery_types():
+    from querypilot.warehouse import result_cell
+
+    assert result_cell(["a", "b"]) == '["a", "b"]'
+    assert result_cell({"k": 1}) == '{"k": 1}'
+    assert result_cell(True) is True

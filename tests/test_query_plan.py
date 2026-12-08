@@ -225,8 +225,14 @@ def test_store_transition_filters_owner_status_and_version():
     store.request = AsyncMock(
         side_effect=[Mock(json=lambda: [{"query_id": "q"}]), Mock(json=list)]
     )
-    preview = {"query_id": "q", "version": 1, "status": "awaiting_approval"}
+    preview = {
+        "query_id": "q",
+        "version": 1,
+        "status": "awaiting_approval",
+        "_revision": 4,
+    }
     executing = {**preview, "status": "executing", "_job_id": "qp_q_v1"}
+    expected_snapshot = {k: v for k, v in executing.items() if k != "_revision"}
     assert asyncio.run(store.transition("u", preview, executing))
     assert not asyncio.run(store.transition("u", preview, executing))
     store.request.assert_called_with(
@@ -239,7 +245,7 @@ def test_store_transition_filters_owner_status_and_version():
             "select": "query_id",
         },
         prefer="return=representation",
-        json={"snapshot": executing, "revision": 4},
+        json={"snapshot": expected_snapshot, "revision": 5},
     )
 
 
@@ -288,28 +294,106 @@ def test_plan_uses_only_a_bigquery_dry_run(api):
     assert audit.call_args.args[0]["status"] == "ready"
 
 
-def test_repeat_clarification_blocks_without_generating_sql(api):
+def test_repeat_clarification_blocks_after_two_rounds_with_summary(api):
     client, model, warehouse, user = api
-    model.plan.return_value = {"clarification": "Kỳ nào?"}
+    summary_text = (
+        "Mình hiểu bạn muốn xem số liệu đơn hàng, nhưng vẫn thiếu kỳ thời gian. "
+        "Bạn có thể thử: (1) Đếm đơn Q3/2025 hoặc (2) Đếm đơn năm 2025."
+    )
+    model.plan.side_effect = [
+        {"clarification": "Bạn muốn xem trong khoảng thời gian nào? Gợi ý: Q3/2025 hoặc năm 2025."},
+        {"clarification": "Mình cần rõ hơn tháng hoặc quý cụ thể. Gợi ý: tháng 7/2025 hoặc Q3/2025."},
+        {"summary": summary_text},
+    ]
     first = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
+    assert client.get("/api/v1/query/" + first["query_id"]).json()["status"] == "clarification"
+    assert model.plan.call_args.args[2] is True
+
     second = client.post(
+        "/api/v1/query/plan",
+        json={"question": "Gần đây", "conversation_id": first["conversation_id"]},
+    ).json()
+    assert client.get("/api/v1/query/" + second["query_id"]).json()["status"] == "clarification"
+    assert model.plan.call_args.args[2] is True
+
+    third = client.post(
         "/api/v1/query/plan",
         json={"question": "Không rõ", "conversation_id": first["conversation_id"]},
     ).json()
-    snapshot = client.get("/api/v1/query/" + second["query_id"]).json()
+    snapshot = client.get("/api/v1/query/" + third["query_id"]).json()
     assert snapshot["status"] == "blocked"
     assert snapshot["error"]["code"] == "INVALID_REQUEST"
+    assert snapshot["error"]["message"] == summary_text
     assert model.plan.call_args.args[2] is False
     model.sql.assert_not_called()
     warehouse.preview.assert_not_called()
     warehouse.audit.assert_called_once_with(
         {
-            "query_id": second["query_id"],
+            "query_id": third["query_id"],
             "user_id": user["id"],
             "status": "blocked",
             "error_code": "INVALID_REQUEST",
         }
     )
+
+
+def test_execute_generates_chart_spec_and_llm_insight(api):
+    client, model, warehouse, _ = api
+    query_id, _ = start_execution_preview(api, status="ready")
+    warehouse.run.return_value = {
+        "status": "completed",
+        "columns": ["category", "net_revenue_usd"],
+        "rows": [
+            {"category": "Outerwear & Coats", "net_revenue_usd": "31245.50"},
+            {"category": "Jeans", "net_revenue_usd": "24890.00"},
+        ],
+        "truncated": False,
+    }
+    model.summarize.return_value = (
+        "Outerwear & Coats dẫn đầu doanh thu thuần quý 3/2025 với 31.245,50 USD "
+        "(đã loại đơn hủy và hoàn trả)."
+    )
+    res = client.post(
+        "/api/v1/query/execute",
+        json={"query_id": query_id, "version": 1, "approved": False},
+    )
+    assert res.status_code == 202
+    snap = client.get(f"/api/v1/query/{query_id}").json()
+    assert snap["status"] == "completed"
+    assert snap["result"]["chart_spec"] == {
+        "type": "bar",
+        "x": "category",
+        "y": "net_revenue_usd",
+    }
+    assert "Outerwear & Coats" in snap["result"]["insight"]
+    model.summarize.assert_called_once()
+
+
+def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api):
+    client, model, warehouse, _ = api
+    query_id, _ = start_execution_preview(api, status="ready")
+    warehouse.run.return_value = {
+        "status": "completed",
+        "columns": ["category", "net_revenue_usd"],
+        "rows": [
+            {"category": "Jeans", "net_revenue_usd": 1000.0},
+            {"category": "Tops", "net_revenue_usd": 2500.0},
+        ],
+        "truncated": False,
+    }
+    model.summarize.side_effect = TimeoutError("LLM timeout")
+    client.post(
+        "/api/v1/query/execute",
+        json={"query_id": query_id, "version": 1, "approved": False},
+    )
+    snap = client.get(f"/api/v1/query/{query_id}").json()
+    assert snap["status"] == "completed"
+    assert snap["result"]["chart_spec"] == {
+        "type": "bar",
+        "x": "category",
+        "y": "net_revenue_usd",
+    }
+    assert "Tops" in snap["result"]["insight"]
 
 
 @pytest.mark.parametrize(
