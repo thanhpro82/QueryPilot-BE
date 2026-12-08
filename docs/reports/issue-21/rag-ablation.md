@@ -50,31 +50,45 @@ Mỗi cặp so sánh chỉ khác nhau một yếu tố:
 
 - Ngày chạy: 09/12/2026.
 - Mô hình sinh SQL: `gemini-3.5-flash-lite`, gói miễn phí. Mô hình embedding: `text-embedding-3-small`.
-- Lần chạy 1 hoàn tất cho cả 6 cấu hình, tổng 306 lượt. Các số liệu dưới đây lấy từ lần chạy này.
-- Lần chạy 2 và 3 dùng để đo độ ổn định, đang chạy dở do giới hạn hạn mức theo ngày của gói miễn phí. Khi hoàn tất, báo cáo sẽ cập nhật kết quả đa số của 3 lần.
-- Số liệu chi tiết: `eval/results/ablation-gemini-3.5-flash-lite/summary-run1.md`.
+- Mỗi cấu hình chạy 3 lần trên 51 lượt, tổng 918 lượt gọi mô hình. Một câu được tính đúng khi đúng ở ít nhất 2 trong 3 lần.
+- Lỗi tạm thời của API được chạy lại cho tới khi đủ 3 lần ở mọi lượt.
+- Số liệu chi tiết: `eval/results/ablation-gemini-3.5-flash-lite/summary-run3.md`. Kết quả riêng lần chạy 1 tại `summary-run1.md`.
 
 ## 5. Kết quả
 
 ### 5.1. Độ chính xác thực thi
 
-| Cấu hình | EX | KTC 95% | SQL chạy được | Token vào mỗi lượt | Chênh so với `full` | p McNemar |
+| Cấu hình | EX đa số 3 lần | KTC 95% | EX trung bình 3 lần | SQL chạy được | Ổn định | Token vào mỗi lượt |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `full_bare` | 27/51 = 52,9% | 39,5 đến 65,9% | 88,2% | 3.813 | -7,8 điểm | 0,289 |
-| `full` | 31/51 = 60,8% | 47,1 đến 73,0% | 96,1% | 7.884 | | |
-| `rag_columns` | 15/51 = 29,4% | 18,7 đến 43,0% | 76,5% | 3.067 | -31,4 điểm | dưới 0,001 |
-| `rag_tables` | 25/51 = 49,0% | 35,9 đến 62,3% | 94,1% | 4.983 | -11,8 điểm | 0,180 |
-| `rag_columns_fewshot` | 26/51 = 51,0% | 37,7 đến 64,1% | 70,6% | 3.772 | -9,8 điểm | 0,332 |
-| `full_fewshot` | 41/51 = 80,4% | 67,5 đến 89,0% | 96,1% | 8.589 | +19,6 điểm | 0,006 |
+| `full_bare` | 25/51 = 49,0% | 35,9 đến 62,3% | 34,0% | 57,5% | 47,1% | 3.813 |
+| `full` | 31/51 = 60,8% | 47,1 đến 73,0% | 60,1% | 96,1% | 86,3% | 7.884 |
+| `rag_columns` | 15/51 = 29,4% | 18,7 đến 43,0% | 30,1% | 77,1% | 98,0% | 3.067 |
+| `rag_tables` | 25/51 = 49,0% | 35,9 đến 62,3% | 32,7% | 62,1% | 51,0% | 4.983 |
+| `rag_columns_fewshot` | 26/51 = 51,0% | 37,7 đến 64,1% | 50,3% | 69,3% | 82,4% | 3.766 |
+| `full_fewshot` | 41/51 = 80,4% | 67,5 đến 89,0% | 79,7% | 95,4% | 94,1% | 8.585 |
 
-Khoảng tin cậy bootstrap của chênh lệch so với `full`: `rag_columns` từ -45,1 đến -19,6 điểm, `full_fewshot` từ +7,8 đến +31,4 điểm. Cả hai khoảng không chứa 0.
+Ổn định là tỷ lệ câu cho cùng kết quả đúng hoặc sai ở cả 3 lần.
+
+So từng câu với baseline `full`:
+
+| Cấu hình | Chênh EX | KTC 95% bootstrap | Chỉ cấu hình này đúng | Chỉ `full` đúng | p McNemar |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `full_bare` | -11,8 điểm | -23,5 đến -2,0 | 1 | 7 | 0,070 |
+| `rag_columns` | -31,4 điểm | -45,1 đến -19,6 | 0 | 16 | dưới 0,001 |
+| `rag_tables` | -11,8 điểm | -25,5 đến 0,0 | 3 | 9 | 0,146 |
+| `rag_columns_fewshot` | -9,8 điểm | -25,5 đến +3,9 | 5 | 10 | 0,302 |
+| `full_fewshot` | +19,6 điểm | +7,8 đến +31,4 | 11 | 1 | 0,006 |
+
+Hai kết luận có ý nghĩa thống kê theo McNemar là `rag_columns` kém `full` và `full_fewshot` hơn `full`. Cả hai giữ nguyên so với lần chạy 1.
 
 Số câu đúng theo mức độ:
 
 | Cấu hình | Dễ, 15 câu | Trung bình, 16 câu | Khó, 10 câu | Nối tiếp, 10 lượt |
 | :--- | ---: | ---: | ---: | ---: |
-| `full` | 13 | 7 | 2 | 9 |
+| `full_bare` | 10 | 6 | 2 | 7 |
+| `full` | 13 | 6 | 3 | 9 |
 | `rag_columns` | 6 | 4 | 0 | 5 |
+| `rag_tables` | 9 | 7 | 2 | 7 |
 | `rag_columns_fewshot` | 9 | 8 | 2 | 7 |
 | `full_fewshot` | 13 | 14 | 4 | 10 |
 
@@ -86,32 +100,33 @@ Số câu đúng theo mức độ:
 | `rag_columns` | 0,905 | 0,336 | 0,695 | 0,156 | 0,493 | 6 |
 | `rag_tables` | 0,905 | 0,336 | 0,911 | 0,114 | 0,493 | 6 |
 
-Truy xuất schema tăng gấp đôi precision cột nhưng làm mất khoảng 30% số cột cần dùng. Hai cột bị thiếu nhiều nhất là `created_at`, dùng để lọc kỳ thời gian, và `status`, dùng để loại đơn hủy khi tính doanh thu. Câu hỏi hiếm khi nhắc trực tiếp hai cột này nên điểm cosine thấp. Khi thiếu cột, mô hình từ chối trả lời ở 11 lượt hoặc viết SQL thiếu điều kiện.
+Truy xuất schema tăng gấp đôi precision cột nhưng làm mất khoảng 30% số cột cần dùng. Hai cột bị thiếu nhiều nhất là `created_at`, dùng để lọc kỳ thời gian, và `status`, dùng để loại đơn hủy khi tính doanh thu. Câu hỏi hiếm khi nhắc trực tiếp hai cột này nên điểm cosine thấp. Khi thiếu cột, mô hình từ chối trả lời ở 33 trên 153 lượt gọi hoặc viết SQL thiếu điều kiện.
 
 ### 5.3. Nhận định
 
 1. Truy xuất schema làm giảm độ chính xác. Với 68 cột, đưa toàn bộ schema cho kết quả tốt hơn rõ rệt. Truy xuất schema chỉ giảm 61% token đầu vào, không bù được 31,4 điểm EX bị mất.
-2. Ví dụ mẫu là thành phần có giá trị. Thêm 3 ví dụ chọn bằng embedding và MMR tăng EX từ 60,8% lên 80,4%, sửa đúng 11 câu baseline sai, sai thêm 1 câu, token tăng 9%. Nhóm câu trung bình tăng từ 7 lên 14 trên 16.
-3. Mô tả và giá trị mẫu có ích ở mức vừa phải. `full` hơn `full_bare` 7,8 điểm nhưng chưa có ý nghĩa thống kê với 51 câu.
-4. Bỏ bước lọc cột cải thiện một phần. `rag_tables` hơn `rag_columns` 19,6 điểm nhưng vẫn kém `full` do 6 lượt thiếu bảng.
-5. Câu khó còn yếu ở mọi cấu hình, tối đa 4 trên 10. Đây là giới hạn của bước sinh SQL, không phải của truy xuất.
+2. Ví dụ mẫu là thành phần có giá trị. Thêm 3 ví dụ chọn bằng embedding và MMR tăng EX từ 60,8% lên 80,4%, sửa đúng 11 câu baseline sai, sai thêm 1 câu, token tăng 9%. Nhóm câu trung bình tăng từ 6 lên 14 trên 16.
+3. Mô tả và giá trị mẫu có ích. `full` hơn `full_bare` 11,8 điểm, p McNemar 0,070, chưa đạt mức 0,05 với 51 câu. Ngoài độ chính xác, mô tả giúp SQL ổn định hơn: `full_bare` chỉ chạy được 57,5% và ổn định 47,1%, `full` đạt 96,1% và 86,3%.
+4. Bỏ bước lọc cột cải thiện một phần. `rag_tables` hơn `rag_columns` 19,6 điểm nhưng vẫn kém `full` do 6 lượt thiếu bảng, và kết quả dao động mạnh giữa các lần, ổn định 51,0%.
+5. Ví dụ mẫu làm kết quả ổn định hơn: `full_fewshot` ổn định 94,1% so với 86,3% của `full`.
+6. Câu khó còn yếu ở mọi cấu hình, tối đa 4 trên 10. Đây là giới hạn của bước sinh SQL, không phải của truy xuất.
 
 ### 5.4. Phát hiện liên quan bộ kiểm tra SQL của Backend
 
-Tỷ lệ SQL qua `sql_policy.validate` hiện tại chỉ từ 0% đến 33%. Cấu hình `full_fewshot` đạt 0% vì ví dụ mẫu dùng `COUNTIF`, `SAFE_DIVIDE`, `RANK()` và các bảng ngoài 4 bảng đang được mở, đúng theo công thức của từ điển nghiệp vụ. Muốn đưa phiên bản 3 vào sản phẩm cần mở rộng allowlist bảng và danh sách hàm của bộ kiểm tra trước.
+Tỷ lệ SQL qua `sql_policy.validate` hiện tại chỉ từ 2,6% đến 33,3%. Cấu hình `full_fewshot` đạt 2,6% vì ví dụ mẫu dùng `COUNTIF`, `SAFE_DIVIDE`, `RANK()` và các bảng ngoài 4 bảng đang được mở, đúng theo công thức của từ điển nghiệp vụ. Muốn đưa phiên bản 3 vào sản phẩm cần mở rộng allowlist bảng và danh sách hàm của bộ kiểm tra trước.
 
 ### 5.5. Cỡ mẫu
 
-Tỷ lệ câu mà hai cấu hình cho kết quả khác nhau lớn nhất là 33%. Với tỷ lệ này, số câu cần để kiểm định McNemar phát hiện chênh lệch ở alpha 0,05 và power 0,8:
+Tỷ lệ câu mà hai cấu hình cho kết quả khác nhau lớn nhất là 31,4%. Với tỷ lệ này, số câu cần để kiểm định McNemar phát hiện chênh lệch ở alpha 0,05 và power 0,8:
 
 | Chênh lệch EX cần phát hiện | Số câu cần |
 | ---: | ---: |
-| 20 điểm | 63 |
-| 15 điểm | 114 |
-| 10 điểm | 260 |
-| 5 điểm | 1.045 |
+| 20 điểm | 60 |
+| 15 điểm | 108 |
+| 10 điểm | 244 |
+| 5 điểm | 983 |
 
-51 câu đủ để phát hiện các chênh lệch lớn đã quan sát, -31,4 và +19,6 điểm. Để so các biến thể gần nhau, ví dụ chênh 10 điểm, cần khoảng 260 câu. Tăng lên 100 câu chỉ thu hẹp khoảng tin cậy từ khoảng 13 xuống khoảng 9 điểm mỗi phía, chưa đủ cho mức 10 điểm.
+51 câu đủ để phát hiện các chênh lệch lớn đã quan sát, -31,4 và +19,6 điểm. Để so các biến thể gần nhau, ví dụ chênh 10 điểm, cần khoảng 245 câu. Tăng lên 100 câu chỉ thu hẹp khoảng tin cậy từ khoảng 13 xuống khoảng 9 điểm mỗi phía, chưa đủ cho mức 10 điểm.
 
 ## 6. Phương pháp
 
@@ -178,7 +193,7 @@ Quy tắc chọn: bắt đầu từ cách đơn giản nhất, đo, chỉ thêm 
 
 ## 8. Đề xuất
 
-Kết quả đo trên `gemini-3.5-flash-lite`, một lần chạy. Mô hình sản phẩm `gpt-5.4-mini` mạnh hơn nên mức chênh có thể nhỏ hơn, nhưng chiều của kết quả rõ và có ý nghĩa thống kê.
+Kết quả đo trên `gemini-3.5-flash-lite`, 3 lần chạy. Mô hình sản phẩm `gpt-5.4-mini` mạnh hơn nên mức chênh có thể nhỏ hơn, nhưng chiều của kết quả rõ và có ý nghĩa thống kê.
 
 1. Luồng P0 dùng phiên bản 3: đưa toàn bộ schema kèm mô tả và giá trị mẫu, chỉ dùng RAG để chọn 3 ví dụ mẫu. Đây cũng là cấu hình ít bước nhất trong các cấu hình có RAG.
 2. Không đưa truy xuất schema vào luồng P0. Giữ mã `rag_columns` cho trường hợp lược đồ tăng lên nhiều lần.
@@ -192,14 +207,14 @@ Kết quả đo trên `gemini-3.5-flash-lite`, một lần chạy. Mô hình s�
 - Thí nghiệm dùng kho vector trong bộ nhớ với tìm kiếm cosine chính xác. pgvector với HNSW là tìm kiếm gần đúng. Với 85 dòng kết quả gần như trùng nhưng chưa đo trên Supabase.
 - SQL không qua `sql_policy.validate` khi chấm EX vì allowlist hiện chỉ mở 4 bảng. Tỷ lệ qua bộ kiểm tra được ghi riêng.
 - Lượt nối tiếp dùng câu độc lập viết sẵn nên không đo khả năng viết lại câu của Planner.
-- Mô hình sinh SQL khác mô hình sản phẩm. Mới có một lần chạy hoàn chỉnh nên chưa đo độ ổn định.
+- Mô hình sinh SQL khác mô hình sản phẩm.
 - Một mô hình embedding. Kết luận có thể thay đổi với lược đồ lớn hơn.
 
 ## 10. Việc còn lại
 
 | Việc | Người phụ trách | Trạng thái |
 | :--- | :--- | :--- |
-| Hoàn tất lần chạy 2 và 3, cập nhật kết quả đa số | Mai | Đang chạy theo hạn mức ngày |
+| Hoàn tất lần chạy 2 và 3, cập nhật kết quả đa số | Mai | Đã xong |
 | Chạy migration 003 trên Supabase | Thành | Chưa làm |
 | Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` | Mai | Chờ migration |
 | Quyết định tích hợp phiên bản 3 vào luồng plan và mở rộng bộ kiểm tra SQL | Vũ | Chưa làm |
@@ -209,7 +224,7 @@ Kết quả đo trên `gemini-3.5-flash-lite`, một lần chạy. Mô hình s�
 
 ```bash
 python -m querypilot.evaluation.run_ablation --out eval/results/ablation-gemini-3.5-flash-lite --include-unverified
-python -m querypilot.evaluation.report eval/results/ablation-gemini-3.5-flash-lite 1
+python -m querypilot.evaluation.report eval/results/ablation-gemini-3.5-flash-lite 3
 ```
 
 Cần `LLM_API_KEY` và `GOOGLE_APPLICATION_CREDENTIALS` trong `.env`. Embedding được lưu đệm tại `eval/.cache/` nên chạy lại không gọi API embedding. Lần chạy bị ngắt sẽ tiếp tục từ lượt còn thiếu.
