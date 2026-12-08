@@ -1,7 +1,7 @@
 # 🧭 User Journey — Hành trình Người dùng QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.2` (`06/12/2026`) — vòng 2 review PR #17: body đủ trường cho `POST /query/execute` và `POST /feedback`, ngưỡng sắp hết hàng mặc định 3 theo O-03
-- **Phiên bản trước:** `v1.1` (`06/12/2026`) — cập nhật theo review PR #17: Case C mới, tách ca vi phạm quyền, trạng thái mã Q/G theo quyết định PM
+- **Phiên bản:** `v1.3` (`08/12/2026`) — đồng bộ BE #18: hỏi lại tối đa 2 vòng, lời diễn giải có bản dự phòng, quy tắc chọn biểu đồ; thống nhất câu thông báo `cancelled` với FE; Case B ghi theo MiB
+- **Phiên bản trước:** `v1.2` (`06/12/2026`) — vòng 2 review PR #17: body đủ trường cho `POST /query/execute` và `POST /feedback`, ngưỡng sắp hết hàng mặc định 3 theo O-03
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) (§2–§5) · [`api_spec.md`](api_spec.md) (trạng thái `status` & mã lỗi) · [`safety_and_hitl.md`](safety_and_hitl.md) (ngưỡng dry-run) · [`data_model.md`](data_model.md) (§4.2 số đo thực tế)
@@ -27,7 +27,8 @@ Mỗi câu hỏi tạo một **lượt** (`query_id`) thuộc một **hội tho�
 ```mermaid
 stateDiagram-v2
     [*] --> analyzing: Gửi câu hỏi
-    analyzing --> clarification: Câu hỏi mơ hồ
+    analyzing --> clarification: Câu hỏi mơ hồ (tối đa 2 vòng)
+    analyzing --> blocked: Hết 2 vòng hỏi lại vẫn không xác định được truy vấn
     clarification --> [*]: Người dùng trả lời bằng lượt mới cùng hội thoại
     analyzing --> generating_sql: Đủ thông tin
     generating_sql --> ready: Dưới 50 MiB
@@ -50,14 +51,14 @@ stateDiagram-v2
 | :--- | :--- | :--- |
 | `analyzing` | Bong bóng "Đang phân tích câu hỏi…" | Không |
 | `generating_sql` | "Đang tạo truy vấn và ước tính dung lượng quét…" | Không |
-| `clarification` | Câu hỏi làm rõ của Agent (`clarification_question`) kèm các gợi ý trả lời nhanh | Ô nhập / chip gợi ý |
+| `clarification` | Câu hỏi làm rõ của Agent (`clarification_question`): 1–2 câu ngắn, nêu phần đã hiểu và **2–3 phương án** ngay trong câu | Ô nhập tự do; riêng khi hỏi kỳ báo cáo, giao diện có thêm 4 nút chọn nhanh kỳ (Tháng này · Quý này · Năm nay · Từ trước đến nay) — đây là tiện ích của giao diện, **không phải dữ liệu BE trả về** |
 | `ready` | Dòng nhỏ "Ước tính quét **X MiB** — dưới ngưỡng, đang chạy", nút "Xem SQL" thu gọn | Không (tự động chạy) |
 | `awaiting_approval` | **Thẻ duyệt HITL**: câu SQL, dung lượng ước tính (MiB), nhãn cảnh báo vàng | **Xác nhận chạy** · **Sửa SQL** · **Hủy** |
 | `executing` | "Đang chạy truy vấn trên kho dữ liệu…" | Không |
 | `completed` | **Lời diễn giải → Biểu đồ → Bảng dữ liệu**, thanh thông tin (dung lượng, thời gian), nút 👍 / 👎 | 👍 / 👎, Xem SQL |
 | `blocked` | Thẻ đỏ: lý do từ chối (`error.message`) + **gợi ý cách hỏi lại** | Gợi ý câu hỏi mới |
 | `failed` | Thẻ xám: "Hệ thống gặp lỗi khi xử lý" + nút thử lại | Hỏi lại |
-| `cancelled` | "Bạn đã hủy truy vấn này." | Không |
+| `cancelled` | "Bạn đã hủy truy vấn này." khi chính người dùng vừa bấm **Hủy** trên màn hình đó; mọi trường hợp khác (hết hạn duyệt, hủy ở tab khác, mở lại từ lịch sử): "Lượt đã kết thúc." | Không |
 
 > **Quy định giao diện (theo `api_spec.md`):** Không bật nút chạy ở các trạng thái `blocked`, `failed`, `cancelled`. Ngưỡng dry-run lấy từ `safety_and_hitl.md`: `0 – 52.428.799` byte → `ready`; `52.428.800 – 209.715.200` byte → `awaiting_approval`; từ `209.715.201` byte → `blocked`.
 
@@ -79,14 +80,16 @@ stateDiagram-v2
 | 4 | — | Giao diện tự gửi `POST /query/execute` `{"query_id":"q1","version":1,"approved":false}`, `query_id` và `version` lấy từ snapshot `ready` của lượt này | `executing` | "Đang chạy truy vấn…" |
 | 5 | Đọc kết quả | Trả `result`: `columns`, `rows`, `chart_spec`, `insight` | `completed` | Xem khung kết quả bên dưới |
 | 6 | Gõ tiếp: *"Còn quý 2 thì sao?"* | `POST /query/plan` **kèm cùng `conversation_id`**; Agent kế thừa chỉ số + chiều của lượt trước, chỉ đổi kỳ | `analyzing` → … → `completed` | Không hỏi lại |
-| 7 | Gõ tiếp: *"So sánh hai quý trên cùng biểu đồ"* | Agent dùng ngữ cảnh 2 lượt trước | … → `completed` | Biểu đồ cột nhóm 2 quý |
+| 7 | Gõ tiếp: *"So sánh hai quý"* | Agent dùng ngữ cảnh 2 lượt trước | … → `completed` | Hiện **bảng** so sánh hai quý theo danh mục; không vẽ biểu đồ cột nhóm vì biểu đồ chỉ có 1 trục giá trị |
 | 8 | Bấm 👍 | `POST /feedback` `{"query_id":"q1","rating":"up"}` (`query_id` của lượt `completed` vừa xem; bấm 👎 gửi `"down"`) | — | Nút 👍 được tô màu, "Cảm ơn phản hồi của bạn" |
 
 **Khung kết quả hiển thị (thứ tự từ trên xuống):**
 
 1. **Lời diễn giải** (2–3 câu, tiếng Việt), bắt buộc nêu giả định (D-08 trong glossary):
    > *"Doanh thu thuần quý 3/2025 đạt **$X**, dẫn đầu là danh mục **Outerwear & Coats** (áo khoác) với **$Y** (Z% tổng). Số liệu đã loại đơn hủy và đơn hoàn trả, đơn vị USD, tính theo ngày đặt hàng (UTC)."*
-2. **Biểu đồ** theo `chart_spec`: `bar` khi so sánh theo nhóm (danh mục, quốc gia, kho); `line` khi theo chuỗi thời gian (ngày, tuần, tháng). Không vẽ biểu đồ khi kết quả chỉ có 1 dòng (`chart_spec = null`).
+
+   Lời diễn giải do mô hình ngôn ngữ viết từ kết quả, nêu kết quả nổi bật và giả định đã áp dụng. Nếu không tạo được (lỗi hoặc quá thời gian chờ), hệ thống dùng **lời diễn giải dự phòng**: nêu kết quả chính, nêu giả định nếu có (chờ KT-21); biểu đồ và bảng vẫn hiển thị bình thường.
+2. **Biểu đồ** theo `chart_spec` (1 trục nhóm, 1 trục giá trị): `bar` khi so sánh theo nhóm (danh mục sản phẩm, nguồn truy cập web); `line` khi cột nhóm là thời gian (ngày, tuần, tháng). Ví dụ: *doanh thu theo danh mục sản phẩm* → `bar`; *doanh thu theo tháng* → `line`. **Không vẽ** biểu đồ (`chart_spec = null`, chỉ hiện bảng) khi kết quả **dưới 2 dòng** hoặc **không có cột số**.
 3. **Bảng dữ liệu**: tiêu đề cột hiển thị tên tiếng Việt, số tiền định dạng `$12,345.67`, tỷ lệ dạng `12,3%`.
 4. **Thanh thông tin**: dung lượng quét, thời gian phản hồi, nút "Xem SQL", nút 👍 / 👎.
 
@@ -118,6 +121,8 @@ sequenceDiagram
 | :--- | :--- |
 | Kết quả rỗng (không có dữ liệu trong kỳ) | `rows` rỗng, `chart_spec = null`; diễn giải: *"Không có dữ liệu cho kỳ đã chọn. Bạn thử chọn kỳ khác?"* |
 | Kết quả quá nhiều dòng | Hệ thống tự giới hạn tối đa 1.000 dòng (`default_result_limit`); diễn giải ghi rõ "đang hiển thị 1.000 dòng đầu". |
+| Kết quả không có cột số (ví dụ danh sách danh mục của một ngành hàng) | `chart_spec = null`, chỉ hiện bảng, không báo lỗi |
+| Không tạo được lời diễn giải (lỗi hoặc quá thời gian chờ) | Lượt vẫn `completed`; hiện lời diễn giải dự phòng của hệ thống cùng biểu đồ và bảng, không báo lỗi |
 | Mất mạng khi đang chạy | Giao diện đọc lại snapshot hiện hành (`GET /query/{query_id}`) rồi nối lại, không gửi lại câu hỏi. |
 | Hết phiên đăng nhập (401) | Giao diện làm mới phiên; nếu không được thì chuyển về trang đăng nhập, giữ nguyên câu hỏi đang gõ. |
 
@@ -133,48 +138,48 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | **Thiếu kỳ thời gian** | "Doanh thu theo danh mục" | **Hỏi lại** kỳ thời gian, kèm 3 gợi ý | Yêu cầu của Issue #2; tránh quét toàn bộ lịch sử (tốn chi phí, dễ kích hoạt HITL) |
 | **Từ đa nghĩa** | "theo khu vực", "sản phẩm bán chạy" | **Hỏi lại** nghĩa cụ thể | Có nhiều cách hiểu đều hợp lệ, hiểu sai sẽ trả số sai bản chất |
-| Thiếu cả kỳ thời gian **và** có từ đa nghĩa | "Doanh thu theo khu vực" | **Gộp trong 1 câu hỏi làm rõ** | Tránh hỏi lại nhiều vòng |
+| Thiếu cả kỳ thời gian **và** có từ đa nghĩa | "Sản phẩm nào bán chạy nhất?" | **Gộp trong 1 câu hỏi làm rõ** | Dùng ít vòng nhất (tối đa 2 vòng cho một câu hỏi) |
 | Thuật ngữ có định nghĩa mặc định | "doanh thu", "tồn kho" | **Không hỏi lại** — dùng định nghĩa mặc định và nêu trong diễn giải | Giữ trải nghiệm nhanh; glossary đã chốt một nghĩa |
 | Câu hỏi nối tiếp | "Còn tháng 8?", "Tách theo nam/nữ" | **Không hỏi lại** — kế thừa ngữ cảnh lượt trước | Hội thoại đa lượt (PRD §2 mục 2) |
 | Câu hỏi về **tồn kho hiện tại** | "Sản phẩm nào sắp hết hàng?" | **Không hỏi kỳ thời gian** — tồn kho là trạng thái tại thời điểm hỏi | Bản chất chỉ số không cần kỳ |
-| Người dùng trả lời vẫn mơ hồ | "Tùy bạn" | Dùng giả định mặc định (**năm gần nhất có dữ liệu**; "khu vực" = **quốc gia của khách hàng**) và nêu rõ | Giới hạn **tối đa 1 lần hỏi lại mỗi lượt** |
-| Câu hỏi ngoài phạm vi dữ liệu | "Doanh thu ở Việt Nam theo miền" | Hỏi lại / giải thích dữ liệu không có miền Bắc–Trung–Nam, gợi ý theo quốc gia hoặc kho | Dữ liệu TheLook không có địa lý Việt Nam |
+| Người dùng trả lời vẫn mơ hồ | "Tùy bạn" | **Sau vòng 1:** hỏi lại vòng 2 (1–2 câu, 2–3 phương án). **Hết 2 vòng:** nếu đủ căn cứ thì chạy với giả định mặc định (ví dụ kỳ = **năm gần nhất có dữ liệu**) và nêu giả định trong lời diễn giải; nếu không đủ căn cứ thì **bị chặn** (`blocked`, `INVALID_REQUEST`), thông báo nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi | Giới hạn **tối đa 2 vòng hỏi lại** cho một câu hỏi (BE #18) |
+| Câu hỏi ngoài phạm vi dữ liệu | "Doanh thu ở Việt Nam theo miền" | Hỏi lại / giải thích dữ liệu không có miền Bắc–Trung–Nam, gợi ý theo quốc gia hoặc kho (phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo) | Dữ liệu TheLook không có địa lý Việt Nam |
 
 ### 4.2. Nguyên tắc viết câu hỏi làm rõ cho tự nhiên
 
-1. **Ngắn, một câu hỏi duy nhất**, xưng hô lịch sự ("Bạn muốn…").
-2. **Luôn kèm 2–4 lựa chọn gợi ý** dạng nút bấm nhanh; người dùng vẫn có thể tự gõ.
+1. **Ngắn, 1–2 câu**, xưng hô lịch sự ("Bạn muốn…").
+2. **Luôn nêu 2–3 phương án cụ thể** ngay trong câu hỏi; người dùng tự gõ câu trả lời. Riêng khi hỏi kỳ báo cáo, giao diện có thêm 4 nút chọn nhanh kỳ (tiện ích của giao diện, không phải dữ liệu BE trả về).
 3. **Nhắc lại phần đã hiểu** để người dùng thấy Agent không "quên" câu hỏi.
 4. Không dùng thuật ngữ kỹ thuật (tên bảng, tên cột) trong câu hỏi làm rõ.
 
 **Mẫu câu hỏi làm rõ:**
 
-| Câu hỏi gốc | Câu hỏi làm rõ của Agent | Gợi ý trả lời nhanh |
+| Câu hỏi gốc | Câu hỏi làm rõ của Agent | Phương án nêu trong câu / nút chọn kỳ của giao diện |
 | :--- | :--- | :--- |
 | "Doanh thu theo danh mục" | *"Mình sẽ tính doanh thu theo danh mục — bạn muốn xem cho khoảng thời gian nào?"* | `Tháng này` · `Quý này` · `Năm nay` · `Từ trước đến nay` |
-| "Doanh thu theo khu vực" | *"Bạn muốn xem doanh thu theo quốc gia của khách hàng hay theo kho phân phối, và trong khoảng thời gian nào?"* | `Theo quốc gia – năm nay` · `Theo kho – năm nay` · `Theo quốc gia – quý này` |
+| "Sản phẩm nào bán chạy nhất?" | *"Mình sẽ xếp hạng 10 sản phẩm bán chạy nhất — bạn muốn xếp theo số lượng bán ra hay theo doanh thu, và trong khoảng thời gian nào?"* | Phương án trong câu: `Theo số lượng` · `Theo doanh thu`; nút chọn kỳ của giao diện |
 | "Top sản phẩm bán chạy năm 2025" | *"Bạn muốn xếp hạng sản phẩm bán chạy theo số lượng bán ra hay theo doanh thu?"* | `Theo số lượng` · `Theo doanh thu` |
 
 ### 4.3. Diễn biến
 
 | Bước | Người dùng | Hệ thống | `status` |
 | :-: | :--- | :--- | :--- |
-| 1 | Gõ "Doanh thu theo khu vực" | `POST /query/plan` | `analyzing` |
-| 2 | — | Phát hiện thiếu kỳ + từ đa nghĩa "khu vực" | `clarification` (kèm `clarification_question`) |
-| 3 | Bấm gợi ý "Theo quốc gia – năm nay" | Giao diện gửi câu trả lời như **lượt `plan` kế tiếp cùng `conversation_id`** | `analyzing` |
-| 4 | — | Ghép ngữ cảnh: M01 × `users.country` × năm hiện tại. Lượt plan mới ở `ready` → giao diện tự gửi `POST /query/execute` với `query_id`, `version` lấy từ snapshot `ready` của lượt này và `approved=false` | `generating_sql` → `ready` → `executing` → `completed` |
-| 5 | Đọc kết quả | Diễn giải nêu rõ: *"…theo quốc gia của khách hàng, năm 2026, đã loại đơn hủy và hoàn trả"* | `completed` |
+| 1 | Gõ "Sản phẩm nào bán chạy nhất?" | `POST /query/plan` | `analyzing` |
+| 2 | — | Phát hiện thiếu kỳ + từ đa nghĩa "bán chạy" (M11) | `clarification` (kèm `clarification_question`) |
+| 3 | Gõ trả lời "Theo doanh thu, năm nay" | Giao diện gửi câu trả lời như **lượt `plan` kế tiếp cùng `conversation_id`** | `analyzing` |
+| 4 | — | Ghép ngữ cảnh: M11 xếp theo M01 × `products.name` × năm hiện tại, 10 sản phẩm đầu. Lượt plan mới ở `ready` → giao diện tự gửi `POST /query/execute` với `query_id`, `version` lấy từ snapshot `ready` của lượt này và `approved=false` | `generating_sql` → `ready` → `executing` → `completed` |
+| 5 | Đọc kết quả | Diễn giải nêu rõ: *"…10 sản phẩm có doanh thu thuần cao nhất năm 2026, đã loại đơn hủy và hoàn trả"* | `completed` |
 
 ```mermaid
 sequenceDiagram
     actor L as Chị Lan (Analyst)
     participant FE as Giao diện Web
     participant BE as QueryPilot Agent
-    L->>FE: "Doanh thu theo khu vực"
+    L->>FE: "Sản phẩm nào bán chạy nhất?"
     FE->>BE: POST /query/plan
-    BE-->>FE: clarification ("Theo quốc gia hay theo kho, kỳ nào?")
-    FE-->>L: Câu hỏi làm rõ + nút gợi ý
-    L->>FE: Bấm "Theo quốc gia – năm nay"
+    BE-->>FE: clarification ("Theo số lượng hay theo doanh thu, kỳ nào?")
+    FE-->>L: Câu hỏi làm rõ (kèm phương án) + ô nhập
+    L->>FE: Gõ "Theo doanh thu, năm nay"
     FE->>BE: POST /query/plan (cùng conversation_id)
     BE-->>FE: generating_sql → ready (query_id, version=1)
     FE->>BE: POST /query/execute (query_id, version=1, approved=false)
@@ -182,13 +187,22 @@ sequenceDiagram
     FE-->>L: Diễn giải nêu rõ giả định + Biểu đồ + Bảng
 ```
 
+**Ca ngoại lệ:**
+
+| Tình huống | Hành vi mong đợi |
+| :--- | :--- |
+| Hết 2 vòng hỏi lại vẫn chưa rõ, không đủ căn cứ dùng giả định mặc định (ví dụ *"Tình hình bán hàng thế nào?"* rồi trả lời *"tùy bạn"* hai lần) | `blocked` (`INVALID_REQUEST`): thẻ đỏ nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi (nêu rõ chỉ số, thời gian, nhóm); **không có nút chạy** |
+| Hết 2 vòng nhưng đủ căn cứ dùng giả định mặc định | Chạy tiếp như Luồng 1; lời diễn giải nêu giả định đã áp dụng (D-08) |
+
 ---
 
 ## 5. Luồng 3 — Truy vấn quét dữ liệu lớn → Xem SQL + Dung lượng → Duyệt HITL
 
 **Nhân vật:** Chị Lan (`analyst`) · **Story:** US-11, US-12, US-13, US-14
 
-**Câu hỏi mẫu:** *"Phân tích phễu chuyển đổi web theo nguồn truy cập từ trước đến nay"* — quét toàn bộ bảng `events` khoảng **145,5 MiB** (Case B, `data_model.md` §4.2), nằm trong khoảng 50–200 MiB → **bắt buộc duyệt**.
+**Câu hỏi mẫu:** *"Phân tích phễu chuyển đổi web theo nguồn truy cập từ trước đến nay"* — quét toàn bộ bảng `events` **≈ 139 MiB** (145,52 MB theo `data_model.md` §4.2, Case B; ước tính theo dry-run, cập nhật số thật khi chạy BigQuery), nằm trong khoảng 50–200 MiB → **bắt buộc duyệt**.
+
+> 📌 **Lệch đơn vị (báo Mai):** `data_model.md` §4.2 ghi Case B là `145,52 MB`, trong khi ngưỡng duyệt và trần tính theo MiB (1 MiB = 1.048.576 byte). Nếu là MB thập phân thì ≈ 138,8 MiB; tài liệu BA ghi ≈ 139 MiB. Cần Mai xác nhận đơn vị trong `data_model.md`; cả hai cách hiểu đều nằm trong khoảng 50–200 MiB nên không đổi hành vi.
 
 ### 5.1. Thẻ duyệt HITL (nội dung bắt buộc)
 
@@ -196,7 +210,7 @@ sequenceDiagram
 ┌──────────────────────────────────────────────────────────────────┐
 │ ⚠ Truy vấn này cần bạn xác nhận trước khi chạy                     │
 │                                                                    │
-│ Ước tính quét: 145,5 MiB  (ngưỡng duyệt: 50 MiB · trần: 200 MiB)    │
+│ Ước tính quét: ≈ 139 MiB  (ngưỡng duyệt: 50 MiB · trần: 200 MiB)    │
 │ Phiên bản SQL: 1                                                    │
 │ ┌──────────────────────────────────────────────────────────────┐   │
 │ │ SELECT traffic_source, event_type,                            │   │
@@ -214,7 +228,7 @@ sequenceDiagram
 | Bước | Người dùng | Hệ thống | `status` |
 | :-: | :--- | :--- | :--- |
 | 1 | Gõ câu hỏi | `POST /query/plan` | `analyzing` → `generating_sql` |
-| 2 | — | Dry-run ≈ 145,5 MiB → cần duyệt | `awaiting_approval` (`sql`, `version=1`, `estimated_bytes`, `requires_approval=true`) |
+| 2 | — | Dry-run ≈ 139 MiB (ước tính) → cần duyệt | `awaiting_approval` (`sql`, `version=1`, `estimated_bytes`, `requires_approval=true`) |
 | 3a | Bấm **Xác nhận chạy** | `POST /query/execute` `{"query_id":"q1","version":1,"approved":true}`, `query_id` và `version` lấy từ snapshot `awaiting_approval` đang hiển thị trên thẻ duyệt; hệ thống ghi `approved_by` = người bấm | `executing` → `completed` |
 | 3b | Bấm **Hủy** | `POST /query/{query_id}/cancel` | `cancelled`; lượt vẫn được ghi nhật ký |
 | 3c | Bấm **Sửa SQL**, thêm điều kiện lọc 1 quý, gửi | `POST /query/{query_id}/revise`; hệ thống **kiểm tra lại & dry-run lại**, tạo `version=2`, vô hiệu bản cũ. Lần chạy sau gửi `version=2` (`approved=false` nếu `ready`, `approved=true` nếu `awaiting_approval`) | `analyzing` → `ready` (nếu < 50 MiB) **hoặc** `awaiting_approval` (`version=2`) |
@@ -229,7 +243,7 @@ sequenceDiagram
     L->>FE: "Phễu chuyển đổi theo nguồn truy cập từ trước đến nay"
     FE->>BE: POST /query/plan
     BE->>BQ: dry-run
-    BQ-->>BE: ≈ 145,5 MiB (50 – 200 MiB)
+    BQ-->>BE: ≈ 139 MiB (50 – 200 MiB)
     BE-->>FE: awaiting_approval (sql, version=1, estimated_bytes)
     FE-->>L: Thẻ duyệt HITL
     alt Xác nhận chạy
@@ -258,7 +272,7 @@ sequenceDiagram
 | SQL sửa tay có lệnh ghi/xóa (`DELETE`, `UPDATE`…) | `blocked` | *"Hệ thống chỉ cho phép truy vấn đọc dữ liệu."* |
 | SQL sửa tay vượt trần 200 MiB | `blocked` (`COST_LIMIT`) | Chuyển sang Luồng 4 |
 | Bấm "Xác nhận" 2 lần liên tiếp | Hệ thống chỉ chạy **một** job cho mỗi phiên bản | Không hiển thị kết quả trùng |
-| Để thẻ duyệt quá lâu không phản hồi | `data_model.md` §6.2 đặt hạn **15 phút** (`expires_at`); hết hạn → lượt chuyển `cancelled` kèm thông báo, **không thêm trạng thái mới** (G-02, Mục 8) | *"Yêu cầu duyệt đã hết hạn, vui lòng gửi lại câu hỏi."* |
+| Để thẻ duyệt quá lâu không phản hồi | `data_model.md` §6.2 đặt hạn **15 phút** (`expires_at`); hết hạn → lượt chuyển `cancelled` kèm thông báo, **không thêm trạng thái mới** (G-02, Mục 8) | *"Lượt đã kết thúc."* (BE chưa gửi lý do hết hạn nên giao diện không phân biệt với hủy ở nơi khác; khi BE bổ sung lý do sẽ hiện "Đã hết hạn") |
 
 ---
 
@@ -331,7 +345,7 @@ sequenceDiagram
 | 3 | Xem trang tiếp | Gửi nguyên `next_cursor`; hết dữ liệu khi `next_cursor = null`. **P0:** lọc trên dữ liệu đã tải ở giao diện; lọc nâng cao phía server là **P1** (G-03) | Nút "Tải thêm" |
 | 4 | Xem tổng quan chi phí | **P0:** giao diện tự tổng hợp trên các trang nhật ký đã tải: tổng dung lượng quét, số lượt bị chặn, số lượt cần duyệt; endpoint thống kê là **P1** (G-04) | Thẻ số liệu đầu trang, ghi rõ "tính trên dữ liệu đã tải" |
 | 5 | Vào **Quản lý Schema** | `GET /admin/schema` — danh sách bảng/cột với tên & mô tả tiếng Việt, giá trị mẫu, trạng thái cho phép | Bảng có ô chỉnh sửa và công tắc "Cho phép Agent sử dụng" |
-| 6 | Sửa mô tả tiếng Việt của cột `sale_price`, tắt cột `users.email` | `PATCH /admin/schema` lưu vào `schema_metadata` (`business_name_vi`, `description_vi`, `is_allowed`); bật cột PII/giá vốn bị server từ chối `403 ACCESS_DENIED` | Thông báo "Đã lưu"; lượt hỏi tiếp theo của Agent dùng mô tả mới |
+| 6 | Sửa mô tả tiếng Việt của cột `sale_price`, tắt cột `users.city` | `PATCH /admin/schema` lưu vào `schema_metadata` (`business_name_vi`, `description_vi`, `is_allowed`); bật cột PII/giá vốn bị server từ chối `403 ACCESS_DENIED` | Thông báo "Đã lưu"; lượt hỏi tiếp theo của Agent dùng mô tả mới |
 | 7 | Vào **Cấu hình ngưỡng** | `GET/PATCH /admin/settings`: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định **3** đơn vị theo O-03); ngưỡng duyệt lớn hơn trần trả `422 INVALID_REQUEST` | Ô nhập theo MiB, hiển thị kèm số byte |
 | 8 | Vẫn dùng chức năng hỏi đáp | Như `analyst` (PRD §3) | Trang hỏi đáp như Luồng 1–4 |
 

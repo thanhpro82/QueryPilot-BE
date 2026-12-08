@@ -1,6 +1,7 @@
 # 🧩 User Stories & Acceptance Criteria — QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.0` (`04/12/2026`)
+- **Phiên bản:** `v1.1` (`08/12/2026`) — đồng bộ BE #18: hỏi lại tối đa 2 vòng (US-05, US-06), lời diễn giải có bản dự phòng (US-09), quy tắc biểu đồ (US-08); sửa điểm lệch cũ (US-11, US-15, US-21, US-22, US-24, §6)
+- **Phiên bản trước:** `v1.0` (`04/12/2026`)
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) (§2 Mục tiêu, §3 Vai trò, §4 Phạm vi P0/P1, §5 Nghiệm thu) · [`api_spec.md`](api_spec.md) · [`safety_and_hitl.md`](safety_and_hitl.md) · [`data_model.md`](data_model.md)
@@ -88,17 +89,18 @@
 #### US-05 — Hỏi lại khi thiếu kỳ thời gian · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** hệ thống hỏi lại khi tôi quên nêu khoảng thời gian, **để** nhận đúng số liệu tôi cần thay vì một con số tính trên toàn bộ lịch sử.
 
-- **AC1 — Given** tôi hỏi *"Doanh thu theo danh mục"* (không có thời gian), **When** hệ thống phân tích, **Then** trạng thái là `clarification` với câu hỏi làm rõ bằng tiếng Việt và **2–4 gợi ý trả lời nhanh** (ví dụ: Tháng này · Quý này · Năm nay · Từ trước đến nay).
-- **AC2 — Given** tôi bấm một gợi ý, **When** câu trả lời được gửi, **Then** hệ thống tạo lượt mới **cùng `conversation_id`** và trả kết quả cho đúng kỳ đã chọn.
+- **AC1 — Given** tôi hỏi *"Doanh thu theo danh mục"* (không có thời gian), **When** hệ thống phân tích, **Then** trạng thái là `clarification` với câu hỏi làm rõ bằng tiếng Việt, 1–2 câu, nêu **2–3 phương án** ngay trong câu; giao diện có ô nhập tự do và 4 nút chọn nhanh kỳ (Tháng này · Quý này · Năm nay · Từ trước đến nay — tiện ích của giao diện, không phải dữ liệu BE trả về).
+- **AC2 — Given** tôi chọn một nút kỳ hoặc tự gõ câu trả lời, **When** câu trả lời được gửi, **Then** hệ thống tạo lượt mới **cùng `conversation_id`** và trả kết quả cho đúng kỳ đã chọn.
 - **AC3 — Given** câu hỏi về **tồn kho hiện tại** (*"Sản phẩm nào sắp hết hàng?"*), **When** hệ thống phân tích, **Then** hệ thống **không** hỏi kỳ thời gian.
 
 #### US-06 — Hỏi lại khi thuật ngữ đa nghĩa · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** hệ thống hỏi lại khi từ tôi dùng có nhiều cách hiểu, **để** tránh nhận số liệu sai bản chất.
 
-- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04).
+- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04). *(Chạy được kết quả sau khi trả lời phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.)*
 - **AC2 — Given** tôi hỏi *"Top 10 sản phẩm bán chạy năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại tiêu chí: theo **số lượng bán** (M06) hay theo **doanh thu** (M01).
 - **AC3 — Given** câu hỏi vừa thiếu kỳ thời gian vừa có từ đa nghĩa, **When** hệ thống hỏi lại, **Then** chỉ có **một** câu hỏi làm rõ gộp cả hai ý.
-- **AC4 — Given** tôi trả lời câu hỏi làm rõ nhưng vẫn chưa rõ (ví dụ *"tùy bạn"*), **When** hệ thống xử lý, **Then** hệ thống **không hỏi lại lần hai** mà dùng giả định mặc định (D-07) và **nêu rõ giả định** trong lời diễn giải.
+- **AC4 — Given** tôi trả lời câu hỏi làm rõ nhưng vẫn chưa rõ (ví dụ *"tùy bạn"*), **When** hệ thống xử lý, **Then** hệ thống **hỏi lại vòng 2** (1–2 câu, 2–3 phương án) và **không** hỏi quá 2 vòng cho một câu hỏi (D-07).
+- **AC5 — Given** đã hỏi lại 2 vòng mà câu trả lời vẫn chưa rõ, **When** hệ thống xử lý, **Then** nếu đủ căn cứ, hệ thống chạy với giả định mặc định và **nêu rõ giả định** trong lời diễn giải; nếu không đủ căn cứ, trạng thái là `blocked` với mã `INVALID_REQUEST`, thông báo nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi, **không có nút chạy**.
 
 ---
 
@@ -115,17 +117,18 @@
 #### US-08 — Nhận biểu đồ được chọn tự động · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** hệ thống tự vẽ biểu đồ phù hợp, **để** nhìn ra xu hướng và so sánh nhanh mà không phải tự vẽ.
 
-- **AC1 — Given** kết quả so sánh theo nhóm (danh mục, quốc gia, kho), **When** hiển thị, **Then** biểu đồ dạng **cột** (`chart_spec.type = "bar"`).
+- **AC1 — Given** kết quả so sánh theo nhóm (danh mục sản phẩm, nguồn truy cập web), **When** hiển thị, **Then** biểu đồ dạng **cột** (`chart_spec.type = "bar"`).
 - **AC2 — Given** kết quả theo chuỗi thời gian (ngày, tuần, tháng), **When** hiển thị, **Then** biểu đồ dạng **đường** (`chart_spec.type = "line"`).
-- **AC3 — Given** kết quả chỉ có 1 dòng hoặc rỗng, **When** hiển thị, **Then** không vẽ biểu đồ (`chart_spec = null`), chỉ hiển thị con số/bảng.
+- **AC3 — Given** kết quả **dưới 2 dòng** (rỗng hoặc 1 dòng) **hoặc không có cột số**, **When** hiển thị, **Then** không vẽ biểu đồ (`chart_spec = null`), chỉ hiển thị bảng.
 - **AC4 — Given** biểu đồ hiển thị, **When** tôi rê chuột lên một cột/điểm, **Then** thấy giá trị chính xác của điểm đó.
 
 #### US-09 — Nhận lời diễn giải nêu rõ giả định · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** có 2–3 câu tóm tắt bằng tiếng Việt kèm giả định đã dùng, **để** hiểu nhanh ý nghĩa con số và biết số liệu được tính thế nào.
 
-- **AC1 — Given** truy vấn `completed` có dữ liệu, **When** hiển thị, **Then** lời diễn giải (`insight`) bằng tiếng Việt, tối đa 3 câu, nêu được điểm nổi bật nhất (giá trị lớn nhất/nhỏ nhất hoặc xu hướng).
+- **AC1 — Given** truy vấn `completed` có dữ liệu, **When** hiển thị, **Then** lời diễn giải (`insight`) bằng tiếng Việt, 2–3 câu, nêu được điểm nổi bật nhất (giá trị lớn nhất/nhỏ nhất hoặc xu hướng).
 - **AC2 — Given** hệ thống đã áp dụng định nghĩa mặc định (ví dụ "doanh thu" = Doanh thu thuần), **When** hiển thị lời diễn giải, **Then** lời diễn giải **nêu rõ** giả định đó, kỳ thời gian và đơn vị USD (D-08).
 - **AC3 — Given** lời diễn giải hiển thị, **When** đối chiếu với bảng, **Then** mọi con số trong lời diễn giải **khớp** với số trong bảng kết quả.
+- **AC4 — Given** không tạo được lời diễn giải (lỗi hoặc quá thời gian chờ), **When** truy vấn đã có kết quả, **Then** trạng thái vẫn `completed`, giao diện hiện lời diễn giải dự phòng (nêu kết quả chính, nêu giả định nếu có — chờ KT-21) cùng bảng và biểu đồ, **không** báo lỗi.
 
 #### US-10 — Truy vấn nhỏ tự chạy & xem được câu SQL · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** truy vấn nhỏ được chạy ngay nhưng vẫn xem được câu SQL, **để** có kết quả nhanh mà vẫn minh bạch.
@@ -143,7 +146,7 @@
 
 - **AC1 — Given** dry-run ước tính từ **52.428.800 đến 209.715.200 byte** (50–200 MiB), **When** hệ thống sinh xong SQL, **Then** trạng thái là `awaiting_approval` với `sql`, `version`, `estimated_bytes` và `requires_approval = true`; SQL **chưa** được thực thi.
 - **AC2 — Given** trạng thái `awaiting_approval`, **When** thẻ duyệt hiển thị, **Then** thẻ có: câu SQL, dung lượng ước tính (MiB), ngưỡng duyệt và trần chặn, gợi ý giảm dung lượng, cùng 3 nút **Xác nhận chạy · Sửa SQL · Hủy**.
-- **AC3 — Given** câu hỏi *"Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay"* (≈ 145,5 MiB — `data_model.md` §4.2 Case B), **When** gửi, **Then** hệ thống **bắt buộc** hiện thẻ duyệt.
+- **AC3 — Given** câu hỏi *"Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay"* (≈ 139 MiB, tức 145,52 MB theo `data_model.md` §4.2 Case B; ước tính theo dry-run, cập nhật số thật khi chạy BigQuery), **When** gửi, **Then** hệ thống **bắt buộc** hiện thẻ duyệt.
 
 #### US-12 — Xác nhận chạy truy vấn đã xem trước · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** bấm xác nhận để chạy truy vấn đã xem, **để** chủ động quyết định việc sử dụng tài nguyên.
@@ -175,7 +178,7 @@
 **Là** quản trị viên dữ liệu, **tôi muốn** hệ thống tự chặn truy vấn quét quá lớn, **để** bảo vệ chi phí và tài nguyên chung của kho dữ liệu.
 
 - **AC1 — Given** dry-run ước tính **từ 209.715.201 byte** (> 200 MiB), **When** hệ thống quyết định, **Then** trạng thái là `blocked` với mã `COST_LIMIT`; **không** có job nào được gửi lên BigQuery.
-- **AC2 — Given** truy vấn bị chặn vì chi phí, **When** hiển thị cho người dùng, **Then** thông báo nêu dung lượng ước tính, trần cho phép, và **ít nhất 1 gợi ý thu hẹp** (giới hạn thời gian, chỉ xem số tổng hợp, bỏ bớt cột).
+- **AC2 — Given** truy vấn bị chặn vì chi phí, **When** hiển thị cho người dùng, **Then** thông báo nêu lý do bị chặn và **ít nhất 1 gợi ý thu hẹp** (giới hạn thời gian, chỉ xem số tổng hợp, bỏ bớt cột); dung lượng ước tính và trần áp dụng hiển thị **khi hệ thống trả về** (chờ Vũ bổ sung vào `api_spec.md`, KT-03 của FE).
 - **AC3 — Given** truy vấn được phép chạy, **When** job gửi lên BigQuery, **Then** job luôn mang `maximum_bytes_billed` = trần cấu hình (mặc định 209.715.200 byte).
 - **AC4 — Given** dry-run lỗi hoặc không có ước tính dung lượng, **When** hệ thống quyết định, **Then** hệ thống **dừng** và không thực thi.
 
@@ -222,15 +225,15 @@
 - **AC2 — Given** tôi sửa mô tả một cột và bấm Lưu, **When** lưu thành công, **Then** lượt hỏi tiếp theo của Agent dùng mô tả mới.
 - **AC3 — Given** tôi là `analyst`, **When** truy cập trang này, **Then** bị từ chối (`403 ACCESS_DENIED`).
 
-> ⚠️ Phụ thuộc **G-01** (`user_journey.md` Mục 8): `api_spec.md` chưa có endpoint quản lý schema.
+> ⚠️ Phụ thuộc **G-01** (✅ đã giải quyết: `api_spec.md` mục "Quản trị schema và ngưỡng P0", xem `user_journey.md` Mục 8).
 
 #### US-22 — Bật/tắt cột cho Agent sử dụng · `P0`
 **Là** quản trị viên, **tôi muốn** tắt các cột nhạy cảm khỏi ngữ cảnh của Agent, **để** chủ động kiểm soát dữ liệu được phép truy vấn.
 
-- **AC1 — Given** cột `users.email` đang bật, **When** tôi tắt (`is_allowed = false`) và lưu, **Then** Agent không còn sử dụng cột này và câu hỏi liên quan bị từ chối như US-16.
+- **AC1 — Given** cột `users.city` đang bật, **When** tôi tắt (`is_allowed = false`) và lưu, **Then** Agent không còn sử dụng cột này và câu hỏi cần cột này bị từ chối như US-16. *(Cột nhạy cảm như `users.email` luôn bị chặn theo QC-09, không bật được.)*
 - **AC2 — Given** tôi thay đổi trạng thái cột, **When** lưu, **Then** thay đổi được ghi lại người sửa và thời điểm (`updated_by`, `updated_at`).
 
-> ⚠️ Phụ thuộc **G-01**.
+> ⚠️ Phụ thuộc **G-01** (✅ đã giải quyết).
 
 #### US-23 — Cấu hình ngưỡng duyệt, trần chặn & ngưỡng sắp hết hàng · `P0`
 **Là** quản trị viên, **tôi muốn** điều chỉnh ngưỡng duyệt HITL, trần chặn và ngưỡng cảnh báo tồn kho, **để** cân bằng giữa chi phí, an toàn và nhu cầu nghiệp vụ.
@@ -248,7 +251,7 @@
 #### US-24 — Đánh giá câu trả lời 👍 / 👎 · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** đánh giá nhanh câu trả lời đúng hay sai, **để** giúp hệ thống ngày càng chính xác hơn.
 
-- **AC1 — Given** lượt hỏi ở trạng thái `completed`, **When** tôi bấm 👍 hoặc 👎, **Then** hệ thống lưu đánh giá (`POST /feedback` với `rating` = `up` / `down`) và nút được tô màu.
+- **AC1 — Given** lượt hỏi ở trạng thái `completed`, **When** tôi bấm 👍 hoặc 👎, **Then** hệ thống lưu đánh giá (`POST /feedback` với `query_id` của lượt đang đánh giá và `rating` = `up` / `down`) và nút được tô màu.
 - **AC2 — Given** tôi đã đánh giá, **When** tôi đổi từ 👍 sang 👎, **Then** đánh giá được **cập nhật** (không tạo bản ghi trùng).
 - **AC3 — Given** lượt hỏi chưa `completed` (bị chặn, lỗi, bị hủy), **When** hiển thị, **Then** không có nút đánh giá.
 
@@ -310,9 +313,9 @@
 
 ## 6. Câu hỏi Mở liên quan đến Story
 
-| Mã | Câu hỏi | Story bị ảnh hưởng | Người chốt |
-| :--- | :--- | :--- | :--- |
-| G-01 | Bổ sung endpoint quản lý schema & cấu hình ngưỡng vào `api_spec.md` | US-21, US-22, US-23 | Vũ |
-| Q-01 | Chỉ số lợi nhuận (dùng giá vốn) có được phép ở dạng tổng hợp không? | US-16 (phạm vi chặn giá vốn) | Vũ, Thành |
-| Q-04 | Thêm khóa `low_stock_threshold` vào `system_settings` | US-23 | Vũ, Mai |
-| **Q-05** | Số lần tự sửa lỗi SQL tối đa: `ADR 001` và `architecture_diagram.md` ghi **1 lần**, `data_model.md` §6.2 (`max_sql_retries`) ghi **3 lần** | US-26 | Vũ, Mai |
+| Mã | Câu hỏi | Story bị ảnh hưởng | Người chốt | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| G-01 | Bổ sung endpoint quản lý schema & cấu hình ngưỡng vào `api_spec.md` | US-21, US-22, US-23 | Vũ | ✅ Đã giải quyết: `GET/PATCH /admin/schema`, `GET/PATCH /admin/settings` |
+| Q-01 | Chỉ số lợi nhuận (dùng giá vốn) có được phép ở dạng tổng hợp không? | US-16 (phạm vi chặn giá vốn) | Vũ, Thành | ✅ Đã chốt (PM): P0 chặn giá vốn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`; P1 qua lớp `dbt` |
+| Q-04 | Thêm khóa `low_stock_threshold` vào `system_settings` | US-23 | Vũ, Mai | ✅ Đã chốt: khóa trong `/admin/settings`, mặc định **3** (O-03) |
+| **Q-05** | Số lần tự sửa lỗi SQL tối đa: `ADR 001` và `architecture_diagram.md` ghi **1 lần**, `data_model.md` §6.2 (`max_sql_retries`) ghi **3 lần** | US-26 | Vũ, Mai | ✅ Đã chốt (PM, 06/12): tối đa **2** lần; Vũ, Mai đồng bộ ADR và `data_model.md` |
