@@ -50,3 +50,4 @@
 - `2026-12-08 21:54` · `d37c124` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): bộ câu hỏi 51 lượt và bộ chạy thí nghiệm so sánh RAG (#21) · *14 file(s)*
 - `2026-12-08 23:23` · `1c95f6a` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): báo cáo thí nghiệm RAG lần chạy 1 trên 6 cấu hình (#21) · *9 file(s)*
 - `2026-12-08 23:31` · `79dc3f7` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): chuẩn hóa báo cáo thí nghiệm RAG theo dạng tài liệu nghiệp vụ (#21) · *1 file(s)*
+- `2026-12-08 23:48` · `ebb7ce4` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): lưu kết quả lần chạy 2 đang thực hiện của thí nghiệm RAG (#21) · *2 file(s)*
