@@ -52,3 +52,4 @@
 - `2026-12-08 23:31` · `79dc3f7` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): chuẩn hóa báo cáo thí nghiệm RAG theo dạng tài liệu nghiệp vụ (#21) · *1 file(s)*
 - `2026-12-08 23:48` · `ebb7ce4` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): lưu kết quả lần chạy 2 đang thực hiện của thí nghiệm RAG (#21) · *2 file(s)*
 - `2026-12-09 00:22` · `a03decd` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): cập nhật kết quả lần chạy 2 và một phần lần chạy 3 của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 05:24` · `dbb882b` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): cập nhật báo cáo thí nghiệm RAG theo kết quả đủ 3 lần chạy (#21) · *4 file(s)*
