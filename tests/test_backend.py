@@ -1,3 +1,4 @@
+from decimal import Decimal
 from unittest.mock import Mock
 
 import pytest
@@ -65,3 +66,19 @@ def test_cost_and_audit(size, approved, status):
         assert result["rows"] == [{"n": 3}]
     else:
         assert client.query.call_count == 1
+
+
+def test_execution_limits_and_serializes_results():
+    client = Mock()
+    job = Mock(total_bytes_processed=4096)
+    job.result.return_value = [{"n": 2**53, "amount": Decimal("3.15")}] * 1001
+    client.query.side_effect = [Mock(total_bytes_processed=4096), job]
+
+    result = Warehouse(client, Mock()).run(SQL, "q1", "u1", job_id="qp_q1_v1")
+
+    assert len(result["rows"]) == 1000
+    assert result["rows"][0] == {"n": "9007199254740992", "amount": "3.15"}
+    assert result["truncated"] is True
+    assert client.query.call_args.kwargs["job_id"] == "qp_q1_v1"
+    assert client.query.call_args.kwargs["job_retry"] is None
+    assert job.result.call_args.kwargs["max_results"] == 1001

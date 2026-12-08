@@ -1,5 +1,9 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, time
+from decimal import Decimal
+from itertools import islice
+from math import isfinite
 from typing import Literal
 
 import httpx
@@ -21,6 +25,22 @@ __all__ = [
 MIB = 1024**2
 APPROVAL = 50 * MIB
 LIMIT = 200 * MIB
+RESULT_LIMIT = 1000
+MAX_SAFE_INTEGER = 2**53 - 1
+
+
+def result_cell(value: object) -> str | int | float | bool | None:
+    if isinstance(value, (date, time)):
+        return value.isoformat()
+    if isinstance(value, Decimal) or (
+        isinstance(value, int) and abs(value) > MAX_SAFE_INTEGER
+    ):
+        return str(value)
+    if isinstance(value, float) and not isfinite(value):
+        return None
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise ValueError("Unsupported BigQuery result type")
 
 
 @dataclass(frozen=True)
@@ -83,7 +103,9 @@ class Warehouse:
         event["sql"] = audit_sql(tree)
         try:
             config = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
-            size = self.client.query(checked, job_config=config).total_bytes_processed
+            size = self.client.query(
+                checked, job_config=config, timeout=15
+            ).total_bytes_processed
             if type(size) is not int or size < 0:
                 raise RuntimeError("Missing scan estimate")
         except Exception:
@@ -108,7 +130,13 @@ class Warehouse:
         return preview
 
     def run(
-        self, sql: str, query_id: str, user_id: str, approved: bool = False
+        self,
+        sql: str,
+        query_id: str,
+        user_id: str,
+        approved: bool = False,
+        *,
+        job_id: str | None = None,
     ) -> dict:
         """Trusted caller supplies persisted ownership and approval for this exact SQL version."""
         event = {"query_id": query_id, "user_id": user_id}
@@ -126,20 +154,31 @@ class Warehouse:
                 "estimated_bytes": preview.estimated_bytes,
             }
         try:
-            job_id = "qp_" + query_id
+            job_id = job_id or "qp_" + query_id
             event.update(
                 job_id=job_id,
-                approved_by=user_id if preview.status == "awaiting_approval" else None,
+                approved_by=user_id if approved else None,
             )
             self.audit({**event, "status": "executing"})
             job = self.client.query(
                 preview.sql,
                 job_id=job_id,
                 job_config=bigquery.QueryJobConfig(
-                    maximum_bytes_billed=self.limit_bytes
+                    maximum_bytes_billed=self.limit_bytes, job_timeout_ms=60000
                 ),
+                timeout=15,
+                job_retry=None,
             )
-            rows = [dict(row) for row in job.result()]
+            result = job.result(
+                max_results=RESULT_LIMIT + 1, timeout=65, job_retry=None
+            )
+            rows = [
+                {name: result_cell(value) for name, value in dict(row).items()}
+                for row in islice(result, RESULT_LIMIT + 1)
+            ]
+            columns = [field.name for field in getattr(result, "schema", ())]
+            if rows and not columns:
+                columns = list(rows[0])
             self.audit(
                 {
                     **event,
@@ -147,7 +186,12 @@ class Warehouse:
                     "processed_bytes": job.total_bytes_processed,
                 }
             )
-            return {"status": "completed", "rows": rows}
+            return {
+                "status": "completed",
+                "columns": columns,
+                "rows": rows[:RESULT_LIMIT],
+                "truncated": len(rows) > RESULT_LIMIT,
+            }
         except Exception:
             self.audit({**event, "status": "failed", "error_code": "QUERY_FAILED"})
             raise

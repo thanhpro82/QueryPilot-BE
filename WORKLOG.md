@@ -87,6 +87,12 @@ Vũ bổ sung contract quản trị schema/settings, trường khôi phục SQL 
 ## 2026-12-06 · Sơ đồ kiến trúc Sprint 1
 
 Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-truc-querypilot.svg) để nhóm đọc luồng từ giao diện đến kho TheLook và tìm chi tiết trong tài liệu kiến trúc. Bản vẽ thể hiện kiến trúc đích.
+
+## 2026-12-07 · Thực thi truy vấn BE #18
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+|---|---|---|---|---|
+| Vũ | #18 · Thêm API execute, khóa phiên bản đã duyệt, chống tạo job trùng và đọc kết quả qua GET/SSE | Sẵn sàng review | Ruff và 67 test đạt. Các ca kiểm tra bao gồm gửi lặp, thay đổi ngưỡng chi phí và hết hạn duyệt. Kiểm thử tích hợp với Supabase của nhóm còn chờ #24. [Đặc tả](docs/superpowers/specs/2026-12-07-query-execute-design.md) | Chưa thống kê |
 ---
 
 ## 2026-12-07 (Ngày 5 — Sprint 1: Khởi tạo Hạ tầng Supabase & Chuẩn hóa Board)
@@ -95,3 +101,11 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | :--- | :--- | :--- | :--- | :--- |
 | Nguyễn Tuấn Thành | Rà soát & chuẩn hóa GitHub Project `#6` (tạo Issue `#24` `[INFRA/ENV]`, thêm `[QA/UAT-P0]`, cập nhật trạng thái Sprint 1 và mô tả Draft Sprint 2–3) | ✅ Done | [Project #6](https://github.com/users/thanhpro82/projects/6), [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) | 0.5h |
 | Nguyễn Tuấn Thành | [#24](https://github.com/thanhpro82/QueryPilot-BE/issues/24) Khởi tạo Supabase Project chung (`querypilot-data01`), bật `pgvector`, chạy migration `001` & `002`, tạo 2 tài khoản `analyst`/`admin` gắn `app_metadata.role`, chốt OpenAI key (`gpt-5.4-mini` + `text-embedding-3-small` 1536 chiều) và kiểm chứng toàn bộ HTTP 200 | ✅ Done | `docs/infra_supabase_setup.md`, kiểm chứng HTTP 200 cho Auth, REST, LLM JSON & Embedding | 1.2h |
+
+---
+
+## 2026-12-08 (Ngày 6 — Sprint 1→2: Kế hoạch Demo Giữa kỳ 10/12)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | Lập kế hoạch Báo cáo & Demo Giữa kỳ `10/12/2026` (kịch bản 10–12 phút, phân vai 4 thành viên, lịch chuẩn bị 48 giờ và phương án dự phòng) | ✅ Done | `docs/reports/demo-plan-2026-12-10.md` | 0.5h |

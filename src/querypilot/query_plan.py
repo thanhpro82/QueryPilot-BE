@@ -3,13 +3,14 @@ import json
 import logging
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, TypedDict
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
 from .config import settings
@@ -22,7 +23,7 @@ from .retrieval import (
     RetrievalRequest,
     TableContext,
 )
-from .sql_policy import PUBLIC_COLUMNS, PolicyDenied
+from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
 from .warehouse import Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
@@ -31,7 +32,10 @@ ERROR_MESSAGE = {
     "COST_LIMIT": "Truy vấn vượt giới hạn dung lượng quét.",
     "INVALID_REQUEST": "Câu hỏi hoặc SQL chưa hợp lệ.",
     "INTERNAL_ERROR": "Chưa thể tạo bản xem trước.",
+    "STALE_PLAN": "Bản xem trước đã thay đổi hoặc không còn chạy được.",
+    "APPROVAL_REQUIRED": "Bạn cần xác nhận chạy phiên bản SQL này.",
 }
+APPROVAL_TTL = timedelta(minutes=15)
 
 
 class StaticSchemaRetriever:
@@ -90,6 +94,13 @@ class PlanBody(BaseModel):
     conversation_id: UUID | None = None
 
 
+class ExecuteBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query_id: UUID
+    version: Annotated[int, Field(strict=True, ge=1)]
+    approved: StrictBool
+
+
 class PlanState(TypedDict, total=False):
     outcome: Snapshot
     standalone_question: str
@@ -99,6 +110,88 @@ class PlanState(TypedDict, total=False):
 
 def failure(status: str, code: str) -> Snapshot:
     return {"status": status, "error": {"code": code, "message": ERROR_MESSAGE[code]}}
+
+
+def public_snapshot(snapshot: Snapshot) -> Snapshot:
+    return {key: value for key, value in snapshot.items() if not key.startswith("_")}
+
+
+def approval_expires_at() -> str:
+    return (datetime.now(UTC) + APPROVAL_TTL).isoformat()
+
+
+def approval_expired(snapshot: Snapshot) -> bool:
+    if snapshot["status"] != "awaiting_approval":
+        return False
+    if "_approval_expires_at" in snapshot:
+        expiry = datetime.fromisoformat(snapshot["_approval_expires_at"])
+    else:
+        expiry = datetime.fromisoformat(snapshot["_created_at"]) + APPROVAL_TTL
+    return datetime.now(UTC) >= expiry
+
+
+async def process_execute(
+    services: Services, running: Snapshot, user_id: str, approved: bool
+) -> None:
+    def run():
+        return services.warehouse().run(
+            running["sql"],
+            running["query_id"],
+            user_id,
+            approved,
+            job_id=running["_job_id"],
+        )
+
+    try:
+        result = await run_in_threadpool(run)
+        match result["status"]:
+            case "completed":
+                rows = result["rows"]
+                if result["truncated"]:
+                    insight = "Đang hiển thị 1.000 dòng đầu."
+                elif rows:
+                    insight = f"Truy vấn trả về {len(rows)} dòng."
+                else:
+                    insight = "Không có dữ liệu phù hợp."
+                update = {
+                    "status": "completed",
+                    "result": {
+                        "columns": result["columns"],
+                        "rows": rows,
+                        "chart_spec": None,
+                        "insight": insight,
+                    },
+                }
+            case "awaiting_approval":
+                update = {
+                    "status": "awaiting_approval",
+                    "estimated_bytes": result["estimated_bytes"],
+                    "requires_approval": True,
+                    "_approval_expires_at": approval_expires_at(),
+                }
+            case "blocked":
+                update = failure("blocked", "COST_LIMIT")
+            case _:
+                raise ValueError("Unexpected execution outcome")
+    except (PolicyDenied, InvalidQuery) as exc:
+        code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
+        update = failure("blocked", code)
+    except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
+        logger.warning("Execution failed: %s", type(exc).__name__)
+        update = failure("failed", "INTERNAL_ERROR")
+        update["error"]["message"] = "Chưa thể thực thi truy vấn."
+
+    final = {**running, **update}
+    if final["status"] in {"blocked", "failed"}:
+        final.pop("sql", None)
+        final.pop("requires_approval", None)
+    for attempt in range(2):
+        try:
+            await services.store.transition(user_id, running, final)
+            return
+        except HTTPException as exc:
+            if attempt:
+                logger.error("Could not save execution result: %s", type(exc).__name__)
 
 
 async def process_plan(
@@ -168,15 +261,16 @@ async def process_plan(
         )
         if verdict.error_code:
             return {"outcome": failure("blocked", verdict.error_code)}
-        return {
-            "outcome": {
-                "status": verdict.status,
-                "sql": verdict.sql,
-                "version": 1,
-                "estimated_bytes": verdict.estimated_bytes,
-                "requires_approval": verdict.status == "awaiting_approval",
-            }
+        preview = {
+            "status": verdict.status,
+            "sql": verdict.sql,
+            "version": 1,
+            "estimated_bytes": verdict.estimated_bytes,
+            "requires_approval": verdict.status == "awaiting_approval",
         }
+        if preview["requires_approval"]:
+            preview["_approval_expires_at"] = approval_expires_at()
+        return {"outcome": preview}
 
     graph = StateGraph(PlanState)
     graph.add_node("understand", understand)
@@ -232,6 +326,13 @@ def query_router(current_user: Callable) -> APIRouter:
         snapshot = await services.store.get(user["id"], normalized_id)
         if snapshot is None:
             raise HTTPException(404, "Không tìm thấy truy vấn.")
+        if approval_expired(snapshot):
+            cancelled = {**snapshot, "status": "cancelled"}
+            if await services.store.transition(user["id"], snapshot, cancelled):
+                return cancelled
+            snapshot = await services.store.get(user["id"], normalized_id)
+            if snapshot is None:
+                raise HTTPException(404, "Không tìm thấy truy vấn.")
         return snapshot
 
     @router.post("/plan", status_code=202)
@@ -259,13 +360,56 @@ def query_router(current_user: Callable) -> APIRouter:
         tasks.add_task(process_plan, services, snapshot, user, history)
         return receipt
 
+    @router.post("/execute", status_code=202)
+    async def execute(
+        body: ExecuteBody,
+        tasks: BackgroundTasks,
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        for _ in range(2):
+            current = await get_owned(services, user, str(body.query_id))
+            if current.get("version") != body.version:
+                break
+            status = current["status"]
+            if status == "executing":
+                return JSONResponse(public_snapshot(current), status_code=202)
+            if status == "completed" or (
+                status in {"blocked", "failed"} and current.get("_job_id")
+            ):
+                return JSONResponse(public_snapshot(current))
+            if status not in {"ready", "awaiting_approval"}:
+                break
+            if status == "awaiting_approval" and not body.approved:
+                return JSONResponse(
+                    {"error": failure("blocked", "APPROVAL_REQUIRED")["error"]},
+                    status_code=409,
+                )
+            running = {
+                **current,
+                "status": "executing",
+                "_job_id": f"qp_{body.query_id}_v{body.version}",
+            }
+            if await services.store.transition(user["id"], current, running):
+                tasks.add_task(
+                    process_execute,
+                    services,
+                    running,
+                    user["id"],
+                    status == "awaiting_approval",
+                )
+                return public_snapshot(running)
+        return JSONResponse(
+            {"error": failure("blocked", "STALE_PLAN")["error"]}, status_code=409
+        )
+
     @router.get("/{query_id}")
     async def snapshot(
         query_id: str,
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
-        return await get_owned(services, user, query_id)
+        return public_snapshot(await get_owned(services, user, query_id))
 
     @router.get("/{query_id}/events")
     async def stream(
@@ -282,10 +426,15 @@ def query_router(current_user: Callable) -> APIRouter:
             for attempt in range(180):
                 if current != previous:
                     status = current["status"]
-                    event_id = {"analyzing": 1, "generating_sql": 2}.get(status, 3)
-                    yield f"id: {event_id}\nevent: snapshot\ndata: {json.dumps(current, ensure_ascii=False)}\n\n"
+                    event_id = {
+                        "analyzing": 1,
+                        "generating_sql": 2,
+                        "executing": 4,
+                    }.get(status, 5 if current.get("_job_id") else 3)
+                    payload = json.dumps(public_snapshot(current), ensure_ascii=False)
+                    yield f"id: {event_id}\nevent: snapshot\ndata: {payload}\n\n"
                     previous = current
-                    if event_id == 3:
+                    if status not in {"analyzing", "generating_sql", "executing"}:
                         return
                 elif attempt % 40 == 0:
                     yield ": keep-alive\n\n"

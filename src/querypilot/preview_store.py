@@ -9,18 +9,23 @@ Snapshot = dict[str, Any]
 
 
 class PreviewStore:
-    async def request(self, method: str, params: dict, **kwargs):
+    async def request(
+        self, method: str, params: dict, *, prefer: str | None = None, **kwargs
+    ):
         cfg = settings()
         key = cfg.supabase_service_role_key.get_secret_value()
         if not cfg.supabase_url or not key:
             raise HTTPException(500, "Chưa cấu hình kho lưu bản xem trước.")
+        headers = {"apikey": key, "Authorization": "Bearer " + key}
+        if prefer is not None:
+            headers["Prefer"] = prefer
         try:
             async with httpx.AsyncClient(timeout=5) as client:
                 response = await client.request(
                     method,
                     cfg.supabase_url.rstrip("/") + "/rest/v1/query_previews",
                     params=params,
-                    headers={"apikey": key, "Authorization": "Bearer " + key},
+                    headers=headers,
                     **kwargs,
                 )
                 response.raise_for_status()
@@ -60,11 +65,34 @@ class PreviewStore:
             {
                 "user_id": f"eq.{user}",
                 "query_id": f"eq.{qid}",
-                "select": "snapshot",
+                "select": "snapshot,created_at",
             },
         )
         rows = result.json()
-        return rows[0]["snapshot"] if rows else None
+        if not rows:
+            return None
+        return {**rows[0]["snapshot"], "_created_at": rows[0]["created_at"]}
+
+    async def transition(self, user: str, current: Snapshot, updated: Snapshot) -> bool:
+        params = {
+            "user_id": f"eq.{user}",
+            "query_id": f"eq.{current['query_id']}",
+            "snapshot->>status": f"eq.{current['status']}",
+            "snapshot->>version": f"eq.{current['version']}",
+            "select": "query_id",
+        }
+        if current["status"] == "executing":
+            params["snapshot->>_job_id"] = f"eq.{current['_job_id']}"
+        result = await self.request(
+            "PATCH",
+            params,
+            prefer="return=representation",
+            json={
+                "snapshot": {k: v for k, v in updated.items() if k != "_created_at"},
+                "revision": 4,
+            },
+        )
+        return bool(result.json())
 
     async def history(self, user: str, conversation: str) -> list[Snapshot]:
         result = await self.request(
