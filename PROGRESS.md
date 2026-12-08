@@ -47,3 +47,4 @@
 - `2026-12-08 08:01` · `d18a812` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): add midterm demo plan for 2026-12-10 · *2 file(s)*
 - `2026-12-08 08:04` · `02d68d5` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): remove Excel references from 10/12 demo plan · *1 file(s)*
 - `2026-12-08 19:13` · `bc3a205` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — feat(agent): thêm chart_spec, insight tiếng Việt và giới hạn hỏi lại 2 vòng (#18) · *13 file(s)*
+- `2026-12-08 20:01` · `dd9c717` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): truyền current_date_utc giữ đúng kỳ thời gian và tăng timeout kết nối (#18) · *4 file(s)*
