@@ -87,7 +87,10 @@ def _extract_order_by_column(sql: str, candidates: list[str]) -> str | None:
 
 
 def _pick_metric_column(
-    numeric_cols: list[str], question: str, sql: str
+    numeric_cols: list[str],
+    rows: list[dict[str, Any]],
+    question: str,
+    sql: str,
 ) -> str | None:
     if not numeric_cols:
         return None
@@ -96,7 +99,13 @@ def _pick_metric_column(
         for c in numeric_cols
         if c.lower() not in ID_COLUMN_NAMES and not c.lower().endswith("_ym")
     ]
-    pool = non_id or numeric_cols
+    base = non_id or numeric_cols
+    non_zero = [
+        c
+        for c in base
+        if any((_to_finite_number(r.get(c)) or 0.0) != 0.0 for r in rows)
+    ]
+    pool = non_zero or base
     q_lower = question.lower()
     if any(hint in q_lower for hint in REVENUE_HINTS):
         for col in pool:
@@ -147,7 +156,7 @@ def build_chart_spec(
         return None
 
     y_candidates = [c for c in numeric_cols if c != x_col]
-    y_col = _pick_metric_column(y_candidates, question, sql)
+    y_col = _pick_metric_column(y_candidates, rows, question, sql)
     if y_col is None:
         return None
     return {"type": chart_type, "x": x_col, "y": y_col}

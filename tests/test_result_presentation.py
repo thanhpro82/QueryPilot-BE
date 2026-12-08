@@ -45,6 +45,24 @@ def test_chart_spec_demo_case_b_prefers_rate_for_funnel():
     }
 
 
+def test_chart_spec_skips_all_zero_metric_columns():
+    columns = ["traffic_source", "search_sessions", "product_sessions", "purchase_sessions"]
+    rows = [
+        {"traffic_source": "Email", "search_sessions": 0, "product_sessions": 307120, "purchase_sessions": 81737},
+        {"traffic_source": "Adwords", "search_sessions": 0, "product_sessions": 203828, "purchase_sessions": 54146},
+    ]
+    spec = build_chart_spec(
+        columns,
+        rows,
+        question="Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay",
+    )
+    assert spec == {
+        "type": "bar",
+        "x": "traffic_source",
+        "y": "product_sessions",
+    }
+
+
 def test_chart_spec_returns_none_for_single_or_non_chartable_rows():
     assert build_chart_spec(["n"], [{"n": 10}, {"n": 20}]) is None
     assert build_chart_spec(["category", "rev"], [{"category": "Jeans", "rev": 100}]) is None

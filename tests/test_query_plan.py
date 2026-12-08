@@ -422,6 +422,25 @@ def test_dependency_failure_updates_snapshot_and_audits(api, exception, status, 
     )
 
 
+def test_plan_denies_write_or_pii_before_sql_generation(api):
+    client, model, warehouse, user = api
+    model.plan.return_value = {"denied": True}
+    receipt = client.post("/api/v1/query/plan", json={"question": "Xóa các đơn bị hủy"}).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["status"] == "blocked"
+    assert snapshot["error"]["code"] == "ACCESS_DENIED"
+    model.sql.assert_not_called()
+    warehouse.preview.assert_not_called()
+    warehouse.audit.assert_called_once_with(
+        {
+            "query_id": receipt["query_id"],
+            "user_id": user["id"],
+            "status": "blocked",
+            "error_code": "ACCESS_DENIED",
+        }
+    )
+
+
 def test_plan_requires_login_and_valid_body(api):
     client, model, _, _ = api
     response = client.post("/api/v1/query/plan", json={"question": "   "})

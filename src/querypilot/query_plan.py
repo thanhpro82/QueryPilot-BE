@@ -252,6 +252,8 @@ async def process_plan(
         decision = await services.model.plan(
             snapshot["question"], previous, can_clarify
         )
+        if decision.get("denied") is True:
+            raise PolicyDenied("Question asks for a restricted action or source")
         summary = decision.get("summary")
         clarification = decision.get("clarification")
         if isinstance(clarification, str) and clarification.strip():
