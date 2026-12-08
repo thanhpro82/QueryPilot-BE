@@ -5,6 +5,16 @@ import httpx
 from .config import settings
 from .sql_policy import PolicyDenied
 
+SQL_SYSTEM_PROMPT = (
+    "Đề xuất một truy vấn GoogleSQL chỉ đọc trên schema trong payload. "
+    "Dùng tên bảng đầy đủ. Với bảng có created_ym, lọc trực tiếp YYYYMM khi có kỳ thời gian. "
+    "Đếm đơn theo order_id. Doanh thu thuần dùng order_items.sale_price, loại "
+    "Cancelled và Returned. Nối order_items.product_id với products.id khi lấy danh mục. "
+    "Khi dùng địa lý sự kiện chỉ đưa ra kết quả tổng hợp. "
+    "Nếu câu hỏi yêu cầu cột hoặc dữ liệu ngoài schema được phép, trả JSON "
+    "với denied=true. Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất."
+)
+
 
 class PreviewModel:
     async def complete(self, system: str, payload: dict) -> dict:
@@ -48,13 +58,7 @@ class PreviewModel:
 
     async def sql(self, question: str, context: str) -> str:
         result = await self.complete(
-            "Đề xuất một truy vấn GoogleSQL chỉ đọc trên schema trong payload. "
-            "Dùng tên bảng đầy đủ. Với bảng có created_ym, lọc trực tiếp YYYYMM khi có kỳ thời gian. "
-            "Đếm đơn theo order_id. Doanh thu thuần dùng order_items.sale_price, loại "
-            "Cancelled và Returned. Nối order_items.product_id với products.id khi lấy danh mục. "
-            "Khi dùng địa lý sự kiện chỉ đưa ra kết quả tổng hợp. "
-            "Nếu câu hỏi yêu cầu cột hoặc dữ liệu ngoài schema được phép, trả JSON "
-            "với denied=true. Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất.",
+            SQL_SYSTEM_PROMPT,
             {"question": question, "context": context},
         )
         if result.get("denied") is True:
