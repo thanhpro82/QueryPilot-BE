@@ -62,10 +62,14 @@ def paired_sample_size(
     return math.ceil(n)
 
 
-def build(out_dir: Path) -> str:
+def build(out_dir: Path, runs: int | None = None) -> str:
+    """Tổng hợp. runs giới hạn số lần chạy được tính, dùng khi hạn mức chưa đủ cho mọi lần."""
     records = load(out_dir / "records.jsonl")
     retrieval = load(out_dir / "retrieval.jsonl")
     meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
+    if runs is not None:
+        records = [r for r in records if r["run"] <= runs]
+        meta["runs"] = runs
     configs = [c for c in ORDER if any(r["config"] == c for r in records)]
 
     by_item: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -241,6 +245,8 @@ def build(out_dir: Path) -> str:
 
 if __name__ == "__main__":
     target = Path(sys.argv[1])
-    text = build(target)
-    (target / "summary.md").write_text(text, encoding="utf-8")
+    runs = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    text = build(target, runs)
+    name = f"summary-run{runs}.md" if runs else "summary.md"
+    (target / name).write_text(text, encoding="utf-8")
     print(text)

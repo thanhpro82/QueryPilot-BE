@@ -45,6 +45,15 @@ from .scoring import (
 ROOT = Path(__file__).resolve().parents[3]
 LIMIT_BYTES = 200 * 1024**2
 LEAKAGE_COSINE = 0.95
+TRANSIENT_STATUS = {408, 429, 500, 502, 503, 504}
+PRIORITY = (
+    "full",
+    "rag_columns",
+    "rag_columns_fewshot",
+    "full_fewshot",
+    "full_bare",
+    "rag_tables",
+)
 
 
 @dataclass(frozen=True)
@@ -79,6 +88,10 @@ def schema_dict(rows: list[SchemaRow], project: str, dataset: str) -> dict:
 
 def log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
+
+
+class DailyQuotaExceeded(RuntimeError):
+    """Nhà cung cấp báo hết số lượt gọi trong ngày."""
 
 
 class Llm:
@@ -119,6 +132,9 @@ class Llm:
                 await asyncio.sleep(delay)
                 delay *= 2
                 continue
+            if response.status_code == 429 and "per day" in response.text.lower():
+                # Hết hạn mức trong ngày: thử lại vô ích, dừng để lần chạy sau tiếp tục.
+                raise DailyQuotaExceeded(response.text[:300])
             if response.status_code in (429, 500, 502, 503, 504) and attempt < 5:
                 await asyncio.sleep(delay + random.random())
                 delay *= 2
@@ -304,6 +320,8 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
     llm = Llm(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key.get_secret_value())
     semaphore = asyncio.Semaphore(args.concurrency)
     lock = asyncio.Lock()
+    skipped: list[str] = []
+    quota_hit = asyncio.Event()
     by_id = {t.item_id: t for t in turns}
 
     async def one(config: str, run: int, item_id: str) -> None:
@@ -316,6 +334,9 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
             "tier": turn.tier,
         }
         async with semaphore:
+            if quota_hit.is_set():
+                skipped.append(item_id)
+                return
             try:
                 reply = await llm.sql(turn.question_vi, retrieval["prompt_block"])
                 record.update({k: v for k, v in reply.items() if k != "content"})
@@ -348,6 +369,17 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 )
             except GuardError as error:
                 record.update(status=f"guard:{error.code}", correct=False)
+            except DailyQuotaExceeded:
+                quota_hit.set()
+                skipped.append(item_id)
+                return
+            except (httpx.TransportError, httpx.HTTPStatusError) as error:
+                status = getattr(getattr(error, "response", None), "status_code", None)
+                if status is None or status in TRANSIENT_STATUS:
+                    # Hết hạn mức hoặc mô hình quá tải: không ghi để lần chạy sau bổ sung đúng lượt này.
+                    skipped.append(item_id)
+                    return
+                record.update(status="error", error=f"HTTP {status}", correct=False)
             except Exception as error:  # noqa: BLE001 - lỗi BigQuery hoặc API đều tính là sai và ghi lại
                 record.update(
                     status="error",
@@ -358,17 +390,32 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
             with records_path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
+    # Lần 1 của các cấu hình chính chạy trước để khi hết hạn mức vẫn có so sánh dùng được.
+    priority = {name: i for i, name in enumerate(PRIORITY)}
     tasks = [
         (config, run, turn.item_id)
         for run in range(1, args.runs + 1)
-        for config in args.configs
+        for config in sorted(args.configs, key=lambda c: priority.get(c, len(priority)))
         for turn in turns
         if (config, run, turn.item_id) not in done
     ]
     log(f"Còn {len(tasks)} lượt cần chạy")
     for start in range(0, len(tasks), 50):
+        skipped.clear()
         await asyncio.gather(*(one(*task) for task in tasks[start : start + 50]))
-        log(f"Đã chạy {min(start + 50, len(tasks))}/{len(tasks)}")
+        log(
+            f"Đã chạy {min(start + 50, len(tasks))}/{len(tasks)}, bỏ qua tạm thời {len(skipped)}"
+        )
+        if quota_hit.is_set():
+            log(
+                "Dừng vì hết hạn mức gọi mô hình trong ngày. Chạy lại lệnh vào ngày mai để tiếp tục."
+            )
+            break
+        if len(skipped) >= 25:
+            log(
+                "Dừng vì quá nhiều lỗi hạn mức hoặc quá tải. Chạy lại lệnh sau để tiếp tục."
+            )
+            break
     await llm.client.aclose()
 
 

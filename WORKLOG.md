@@ -109,3 +109,12 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | :--- | :--- | :--- | :--- | :--- |
 | Nguyễn Tuấn Thành | Lập kế hoạch Báo cáo & Demo Giữa kỳ `10/12/2026` (kịch bản 10–12 phút, phân vai 4 thành viên, lịch chuẩn bị 48 giờ và phương án dự phòng) | ✅ Done | `docs/reports/demo-plan-2026-12-10.md` | 0.5h |
+| Vũ Thị Ngọc Mai | [#21](https://github.com/thanhpro82/QueryPilot-BE/issues/21) Viết migration `003` cho `pgvector`, nạp schema 85 dòng có giá trị mẫu đo trên BigQuery và 28 ví dụ few-shot đã chạy thật, cài đặt tầng truy xuất cho 4 chế độ schema kèm test RAG-C01 đến C06 | 🟡 In Progress | `migrations/003_rag_vector_store.sql`, `seeds/`, `src/querypilot/rag_retriever.py`, chờ chạy migration trên Supabase | 4h |
+
+---
+
+## 2026-12-09 (Ngày 7 — Sprint 2: Kiểm chứng giá trị RAG)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | [#21](https://github.com/thanhpro82/QueryPilot-BE/issues/21) Mở rộng bộ đánh giá lên 51 câu, viết bộ chấm EX và độ đo truy xuất, chạy thí nghiệm 6 cấu hình RAG và không RAG. Lần chạy 1: đưa toàn bộ schema kèm 3 ví dụ mẫu đạt EX 80,4% so với 60,8% không RAG, Schema RAG theo cột giảm còn 29,4% | 🟡 In Progress | `docs/reports/issue-21/rag-ablation.md`, `eval/results/ablation-gemini-3.5-flash-lite/`, lần 2 và 3 chạy tiếp khi có hạn mức | 4h |
