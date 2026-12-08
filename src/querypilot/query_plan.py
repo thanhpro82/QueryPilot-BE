@@ -327,7 +327,7 @@ async def process_plan(
     graph.add_edge("generate", "estimate")
     graph.add_edge("estimate", END)
     try:
-        async with asyncio.timeout(75):
+        async with asyncio.timeout(120):
             result = await graph.compile().ainvoke({})
         outcome = result["outcome"]
     except PolicyDenied:

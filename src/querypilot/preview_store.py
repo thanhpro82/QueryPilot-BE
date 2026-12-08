@@ -20,7 +20,7 @@ class PreviewStore:
         if prefer is not None:
             headers["Prefer"] = prefer
         try:
-            async with httpx.AsyncClient(timeout=5) as client:
+            async with httpx.AsyncClient(timeout=15) as client:
                 response = await client.request(
                     method,
                     cfg.supabase_url.rstrip("/") + "/rest/v1/query_previews",

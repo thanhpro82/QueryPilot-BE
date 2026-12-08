@@ -63,7 +63,7 @@ def write_audit(event: dict) -> None:
         cfg.supabase_url.rstrip("/") + "/rest/v1/query_audit_events",
         json=event,
         headers={"apikey": key, "Authorization": "Bearer " + key},
-        timeout=5,
+        timeout=15,
     ).raise_for_status()
 
 
