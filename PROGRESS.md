@@ -67,3 +67,4 @@
 - `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
 - `2026-12-09 09:09` · `e8be585` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): đồng bộ sơ đồ kiến trúc và tài liệu sang pgvector RAG thay LlamaIndex (#21) · *8 file(s)*
+- `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
