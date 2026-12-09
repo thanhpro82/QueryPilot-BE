@@ -82,3 +82,4 @@
 - `2026-12-09 22:03` · `d847c0c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm 3 slide ROI có căn cứ số liệu · *1 file(s)*
 - `2026-12-09 22:11` · `9a91988` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại phần ROI thành 2 slide so sánh trước và sau · *1 file(s)*
 - `2026-12-09 22:26` · `5b82fa9` (`docs/slides-html`) **maivtn-0764** — docs(slides): đồng bộ nội dung từ Canva sang bộ slide HTML · *1 file(s)*
+- `2026-12-09 22:48` · `feb3235` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa phần độ đo lên trước ROI và gộp thiết lập với kết quả thực nghiệm · *1 file(s)*
