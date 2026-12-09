@@ -46,7 +46,7 @@ flowchart LR
 | **Thành** | `@thanhpro82` | **Project Manager (PM)** | - Quản trị dự án (`PRD`, `delivery_plan`, GitHub Project `#6`, theo dõi tiến độ 3 Sprint, review hợp đồng giao tiếp, Slide & Kịch bản Demo, nghiệm thu UAT).<br>- Hỗ trợ gỡ nghẽn (unblock) cho Frontend / Backend ở các mốc cao điểm. | **Vũ** (`@thmvu`) |
 | **Vũ** | `@thmvu` | **Tech Lead + DevOps + Core BE** | - Thiết kế kiến trúc (`architecture_diagram.md`, `adr/`), hợp đồng `api_spec.md` & `safety_and_hitl.md`.<br>- Dựng FastAPI, điều phối LangGraph Agent, tích hợp thực thi & `dry_run` trên BigQuery, ghi log truy vấn runtime.<br>- Thiết lập Docker, CI/CD và triển khai online (Vercel + Render/Railway). | **Mai** (`@meo225`) |
 | **Hân** | `@Nghanle05` | **BA + Frontend Dev** | - Xây dựng trọn bộ **Tài liệu BA** (`docs/user_stories.md`, `docs/user_journey.md`, `docs/business_glossary.md`).<br>- Phát triển chính repo **`QueryPilot-FE`** (Next.js + Recharts + Supabase Auth) và phối hợp cùng Mai xây dựng lớp `dbt` semantic metrics. | **Thành** (`@thanhpro82`) |
-| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot bằng `LlamaIndex` + vector DB (`pgvector`), phối hợp `dbt` semantic model & nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
+| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot trực tiếp trên `pgvector` (Supabase PostgREST RPC, cập nhật `rag_design.md` §5.1), phối hợp `dbt` semantic model & nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
 
 ---
 
@@ -70,7 +70,7 @@ flowchart LR
 **Mục tiêu chốt Sprint 2 (`14/12`):** Hoàn thiện **100% tính năng mức Cơ bản (P0)** và triển khai chạy sống trên Internet (**Vercel** cho FE + **Render/Railway** cho BE).
 
 - **Vũ (`@thmvu`):** Hoàn thiện luồng LangGraph P0 (nhớ ngữ cảnh hội thoại, phát hiện câu hỏi mơ hồ để hỏi lại, kiểm tra `bytes scanned` qua BigQuery `dry_run`, cổng tạm dừng/tiếp tục **HITL**, ghi log truy vấn runtime) & cấu hình deploy BE.
-- **Mai (`@meo225`):** Tích hợp `LlamaIndex` + vector DB truy xuất đúng bảng/cột và few-shot mẫu tiếng Việt cắm vào LangGraph; chuẩn bị bộ câu hỏi kiểm thử P0.
+- **Mai (`@meo225`):** Tích hợp `pgvector` trên Supabase (đọc metadata bảng/cột và truy xuất few-shot mẫu tiếng Việt qua RPC) cắm vào LangGraph; chuẩn bị bộ câu hỏi kiểm thử P0.
 - **Hân (`@Nghanle05`):** Nối API thật trên `QueryPilot-FE` cho toàn bộ màn Chat đa lượt, thẻ xác nhận SQL **HITL**, Bảng kết quả + Biểu đồ **Recharts** + Lời giải thích, trang **Admin** quản lý Schema/Logs & phối hợp Vũ deploy lên Vercel.
 - **Thành (`@thanhpro82`):** Kiểm thử nghiệm thu nghiệp vụ (UAT) toàn bộ luồng `Analyst` / `Admin`, hỗ trợ Hân & Vũ gỡ nghẽn tích hợp FE–BE ở cổng chốt P0 ngày `14/12`.
 

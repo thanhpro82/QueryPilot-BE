@@ -56,7 +56,7 @@ flowchart LR
         B2 -.->|"Chuẩn hóa bằng dbt"| B3
     end
 
-    BE["QueryPilot-BE: FastAPI, LangGraph, LlamaIndex"]
+    BE["QueryPilot-BE: FastAPI, LangGraph, pgvector RAG"]
     BE <-->|"Đọc và ghi trạng thái"| APP
     BE -->|"Ước tính dry-run và truy vấn SELECT"| B2
     BE -.->|"Truy vấn chỉ số chuẩn hóa"| B3

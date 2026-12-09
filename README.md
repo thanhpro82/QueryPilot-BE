@@ -14,7 +14,7 @@
 | Tầng | Công nghệ |
 | :--- | :--- |
 | **LLM & Orchestration** | GPT-4o / Claude (Function Calling) + **LangGraph** (`Planner → SQL Generator → Validator → Executor`) |
-| **Schema & Few-Shot RAG** | **LlamaIndex** + Vector DB (**pgvector** / Qdrant) |
+| **Schema & Few-Shot RAG** | **pgvector** trên Supabase Postgres (truy xuất trực tiếp qua PostgREST RPC + `text-embedding-3-small`, xem `docs/rag_design.md` §5.1) |
 | **Data Warehouse & Semantic** | **Google BigQuery** + **dbt** Semantic Model |
 | **Backend API** | **FastAPI** (Python 3.11+) |
 | **Auth & App Storage** | **Supabase Auth** + PostgreSQL |
@@ -57,4 +57,4 @@ Xem mục lục đầy đủ tại **[`docs/README.md`](docs/README.md)**:
 | **Nguyễn Tuấn Thành** (`@thanhpro82`) | Project Manager (PM) |
 | **Từ Hữu Minh Vũ** (`@thmvu`) | Tech Lead + DevOps + Core Backend Dev |
 | **Lê Ngọc Hân** (`@Nghanle05`) | Business Analyst + Frontend Dev (`QueryPilot-FE`) |
-| **Vũ Thị Ngọc Mai** (`@meo225`) | QA Lead + Data/RAG Engineer (BigQuery Dataset, Data Model, LlamaIndex & Eval) |
+| **Vũ Thị Ngọc Mai** (`@meo225`) | QA Lead + Data/RAG Engineer (BigQuery Dataset, Data Model, pgvector RAG & Eval) |
