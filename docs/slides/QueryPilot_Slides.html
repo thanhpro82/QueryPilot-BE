@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+ QUERYPILOT SLIDES — QUY ƯỚC LÀM CHUNG (ĐỌC TRƯỚC KHI SỬA)
+================================================================================
+ Nguồn nội dung chuẩn: deck Canva "QueryPilot". File này chỉ chuyển nội dung đó
+ sang HTML. Không thêm số liệu chưa có nguồn; ưu tiên trung thực, khách quan,
+ tránh câu chữ phóng đại. Chữ trên slide viết dạng gạch đầu dòng ngắn, phần
+ giải thích dài đưa vào ghi chú người nói (<aside class="notes">).
+
+ 1. PHÂN VÙNG — MỖI NGƯỜI CHỈ SỬA TRONG VÙNG CỦA MÌNH
+ ------------------------------------------------------------------------------
+  Vùng                         | Người sửa | data-sec | Tiền tố class/id
+  -----------------------------+-----------+----------+-----------------
+  CHUNG (head, CSS chung,      | Mai       | -        | (không thêm)
+   thanh điều hướng, JS)       |           |          |
+  1. BÀI TOÁN (bìa, bài toán,  | Thành     | 0 và 1   | bt-
+     thị trường)               |           |          |
+  2a. KIẾN TRÚC HỆ THỐNG       | Vũ        | 2        | kt-
+  2b. KIẾN TRÚC HỆ THỐNG       | Mai       | 2        | hd-
+      HỎI ĐÁP                  |           |          |
+  3. ĐỘ ĐO VÀ KẾT QUẢ          | Mai       | 3        | dd-
+  4. ROI                       | Hân       | 4        | roi-
+  5. DEMO                      | Hân       | 5        | demo-
+
+  Mỗi vùng nằm giữa hai dòng đánh dấu:
+     <!== BEGIN VÙNG ... ==>   và   <!== END VÙNG ... ==>
+  (trong file là comment HTML). Không sửa, không xóa, không di chuyển các dòng
+  đánh dấu này và không sửa bất kỳ dòng nào nằm ngoài vùng của mình.
+
+ 2. THÊM / BỚT / ĐỔI THỨ TỰ SLIDE
+ ------------------------------------------------------------------------------
+  - Thêm slide: chép một khối <section class="slide" data-sec="N"> ... </section>
+    và dán TRONG vùng của mình. data-sec là số mục trên thanh điều hướng ở bảng
+    trên; mục đó tự sáng khi chiếu tới slide.
+  - Bớt slide: xóa trọn khối <section> ... </section> trong vùng của mình.
+  - Thứ tự slide = thứ tự trong file. Chấm điều hướng và số trang tự sinh,
+    không ghi số trang cứng trong nội dung.
+  - Chỉ đổi thứ tự slide bên trong vùng của mình. Muốn đổi thứ tự giữa các
+    vùng, thêm mục mới trên thanh điều hướng, hoặc tạo vùng mới: báo nhóm,
+    người giữ vùng CHUNG sửa trong một PR riêng.
+
+ 3. CSS, ẢNH, GHI CHÚ
+ ------------------------------------------------------------------------------
+  - Không sửa khối <style> chung trong <head>. Được dùng lại các class chung:
+    .card .band .chip .kick .ph .note h2.t p.sub ul.b .rv .rv-s .d1 → .d7 .ed
+  - CSS riêng: đặt một thẻ <style> ngay trong vùng của mình; mọi class và id
+    mới phải bắt đầu bằng tiền tố của vùng (ví dụ .roi-card, #demo-video).
+  - Ảnh: lưu vào docs/slides/assets/<tên-vùng>/ (bai-toan, kien-truc, hoi-dap,
+    do-do, roi, demo) và dùng đường dẫn tương đối. Không nhúng base64 vào file.
+  - Ghi chú người nói: <aside class="notes">...</aside> đặt bên trong <section>
+    của slide đó. Phím N để xem khi trình chiếu.
+
+ 4. GIT — TRÁNH CONFLICT
+ ------------------------------------------------------------------------------
+  - Mỗi người một nhánh riêng tách từ develop, ví dụ docs/slides-roi.
+    Pull develop trước khi bắt đầu sửa và trước khi push.
+  - Mỗi PR chỉ chạm vùng của mình và thư mục assets của vùng mình.
+  - Không chạy Prettier hay công cụ tự format cho toàn file; không đổi thụt lề,
+    không đổi kiểu xuống dòng ngoài vùng của mình.
+  - Nếu vẫn gặp conflict: giữ nguyên phần của vùng khác như trên develop, chỉ
+    giữ thay đổi trong vùng của mình.
+
+ 5. XEM VÀ TRÌNH CHIẾU
+ ------------------------------------------------------------------------------
+  - Mở file trực tiếp bằng trình duyệt. Thêm #số để mở slide cụ thể (#7).
+  - Phím: ← → chuyển trang · N ghi chú · F toàn màn hình · E sửa chữ thử.
+  - Phím E chỉ để thử chữ trên trình duyệt, KHÔNG lưu. Muốn đổi nội dung phải
+    sửa trong code.
+================================================================================
+-->
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QueryPilot — Báo cáo &amp; demo giữa kỳ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#fffbf6; --navy:#1d2e41; --yellow:#f2f42b; --card:#f3eee4; --ink:#2b3442; --muted:#5b6675;
+  --line:#e4dccd; --orange:#e08a3c; --green:#2f8f5b; --red:#c0283a;
+  --font:'Be Vietnam Pro', 'Segoe UI', sans-serif; --mono:'JetBrains Mono', Consolas, monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1520}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;color:var(--ink)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:#0d1520}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--bg)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;
+  background:var(--bg);padding:118px 96px 56px;transition:opacity .6s var(--ease),transform .7s var(--ease),visibility .6s;transform:translateX(40px)}
+.slide.exit-left{transform:translateX(-40px)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;transform:none}
+svg.dg{display:block;width:100%;height:auto}
+
+/* top bar (same structure as the Canva deck) */
+.topbar{position:absolute;left:0;top:0;width:1920px;height:72px;background:var(--navy);z-index:5;display:flex;align-items:center;padding:0 46px}
+.brand{font-weight:800;font-size:29px;color:#fff;width:300px;letter-spacing:-.01em}
+.navs{display:flex;align-items:center;margin-left:110px;gap:0;height:72px}
+.navs a{width:290px;text-align:center;color:#fff;font-size:21px;line-height:1.25;cursor:pointer;text-decoration:none;opacity:.88;transition:color .3s}
+.navs a.on{color:var(--yellow);font-weight:700;opacity:1}
+
+/* reveal choreography */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv-s{opacity:0;transform:scale(.96);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .rv,.slide.visible .rv-s{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}.d6{transition-delay:.48s}.d7{transition-delay:.56s}
+
+h2.t{font-size:58px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.12}
+p.sub{font-size:27px;color:var(--muted);margin-top:10px}
+.kick{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+ul.b{list-style:none}
+ul.b li{position:relative;padding-left:26px;margin-top:8px}
+ul.b li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.card{background:var(--card);border-radius:18px;padding:30px 34px;transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(29,46,65,.10)}
+.band{background:var(--navy);color:#fff;border-radius:18px;padding:28px 36px}
+.band .kick{color:var(--yellow)}
+
+/* S1 cover */
+.s-cover{padding:0}
+.cover-in{padding:150px 96px 0}
+.cover-in .kick{font-size:20px}
+.cover-title{font-size:150px;font-weight:800;color:var(--navy);letter-spacing:-.035em;line-height:1;margin:18px 0 22px}
+.cover-sub{font-size:36px;line-height:1.4;color:var(--ink);max-width:1400px}
+.cover-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.cover-cards h4{font-size:27px;color:var(--navy);margin-bottom:10px}
+.cover-cards p{font-size:24px;line-height:1.45}
+.team{position:absolute;left:0;bottom:0;width:1920px;height:215px;background:var(--navy);padding:34px 96px}
+.team .kick{color:var(--yellow);font-size:17px}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px}
+.team-grid b{display:block;font-size:30px;color:#fff}
+.team-grid span{font-size:21px;color:#aab6c6}
+
+/* S2 problem */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.grid2 .card{min-height:236px}
+.grid2 h4{font-size:32px;color:var(--navy);margin-bottom:14px}
+.grid2 p,.grid2 li{font-size:26px;line-height:1.45}
+.goal{position:absolute;left:96px;right:96px;bottom:56px}
+.goal p{font-size:31px;line-height:1.4;margin-top:8px}
+
+/* S3 market */
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:34px}
+.mk .col>.kick{margin-bottom:16px}
+.mk .card,.mk .dk{margin-bottom:20px;padding:24px 30px}
+.mk h4{font-size:29px;color:var(--navy)}
+.mk .ex{font-family:var(--mono);font-size:18px;color:var(--muted);margin:6px 0 8px}
+.mk p{font-size:23px;line-height:1.42}
+.dk{background:var(--navy);border-radius:18px;color:#fff}
+.dk h4{color:#fff;margin-bottom:6px}
+.dk p{color:#d4dbe5}
+
+/* S4 architecture (Vu) */
+.arch{position:relative;height:760px;margin-top:20px}
+.ab{position:absolute;border-radius:16px;padding:22px 26px}
+.ab h4{font-size:31px;color:var(--navy);margin-bottom:8px}
+.ab p{font-size:22px;line-height:1.42;color:var(--ink)}
+.ab .k{font-size:18px;font-weight:700;color:#3a5a9a;margin-bottom:6px}
+.fe{left:0;top:40px;width:330px;height:300px;background:#e8eefb;border:2px solid #a9bde8}
+.fe h4{font-size:42px}
+.be{left:410px;top:10px;width:1318px;height:360px;background:#eaf5ee;border:2px solid #a6d3b5}
+.be .k{color:#2f7a4c;letter-spacing:.06em}
+.bi{top:78px;width:400px;height:250px;background:#fff;border:1.5px solid #cfe5d7}
+.sv{top:480px;width:400px;height:230px;background:#fdf3e6;border:2px solid #f0c48a}
+.arch svg.ov{position:absolute;inset:0;width:1728px;height:760px;pointer-events:none}
+.foot{font-size:23px;color:var(--muted)}
+
+/* S5 sequence */
+.seqwrap{margin-top:26px}
+.seq-m{opacity:0;transition:opacity .5s ease;transition-delay:calc(.25s + var(--i) * .13s)}
+.slide.visible .seq-m{opacity:1}
+.chips{display:flex;gap:18px;margin-top:22px}
+.chip{background:var(--card);border-radius:999px;padding:12px 26px;font-size:23px;color:var(--navy);font-weight:600}
+
+/* S6 why */
+.why .card{background:#fff;border:2px solid var(--line);min-height:210px}
+.hl{margin-top:30px;background:#fbecdc;border-left:8px solid var(--orange);border-radius:14px;padding:26px 34px;display:flex;align-items:center;gap:36px}
+.hl b{font-size:52px;color:var(--navy);white-space:nowrap}
+.hl span{font-size:26px;line-height:1.4}
+
+/* S7 pipeline */
+.pipe{margin-top:12px;width:1600px;margin-left:64px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:14px}
+.steps .card{padding:16px 24px 18px}
+.steps h4{font-size:26px;color:var(--navy)}
+.steps li{font-size:21px;line-height:1.3;margin-top:4px;white-space:nowrap}
+
+/* S9 setup */
+.dchips{display:flex;gap:14px;margin-top:20px;flex-wrap:wrap}
+.dchips .chip{font-size:21px;padding:9px 22px}
+.cfg{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:24px}
+.cfg .card{padding:22px 24px}
+.cfg h4{font-size:28px;color:var(--navy);margin-bottom:8px}
+.cfg p{font-size:22px;line-height:1.4;margin-top:8px}
+.mt{margin-top:30px}
+.mt h3{font-size:32px;color:var(--navy);margin-bottom:14px}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.mgrid div{border-top:4px solid var(--navy);padding-top:12px}
+.mgrid b{display:block;font-size:23px;color:var(--navy);margin-bottom:6px}
+.mgrid span{font-size:20px;line-height:1.4}
+.note{position:absolute;left:96px;right:96px;bottom:40px;font-size:19px;color:var(--muted);line-height:1.45}
+
+/* S10 results */
+.res{display:grid;grid-template-columns:1150px 1fr;gap:44px;margin-top:26px}
+table.rt{width:100%;border-collapse:collapse;font-size:23px}
+.rt th{background:var(--navy);color:#fff;padding:12px 10px;font-size:24px;line-height:1.2}
+.rt th small{display:block;font-size:17px;font-weight:400;color:#c7d0dc}
+.rt th:first-child{text-align:left;padding-left:22px;border-radius:12px 0 0 0}
+.rt th:last-child{border-radius:0 12px 0 0}
+.rt td{padding:12px 10px;text-align:center;color:var(--ink)}
+.rt td:first-child{text-align:left;padding-left:22px;color:var(--navy)}
+.rt tr:nth-child(even) td{background:var(--card)}
+.rt tbody tr:last-child td{border-bottom:3px solid var(--navy)}
+.rt td.best{font-weight:800;color:var(--navy)}
+.rt tbody tr{opacity:0;transform:translateX(-14px);transition:opacity .5s ease,transform .5s ease}
+.slide.visible .rt tbody tr{opacity:1;transform:none}
+.find h3{font-size:32px;color:var(--navy);margin-bottom:6px}
+.fb{margin-top:16px}
+.fb b{font-size:23px;color:var(--navy)}
+.fb li{font-size:21px;line-height:1.35;margin-top:5px}
+.low{display:grid;grid-template-columns:1150px 1fr;gap:44px;margin-top:26px}
+.low .card{padding:22px 30px}
+.low h4{font-size:25px;color:var(--navy)}
+.low li{font-size:21px;line-height:1.35;margin-top:6px}
+.low .band{padding:22px 30px}
+.low .band h4{color:var(--yellow)}
+.low .band p{font-size:24px;line-height:1.4;margin-top:8px}
+
+/* placeholders */
+aside.notes{display:none}
+.ph{margin-top:60px;height:640px;border:3px dashed #d6ccb9;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--muted)}
+
+/* chrome outside the stage */
+.deck-controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:10px;
+  background:rgba(13,21,32,.88);border:1px solid rgba(148,163,184,.25);padding:7px 16px;border-radius:999px;color:#e2e8f0;font-size:13px;opacity:0;transition:opacity .3s}
+.deck-controls:hover{opacity:1}
+.ctrl-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
+.ctrl-btn:hover{background:#2b4a6b}
+.nav-dots{display:flex;gap:6px;align-items:center;padding:0 6px}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:rgba(148,163,184,.45);cursor:pointer;transition:all .25s}
+.nav-dot.active{width:24px;border-radius:999px;background:var(--yellow)}
+.notes-panel{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);width:min(1100px,92vw);max-height:40vh;overflow:auto;z-index:999;
+  background:rgba(13,21,32,.95);color:#e8edf3;border-radius:14px;padding:18px 24px;font-size:15px;line-height:1.55;white-space:pre-wrap;display:none}
+.notes-panel.show{display:block}
+.edit-toggle{position:fixed;top:14px;right:14px;z-index:1001;background:rgba(13,21,32,.9);color:#fff;border:1px solid #3b5272;border-radius:999px;
+  padding:7px 15px;font-size:12.5px;font-weight:700;cursor:pointer;opacity:0;transition:opacity .3s}
+.edit-toggle:hover,.edit-toggle.active{opacity:1}
+.edit-toggle.active{background:var(--green)}
+[contenteditable="true"]{outline:2px dashed rgba(224,138,60,.7);outline-offset:4px;border-radius:4px}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible}
+  .deck-stage{position:static;transform:none!important;width:1920px;height:auto}
+  .slide{position:relative;visibility:visible!important;opacity:1!important;transform:none!important;break-after:page;page-break-after:always}
+  .slide .rv,.slide .rv-s,.seq-m,.rt tbody tr{opacity:1!important;transform:none!important}
+  .topbar{display:none}
+  .deck-controls,.notes-panel,.edit-toggle{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<button class="edit-toggle" id="editToggle" title="Phím E: sửa chữ thử, không lưu">Sửa chữ thử (E)</button>
+<div class="deck-viewport">
+ <main class="deck-stage" id="deckStage">
+  <div class="topbar"><div class="brand">QueryPilot</div><nav class="navs"><a data-sec="1">Bài toán</a><a data-sec="2">Kiến trúc hệ thống</a><a data-sec="3">Độ đo<br>và kết quả</a><a data-sec="4">ROI</a><a data-sec="5">Demo<br>sản phẩm</a></nav></div>
+
+<!-- ==================== BEGIN VÙNG 1. BÀI TOÁN — người sửa: Thành ==================== -->
+<section class="slide s-cover" data-sec="0" aria-label="Trang bìa">
+ <div class="cover-in">
+  <div class="kick rv d1">Báo cáo &amp; demo giữa kỳ · 10/12/2026</div>
+  <h1 class="cover-title rv d2 ed">QueryPilot</h1>
+  <p class="cover-sub rv d3 ed">Trợ lý hỏi đáp dữ liệu bán lẻ bằng tiếng Việt — sinh SQL có kiểm soát chi phí và quyền truy cập.</p>
+  <div class="cover-cards">
+   <div class="card rv d4"><h4 class="ed">Dữ liệu thử nghiệm</h4><p class="ed">TheLook E-Commerce, ~3,2 triệu dòng trên BigQuery</p></div>
+   <div class="card rv d5"><h4 class="ed">Phạm vi hôm nay</h4><p class="ed">Demo luồng lõi P0 end-to-end: hỏi đáp · HITL · phân quyền · Admin</p></div>
+   <div class="card rv d6"><h4 class="ed">Lộ trình tiếp theo</h4><p class="ed">Đưa P0 lên online 14/12 · nghiệm thu 21/12</p></div>
+  </div>
+ </div>
+ <div class="team">
+  <div class="kick">Nhóm thực hiện</div>
+  <div class="team-grid">
+   <div><b>Nguyễn Tuấn Thành</b><span>PM</span></div>
+   <div><b>Từ Hữu Minh Vũ</b><span>Tech Lead / BE</span></div>
+   <div><b>Lê Ngọc Hân</b><span>BA / FE</span></div>
+   <div><b>Vũ Thị Ngọc Mai</b><span>QA / Data / RAG</span></div>
+  </div>
+ </div>
+</section>
+<section class="slide" data-sec="1" aria-label="Bài toán thực tế">
+ <h2 class="t rv d1 ed">Bài toán: vì sao lấy số liệu vẫn chậm và khó tin?</h2>
+ <div class="grid2">
+  <div class="card rv d2"><h4 class="ed">Phụ thuộc đội Data</h4><ul class="b">
+   <li class="ed">Không viết được SQL → gửi ticket</li><li class="ed">Chờ 1–3 ngày, quyết định bị chậm</li></ul></div>
+  <div class="card rv d3"><h4 class="ed">Lệch định nghĩa chỉ số</h4><ul class="b">
+   <li class="ed">Mỗi phòng ban tính “Doanh thu” một kiểu</li><li class="ed">Có hay không trừ đơn hủy, hoàn → số vênh nhau</li></ul></div>
+  <div class="card rv d4"><h4 class="ed">Khó kiểm chứng khi dùng AI tự do</h4><ul class="b">
+   <li class="ed">Chỉ trả một con số, không hiện công thức, bộ lọc</li><li class="ed">Không đủ tin để mang đi báo cáo</li></ul></div>
+  <div class="card rv d5"><h4 class="ed">Rủi ro chi phí và bảo mật (PII)</h4><ul class="b">
+   <li class="ed">Dễ lộ cột nhạy cảm: email, địa chỉ</li><li class="ed">Dễ quét cả bảng lớn → tăng chi phí BigQuery</li></ul></div>
+ </div>
+ <div class="goal band rv d6"><div class="kick">Mục tiêu cốt lõi</div>
+  <p class="ed">Tự hỏi dữ liệu bằng tiếng Việt nhanh hơn, nhưng vẫn kiểm chứng được công thức và kiểm soát được chi phí, bảo mật.</p></div>
+</section>
+<section class="slide" data-sec="1" aria-label="Thị trường">
+ <h2 class="t rv d1 ed">Thị trường hiện có gì, QueryPilot giải quyết khác ở đâu?</h2>
+ <div class="mk">
+  <div class="col">
+   <div class="kick rv d1">Các nhóm sản phẩm hiện có</div>
+   <div class="card rv d2"><h4 class="ed">Cloud Vendor</h4><div class="ex">Gemini in BigQuery · Snowflake Cortex · Databricks Genie</div>
+    <p class="ed">Mạnh về hạ tầng; gắn với hệ sinh thái riêng, chưa tối ưu cho tiếng Việt và từ điển chỉ số nội bộ.</p></div>
+   <div class="card rv d3"><h4 class="ed">Mã nguồn mở NL2SQL</h4><div class="ex">WrenAI · Cube · Vanna</div>
+    <p class="ed">Sinh SQL tốt; thường không hỏi lại khi câu hỏi mơ hồ, chưa có bước duyệt chi phí trước khi chạy.</p></div>
+   <div class="card rv d4"><h4 class="ed">Sản phẩm tiếng Việt</h4><div class="ex">FoxOne (FPT) · FiinGate</div>
+    <p class="ed">Hiểu tiếng Việt tốt; là công cụ nội bộ hoặc ngành dọc hẹp, khó tùy biến cho dữ liệu bán lẻ.</p></div>
+  </div>
+  <div class="col">
+   <div class="kick rv d1">Điểm khác của QueryPilot</div>
+   <div class="dk rv d3"><h4 class="ed">Hỏi lại khi mơ hồ</h4>
+    <p class="ed">Hỏi rõ mốc thời gian và phạm vi trước khi sinh SQL, không tự đoán.</p></div>
+   <div class="dk rv d4"><h4 class="ed">Kiểm soát chi phí và PII trước khi chạm BigQuery</h4>
+    <p class="ed">Chặn cột nhạy cảm · ước lượng dung lượng quét · duyệt 50–200 MiB · chặn trên 200 MiB.</p></div>
+   <div class="dk rv d5"><h4 class="ed">Kiểm chứng và quản trị trực tiếp</h4>
+    <p class="ed">Mỗi câu trả lời kèm SQL và giải thích tiếng Việt. Admin bật, tắt quyền từng cột trên web.</p></div>
+  </div>
+ </div>
+ <div class="card rv d6" style="margin-top:2px;padding:22px 30px"><span class="kick" style="color:var(--orange)">Định vị thực tế</span>
+  <p class="ed" style="font-size:25px;margin-top:6px">QueryPilot không tự xây LLM mới. Nhóm tập trung vào lớp điều phối: hỏi lại bằng tiếng Việt, kiểm soát an toàn và chi phí quanh từ điển chỉ số của doanh nghiệp.</p></div>
+</section>
+<!-- ==================== END VÙNG 1. BÀI TOÁN ==================== -->
+
+<!-- ==================== BEGIN VÙNG 2a. KIẾN TRÚC HỆ THỐNG — người sửa: Vũ ==================== -->
+<section class="slide" data-sec="2" aria-label="Kiến trúc hệ thống QueryPilot">
+ <h2 class="t rv d1 ed">Kiến trúc hệ thống QueryPilot</h2>
+ <p class="sub rv d1 ed">Giao diện, backend và các dịch vụ dữ liệu.</p>
+ <div class="arch">
+  <svg class="ov" viewBox="0 0 1728 760" xmlns="http://www.w3.org/2000/svg">
+   <defs><marker id="v-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5b6675"/></marker></defs>
+   <line x1="336" y1="190" x2="402" y2="190" stroke="#5b6675" stroke-width="3" marker-end="url(#v-ar)"/>
+   <line x1="634" y1="340" x2="634" y2="472" stroke="#5b6675" stroke-width="3" marker-end="url(#v-ar)"/>
+   <line x1="1066" y1="340" x2="1066" y2="472" stroke="#5b6675" stroke-width="3" marker-end="url(#v-ar)"/>
+   <line x1="1498" y1="340" x2="1498" y2="472" stroke="#5b6675" stroke-width="3" marker-end="url(#v-ar)"/>
+  </svg>
+  <div class="ab fe rv-s d2"><div class="k ed">Giao diện · dự kiến Vercel</div><h4 class="ed">Next.js</h4><p class="ed">Đặt câu hỏi, duyệt SQL và xem kết quả.</p></div>
+  <div class="ab be rv-s d3"><div class="k ed">BACKEND · DỰ KIẾN RENDER</div></div>
+  <div class="ab bi rv d4" style="left:434px"><h4 class="ed">FastAPI</h4><p class="ed">Xác thực phiên và quyền người dùng.</p></div>
+  <div class="ab bi rv d4" style="left:866px"><h4 class="ed">LangGraph</h4><p class="ed">Hiểu câu hỏi, lấy ngữ cảnh và điều phối sinh SQL.</p></div>
+  <div class="ab bi rv d4" style="left:1298px"><h4 class="ed">Kiểm tra và thực thi</h4><p class="ed">Chặn SQL không an toàn, dry-run và áp dụng HITL.</p></div>
+  <div class="ab sv rv d5" style="left:434px"><h4 class="ed">Supabase</h4><p class="ed">Xác thực, lịch sử và audit. Postgres lưu schema và ví dụ SQL cho pgvector.</p></div>
+  <div class="ab sv rv d5" style="left:866px"><h4 class="ed">OpenAI</h4><p class="ed">Nhận câu hỏi, schema và ví dụ SQL. Model đề xuất truy vấn.</p></div>
+  <div class="ab sv rv d5" style="left:1298px"><h4 class="ed">BigQuery</h4><p class="ed">Kho TheLook chỉ đọc. Ước tính dung lượng quét và thực thi SQL.</p></div>
+ </div>
+ <p class="foot rv d6 ed" style="margin-top:-6px">FastAPI dùng Supabase để xác thực. Backend điều phối dịch vụ AI và là thành phần gửi lệnh tới BigQuery.</p>
+</section>
+<section class="slide" data-sec="2" aria-label="Từ câu hỏi đến kết quả">
+ <h2 class="t rv d1 ed">Từ câu hỏi đến kết quả</h2>
+ <p class="sub rv d1 ed">11 bước xử lý một lượt truy vấn.</p>
+ <div class="seqwrap"><svg class="dg seq" viewBox="0 0 1728 688" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d2e41"/></marker></defs><g class="seq-m" style="--i:7"><rect x="20" y="444" width="1688" height="108" rx="10" fill="#f7e4cf" opacity=".75"/><text x="1692" y="474" text-anchor="end" font-size="21" font-weight="700" fill="#b4541a">HITL · 50–200 MiB theo mặc định</text></g><line x1="130.0" y1="64" x2="130.0" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="12.0" y="6" width="236" height="58" rx="10" fill="#e9eef8" stroke="#b9c4d4" stroke-width="1.5"/><text x="130.0" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">Người dùng</text><line x1="423.6" y1="64" x2="423.6" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="305.6" y="6" width="236" height="58" rx="10" fill="#e3ecfb" stroke="#b9c4d4" stroke-width="1.5"/><text x="423.6" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">Next.js</text><line x1="717.2" y1="64" x2="717.2" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="599.2" y="6" width="236" height="58" rx="10" fill="#e4f3e9" stroke="#b9c4d4" stroke-width="1.5"/><text x="717.2" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">Backend</text><line x1="1010.8000000000001" y1="64" x2="1010.8000000000001" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="892.8000000000001" y="6" width="236" height="58" rx="10" fill="#fdf0e2" stroke="#b9c4d4" stroke-width="1.5"/><text x="1010.8000000000001" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">OpenAI</text><line x1="1304.4" y1="64" x2="1304.4" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="1186.4" y="6" width="236" height="58" rx="10" fill="#f4efe6" stroke="#b9c4d4" stroke-width="1.5"/><text x="1304.4" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">Supabase</text><line x1="1598.0" y1="64" x2="1598.0" y2="688" stroke="#9aa5b4" stroke-width="2" stroke-dasharray="6 7"/><rect x="1480.0" y="6" width="236" height="58" rx="10" fill="#e7f0fb" stroke="#b9c4d4" stroke-width="1.5"/><text x="1598.0" y="44.0" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2e41">BigQuery</text><g class="seq-m" style="--i:0"><line x1="130.0" y1="128" x2="417.6" y2="128" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="144.0" y="117" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">1. Gõ câu hỏi</text></g><g class="seq-m" style="--i:1"><line x1="423.6" y1="178" x2="711.2" y2="178" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="437.6" y="167" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">2. Gửi câu hỏi và phiên</text></g><g class="seq-m" style="--i:2"><line x1="717.2" y1="228" x2="1298.4" y2="228" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="731.2" y="217" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">3. Đọc schema, tìm tối đa 3 ví dụ</text></g><g class="seq-m" style="--i:3"><line x1="717.2" y1="278" x2="1004.8000000000001" y2="278" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="731.2" y="267" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">4. Gửi ngữ cảnh, yêu cầu SQL</text></g><g class="seq-m" style="--i:4"><line x1="1010.8000000000001" y1="328" x2="723.2" y2="328" stroke="#1d2e41" stroke-width="2.4" stroke-dasharray="9 7" marker-end="url(#s-ar)"/><text x="731.2" y="317" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">5. Trả SQL</text></g><g class="seq-m" style="--i:5"><path d="M717.2 366 H787.2 V390 H721.2" fill="none" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="801.2" y="386" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">6. Kiểm tra SQL và quyền</text></g><g class="seq-m" style="--i:6"><line x1="717.2" y1="428" x2="1592.0" y2="428" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="731.2" y="417" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">7. Dry-run BigQuery</text></g><g class="seq-m" style="--i:7"><line x1="717.2" y1="478" x2="429.6" y2="478" stroke="#1d2e41" stroke-width="2.4" stroke-dasharray="9 7" marker-end="url(#s-ar)"/><text x="437.6" y="467" font-size="21" font-weight="600" fill="#1d2e41" stroke="#f9eadc" stroke-width="7" paint-order="stroke" stroke-linejoin="round">8. Hiện SQL và dung lượng</text></g><g class="seq-m" style="--i:8"><line x1="130.0" y1="528" x2="711.2" y2="528" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="144.0" y="517" font-size="21" font-weight="600" fill="#1d2e41" stroke="#f9eadc" stroke-width="7" paint-order="stroke" stroke-linejoin="round">9. Duyệt hoặc hủy qua web</text></g><g class="seq-m" style="--i:9"><line x1="717.2" y1="578" x2="1592.0" y2="578" stroke="#1d2e41" stroke-width="2.4" marker-end="url(#s-ar)"/><text x="731.2" y="567" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">10. Chạy BigQuery nếu được phép</text></g><g class="seq-m" style="--i:10"><line x1="717.2" y1="628" x2="429.6" y2="628" stroke="#1d2e41" stroke-width="2.4" stroke-dasharray="9 7" marker-end="url(#s-ar)"/><text x="437.6" y="617" font-size="21" font-weight="600" fill="#1d2e41" stroke="#fffbf6" stroke-width="7" paint-order="stroke" stroke-linejoin="round">11. Trả bảng, biểu đồ và insight</text></g></svg></div>
+ <div class="chips rv d7">
+  <div class="chip ed">Câu hỏi mơ hồ → hỏi lại</div>
+  <div class="chip ed">Dưới ngưỡng duyệt → tự chạy</div>
+  <div class="chip ed">Vượt trần quét → chặn</div>
+ </div>
+</section>
+<section class="slide why" data-sec="2" aria-label="Vì sao chọn kiến trúc này">
+ <h2 class="t rv d1 ed">Vì sao nhóm chọn kiến trúc này?</h2>
+ <p class="sub rv d1 ed">Bốn quyết định và bài toán chúng giải quyết.</p>
+ <div class="grid2" style="margin-top:32px">
+  <div class="card rv d2"><h4 class="ed">FastAPI + LangGraph</h4><ul class="b">
+   <li class="ed">FastAPI kiểm tra quyền</li><li class="ed">LangGraph tách: hiểu câu hỏi → lấy ngữ cảnh → sinh SQL</li></ul></div>
+  <div class="card rv d3"><h4 class="ed">BigQuery</h4><ul class="b">
+   <li class="ed">Dry-run ước tính dung lượng quét</li><li class="ed">Áp ngưỡng duyệt và giới hạn bytes</li></ul></div>
+  <div class="card rv d4"><h4 class="ed">Supabase</h4><ul class="b">
+   <li class="ed">Xác thực, lưu lịch sử và audit</li><li class="ed">Postgres giữ metadata và ví dụ SQL</li></ul></div>
+  <div class="card rv d5"><h4 class="ed">Full schema + few-shot</h4><ul class="b">
+   <li class="ed">LLM nhận schema được phép</li><li class="ed">Vector search lấy tối đa 3 ví dụ SQL gần nghĩa</li></ul></div>
+ </div>
+ <div class="hl rv d6"><b>60,8% → 80,4%</b><span class="ed">Độ chính xác thực thi tăng từ 31 lên 41 câu đúng trên 51 câu đánh giá khi thêm ví dụ SQL.</span></div>
+</section>
+<!-- ==================== END VÙNG 2a. KIẾN TRÚC HỆ THỐNG ==================== -->
+
+<!-- ==================== BEGIN VÙNG 2b. KIẾN TRÚC HỆ THỐNG HỎI ĐÁP — người sửa: Mai ==================== -->
+<section class="slide" data-sec="2" aria-label="Kiến trúc hệ thống hỏi đáp dữ liệu">
+ <h2 class="t rv d1 ed">Kiến trúc hệ thống hỏi đáp dữ liệu</h2>
+ <p class="sub rv d1 ed">Câu hỏi tiếng Việt → chọn ví dụ → sinh SQL bằng LLM → kiểm tra SQL và dung lượng quét → thực thi trên BigQuery</p>
+ <div class="pipe rv-s d2"><svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 1800 640"><defs><marker id="r-an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f3f87"/></marker><marker id="r-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f0a868"/></marker></defs><rect x="110" y="14" width="530" height="196" rx="14" fill="#ffffff" fill-opacity="0.55" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="124" y="28" width="194.79999999999998" height="30" fill="#f7e9e3"/><text x="135" y="49" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#c0283a">1 · THƯ VIỆN VÍ DỤ</text><g transform="translate(169.0,70.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M15 14h18M15 21h18M15 28h9"/><path d="M26 34l3 3 7-8"/></g><text x="195" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="195" dy="0">28 cặp</tspan><tspan x="195" dy="21.25">câu hỏi – SQL</tspan></text><g transform="translate(349.0,70.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="14" r="6"/><path d="M7 38c0-7 5-11 12-11 4 0 7 1 9 3"/><circle cx="35" cy="34" r="8"/><path d="M31 34l3 3 5-6"/></g><text x="375" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="375" dy="0">BA rà soát</tspan><tspan x="375" dy="21.25">công thức SQL</tspan></text><g transform="translate(529.0,70.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41V8M8 41h33"/><path d="M8 41L33 16"/><path d="M24 15h10v10"/><circle cx="18" cy="14" r="1.8"/><circle cx="36" cy="32" r="1.8"/><circle cx="28" cy="35" r="1.8"/></g><text x="555" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="555" dy="0">Embedding</tspan><tspan x="555" dy="21.25">câu hỏi mẫu</tspan></text><path d="M228 96 L342 96" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M408 96 L522 96" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M640 96 L700 96" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M708.0 60 V134 A32.0 9 0 0 0 772.0 134 V60" fill="#ffffff"/><ellipse cx="740" cy="60" rx="32.0" ry="9" fill="#ffffff"/><path d="M708.0 84.66666666666667 A32.0 9 0 0 0 772.0 84.66666666666667"/><path d="M708.0 109.33333333333334 A32.0 9 0 0 0 772.0 109.33333333333334"/><path d="M750 78.66666666666667h10M754 103.33333333333334h6M754 128h6" stroke-width="2"/></g><text x="740" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="740" dy="0">Kho ví dụ</tspan><tspan x="740" dy="21.25">pgvector · Supabase</tspan></text><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M958.0 60 V134 A32.0 9 0 0 0 1022.0 134 V60" fill="#ffffff"/><ellipse cx="990" cy="60" rx="32.0" ry="9" fill="#ffffff"/><path d="M958.0 84.66666666666667 A32.0 9 0 0 0 1022.0 84.66666666666667"/><path d="M958.0 109.33333333333334 A32.0 9 0 0 0 1022.0 109.33333333333334"/><path d="M1000 78.66666666666667h10M1004 103.33333333333334h6M1004 128h6" stroke-width="2"/></g><text x="990" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="990" dy="0">Schema metadata</tspan><tspan x="990" dy="21.25">dataset thelook_ecommerce_dw</tspan></text><g transform="translate(20.0,376.0) scale(1.1666666666666667)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M10 41c0-8 6-13 14-13s14 5 14 13"/></g><text x="48" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="48" dy="0">Câu hỏi</tspan><tspan x="48" dy="21.25">của Analyst</tspan></text><path d="M80 404 L102 404" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><rect x="110" y="318" width="530" height="200" rx="14" fill="#ffffff" fill-opacity="0.55" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="124" y="332" width="156.4" height="30" fill="#f7e9e3"/><text x="135" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#c0283a">2 · CHỌN VÍ DỤ</text><g transform="translate(169.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41V8M8 41h33"/><path d="M8 41L33 16"/><path d="M24 15h10v10"/><circle cx="18" cy="14" r="1.8"/><circle cx="36" cy="32" r="1.8"/><circle cx="28" cy="35" r="1.8"/></g><text x="195" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="195" dy="0">Embedding</tspan><tspan x="195" dy="21.25">câu hỏi</tspan></text><g transform="translate(349.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="11"/><path d="M28 28l11 11"/><path d="M15 20h10"/></g><text x="375" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="375" dy="0">Vector search</tspan><tspan x="375" dy="21.25">top-10 cosine</tspan></text><g transform="translate(529.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h34L28 25v11l-8 5V25z"/></g><text x="555" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="555" dy="0">Lọc score ≥ 0,50</tspan><tspan x="555" dy="21.25">MMR chọn 3 ví dụ</tspan></text><path d="M228 404 L342 404" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M408 404 L522 404" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M640 404 L672 404" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><rect x="680" y="318" width="380" height="200" rx="14" fill="#ffffff" fill-opacity="0.55" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="694" y="332" width="137.2" height="30" fill="#f7e9e3"/><text x="705" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#c0283a">3 · SINH SQL</text><g transform="translate(840.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="25" height="33" rx="3"/><path d="M13 13h13M13 19h13M13 25h8"/><circle cx="34" cy="35" r="8"/><path d="M34 31v8M30 35h8"/></g><text x="866" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="866" dy="0">Prompt</tspan><tspan x="866" dy="21.25">schema + 3 ví dụ</tspan></text><g transform="translate(978.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><text x="24" y="28.5" text-anchor="middle" font-size="11" font-weight="700" fill="#3d5a54" stroke="none" font-family="Segoe UI, Arial, sans-serif">AI</text></g><text x="1004" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="1004" dy="0">LLM</tspan><tspan x="1004" dy="21.25">sinh SQL</tspan></text><path d="M899 404 L969 404" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M1060 404 L1092 404" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><rect x="1100" y="318" width="480" height="200" rx="14" fill="#ffffff" fill-opacity="0.55" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="7 5"/><rect x="1114" y="332" width="281.2" height="30" fill="#f7e9e3"/><text x="1125" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#c0283a">4 · KIỂM TRA &amp; THỰC THI</text><g transform="translate(1159.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M18 24l4 4 8-8"/></g><text x="1185" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="1185" dy="0">Read-only check</tspan><tspan x="1185" dy="21.25">column allowlist</tspan></text><g transform="translate(1329.0,378.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 35a17 17 0 0 1 34 0"/><path d="M24 35l9-11"/><circle cx="24" cy="35" r="2.2"/><path d="M12 35h2M34 35h2M24 19v2"/></g><text x="1355" y="456" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="1355" dy="0">BigQuery dry-run</tspan><tspan x="1355" dy="21.25">ước tính bytes quét</tspan></text><path d="M1218 404 L1322 404" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M1388 404 L1428 404" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#r-ao)"/><path d="M1438 382 h80 a6 6 0 0 1 6 6 v30 a6 6 0 0 1 -6 6 h-50 l-12 12 v-12 h-18 a6 6 0 0 1 -6 -6 v-30 a6 6 0 0 1 6 -6z" fill="#ffffff" stroke="#3d5a54" stroke-width="2.3"/><text x="1478" y="409" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#3d5a54">≥ 50 MiB?</text><text x="1478" y="500" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#c0283a"><tspan x="1478" dy="0">> 200 MiB: chặn</tspan></text><path d="M1478 380 V196" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><text x="1488" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#5a3d8a">Y</text><g transform="translate(1452.0,70.0) scale(1.0833333333333333)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="14" r="6"/><path d="M7 38c0-7 5-11 12-11 4 0 7 1 9 3"/><circle cx="35" cy="34" r="8"/><path d="M31 34l3 3 5-6"/></g><text x="1478" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="1478" dy="0">Người dùng xác nhận</tspan><tspan x="1478" dy="21.25">trước khi chạy (HITL)</tspan></text><path d="M1510 96 H1700 V360" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><path d="M1526 404 L1664 404" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><text x="1534" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#5a3d8a">N</text><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M1670.0 368 V434 A30.0 9 0 0 0 1730.0 434 V368" fill="#ffffff"/><ellipse cx="1700" cy="368" rx="30.0" ry="9" fill="#ffffff"/><path d="M1670.0 390.0 A30.0 9 0 0 0 1730.0 390.0"/><path d="M1670.0 412.0 A30.0 9 0 0 0 1730.0 412.0"/><path d="M1710 384.0h10M1714 406.0h6M1714 428h6" stroke-width="2"/></g><text x="1700" y="462" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#5a3d8a"><tspan x="1700" dy="0">BigQuery</tspan></text><path d="M1700 472 V532" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><g stroke="#1f3f87" stroke-width="2.6" fill="#ffffff"><path d="M1615.0 548 V612 A85.0 14 0 0 0 1785.0 612 V548"/><ellipse cx="1700" cy="548" rx="85.0" ry="14"/></g><text x="1700" y="580" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#c0283a"><tspan x="1700" dy="0">Bảng, biểu đồ</tspan><tspan x="1700" dy="21.25">và diễn giải</tspan></text><path d="M740 200 V262 H375 V372" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/><path d="M990 200 V262 H866 V372" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#r-an)"/></svg></div>
+ <div class="steps">
+  <div class="card rv d3"><h4 class="ed">1. Thư viện ví dụ</h4><ul class="b">
+   <li class="ed">28 cặp câu hỏi – SQL</li><li class="ed">BA rà soát công thức</li><li class="ed">Lưu vector trong pgvector</li></ul></div>
+  <div class="card rv d4"><h4 class="ed">2. Chọn ví dụ</h4><ul class="b">
+   <li class="ed">Top-10 câu mẫu gần nghĩa</li><li class="ed">Bỏ câu tương đồng &lt; 0,50</li><li class="ed">MMR chọn 3 câu khác ý</li></ul></div>
+  <div class="card rv d5"><h4 class="ed">3. Sinh SQL</h4><ul class="b">
+   <li class="ed">Câu hỏi + schema 7 bảng</li><li class="ed">+ 3 ví dụ vừa chọn</li><li class="ed">Schema không qua truy xuất</li></ul></div>
+  <div class="card rv d6"><h4 class="ed">4. Kiểm tra và thực thi</h4><ul class="b">
+   <li class="ed">Chỉ lệnh đọc, cột allowlist</li><li class="ed">&lt; 50 MiB: chạy ngay</li><li class="ed">50–200 MiB: chờ xác nhận</li><li class="ed">&gt; 200 MiB: bị chặn</li></ul></div>
+ </div>
+ <aside class="notes">Đọc sơ đồ theo 4 bước đánh số.
+
+1. Thư viện ví dụ: 28 cặp câu hỏi và SQL đúng. BA rà soát công thức trước khi đưa vào sử dụng. Câu hỏi mẫu được chuyển thành vector bằng text-embedding-3-small và lưu trong pgvector trên Supabase. Bước này làm trước, không chạy theo từng lượt hỏi.
+
+2. Chọn ví dụ: tìm 10 câu mẫu gần nghĩa nhất theo cosine, bỏ câu có độ tương đồng dưới 0,50, rồi dùng MMR chọn 3 câu không trùng ý.
+
+3. Sinh SQL: LLM nhận câu hỏi, mô tả đầy đủ 7 bảng của dataset thelook_ecommerce_dw và 3 ví dụ, rồi viết một câu SQL.
+
+4. Kiểm tra và thực thi: chỉ cho phép câu lệnh đọc trên các cột trong allowlist. BigQuery dry-run ước tính dung lượng quét. Dưới 50 MiB chạy ngay, 50 đến 200 MiB chờ người dùng xác nhận, trên 200 MiB bị chặn.
+
+Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn động bằng vector search. Bước truy xuất chỉ dùng để chọn ví dụ, schema được đưa nguyên vào prompt.</aside>
+</section>
+<!-- ==================== END VÙNG 2b. KIẾN TRÚC HỆ THỐNG HỎI ĐÁP ==================== -->
+
+<!-- ==================== BEGIN VÙNG 3. ĐỘ ĐO VÀ KẾT QUẢ — người sửa: Mai ==================== -->
+<section class="slide" data-sec="3" aria-label="Thiết lập thực nghiệm">
+ <h2 class="t rv d1 ed">Thiết lập thực nghiệm: so sánh 3 cách đưa ngữ cảnh cho LLM</h2>
+ <div class="dchips rv d2">
+  <div class="chip ed">51 câu hỏi tiếng Việt, SQL chuẩn đã chạy trên BigQuery</div>
+  <div class="chip ed">15 dễ · 16 trung bình · 10 khó · 5 mơ hồ · 5 nối tiếp</div>
+  <div class="chip ed">gemini-3.5-flash-lite · 3 lần mỗi cấu hình</div>
+ </div>
+ <div class="cfg">
+  <div class="card rv d3"><h4 class="ed">A. Full schema (baseline)</h4><svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 600 262"><defs><marker id="a-an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f3f87"/></marker><marker id="a-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f0a868"/></marker></defs><g transform="translate(27.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M10 41c0-8 6-13 14-13s14 5 14 13"/></g><text x="50" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="50" dy="0">Câu hỏi</tspan></text><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M240.0 150 V206 A25.0 9 0 0 0 290.0 206 V150" fill="#ffffff"/><ellipse cx="265" cy="150" rx="25.0" ry="9" fill="#ffffff"/><path d="M240.0 168.66666666666666 A25.0 9 0 0 0 290.0 168.66666666666666"/><path d="M240.0 187.33333333333334 A25.0 9 0 0 0 290.0 187.33333333333334"/><path d="M275 162.66666666666666h10M279 181.33333333333334h6M279 200h6" stroke-width="2"/></g><text x="265" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="265" dy="0">Schema</tspan><tspan x="265" dy="18.75">7 bảng</tspan></text><path d="M295 170 L332 140" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#a-ao)"/><g transform="translate(337.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="25" height="33" rx="3"/><path d="M13 13h13M13 19h13M13 25h8"/><circle cx="34" cy="35" r="8"/><path d="M34 31v8M30 35h8"/></g><text x="360" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="360" dy="0">Prompt</tspan></text><path d="M388 132 L426 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#a-ao)"/><g transform="translate(433.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><text x="24" y="28.5" text-anchor="middle" font-size="11" font-weight="700" fill="#3d5a54" stroke="none" font-family="Segoe UI, Arial, sans-serif">AI</text></g><text x="456" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="456" dy="0">LLM</tspan></text><path d="M484 132 L522 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#a-ao)"/><g transform="translate(529.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M15 14h18M15 21h18M15 28h9"/><path d="M26 34l3 3 7-8"/></g><text x="552" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="552" dy="0">SQL</tspan></text><path d="M50 36 V14 H360 V104" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#a-an)"/></svg><p class="ed">Đưa mô tả toàn bộ 7 bảng, 68 cột vào prompt. Không truy xuất, không có ví dụ.</p></div>
+  <div class="card rv d4"><h4 class="ed">B. Schema RAG</h4><svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 600 262"><defs><marker id="b-an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f3f87"/></marker><marker id="b-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f0a868"/></marker></defs><g transform="translate(27.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M10 41c0-8 6-13 14-13s14 5 14 13"/></g><text x="50" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="50" dy="0">Câu hỏi</tspan></text><path d="M78 62 L124 62" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#b-ao)"/><g transform="translate(129.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="11"/><path d="M28 28l11 11"/><path d="M15 20h10"/></g><text x="152" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="152" dy="0">Vector search</tspan></text><path d="M180 62 L228 62" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#b-ao)"/><g transform="translate(235.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h34L28 25v11l-8 5V25z"/></g><text x="258" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="258" dy="0">Top-15</tspan><tspan x="258" dy="18.75">cột</tspan></text><path d="M286 70 L334 120" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#b-ao)"/><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M127.0 154 V210 A25.0 9 0 0 0 177.0 210 V154" fill="#ffffff"/><ellipse cx="152" cy="154" rx="25.0" ry="9" fill="#ffffff"/><path d="M127.0 172.66666666666666 A25.0 9 0 0 0 177.0 172.66666666666666"/><path d="M127.0 191.33333333333334 A25.0 9 0 0 0 177.0 191.33333333333334"/><path d="M162 166.66666666666666h10M166 185.33333333333334h6M166 204h6" stroke-width="2"/></g><text x="152" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="152" dy="0">Schema</tspan><tspan x="152" dy="18.75">metadata</tspan></text><path d="M152 144 V118" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#b-an)"/><g transform="translate(337.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="25" height="33" rx="3"/><path d="M13 13h13M13 19h13M13 25h8"/><circle cx="34" cy="35" r="8"/><path d="M34 31v8M30 35h8"/></g><text x="360" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="360" dy="0">Prompt</tspan></text><path d="M388 132 L426 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#b-ao)"/><g transform="translate(433.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><text x="24" y="28.5" text-anchor="middle" font-size="11" font-weight="700" fill="#3d5a54" stroke="none" font-family="Segoe UI, Arial, sans-serif">AI</text></g><text x="456" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="456" dy="0">LLM</tspan></text><path d="M484 132 L522 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#b-ao)"/><g transform="translate(529.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M15 14h18M15 21h18M15 28h9"/><path d="M26 34l3 3 7-8"/></g><text x="552" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="552" dy="0">SQL</tspan></text><path d="M50 36 V14 H360 V104" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#b-an)"/></svg><p class="ed">Vector search chọn 15 cột gần nghĩa nhất, thêm cột khóa để nối bảng.</p></div>
+  <div class="card rv d5"><h4 class="ed">C. Full schema + 3 ví dụ</h4><svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 600 262"><defs><marker id="c-an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f3f87"/></marker><marker id="c-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f0a868"/></marker></defs><g transform="translate(27.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="7"/><path d="M10 41c0-8 6-13 14-13s14 5 14 13"/></g><text x="50" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="50" dy="0">Câu hỏi</tspan></text><path d="M78 62 L124 62" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g transform="translate(129.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="11"/><path d="M28 28l11 11"/><path d="M15 20h10"/></g><text x="152" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="152" dy="0">Vector search</tspan></text><path d="M180 62 L228 62" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g transform="translate(235.0,39.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M15 14h18M15 21h18M15 28h9"/><path d="M26 34l3 3 7-8"/></g><text x="258" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="258" dy="0">3 ví dụ</tspan><tspan x="258" dy="18.75">gần nhất</tspan></text><path d="M286 70 L334 120" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M115.0 154 V210 A25.0 9 0 0 0 165.0 210 V154" fill="#ffffff"/><ellipse cx="140" cy="154" rx="25.0" ry="9" fill="#ffffff"/><path d="M115.0 172.66666666666666 A25.0 9 0 0 0 165.0 172.66666666666666"/><path d="M115.0 191.33333333333334 A25.0 9 0 0 0 165.0 191.33333333333334"/><path d="M150 166.66666666666666h10M154 185.33333333333334h6M154 204h6" stroke-width="2"/></g><text x="140" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="140" dy="0">Kho</tspan><tspan x="140" dy="18.75">28 ví dụ</tspan></text><path d="M140 144 V118" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#c-an)"/><g fill="none" stroke="#7a4f12" stroke-width="2.4"><path d="M240.0 150 V206 A25.0 9 0 0 0 290.0 206 V150" fill="#ffffff"/><ellipse cx="265" cy="150" rx="25.0" ry="9" fill="#ffffff"/><path d="M240.0 168.66666666666666 A25.0 9 0 0 0 290.0 168.66666666666666"/><path d="M240.0 187.33333333333334 A25.0 9 0 0 0 290.0 187.33333333333334"/><path d="M275 162.66666666666666h10M279 181.33333333333334h6M279 200h6" stroke-width="2"/></g><text x="265" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="265" dy="0">Schema</tspan><tspan x="265" dy="18.75">7 bảng</tspan></text><path d="M295 170 L332 140" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g transform="translate(337.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="25" height="33" rx="3"/><path d="M13 13h13M13 19h13M13 25h8"/><circle cx="34" cy="35" r="8"/><path d="M34 31v8M30 35h8"/></g><text x="360" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="360" dy="0">Prompt</tspan></text><path d="M388 132 L426 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g transform="translate(433.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><text x="24" y="28.5" text-anchor="middle" font-size="11" font-weight="700" fill="#3d5a54" stroke="none" font-family="Segoe UI, Arial, sans-serif">AI</text></g><text x="456" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="456" dy="0">LLM</tspan></text><path d="M484 132 L522 132" stroke="#f0a868" stroke-width="2.4" fill="none" marker-end="url(#c-ao)"/><g transform="translate(529.0,109.0) scale(0.9583333333333334)" fill="none" stroke="#3d5a54" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M15 14h18M15 21h18M15 28h9"/><path d="M26 34l3 3 7-8"/></g><text x="552" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3d8a"><tspan x="552" dy="0">SQL</tspan></text><path d="M50 36 V14 H360 V104" stroke="#1f3f87" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#c-an)"/></svg><p class="ed">Như A, thêm 3 cặp câu hỏi–SQL gần nghĩa nhất từ kho 28 ví dụ.</p></div>
+ </div>
+ <div class="mt rv d6"><h3>Độ đo</h3>
+  <div class="mgrid">
+   <div><b>Execution Accuracy (EX)</b><span class="ed">Chạy SQL sinh ra và SQL chuẩn, so hai tập kết quả. Độ đo chính.</span></div>
+   <div><b>Trả sai không báo lỗi</b><span class="ed">SQL chạy được nhưng kết quả sai, người dùng khó tự phát hiện.</span></div>
+   <div><b>Recall cột</b><span class="ed">Tỷ lệ cột cần thiết có trong ngữ cảnh đưa cho LLM.</span></div>
+   <div><b>Token vào mỗi câu đúng</b><span class="ed">Tổng token đầu vào chia cho số câu đúng.</span></div>
+   <div><b>Độ ổn định</b><span class="ed">Tỷ lệ câu cho cùng kết quả ở cả 3 lần chạy.</span></div>
+  </div>
+ </div>
+ <p class="note rv d7 ed">Quy ước: một câu tính đúng theo EX khi đúng ở ít nhất 2/3 lần chạy. Độ đo khác lấy trung bình trên 153 lượt mỗi cấu hình. So từng câu với A bằng kiểm định McNemar. Bộ câu hỏi và tham số chốt trước khi chạy.</p>
+ <aside class="notes">Câu hỏi cần trả lời: nên đưa cho LLM ngữ cảnh nào để sinh SQL đúng nhất với chi phí hợp lý.
+
+Mỗi cấu hình chạy 3 lần trên cùng bộ câu hỏi, cùng mô hình và cùng prompt sinh SQL, chỉ khác ngữ cảnh đưa vào.
+
+A. Full schema: đưa mô tả toàn bộ 7 bảng, 68 cột. Đây là baseline.
+B. Schema RAG: vector search chọn 15 cột liên quan nhất, bổ sung cột khóa để nối bảng. Đây là cách dùng RAG phổ biến cho Text-to-SQL.
+C. Full schema + 3 ví dụ: như A, thêm 3 cặp câu hỏi và SQL gần nghĩa nhất.
+
+Thí nghiệm đầy đủ có 6 cấu hình và 918 lượt gọi mô hình; 3 cấu hình còn lại là biến thể trung gian, số liệu trong báo cáo issue 21.
+
+EX so kết quả chạy thay vì so câu chữ SQL vì một câu hỏi có nhiều cách viết đúng. Tỷ lệ trả sai không báo lỗi đo loại lỗi rủi ro nhất với người dùng nghiệp vụ.</aside>
+</section>
+<section class="slide" data-sec="3" aria-label="Kết quả thực nghiệm">
+ <h2 class="t rv d1 ed">Kết quả thực nghiệm</h2>
+ <p class="sub rv d1 ed">51 câu hỏi · gemini-3.5-flash-lite · 3 lần mỗi cấu hình. Cấu hình và độ đo như trang trước.</p>
+ <div class="res">
+  <table class="rt">
+   <thead><tr><th>Độ đo</th><th>A<small>Full schema</small></th><th>B<small>Schema RAG</small></th><th>C<small>Full schema + 3 ví dụ</small></th></tr></thead>
+   <tbody><tr style="transition-delay:0.25s"><td>EX, đúng ≥ 2/3 lần (↑)</td><td class="">60,8% (31/51)</td><td class="">29,4% (15/51)</td><td class="best">80,4% (41/51)</td></tr><tr style="transition-delay:0.32s"><td>Chênh EX so với A</td><td class="">–</td><td class="">−31,4 điểm</td><td class="">+19,6 điểm</td></tr><tr style="transition-delay:0.39s"><td>p, kiểm định McNemar</td><td class="">–</td><td class="">&lt; 0,001</td><td class="">0,006</td></tr><tr style="transition-delay:0.46s"><td>Trả sai không báo lỗi (↓)</td><td class="">36,6%</td><td class="">47,7%</td><td class="best">17,0%</td></tr><tr style="transition-delay:0.53s"><td>Recall cột (↑)</td><td class="best">1,000</td><td class="">0,695</td><td class="best">1,000</td></tr><tr style="transition-delay:0.60s"><td>Token vào mỗi lượt (↓)</td><td class="">7.884</td><td class="best">3.067</td><td class="">8.589</td></tr><tr style="transition-delay:0.67s"><td>Token vào mỗi câu đúng (↓)</td><td class="">12.832</td><td class="best">10.202</td><td class="">10.683</td></tr><tr style="transition-delay:0.74s"><td>Độ ổn định (↑)</td><td class="">90,2%</td><td class="best">98,0%</td><td class="">96,1%</td></tr></tbody>
+  </table>
+  <div class="find">
+   <h3 class="rv d2">Nhận định</h3>
+   <div class="fb rv d3"><b>B so với A</b><ul class="b">
+    <li class="ed">EX −31,4 điểm (p &lt; 0,001)</li><li class="ed">Thiếu ~30% cột cần thiết, thường là created_at, status</li><li class="ed">Ổn định cao chủ yếu do sai lặp lại</li></ul></div>
+   <div class="fb rv d4"><b>C so với A</b><ul class="b">
+    <li class="ed">EX +19,6 điểm (p = 0,006)</li><li class="ed">Trả sai không báo lỗi: 36,6% → 17,0%</li><li class="ed">Token mỗi lượt +9%, mỗi câu đúng −16,7%</li></ul></div>
+   <div class="fb rv d5"><b>Theo độ khó</b><ul class="b">
+    <li class="ed">Câu trung bình: 6 → 14/16 (C)</li><li class="ed">Câu khó: tối đa 4/10 ở mọi cấu hình</li></ul></div>
+  </div>
+ </div>
+ <div class="low">
+  <div class="card rv d6"><h4>Giới hạn</h4><ul class="b">
+   <li class="ed">Chỉ đo trên gemini-3.5-flash-lite, chưa đo trên gpt-5.4-mini</li>
+   <li class="ed">51 câu đủ phát hiện chênh lệch từ ~20 điểm; chênh 10 điểm cần ~245 câu</li>
+   <li class="ed">28 ví dụ chưa được BA đối chiếu; trước bước này C chưa có hiệu lực trên Supabase</li></ul></div>
+  <div class="band rv d7"><h4>Kết luận</h4><p class="ed">Chọn cấu hình C cho luồng P0. EX 80,4% (41/51) vẫn thấp hơn mục tiêu nghiệm thu 85%.</p></div>
+ </div>
+ <p class="note ed" style="bottom:22px;font-size:17px">Nguồn: docs/reports/issue-21/rag-ablation.md. In đậm: giá trị tốt nhất mỗi hàng. (↑) càng cao càng tốt, (↓) càng thấp càng tốt.</p>
+ <aside class="notes">EX là độ đo chính: A 60,8%, B 29,4%, C 80,4%. Cả hai chênh lệch so với A đều có ý nghĩa thống kê theo McNemar.
+
+B: rút gọn schema bằng vector search làm mất khoảng 30% số cột cần thiết, thường là created_at và status vì câu hỏi hiếm khi nhắc thẳng đến các cột này. B tốn ít token nhất và ổn định nhất, nhưng ổn định chủ yếu vì sai giống nhau ở cả 3 lần.
+
+C: 3 ví dụ câu hỏi và SQL giúp LLM dùng đúng công thức chỉ số, điều kiện thời gian và cách nối bảng. Mỗi lượt tốn thêm 9% token đầu vào, nhưng tính trên mỗi câu đúng thì rẻ hơn 16,7%.
+
+Câu khó vẫn yếu ở mọi cấu hình; hướng tiếp theo là mở rộng kho ví dụ cho câu khó.
+
+Kết luận: chọn C cho luồng P0; EX hiện tại vẫn thấp hơn mục tiêu 85% đã cam kết.</aside>
+</section>
+<!-- ==================== END VÙNG 3. ĐỘ ĐO VÀ KẾT QUẢ ==================== -->
+
+<!-- ==================== BEGIN VÙNG 4. ROI — người sửa: Hân ==================== -->
+<section class="slide" data-sec="4" aria-label="ROI">
+ <h2 class="t rv d1 ed">ROI</h2>
+ <div class="ph rv d2 ed">Phần của Hân — chưa có nội dung.</div>
+</section>
+<!-- ==================== END VÙNG 4. ROI ==================== -->
+
+<!-- ==================== BEGIN VÙNG 5. DEMO — người sửa: Hân ==================== -->
+<section class="slide" data-sec="5" aria-label="Demo sản phẩm">
+ <h2 class="t rv d1 ed">Demo sản phẩm</h2>
+ <div class="ph rv d2 ed">Trang này đang trống trên Canva — phần demo trực tiếp.</div>
+</section>
+<!-- ==================== END VÙNG 5. DEMO ==================== -->
+ </main>
+</div>
+<div class="notes-panel" id="notes"></div>
+<nav class="deck-controls" aria-label="Điều khiển trình chiếu">
+ <button class="ctrl-btn" id="prevBtn" title="Trang trước (←)">←</button>
+ <div class="nav-dots" id="navDots"></div>
+ <button class="ctrl-btn" id="nextBtn" title="Trang tiếp (→)">→</button>
+ <button class="ctrl-btn" id="notesBtn" title="Ghi chú người nói (N)">Ghi chú</button>
+ <button class="ctrl-btn" id="fsBtn" title="Toàn màn hình (F)">Toàn màn hình</button>
+ <button class="ctrl-btn" id="printBtn" title="In / lưu PDF">PDF</button>
+</nav>
+<script>
+class Deck{
+  constructor(){
+    this.slides=[...document.querySelectorAll('.slide')];this.cur=0;this.lock=false;
+    this.stage=document.getElementById('deckStage');this.dots=document.getElementById('navDots');
+    this.navs=[...document.querySelectorAll('.navs a')];this.notes=document.getElementById('notes');
+    this.slides.forEach((_,i)=>{const d=document.createElement('span');d.className='nav-dot';d.title='Trang '+(i+1);d.onclick=()=>this.go(i);this.dots.appendChild(d);});
+    this.navs.forEach(a=>a.onclick=()=>{const s=+a.dataset.sec;const i=this.slides.findIndex(x=>+x.dataset.sec===s);if(i>=0)this.go(i);});
+    document.getElementById('prevBtn').onclick=()=>this.go(this.cur-1);
+    document.getElementById('nextBtn').onclick=()=>this.go(this.cur+1);
+    document.getElementById('fsBtn').onclick=()=>this.fs();
+    document.getElementById('notesBtn').onclick=()=>this.toggleNotes();
+    document.getElementById('printBtn').onclick=()=>window.print();
+    const scale=()=>{const f=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;};
+    scale();addEventListener('resize',scale);
+    document.addEventListener('keydown',e=>{
+      if(e.target.getAttribute&&e.target.getAttribute('contenteditable')==='true')return;
+      if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();this.go(this.cur+1);}
+      else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();this.go(this.cur-1);}
+      else if(e.key==='Home')this.go(0);else if(e.key==='End')this.go(this.slides.length-1);
+      else if(e.key==='f'||e.key==='F')this.fs();
+      else if(e.key==='n'||e.key==='N')this.toggleNotes();
+    });
+    let sx=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+    addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)this.go(this.cur+(dx<0?1:-1));},{passive:true});
+    addEventListener('wheel',e=>{if(this.lock||Math.abs(e.deltaY)<28||this.notes.contains(e.target))return;this.lock=true;this.go(this.cur+(e.deltaY>0?1:-1));setTimeout(()=>this.lock=false,650);},{passive:true});
+    addEventListener('hashchange',()=>this.fromHash());
+    this.fromHash(true);
+  }
+  fromHash(first){const n=parseInt(location.hash.slice(1),10);this.go(n>0?n-1:(first?0:this.cur),true);}
+  fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+  toggleNotes(){this.notes.classList.toggle('show');this.fillNotes();}
+  fillNotes(){const a=this.slides[this.cur].querySelector('aside.notes');this.notes.textContent=a?a.textContent.trim():'(Không có ghi chú cho trang này.)';}
+  go(i,skipHash){
+    const n=Math.max(0,Math.min(i,this.slides.length-1));
+    this.slides.forEach((s,k)=>{s.classList.remove('active','visible','exit-left');if(k<n)s.classList.add('exit-left');});
+    this.cur=n;const a=this.slides[n];a.classList.add('active');requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('visible')));
+    [...this.dots.children].forEach((d,k)=>d.classList.toggle('active',k===n));
+    const sec=+a.dataset.sec;this.navs.forEach(x=>x.classList.toggle('on',+x.dataset.sec===sec));
+    this.fillNotes();
+    if(!skipHash)history.replaceState(null,'','#'+(n+1));
+  }
+}
+class Editor{
+  constructor(){
+    this.on=false;this.els=[...document.querySelectorAll('.ed')];this.btn=document.getElementById('editToggle');this.key='qp_slides_canva_v1';
+    
+    this.btn.onclick=()=>this.toggle();
+    
+    document.addEventListener('keydown',e=>{
+      const editing=e.target.getAttribute&&e.target.getAttribute('contenteditable')==='true';
+      if((e.key==='e'||e.key==='E')&&!editing){e.preventDefault();this.toggle();}
+    });
+  }
+  save(){try{const d={};this.els.forEach((el,i)=>d[i]=el.innerHTML);localStorage.setItem(this.key,JSON.stringify(d));}catch(_){}}
+  toggle(){this.on=!this.on;this.btn.classList.toggle('active',this.on);this.btn.textContent=this.on?'Đang sửa thử, không lưu · E để tắt':'Sửa chữ thử (E)';
+    this.els.forEach(el=>el.setAttribute('contenteditable',this.on?'true':'false'));}
+  export(){this.save();const c=document.documentElement.cloneNode(true);c.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
+    c.querySelectorAll('.slide').forEach(s=>s.classList.remove('active','visible','exit-left'));
+    const b=new Blob(['<!DOCTYPE html>\n'+c.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QueryPilot_Slides.html';a.click();}
+}
+new Deck();new Editor();
+</script>
+</body>
+</html>
