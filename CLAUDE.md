@@ -16,7 +16,7 @@ Mỗi khi thành viên mở dự án và giao việc, AI Agent **bắt buộc t�
 ## 1. Tổng quan Dự án & Kiến trúc 2 Repo
 
 **QueryPilot (`DATA-01`)** là hệ thống **AI Agent Text-to-SQL Self-Service Analytics** cho dữ liệu doanh nghiệp trên nền **Google BigQuery** và **Supabase**:
-- **`QueryPilot-BE` (Repo này):** Backend FastAPI, điều phối Agent bằng LangGraph, truy xuất schema & few-shot bằng LlamaIndex + `pgvector`, chuẩn hóa dữ liệu bằng `dbt`, bộ đánh giá `eval/` **và giữ toàn bộ thư mục `docs/` chuẩn (Single Source of Truth) của cả dự án**.
+- **`QueryPilot-BE` (Repo này):** Backend FastAPI, điều phối Agent bằng LangGraph, truy xuất schema & few-shot trực tiếp trên `pgvector` (Supabase RPC, xem `docs/rag_design.md` §5.1), chuẩn hóa dữ liệu bằng `dbt`, bộ đánh giá `eval/` **và giữ toàn bộ thư mục `docs/` chuẩn (Single Source of Truth) của cả dự án**.
 - **`QueryPilot-FE` (Repo giao diện):** Next.js + Recharts + Supabase Auth (`https://github.com/thanhpro82/QueryPilot-FE`).
 
 ---
