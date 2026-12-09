@@ -68,3 +68,4 @@
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
 - `2026-12-09 18:10` · `a3720f4` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — docs(admin): spec và kế hoạch API quản trị schema, ngưỡng và nhật ký G-01 · *2 file(s)*
 - `2026-12-09 18:10` · `4ae203b` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — feat(admin): API quản trị schema, ngưỡng vận hành và nhật ký truy vấn P0 (G-01) · *9 file(s)*
+- `2026-12-09 18:12` · `0b4ae90` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — fix(admin): redact không còn che ngày giờ ISO và số nguyên hợp lệ · *3 file(s)*
