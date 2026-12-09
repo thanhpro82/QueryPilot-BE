@@ -21,7 +21,7 @@ Lược đồ hiện có 7 bảng và 68 cột được phép. Toàn bộ schema
 | Bộ truy xuất | Truy xuất cột, gom bảng, mở rộng khóa và bảng trung gian, chọn ví dụ bằng MMR, lưu đệm embedding | `src/querypilot/rag_retriever.py` |
 | Bộ câu hỏi | 51 câu: 15 dễ, 16 trung bình, 10 khó, 5 mơ hồ, 5 nối tiếp. 51 lượt có đáp án, mọi đáp án đã chạy trên BigQuery | `eval/datasets/golden_vi.yaml` |
 | Bộ chạy thí nghiệm | Chạy nhiều cấu hình, chấm EX, đo truy xuất, kiểm định thống kê, chạy tiếp khi bị ngắt | `src/querypilot/evaluation/` |
-| Kiểm thử | 219 test qua, ruff không lỗi | `tests/` |
+| Kiểm thử | 243 test qua, ruff không lỗi | `tests/` |
 
 ## 3. Cấu hình so sánh
 
@@ -52,6 +52,8 @@ Mỗi cặp so sánh chỉ khác nhau một yếu tố:
 - Mô hình sinh SQL: `gemini-3.5-flash-lite`, gói miễn phí. Mô hình embedding: `text-embedding-3-small`.
 - Mỗi cấu hình chạy 3 lần trên 51 lượt, tổng 918 lượt gọi mô hình. Một câu được tính đúng khi đúng ở ít nhất 2 trong 3 lần.
 - Lỗi tạm thời của API được chạy lại cho tới khi đủ 3 lần ở mọi lượt.
+- Đính chính ngày 09/12/2026: bản báo cáo trước tính nhầm 112 lượt mà API mô hình từ chối vì key không hợp lệ thành câu sai, chủ yếu ở lần chạy 3 của `full_bare` và `rag_tables`. Các lượt này không tới được mô hình nên không phản ánh chất lượng cấu hình. Chúng được tách ra `excluded-provider-errors.jsonl` và chạy lại bằng key hợp lệ. Bộ chạy đã được sửa để dừng ngay khi API từ chối request. Kết luận chính không đổi. Số liệu của `full_bare` và `rag_tables` thay đổi, nhận định cũ rằng hai cấu hình này dao động mạnh giữa các lần là sai và đã được bỏ.
+- Sau đính chính, cả 918 lượt đều có số token từ API. 10 lượt còn lỗi là lỗi của mô hình, gồm 9 lượt trả JSON không hợp lệ và 1 lượt SQL bị BigQuery từ chối, nên được tính là sai.
 - Số liệu chi tiết: `eval/results/ablation-gemini-3.5-flash-lite/summary-run3.md`. Kết quả riêng lần chạy 1 tại `summary-run1.md`.
 
 ## 5. Kết quả
@@ -60,12 +62,12 @@ Mỗi cặp so sánh chỉ khác nhau một yếu tố:
 
 | Cấu hình | EX đa số 3 lần | KTC 95% | EX trung bình 3 lần | SQL chạy được | Ổn định | Token vào mỗi lượt |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `full_bare` | 25/51 = 49,0% | 35,9 đến 62,3% | 34,0% | 57,5% | 47,1% | 3.813 |
-| `full` | 31/51 = 60,8% | 47,1 đến 73,0% | 60,1% | 96,1% | 86,3% | 7.884 |
-| `rag_columns` | 15/51 = 29,4% | 18,7 đến 43,0% | 30,1% | 77,1% | 98,0% | 3.067 |
-| `rag_tables` | 25/51 = 49,0% | 35,9 đến 62,3% | 32,7% | 62,1% | 51,0% | 4.983 |
-| `rag_columns_fewshot` | 26/51 = 51,0% | 37,7 đến 64,1% | 50,3% | 69,3% | 82,4% | 3.766 |
-| `full_fewshot` | 41/51 = 80,4% | 67,5 đến 89,0% | 79,7% | 95,4% | 94,1% | 8.585 |
+| `full_bare` | 27/51 = 52,9% | 39,5 đến 65,9% | 51,6% | 86,9% | 96,1% | 3.813 |
+| `full` | 31/51 = 60,8% | 47,1 đến 73,0% | 61,4% | 98,0% | 90,2% | 7.884 |
+| `rag_columns` | 15/51 = 29,4% | 18,7 đến 43,0% | 30,1% | 77,8% | 98,0% | 3.067 |
+| `rag_tables` | 25/51 = 49,0% | 35,9 đến 62,3% | 48,4% | 93,5% | 98,0% | 4.983 |
+| `rag_columns_fewshot` | 26/51 = 51,0% | 37,7 đến 64,1% | 51,0% | 71,2% | 80,4% | 3.772 |
+| `full_fewshot` | 41/51 = 80,4% | 67,5 đến 89,0% | 80,4% | 97,4% | 96,1% | 8.589 |
 
 Ổn định là tỷ lệ câu cho cùng kết quả đúng hoặc sai ở cả 3 lần.
 
@@ -73,19 +75,19 @@ So từng câu với baseline `full`:
 
 | Cấu hình | Chênh EX | KTC 95% bootstrap | Chỉ cấu hình này đúng | Chỉ `full` đúng | p McNemar |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `full_bare` | -11,8 điểm | -23,5 đến -2,0 | 1 | 7 | 0,070 |
+| `full_bare` | -7,8 điểm | -17,6 đến 0,0 | 1 | 5 | 0,219 |
 | `rag_columns` | -31,4 điểm | -45,1 đến -19,6 | 0 | 16 | dưới 0,001 |
 | `rag_tables` | -11,8 điểm | -25,5 đến 0,0 | 3 | 9 | 0,146 |
 | `rag_columns_fewshot` | -9,8 điểm | -25,5 đến +3,9 | 5 | 10 | 0,302 |
 | `full_fewshot` | +19,6 điểm | +7,8 đến +31,4 | 11 | 1 | 0,006 |
 
-Hai kết luận có ý nghĩa thống kê theo McNemar là `rag_columns` kém `full` và `full_fewshot` hơn `full`. Cả hai giữ nguyên so với lần chạy 1.
+Hai kết luận có ý nghĩa thống kê theo McNemar là `rag_columns` kém `full` và `full_fewshot` hơn `full`. Cả hai giữ nguyên so với lần chạy 1 và không bị ảnh hưởng bởi đính chính.
 
 Số câu đúng theo mức độ:
 
 | Cấu hình | Dễ, 15 câu | Trung bình, 16 câu | Khó, 10 câu | Nối tiếp, 10 lượt |
 | :--- | ---: | ---: | ---: | ---: |
-| `full_bare` | 10 | 6 | 2 | 7 |
+| `full_bare` | 11 | 6 | 3 | 7 |
 | `full` | 13 | 6 | 3 | 9 |
 | `rag_columns` | 6 | 4 | 0 | 5 |
 | `rag_tables` | 9 | 7 | 2 | 7 |
@@ -100,22 +102,60 @@ Số câu đúng theo mức độ:
 | `rag_columns` | 0,905 | 0,336 | 0,695 | 0,156 | 0,493 | 6 |
 | `rag_tables` | 0,905 | 0,336 | 0,911 | 0,114 | 0,493 | 6 |
 
-Truy xuất schema tăng gấp đôi precision cột nhưng làm mất khoảng 30% số cột cần dùng. Hai cột bị thiếu nhiều nhất là `created_at`, dùng để lọc kỳ thời gian, và `status`, dùng để loại đơn hủy khi tính doanh thu. Câu hỏi hiếm khi nhắc trực tiếp hai cột này nên điểm cosine thấp. Khi thiếu cột, mô hình từ chối trả lời ở 33 trên 153 lượt gọi hoặc viết SQL thiếu điều kiện.
+Truy xuất schema tăng gấp đôi precision cột nhưng làm mất khoảng 30% số cột cần dùng. Hai cột bị thiếu nhiều nhất là `created_at`, dùng để lọc kỳ thời gian, và `status`, dùng để loại đơn hủy khi tính doanh thu. Câu hỏi hiếm khi nhắc trực tiếp hai cột này nên điểm cosine thấp. Khi thiếu cột, mô hình từ chối trả lời ở 33 trên 153 lượt hoặc viết SQL thiếu điều kiện.
 
 ### 5.3. Nhận định
 
 1. Truy xuất schema làm giảm độ chính xác. Với 68 cột, đưa toàn bộ schema cho kết quả tốt hơn rõ rệt. Truy xuất schema chỉ giảm 61% token đầu vào, không bù được 31,4 điểm EX bị mất.
 2. Ví dụ mẫu là thành phần có giá trị. Thêm 3 ví dụ chọn bằng embedding và MMR tăng EX từ 60,8% lên 80,4%, sửa đúng 11 câu baseline sai, sai thêm 1 câu, token tăng 9%. Nhóm câu trung bình tăng từ 6 lên 14 trên 16.
-3. Mô tả và giá trị mẫu có ích. `full` hơn `full_bare` 11,8 điểm, p McNemar 0,070, chưa đạt mức 0,05 với 51 câu. Ngoài độ chính xác, mô tả giúp SQL ổn định hơn: `full_bare` chỉ chạy được 57,5% và ổn định 47,1%, `full` đạt 96,1% và 86,3%.
-4. Bỏ bước lọc cột cải thiện một phần. `rag_tables` hơn `rag_columns` 19,6 điểm nhưng vẫn kém `full` do 6 lượt thiếu bảng, và kết quả dao động mạnh giữa các lần, ổn định 51,0%.
-5. Ví dụ mẫu làm kết quả ổn định hơn: `full_fewshot` ổn định 94,1% so với 86,3% của `full`.
+3. Mô tả và giá trị mẫu có ích ở mức vừa phải. `full` hơn `full_bare` 7,8 điểm, p McNemar 0,219, chưa có ý nghĩa thống kê với 51 câu. Khác biệt rõ hơn ở tỷ lệ SQL chạy được, 98,0% so với 86,9%: thiếu mô tả, mô hình từ chối trả lời ở 18 trên 153 lượt.
+4. Bỏ bước lọc cột cải thiện một phần. `rag_tables` hơn `rag_columns` 19,6 điểm nhưng vẫn kém `full` 11,8 điểm do 6 lượt thiếu bảng.
+5. Độ ổn định giữa 3 lần chạy cao ở mọi cấu hình, từ 90,2% đến 98,0%, trừ `rag_columns_fewshot` 80,4%. `full_fewshot` ổn định 96,1% so với 90,2% của `full`.
 6. Câu khó còn yếu ở mọi cấu hình, tối đa 4 trên 10. Đây là giới hạn của bước sinh SQL, không phải của truy xuất.
 
-### 5.4. Phát hiện liên quan bộ kiểm tra SQL của Backend
+### 5.4. Chi phí và giá trị
 
-Tỷ lệ SQL qua `sql_policy.validate` hiện tại chỉ từ 2,6% đến 33,3%. Cấu hình `full_fewshot` đạt 2,6% vì ví dụ mẫu dùng `COUNTIF`, `SAFE_DIVIDE`, `RANK()` và các bảng ngoài 4 bảng đang được mở, đúng theo công thức của từ điển nghiệp vụ. Muốn đưa phiên bản 3 vào sản phẩm cần mở rộng allowlist bảng và danh sách hàm của bộ kiểm tra trước.
+Câu hỏi cần trả lời: phần chi phí tăng thêm khi dùng RAG chọn ví dụ mẫu có xứng với phần độ chính xác tăng thêm không. Mọi số dưới đây là trung bình trên 153 lượt mỗi cấu hình, token lấy từ trường `usage` của API.
 
-### 5.5. Cỡ mẫu
+| Cấu hình | Token vào mỗi lượt | Token ra mỗi lượt | EX trung bình | Token vào mỗi câu đúng | Trả sai mà không báo lỗi | Không trả được kết quả |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `full_bare` | 3.813 | 97 | 51,6% | 7.385 | 35,3% | 13,1% |
+| `full` | 7.884 | 109 | 61,4% | 12.832 | 36,6% | 2,0% |
+| `rag_columns` | 3.067 | 88 | 30,1% | 10.202 | 47,7% | 22,2% |
+| `rag_tables` | 4.983 | 100 | 48,4% | 10.302 | 45,1% | 6,5% |
+| `rag_columns_fewshot` | 3.772 | 89 | 51,0% | 7.399 | 20,3% | 28,8% |
+| `full_fewshot` | 8.589 | 152 | 80,4% | 10.683 | 17,0% | 2,6% |
+
+Trả sai mà không báo lỗi là SQL chạy thành công nhưng kết quả khác đáp án chuẩn. Đây là loại lỗi rủi ro nhất với người dùng nghiệp vụ vì con số trông hợp lệ. Không trả được kết quả gồm từ chối, lỗi cú pháp và lỗi thực thi, người dùng nhìn thấy và hỏi lại được.
+
+So `full_fewshot` với `full`, tính cho mỗi câu hỏi:
+
+| Hạng mục | Chênh lệch |
+| :--- | ---: |
+| Token vào | +705, tức +8,9% |
+| Token ra | +43, tức +39% |
+| Embedding câu hỏi | khoảng 17 token, một lời gọi |
+| EX trung bình | +19,0 điểm, từ 61,4% lên 80,4% |
+| Trả sai mà không báo lỗi | -19,6 điểm, từ 36,6% xuống 17,0% |
+| Token vào tăng thêm cho mỗi câu đúng tăng thêm | khoảng 3.700 |
+| Token vào cho mỗi câu đúng | 10.683 so với 12.832, giảm 16,7% |
+
+Quy mô 1.000 câu hỏi: tăng khoảng 0,71 triệu token vào, 43 nghìn token ra và 17 nghìn token embedding, đổi lại khoảng 190 câu trả lời đúng thêm và khoảng 196 câu trả sai không báo lỗi ít đi. Chi phí bằng tiền phụ thuộc giá token của mô hình sản phẩm, bằng 705 nhân giá token vào cộng 43 nhân giá token ra cho mỗi câu, chia một triệu. Báo cáo chưa quy ra tiền vì repo chưa có bảng giá `gpt-5.4-mini` được PM xác nhận.
+
+Nhận xét:
+
+1. Với `full_fewshot`, chi phí mỗi lượt tăng khoảng 9% token vào nhưng chi phí cho mỗi câu đúng giảm 16,7%, vì số câu sai giảm. Tính theo mỗi câu đúng, cấu hình này rẻ hơn baseline `full` nhưng đắt hơn bốn cấu hình còn lại từ 4% đến 45%. Bốn cấu hình đó đều có EX từ 30,1% đến 51,6%, thấp hơn ít nhất 28,8 điểm.
+2. Các cấu hình truy xuất schema giảm 37% đến 61% token vào mỗi lượt nhưng không tiết kiệm thật: `rag_columns` tốn 10.202 token vào cho mỗi câu đúng, gần bằng `full_fewshot`, trong khi chỉ đúng 30,1% và trả sai không báo lỗi 47,7%.
+3. `full_bare` và `rag_columns_fewshot` tốn ít token nhất cho mỗi câu đúng, khoảng 7.400, nhưng EX chỉ khoảng 51%. Rẻ nhất trên mỗi câu đúng không đồng nghĩa phù hợp, vì người dùng nhận một nửa câu trả lời sai hoặc không có kết quả.
+4. Chi phí ngoài token: một lời gọi embedding mỗi câu hỏi và một kho vector 113 dòng trên Supabase gói miễn phí. Embedding của dữ liệu nạp đã có trong tệp đệm nên nạp lại không phát sinh phí.
+5. Độ trễ không được dùng để so sánh. Trung vị độ trễ của cùng một cấu hình dao động mạnh giữa các lần chạy, ví dụ `full_bare` 2,3 giây, 8,1 giây và 0,8 giây, do tải của API miễn phí theo thời điểm chứ không do cấu hình. Muốn so độ trễ cần chạy xen kẽ các cấu hình trong cùng khung giờ.
+6. Phép tính này dựa trên `gemini-3.5-flash-lite`. Mô hình sản phẩm mạnh hơn có thể tự đúng nhiều hơn, khi đó phần EX tăng thêm nhỏ lại trong khi chi phí token tăng thêm gần như giữ nguyên. Cần đo lại trên `gpt-5.4-mini` trước khi khẳng định tỷ lệ chi phí và giá trị cho sản phẩm.
+
+### 5.5. Phát hiện liên quan bộ kiểm tra SQL của Backend
+
+Tỷ lệ SQL qua `sql_policy.validate` tại thời điểm chạy chỉ từ 2,6% đến 37,3%. Cấu hình `full_fewshot` đạt 2,6% vì ví dụ mẫu dùng `COUNTIF`, `SAFE_DIVIDE`, `RANK()` và các bảng ngoài 4 bảng đang được mở, đúng theo công thức của từ điển nghiệp vụ. Muốn đưa phiên bản 3 vào sản phẩm cần mở rộng allowlist bảng và danh sách hàm của bộ kiểm tra trước.
+
+### 5.6. Cỡ mẫu
 
 Tỷ lệ câu mà hai cấu hình cho kết quả khác nhau lớn nhất là 31,4%. Với tỷ lệ này, số câu cần để kiểm định McNemar phát hiện chênh lệch ở alpha 0,05 và power 0,8:
 
@@ -214,12 +254,13 @@ Kết quả đo trên `gemini-3.5-flash-lite`, 3 lần chạy. Mô hình sản p
 
 | Việc | Người phụ trách | Trạng thái |
 | :--- | :--- | :--- |
-| Hoàn tất lần chạy 2 và 3, cập nhật kết quả đa số | Mai | Đã xong |
-| Chạy migration 003 trên Supabase | Thành | Chưa làm |
+| Hoàn tất lần chạy 2 và 3, cập nhật kết quả đa số | Mai | Đã xong, đã đính chính 112 lượt lỗi key |
+| Chạy migration 003 trên Supabase | Thành | Đã xong ngày 09/12 |
+| Chốt không dùng LlamaIndex, gọi thẳng pgvector | Thành duyệt tại PR #30 | Đã chốt, ghi tại `rag_design.md` mục 5.1 |
 | Viết script nạp dữ liệu và cài đặt `SchemaIndexer.areindex` | Mai | Đã xong, `src/querypilot/rag_indexer.py` |
-| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` trên Supabase | Mai | Chờ migration 003, lệnh `python -m querypilot.rag_indexer` |
-| Quyết định tích hợp phiên bản 3 vào luồng plan và mở rộng bộ kiểm tra SQL | Vũ | Chưa làm |
-| Mở PR về `develop` | Mai | Chưa làm |
+| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` trên Supabase | Mai | Chưa làm, lệnh `python -m querypilot.rag_indexer` |
+| Ghép phiên bản 3 vào luồng plan và mở rộng bộ kiểm tra SQL | Vũ | Đã chốt hướng, làm sau demo 10/12 |
+| Mở PR về `develop` | Mai | PR #30 đã merge, đính chính này ở PR tiếp theo |
 
 ## 11. Cách chạy lại
 

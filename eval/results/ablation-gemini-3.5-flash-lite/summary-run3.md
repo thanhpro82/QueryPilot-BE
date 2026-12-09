@@ -4,18 +4,18 @@ Mô hình sinh SQL `gemini-3.5-flash-lite`, embedding `text-embedding-3-small`. 
 
 | Cấu hình | EX đa số 3 lần | KTC 95% | EX trung bình 3 lần | SQL chạy được | Qua bộ kiểm tra Backend | Ổn định | Token vào TB | Token ra TB | Độ trễ LLM p50 | Độ trễ LLM p95 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `full_bare` | 25/51 = 49.0% | 35.9–62.3% | 34.0% | 57.5% | 22.2% | 47.1% | 3,813 | 98 | 4.4 s | 22.6 s |
-| `full` | 31/51 = 60.8% | 47.1–73.0% | 60.1% | 96.1% | 33.3% | 86.3% | 7,884 | 109 | 6.5 s | 21.1 s |
-| `rag_columns` | 15/51 = 29.4% | 18.7–43.0% | 30.1% | 77.1% | 23.5% | 98.0% | 3,067 | 88 | 5.9 s | 19.1 s |
-| `rag_tables` | 25/51 = 49.0% | 35.9–62.3% | 32.7% | 62.1% | 22.2% | 51.0% | 4,983 | 100 | 8.0 s | 36.0 s |
-| `rag_columns_fewshot` | 26/51 = 51.0% | 37.7–64.1% | 50.3% | 69.3% | 17.6% | 82.4% | 3,766 | 88 | 5.0 s | 15.6 s |
-| `full_fewshot` | 41/51 = 80.4% | 67.5–89.0% | 79.7% | 95.4% | 2.6% | 94.1% | 8,585 | 150 | 7.7 s | 20.7 s |
+| `full_bare` | 27/51 = 52.9% | 39.5–65.9% | 51.6% | 86.9% | 37.3% | 96.1% | 3,813 | 97 | 1.8 s | 16.8 s |
+| `full` | 31/51 = 60.8% | 47.1–73.0% | 61.4% | 98.0% | 34.0% | 90.2% | 7,884 | 109 | 6.4 s | 21.1 s |
+| `rag_columns` | 15/51 = 29.4% | 18.7–43.0% | 30.1% | 77.8% | 24.2% | 98.0% | 3,067 | 88 | 5.9 s | 19.1 s |
+| `rag_tables` | 25/51 = 49.0% | 35.9–62.3% | 48.4% | 93.5% | 36.6% | 98.0% | 4,983 | 100 | 2.3 s | 30.5 s |
+| `rag_columns_fewshot` | 26/51 = 51.0% | 37.7–64.1% | 51.0% | 71.2% | 18.3% | 80.4% | 3,772 | 89 | 4.9 s | 15.6 s |
+| `full_fewshot` | 41/51 = 80.4% | 67.5–89.0% | 80.4% | 97.4% | 2.6% | 96.1% | 8,589 | 152 | 7.3 s | 20.7 s |
 
 ### So từng câu với baseline `full`
 
 | Cấu hình | Chênh EX | KTC 95% bootstrap | Chỉ cấu hình này đúng | Chỉ baseline đúng | p McNemar | Chênh token vào |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `full_bare` | -11.8 điểm | -23.5 đến -2.0 | 1 | 7 | 0.070 | -52% |
+| `full_bare` | -7.8 điểm | -17.6 đến +0.0 | 1 | 5 | 0.219 | -52% |
 | `rag_columns` | -31.4 điểm | -45.1 đến -19.6 | 0 | 16 | 0.000 | -61% |
 | `rag_tables` | -11.8 điểm | -25.5 đến +0.0 | 3 | 9 | 0.146 | -37% |
 | `rag_columns_fewshot` | -9.8 điểm | -25.5 đến +3.9 | 5 | 10 | 0.302 | -52% |
@@ -25,7 +25,7 @@ Mô hình sinh SQL `gemini-3.5-flash-lite`, embedding `text-embedding-3-small`. 
 
 | Cấu hình | easy (15) | medium (16) | hard (10) | followup (10) |
 | :--- | ---: | ---: | ---: | ---: |
-| `full_bare` | 10/15 | 6/16 | 2/10 | 7/10 |
+| `full_bare` | 11/15 | 6/16 | 3/10 | 7/10 |
 | `full` | 13/15 | 6/16 | 3/10 | 9/10 |
 | `rag_columns` | 6/15 | 4/16 | 0/10 | 5/10 |
 | `rag_tables` | 9/15 | 7/16 | 2/10 | 7/10 |
@@ -56,9 +56,9 @@ Tỷ lệ cặp bất đồng lớn nhất quan sát được là 31.4%. Số c�
 
 ### Lượt sai theo cấu hình, đa số 3 lần
 
-- `full_bare` sai 26: E02, E07, E08, E11, E14, F03#2, F04#2, F05#1, H01, H02, H03, H04, H06, H08, H09, H10, M02, M03, M04, M05, M06, M07, M09, M10, M14, M16. Trạng thái: error 53, executed 88, guard:DENIED 12.
-- `full` sai 20: E02, E11, F03#2, H01, H02, H03, H04, H08, H09, H10, M02, M03, M04, M05, M06, M07, M09, M11, M14, M16. Trạng thái: error 6, executed 147.
-- `rag_columns` sai 36: E02, E05, E06, E08, E10, E11, E12, E14, E15, F01#1, F01#2, F03#2, F04#1, F04#2, H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, M01, M02, M03, M04, M05, M06, M07, M09, M11, M13, M14, M16. Trạng thái: error 2, executed 118, guard:DENIED 33.
-- `rag_tables` sai 26: E02, E06, E08, E10, E11, E15, F01#1, F01#2, F04#2, H01, H02, H03, H04, H06, H08, H09, H10, M01, M02, M03, M04, M06, M07, M09, M14, M16. Trạng thái: error 52, executed 95, guard:DENIED 6.
-- `rag_columns_fewshot` sai 25: E02, E05, E06, E08, E12, E15, F01#2, F03#2, F04#1, H01, H02, H04, H06, H07, H08, H09, H10, M02, M03, M07, M09, M11, M13, M14, M16. Trạng thái: error 4, executed 106, guard:DENIED 43.
-- `full_fewshot` sai 10: E02, E13, H01, H02, H04, H08, H09, H10, M07, M14. Trạng thái: error 5, executed 146, guard:SYNTAX 2.
+- `full_bare` sai 24: E02, E07, E11, E14, F03#2, F04#2, F05#1, H01, H02, H03, H04, H08, H09, H10, M02, M03, M04, M05, M06, M07, M09, M10, M14, M16. Trạng thái: error 2, executed 133, guard:DENIED 18.
+- `full` sai 20: E02, E11, F03#2, H01, H02, H03, H04, H08, H09, H10, M02, M03, M04, M05, M06, M07, M09, M11, M14, M16. Trạng thái: error 3, executed 150.
+- `rag_columns` sai 36: E02, E05, E06, E08, E10, E11, E12, E14, E15, F01#1, F01#2, F03#2, F04#1, F04#2, H01, H02, H03, H04, H05, H06, H07, H08, H09, H10, M01, M02, M03, M04, M05, M06, M07, M09, M11, M13, M14, M16. Trạng thái: error 1, executed 119, guard:DENIED 33.
+- `rag_tables` sai 26: E02, E06, E08, E10, E11, E15, F01#1, F01#2, F04#2, H01, H02, H03, H04, H06, H08, H09, H10, M01, M02, M03, M04, M06, M07, M09, M14, M16. Trạng thái: error 1, executed 143, guard:DENIED 9.
+- `rag_columns_fewshot` sai 25: E02, E05, E06, E08, E12, E15, F01#2, F03#2, F04#1, H01, H02, H04, H06, H07, H08, H09, H10, M02, M03, M07, M09, M11, M13, M14, M16. Trạng thái: error 1, executed 109, guard:DENIED 43.
+- `full_fewshot` sai 10: E02, E13, H01, H02, H04, H08, H09, H10, M07, M14. Trạng thái: error 2, executed 149, guard:SYNTAX 2.
