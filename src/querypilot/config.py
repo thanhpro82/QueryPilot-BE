@@ -1,7 +1,15 @@
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _url_origin(url: str) -> tuple[str, str] | None:
+    parsed = urlsplit(url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return None
+    return (parsed.scheme.lower(), parsed.netloc.lower())
 
 
 class Settings(BaseSettings):
@@ -23,10 +31,14 @@ class Settings(BaseSettings):
     rag_min_example_score: float = 0.50
 
     def embedding_key(self) -> str:
-        return (
-            self.embedding_api_key.get_secret_value()
-            or self.llm_api_key.get_secret_value()
-        )
+        explicit = self.embedding_api_key.get_secret_value()
+        if explicit:
+            return explicit
+        llm_origin = _url_origin(self.llm_base_url)
+        embed_origin = _url_origin(self.embedding_base_url)
+        if llm_origin and llm_origin == embed_origin:
+            return self.llm_api_key.get_secret_value()
+        return ""
 
 
 @lru_cache
