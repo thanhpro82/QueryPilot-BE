@@ -9,26 +9,87 @@ from sqlglot.optimizer.scope import Scope, traverse_scope
 from .config import settings
 
 PUBLIC_COLUMNS = {
-    "orders": {"order_id", "status", "created_at", "created_ym", "num_of_item"},
-    "order_items": {
+    "orders": {
         "order_id",
+        "user_id",
+        "status",
+        "gender",
+        "created_at",
+        "created_ym",
+        "returned_at",
+        "shipped_at",
+        "delivered_at",
+        "num_of_item",
+    },
+    "order_items": {
+        "id",
+        "order_id",
+        "user_id",
         "product_id",
+        "inventory_item_id",
         "status",
         "created_at",
         "created_ym",
+        "shipped_at",
+        "delivered_at",
+        "returned_at",
         "sale_price",
     },
-    "products": {"id", "category", "brand", "retail_price", "department"},
+    "products": {
+        "id",
+        "category",
+        "name",
+        "brand",
+        "retail_price",
+        "department",
+        "sku",
+        "distribution_center_id",
+    },
+    "inventory_items": {
+        "id",
+        "product_id",
+        "created_at",
+        "created_ym",
+        "sold_at",
+        "product_category",
+        "product_name",
+        "product_brand",
+        "product_retail_price",
+        "product_department",
+        "product_sku",
+        "product_distribution_center_id",
+    },
+    "distribution_centers": {
+        "id",
+        "name",
+        "latitude",
+        "longitude",
+    },
+    "users": {
+        "id",
+        "age",
+        "gender",
+        "state",
+        "city",
+        "country",
+        "traffic_source",
+        "created_at",
+        "created_ym",
+    },
     "events": {
         "id",
+        "user_id",
+        "sequence_number",
         "session_id",
         "created_at",
         "created_ym",
-        "traffic_source",
-        "event_type",
-        "browser",
         "city",
         "state",
+        "postal_code",
+        "browser",
+        "traffic_source",
+        "uri",
+        "event_type",
     },
 }
 NODES = {
@@ -77,6 +138,19 @@ NODES = {
     exp.Min,
     exp.Max,
     exp.Round,
+    exp.CurrentDate,
+    exp.Date,
+    exp.DateDiff,
+    exp.DateTrunc,
+    exp.Extract,
+    exp.Timestamp,
+    exp.TimestampDiff,
+    exp.Var,
+    exp.Window,
+    exp.Rank,
+    exp.DenseRank,
+    exp.RowNumber,
+    exp.Subquery,
     exp.With,
     exp.CTE,
 }
@@ -108,7 +182,11 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
         parent = parent.parent
     if name in {"session_id", "id"} and column.find_ancestor(exp.Count) is None:
         raise PolicyDenied("Event identifiers are count-only")
-    if name == "created_at" and not isinstance(parent, (exp.Min, exp.Max)):
+    if (
+        name == "created_at"
+        and not isinstance(parent, (exp.Min, exp.Max, exp.Date, exp.DateTrunc, exp.Extract))
+        and column.find_ancestor(exp.Where) is None
+    ):
         raise PolicyDenied("Event timestamps require aggregation")
     if name in {"city", "state"}:
         group = select.args.get("group")
@@ -131,7 +209,9 @@ def _allowed_projection_literal(
     parent = value.parent
     if isinstance(parent, exp.Round) and parent.args.get("decimals") is value:
         return True
-    if projection.find(exp.AggFunc) is None:
+    if isinstance(parent, exp.DateTrunc) and parent.args.get("unit") is value:
+        return True
+    if projection.find(exp.AggFunc) is None and projection.find(exp.Window) is None:
         return False
     if (
         isinstance(parent, COMPARISON_NODES)
@@ -178,11 +258,18 @@ def _check_scope(scope: Scope) -> None:
             continue
         if (
             not col.table
-            and isinstance(col.parent, exp.Ordered)
-            and col.parent.parent is select.args.get("order")
             and col.name in select.named_selects
+            and (
+                (
+                    isinstance(col.parent, exp.Ordered)
+                    and col.parent.parent is select.args.get("order")
+                )
+                or col.parent is select.args.get("group")
+                or col.find_ancestor(exp.Having) is select.args.get("having")
+                and select.args.get("having") is not None
+            )
         ):
-            continue  # The projection defining the ORDER BY name is checked separately.
+            continue  # The projection defining the alias is checked separately.
         matches = [
             alias
             for alias, names in sources.items()
@@ -222,9 +309,9 @@ def checked_tree(sql: str) -> exp.Select:
             if (
                 isinstance(node, exp.Select)
                 and node is not tree
-                and not isinstance(node.parent, exp.CTE)
+                and not isinstance(node.parent, (exp.CTE, exp.Subquery))
             ):
-                raise PolicyDenied("Only named CTEs are supported")
+                raise PolicyDenied("Only named CTEs or subqueries are supported")
             if isinstance(node, exp.Identifier) and not (
                 re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", node.name)
                 or node.name == settings().bigquery_project
