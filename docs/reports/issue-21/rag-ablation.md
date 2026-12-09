@@ -258,7 +258,8 @@ Kết quả đo trên `gemini-3.5-flash-lite`, 3 lần chạy. Mô hình sản p
 | Chạy migration 003 trên Supabase | Thành | Đã xong ngày 09/12 |
 | Chốt không dùng LlamaIndex, gọi thẳng pgvector | Thành duyệt tại PR #30 | Đã chốt, ghi tại `rag_design.md` mục 5.1 |
 | Viết script nạp dữ liệu và cài đặt `SchemaIndexer.areindex` | Mai | Đã xong, `src/querypilot/rag_indexer.py` |
-| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` trên Supabase | Mai | Chưa làm, lệnh `python -m querypilot.rag_indexer` |
+| Nạp dữ liệu vào pgvector và kiểm chứng `SupabaseRagStore` trên Supabase | Mai | Đã xong ngày 09/12: 85 dòng schema đủ embedding, 10 dòng chặn, 28 ví dụ. Chạy lại không sinh dòng trùng. Top 10 cột từ pgvector trùng kho trong bộ nhớ của thí nghiệm |
+| BA đối chiếu ví dụ mẫu và đặt `is_verified` | Hân | Chưa làm. Trước bước này hàm truy xuất không trả ví dụ nào, cấu hình đề xuất chưa có tác dụng trên Supabase |
 | Ghép phiên bản 3 vào luồng plan và mở rộng bộ kiểm tra SQL | Vũ | Đã chốt hướng, làm sau demo 10/12 |
 | Mở PR về `develop` | Mai | PR #30 đã merge, đính chính này ở PR tiếp theo |
 
