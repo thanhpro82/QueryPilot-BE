@@ -68,3 +68,4 @@
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
 - `2026-12-09 09:04` · `7c101fc` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — feat(chat): bổ sung conversations, revise, cancel, feedback và ngữ cảnh insight (#18) · *5 file(s)*
 - `2026-12-09 09:16` · `1eae835` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — fix(chat): phân trang lịch sử không rớt hội thoại mới và đọc lại snapshot khi hết hạn đồng thời (#18) · *3 file(s)*
+- `2026-12-09 09:37` · `1ee80b4` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — perf(chat): chỉ chọn trường question từ JSON snapshot khi tải danh sách hội thoại (#18) · *2 file(s)*
