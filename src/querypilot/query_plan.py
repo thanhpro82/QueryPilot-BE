@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -340,6 +341,29 @@ async def process_revise(
                 logger.error("Could not save revision result: %s", type(exc).__name__)
 
 
+_ADDRESSING_START = re.compile(
+    r"^(?:bạn\s+(?:muốn|có\s+muốn|cần)|anh\s*/\s*chị\s+(?:muốn|có\s+muốn|cần)"
+    r"|vui\s+lòng\s+cho\s+biết)(?!\w)",
+    re.IGNORECASE,
+)
+_ADDRESSING_ANYWHERE = re.compile(
+    r"(?<!\w)(?:bạn|anh\s*/\s*chị|anh\s+chị)(?!\w)|(?<!\w)muốn\s.+\shay(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def is_question_to_user(text: str) -> bool:
+    """Câu hỏi ngược cho người dùng, khác với câu hỏi độc lập để sinh SQL.
+
+    "Doanh thu quý 3/2025 là bao nhiêu?" là câu hỏi độc lập hợp lệ nên chỉ dấu "?"
+    là chưa đủ; cần xưng hô với người dùng hoặc lựa chọn kiểu "muốn ... hay ...".
+    """
+    stripped = text.strip()
+    if _ADDRESSING_START.match(stripped):
+        return True
+    return stripped.endswith("?") and _ADDRESSING_ANYWHERE.search(stripped) is not None
+
+
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
@@ -369,6 +393,10 @@ async def process_plan(
             raise PolicyDenied("Question asks for a restricted action or source")
         summary = decision.get("summary")
         clarification = decision.get("clarification")
+        if not (isinstance(clarification, str) and clarification.strip()):
+            asked = decision.get("question")
+            if isinstance(asked, str) and is_question_to_user(asked):
+                clarification = asked  # Model put its follow-up under the wrong key.
         if isinstance(clarification, str) and clarification.strip():
             if can_clarify:
                 return {

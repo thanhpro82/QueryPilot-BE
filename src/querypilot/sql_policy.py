@@ -139,6 +139,12 @@ NODES = {
     exp.Max,
     exp.Round,
     exp.CurrentDate,
+    exp.Cast,
+    exp.DataType,
+    exp.DateAdd,
+    exp.DateSub,
+    exp.TimeToStr,
+    exp.TsOrDsToDate,
     exp.Date,
     exp.DateDiff,
     exp.DateTrunc,
@@ -164,6 +170,21 @@ COMPARISON_NODES = (
     exp.In,
     exp.Between,
 )
+SAFE_CAST_TYPES = {
+    exp.DataType.Type.BIGINT,
+    exp.DataType.Type.INT,
+    exp.DataType.Type.SMALLINT,
+    exp.DataType.Type.TINYINT,
+    exp.DataType.Type.DECIMAL,
+    exp.DataType.Type.BIGDECIMAL,
+    exp.DataType.Type.DOUBLE,
+    exp.DataType.Type.FLOAT,
+    exp.DataType.Type.DATE,
+    exp.DataType.Type.TIMESTAMP,
+    exp.DataType.Type.TIMESTAMPTZ,
+    exp.DataType.Type.TEXT,
+    exp.DataType.Type.VARCHAR,
+}
 ARITHMETIC_NODES = (exp.Add, exp.Sub, exp.Mul, exp.Div, exp.SafeDivide)
 
 
@@ -303,6 +324,14 @@ def checked_tree(
         for node in tree.walk():
             if type(node) not in NODES:
                 raise PolicyDenied("Unsupported expression")
+            if isinstance(node, exp.DataType) and not (
+                isinstance(node.parent, exp.Cast)
+                and node.parent.args.get("to") is node
+                and node.this in SAFE_CAST_TYPES
+                and not node.args.get("nested")
+                and not node.expressions
+            ):
+                raise PolicyDenied("Unsupported cast target")
             if isinstance(node, exp.Star) and type(node.parent) is not exp.Count:
                 raise PolicyDenied("Wildcard projection")
             if isinstance(node, exp.TableAlias) and node.args.get("columns"):
