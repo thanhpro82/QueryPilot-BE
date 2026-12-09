@@ -53,13 +53,16 @@
 
  4. GIT — TRÁNH CONFLICT
  ------------------------------------------------------------------------------
-  - Mỗi người một nhánh riêng tách từ develop, ví dụ docs/slides-roi.
-    Pull develop trước khi bắt đầu sửa và trước khi push.
-  - Mỗi PR chỉ chạm vùng của mình và thư mục assets của vùng mình.
+  - Cả nhóm làm chung nhánh docs/slides-html.
+  - Trước khi sửa:  git checkout docs/slides-html && git pull --rebase
+  - Trước khi push: git pull --rebase, rồi mới git push.
+    Không dùng git push --force. Không dùng --no-verify.
+  - Mỗi commit chỉ chạm vùng của mình và thư mục assets của vùng mình.
+    Commit nhỏ, push sớm, để người khác nhận được thay đổi nhanh.
   - Không chạy Prettier hay công cụ tự format cho toàn file; không đổi thụt lề,
     không đổi kiểu xuống dòng ngoài vùng của mình.
-  - Nếu vẫn gặp conflict: giữ nguyên phần của vùng khác như trên develop, chỉ
-    giữ thay đổi trong vùng của mình.
+  - Nếu vẫn gặp conflict khi rebase: phần của vùng khác giữ nguyên như trên
+    nhánh chung, chỉ giữ thay đổi trong vùng của mình, rồi git rebase --continue.
 
  5. XEM VÀ TRÌNH CHIẾU
  ------------------------------------------------------------------------------
