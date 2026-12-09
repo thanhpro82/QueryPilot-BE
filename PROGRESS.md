@@ -85,3 +85,4 @@
 - `2026-12-09 22:48` · `feb3235` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa phần độ đo lên trước ROI và gộp thiết lập với kết quả thực nghiệm · *1 file(s)*
 - `2026-12-09 23:15` · `e674b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): tô xanh giá trị tốt nhất và thêm giải thích khi rê chuột ở slide thực nghiệm · *1 file(s)*
 - `2026-12-09 23:23` · `2562377` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ giới hạn mô hình đo và bỏ ý BA rà soát ở slide thực nghiệm · *1 file(s)*
+- `2026-12-09 23:57` · `4b56b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide dataset, đổi tên độ đo kèm cách tính và cân lại ô giới hạn · *1 file(s)*
