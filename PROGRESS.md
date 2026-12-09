@@ -88,3 +88,4 @@
 - `2026-12-09 23:57` · `4b56b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide dataset, đổi tên độ đo kèm cách tính và cân lại ô giới hạn · *1 file(s)*
 - `2026-12-10 00:28` · `bac36c1` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ sơ đồ dataset với tên tiếng Việt, mô tả bảng và nhấn bảng order_items · *1 file(s)*
 - `2026-12-10 00:33` · `c983827` (`docs/slides-html`) **maivtn-0764** — docs(slides): chỉnh sơ đồ dataset theo kiểu mermaid gốc, dòng cao và chữ to hơn · *1 file(s)*
+- `2026-12-10 01:58` · `e322e04` (`docs/slides-html`) **nghan** — docs(slides): thay 3 slide ROI bằng 2 slide chi phí đầu tư và hiệu quả đầu tư · *1 file(s)*
