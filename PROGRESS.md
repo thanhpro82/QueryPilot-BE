@@ -68,3 +68,5 @@
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
 - `2026-12-09 09:09` · `e8be585` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): đồng bộ sơ đồ kiến trúc và tài liệu sang pgvector RAG thay LlamaIndex (#21) · *8 file(s)*
 - `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
+- `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
+- `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
