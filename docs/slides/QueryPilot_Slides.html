@@ -506,104 +506,204 @@ Số in đậm là giá trị tốt nhất mỗi hàng. Nguồn: docs/reports/is
 
 <!-- ==================== BEGIN VÙNG 4. ROI — người sửa: Hân ==================== -->
 <style>
-.roi-q{font-size:28px;color:var(--muted);margin-top:8px}
-.roi-q b{color:var(--navy)}
-.roi-tb{display:grid;grid-template-columns:400px 1fr 1fr;margin-top:34px;border-radius:20px;overflow:hidden;border:2px solid var(--line)}
-.roi-tb>div{padding:22px 34px;display:flex;flex-direction:column;justify-content:center;border-top:2px solid var(--line)}
-.roi-tb .roi-h{border-top:none;white-space:nowrap;font-size:25px;font-weight:800;padding:20px 34px}
-.roi-h.roi-o{background:#f7e3e3;color:var(--red)}
-.roi-h.roi-w{background:#dff0e5;color:var(--green)}
-.roi-h.roi-e{background:#fff}
-.roi-lb{font-size:28px;font-weight:700;color:var(--navy);background:#fff}
-.roi-lb small{display:block;font-size:20px;font-weight:400;color:var(--muted);margin-top:4px}
-.roi-o{background:#fdf5f5}
-.roi-w{background:#f3faf5}
-.roi-v{font-size:56px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
-.roi-o .roi-v{color:var(--red)}
-.roi-w .roi-v{color:var(--green)}
-.roi-d{font-size:21px;color:var(--muted);margin-top:6px}
-.roi-why{margin-top:26px;font-size:24px;color:var(--ink)}
-.roi-why b{color:var(--navy)}
-.roi-steps{display:flex;gap:16px;margin-top:12px}
-.roi-steps span{background:var(--card);border-radius:12px;padding:12px 20px;font-size:23px}
-.roi-steps span b{color:var(--red)}
 .roi-src{position:absolute;left:96px;right:96px;bottom:22px;font-size:17px;color:var(--muted);line-height:1.45}
-.roi-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
-.roi-hero>div{border-radius:20px;padding:26px 32px;background:var(--card)}
-.roi-hero .roi-big{font-size:72px;font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1}
-.roi-hero .roi-gr{color:var(--green)}
-.roi-hero p{font-size:24px;line-height:1.4;margin-top:12px}
-.roi-vol{margin-top:34px;width:100%;border-collapse:collapse;font-size:27px}
-.roi-vol th{background:var(--navy);color:#fff;font-size:24px;padding:14px 20px;text-align:right}
-.roi-vol th:first-child{text-align:left;border-radius:12px 0 0 0}
-.roi-vol th:last-child{border-radius:0 12px 0 0}
-.roi-vol td{padding:14px 20px;text-align:right;border-bottom:1.5px solid var(--line)}
-.roi-vol td:first-child{text-align:left;font-weight:700;color:var(--navy)}
-.roi-vol td.roi-k{font-weight:800;color:var(--green)}
+/* trang Giá trị kinh doanh */
+.roi-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:24px}
+.roi-kp{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 24px 20px;display:flex;flex-direction:column}
+.roi-kp>small{font-size:22px;font-weight:700;color:var(--navy);line-height:1.25;min-height:56px}
+.roi-ft{margin-top:10px;white-space:nowrap}
+.roi-ft s{font-size:28px;font-weight:700;color:var(--red);text-decoration-thickness:2px}
+.roi-ft i{font-style:normal;font-size:24px;color:var(--muted);margin-left:10px}
+.roi-ft b{display:block;margin-top:4px;font-size:50px;font-weight:800;color:var(--green);letter-spacing:-.02em;line-height:1}
+.roi-chg{align-self:flex-start;margin-top:14px;background:#dff0e5;color:var(--green);font-size:20px;font-weight:800;padding:5px 14px;border-radius:999px}
+.roi-kp p{font-size:18px;color:var(--muted);line-height:1.35;margin-top:10px}
+.roi-qh{margin-top:22px}
+.roi-qs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+.roi-qc{background:var(--card);border-radius:16px;padding:20px 26px}
+.roi-qc h4{font-size:26px;color:var(--navy)}
+.roi-qc p{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:baseline;font-size:22px;line-height:1.35;margin-top:8px}
+.roi-qc p span{font-size:16px;font-weight:700;text-align:center;border-radius:999px;padding:2px 0}
+.roi-qc .roi-t0{background:#f7e3e3;color:var(--red)}
+.roi-qc .roi-t1{background:#dff0e5;color:var(--green)}
+/* trang Chi phí đầu tư và lợi ích kinh tế */
+.roi-two{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px}
+.roi-blk{border-radius:20px;padding:24px 32px 22px;border:2px solid;display:flex;flex-direction:column}
+.roi-blk .roi-tot{margin-top:auto;padding-top:14px}
+.roi-in{background:#fdf5f5;border-color:#efc9cd}
+.roi-out{background:#f3faf5;border-color:#bfe0cb}
+.roi-blk h3{font-size:30px;font-weight:800;margin-bottom:6px}
+.roi-in h3{color:var(--red)}
+.roi-out h3{color:var(--green)}
+.roi-row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:10px 0;border-bottom:1.5px dashed var(--line);font-size:23px;line-height:1.3}
+.roi-row small{display:block;font-size:18px;color:var(--muted);margin-top:2px}
+.roi-row b{font-size:27px;color:var(--navy);white-space:nowrap}
+.roi-row.roi-cut b{color:var(--muted)}
+.roi-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:25px;font-weight:700;color:var(--navy)}
+.roi-tot b{font-size:46px;font-weight:800;letter-spacing:-.02em}
+.roi-in .roi-tot b{color:var(--red)}
+.roi-out .roi-tot b{color:var(--green)}
+.roi-fx{font-family:var(--mono);font-size:17px;color:var(--muted);margin-top:8px}
+.roi-flow{display:flex;align-items:center;gap:14px;margin-top:22px}
+.roi-flow>div{flex:1;background:var(--navy);color:#fff;border-radius:14px;padding:14px 20px;font-size:21px;line-height:1.25}
+.roi-flow>div b{display:block;font-size:30px;color:var(--yellow)}
+.roi-flow>i{font-style:normal;font-size:34px;font-weight:800;color:var(--muted)}
+.roi-why50{margin-top:16px;font-size:21px;line-height:1.4;color:var(--ink);background:var(--card);border-radius:12px;padding:12px 22px}
+.roi-why50 b{color:var(--navy)}
+/* trang Hiệu quả đầu tư */
+.roi-grid{display:grid;grid-template-columns:700px 1fr;gap:36px;margin-top:24px}
+.roi-hero2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.roi-hero2>div{background:var(--navy);border-radius:18px;padding:22px 26px;color:#fff}
+.roi-hero2 small{font-size:20px;color:#c7d0dc;font-weight:700}
+.roi-hero2 b span{font-size:26px;letter-spacing:0;color:#fff;font-weight:700}
+.roi-hero2 b{display:block;white-space:nowrap;font-size:62px;font-weight:800;color:var(--yellow);letter-spacing:-.03em;line-height:1.05;margin-top:6px}
+.roi-kv{margin-top:18px;border-radius:16px;overflow:hidden;border:2px solid var(--line)}
+.roi-kv>div{display:flex;justify-content:space-between;align-items:baseline;padding:13px 24px;font-size:23px;border-top:1.5px solid var(--line);background:#fff}
+.roi-kv>div:first-child{border-top:none}
+.roi-kv b{font-size:30px;color:var(--navy);white-space:nowrap}
+.roi-kv .roi-pos b{color:var(--green)}
+.roi-chart{display:block;width:100%;height:auto}
+.roi-chart .roi-gl{stroke:var(--line);stroke-width:1}
+.roi-chart .roi-z{stroke:var(--navy);stroke-width:2}
+.roi-chart .roi-ax{font-size:19px;fill:var(--muted);font-family:var(--font)}
+.roi-chart .roi-ar{fill:var(--red);opacity:.12}
+.roi-chart .roi-ag{fill:var(--green);opacity:.14}
+.roi-chart .roi-lr{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.roi-chart .roi-lg{stroke:var(--green);stroke-width:4;stroke-linecap:round}
+.roi-chart .roi-be{stroke:var(--navy);stroke-width:2;stroke-dasharray:6 6}
+.roi-chart .roi-bel{font-size:20px;font-weight:800;fill:var(--navy);font-family:var(--font)}
+.roi-chart .roi-ptr{fill:var(--red);stroke:var(--bg);stroke-width:3}
+.roi-chart .roi-ptg{fill:var(--green);stroke:var(--bg);stroke-width:3}
+.roi-chart .roi-pl{font-size:19px;font-weight:700;fill:var(--ink);font-family:var(--font)}
+.roi-ct{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.roi-ct span{font-weight:400;color:var(--muted)}
+.roi-fm{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:6px 36px;background:var(--card);border-radius:14px;padding:16px 26px;font-family:var(--mono);font-size:17px;line-height:1.45;color:var(--ink)}
+.roi-end{position:absolute;left:0;right:0;bottom:0;background:var(--navy);padding:22px 96px 26px}
+.roi-end p{font-size:27px;color:#fff;line-height:1.35}
+.roi-end b{color:var(--yellow)}
 </style>
 
-<section class="slide" data-sec="4" aria-label="ROI: một câu hỏi, trước và sau">
- <h2 class="t rv d1 ed">ROI: một câu hỏi, trước và sau QueryPilot</h2>
- <p class="roi-q rv d1 ed">Ví dụ: <b>“Doanh thu thuần quý III/2025 theo danh mục sản phẩm?”</b></p>
- <div class="roi-tb rv d2">
-  <div class="roi-h roi-e"></div>
-  <div class="roi-h roi-o ed">Hiện nay: gửi yêu cầu cho analyst viết SQL</div>
-  <div class="roi-h roi-w ed">Có QueryPilot: tự hỏi bằng tiếng Việt</div>
-
-  <div class="roi-lb ed">Người hỏi chờ<small>từ lúc hỏi đến lúc có số</small></div>
-  <div class="roi-o"><div class="roi-v ed">1–3 ngày</div><div class="roi-d ed">chủ yếu chờ analyst xử lý đến lượt</div></div>
-  <div class="roi-w"><div class="roi-v ed">&lt; 1 phút</div><div class="roi-d ed">sinh SQL ~7 giây, chạy BigQuery</div></div>
-
-  <div class="roi-lb ed">Công analyst<small>thời gian làm tay</small></div>
-  <div class="roi-o"><div class="roi-v ed">~20 phút</div><div class="roi-d ed">chi tiết bên dưới</div></div>
-  <div class="roi-w"><div class="roi-v ed">0 phút</div><div class="roi-d ed">với câu hệ thống trả đúng</div></div>
-
-  <div class="roi-lb ed">Chi phí mỗi câu</div>
-  <div class="roi-o"><div class="roi-v ed">~45.000 đ</div><div class="roi-d ed">20 phút × 2.250 đ/phút công analyst</div></div>
-  <div class="roi-w"><div class="roi-v ed">~220 đ</div><div class="roi-d ed">tiền gọi LLM và BigQuery</div></div>
+<section class="slide" data-sec="4" aria-label="Giá trị kinh doanh">
+ <h2 class="t rv d1 ed">Giá trị kinh doanh: trước và sau QueryPilot</h2>
+ <p class="sub rv d1 ed">Cho mỗi yêu cầu lấy số liệu, ví dụ “Doanh thu tháng này theo danh mục?”</p>
+ <div class="roi-kpis rv d2">
+  <div class="roi-kp"><small class="ed">Số người tham gia</small><div class="roi-ft"><s class="ed">3 người</s><i>→</i><b class="ed">1 người</b></div><span class="roi-chg ed">bớt 2 người</span><p class="ed">Trước: người hỏi, người nhận yêu cầu, chuyên viên dữ liệu. Sau: người hỏi tự làm.</p></div>
+  <div class="roi-kp"><small class="ed">Thời gian chờ có số liệu</small><div class="roi-ft"><s class="ed">1–3 ngày</s><i>→</i><b class="ed">&lt; 1 phút</b></div><span class="roi-chg ed">không còn chờ</span><p class="ed">Trước chủ yếu là chờ đến lượt đội Data xử lý.</p></div>
+  <div class="roi-kp"><small class="ed">Công làm tay của đội Data</small><div class="roi-ft"><s class="ed">20 phút</s><i>→</i><b class="ed">0 phút</b></div><span class="roi-chg ed">−20 phút</span><p class="ed">Với các câu hệ thống trả lời đúng (8/10 câu).</p></div>
+  <div class="roi-kp"><small class="ed">Chi phí cho 1 yêu cầu</small><div class="roi-ft"><s class="ed">45.000 đ</s><i>→</i><b class="ed">220 đ</b></div><span class="roi-chg ed">−99,5%</span><p class="ed">Trước: tiền công. Sau: tiền dùng AI và kho dữ liệu.</p></div>
+  <div class="roi-kp"><small class="ed">Giờ công / tháng (300 yêu cầu)</small><div class="roi-ft"><s class="ed">100 giờ</s><i>→</i><b class="ed">20 giờ</b></div><span class="roi-chg ed">−80 giờ</span><p class="ed">20 giờ còn lại là các câu vẫn cần đội Data.</p></div>
  </div>
- <p class="roi-why rv d3 ed"><b>20 phút của analyst gồm:</b></p>
- <div class="roi-steps rv d3">
-  <span class="ed">Hỏi lại: có trừ đơn hủy, hoàn? <b>5'</b></span>
-  <span class="ed">Tìm bảng, cột, cách nối <b>5'</b></span>
-  <span class="ed">Viết SQL, kiểm tra, làm biểu đồ, gửi lại <b>10'</b></span>
+ <div class="kick roi-qh rv d3">Các giá trị khác</div>
+ <div class="roi-qs rv d4">
+  <div class="roi-qc"><h4 class="ed">Không cần biết lập trình</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Phải biết SQL (ngôn ngữ lấy dữ liệu)</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Gõ câu hỏi bằng tiếng Việt</em></p></div>
+  <div class="roi-qc"><h4 class="ed">Quy trình gọn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Nhiều bước, qua đội Data</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">1 bước: hỏi là có bảng, biểu đồ</em></p></div>
+  <div class="roi-qc"><h4 class="ed">Người dùng chủ động</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Thụ động chờ người khác làm</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Tự hỏi, tự hỏi tiếp khi cần</em></p></div>
+  <div class="roi-qc"><h4 class="ed">Ra quyết định nhanh</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Chờ báo cáo tổng hợp</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Có số liệu ngay trong cuộc họp</em></p></div>
+  <div class="roi-qc"><h4 class="ed">Dữ liệu an toàn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Phụ thuộc người làm cẩn thận</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Chỉ đọc, không sửa hay xóa; chặn thông tin cá nhân</em></p></div>
+  <div class="roi-qc"><h4 class="ed">Kiểm soát chi phí truy vấn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Chạy rồi mới biết tốn bao nhiêu</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Ước tính trước; câu tốn nhiều cần duyệt, quá lớn bị chặn</em></p></div>
  </div>
- <p class="roi-src ed">Căn cứ: 1–3 ngày theo PRD. 20 phút là ước tính của nhóm theo từng bước trên, sẽ bấm giờ thật trước 21/12. 2.250 đ/phút = lương 23,8 triệu đ/tháng (mức thấp, nhóm vị trí dữ liệu, ITviec 2025–2026) chia 176 giờ. 220 đ = token đo được × giá gpt-5.4-mini, cộng tối đa 200 MiB quét × giá BigQuery, tỷ giá 26.000 đ/USD.</p>
- <aside class="notes">Mentor góp ý: so sánh không dùng và có dùng hệ thống, nói rõ thời gian đó là làm việc gì.
+ <p class="roi-src ed">Căn cứ: 1–3 ngày theo PRD. 20 phút công và 3 người tham gia là ước tính của nhóm, sẽ đo thật trước 21/12. 45.000 đ = 20 phút × 135.000 đ/giờ (lương 23,8 triệu đ/tháng, mức thấp nhóm vị trí dữ liệu, ITviec 2025–2026, chia 176 giờ). 220 đ = token đo được × giá gpt-5.4-mini, cộng tối đa 200 MiB quét BigQuery. 8/10 câu đúng = 80,4% trên bộ 51 câu. 300 yêu cầu/tháng: 300 × 20 phút = 100 giờ; 60 câu chưa trả đúng × 20 phút = 20 giờ.</p>
+ <aside class="notes">Trang này trả lời: với mỗi yêu cầu lấy số liệu, QueryPilot thay đổi gì. Hàng trên là con số, hàng dưới là các giá trị khác.
 
-Hàng 1, thời gian chờ: hôm nay nhân viên kinh doanh không viết được SQL, phải gửi yêu cầu cho đội Data, theo PRD mất 1–3 ngày, chủ yếu là chờ đến lượt. Với QueryPilot, bước sinh SQL đo được khoảng 7 giây, cộng thời gian chạy BigQuery, nên dưới 1 phút. Nhóm chưa đo cả luồng trên mô hình sản phẩm, sẽ đo trước 21/12.
+Hàng số, đọc từ trái sang:
+1. Số người: hôm nay một yêu cầu đi qua 3 người: người hỏi, người nhận và chia việc, chuyên viên dữ liệu viết truy vấn. Với QueryPilot, người hỏi tự làm.
+2. Thời gian chờ: từ 1–3 ngày (theo PRD) còn dưới 1 phút.
+3. Công làm tay: khoảng 20 phút mỗi câu. Câu hệ thống trả đúng thì đội Data không phải làm. Hệ thống trả đúng khoảng 8/10 câu.
+4. Chi phí: 20 phút công khoảng 45.000 đồng; hệ thống tốn khoảng 220 đồng, giảm khoảng 99,5%.
+5. Quy ra tháng, lấy mốc 300 yêu cầu: làm tay hết 100 giờ công; có QueryPilot, đội Data chỉ còn làm 60 câu hệ thống chưa trả đúng, khoảng 20 giờ.
 
-Hàng 2, công analyst: 20 phút là ước tính theo 3 việc cụ thể: hỏi lại định nghĩa doanh thu thuần, tìm ra giá bán thật ở order_items.sale_price và danh mục ở products.category, rồi viết SQL, kiểm tra, làm biểu đồ. Với câu hệ thống trả đúng, analyst không phải làm gì.
+Hàng dưới: không cần biết SQL; quy trình còn 1 bước; người dùng chủ động; ra quyết định nhanh; dữ liệu chỉ được đọc và chặn thông tin cá nhân; chi phí truy vấn được ước tính trước, câu tốn nhiều phải duyệt.
 
-Hàng 3, chi phí: 20 phút công tính theo mức lương thấp của khảo sát là khoảng 45.000 đồng. Hệ thống tốn khoảng 220 đồng tiền LLM và BigQuery cho một câu.</aside>
+Lưu ý khi trình bày: 3 người và 20 phút là ước tính của nhóm, sẽ đo thật trước 21/12.</aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="ROI: quy ra mỗi tháng">
- <h2 class="t rv d1 ed">ROI: cứ 100 câu hỏi, tiết kiệm được gì?</h2>
- <div class="roi-hero">
-  <div class="rv d2"><div class="roi-big roi-gr ed">80 câu</div><p class="ed">hệ thống trả đúng (80,4% trên bộ 51 câu). 20 câu còn lại vẫn chuyển đội Data.</p></div>
-  <div class="rv d3"><div class="roi-big roi-gr ed">27 giờ</div><p class="ed">công analyst được giải phóng: 80 câu × 20 phút.</p></div>
-  <div class="rv d4"><div class="roi-big ed">3,6 triệu đ</div><p class="ed">giá trị giờ công đó, so với 22.000 đ chi phí chạy cho 100 câu.</p></div>
+<section class="slide" data-sec="4" aria-label="Chi phí đầu tư và lợi ích kinh tế">
+ <h2 class="t rv d1 ed">Chi phí đầu tư và lợi ích kinh tế</h2>
+ <p class="sub rv d1 ed">Kịch bản giả lập: 300 yêu cầu/tháng — 12 tháng sử dụng</p>
+ <div class="roi-two">
+  <div class="roi-blk roi-in rv d2">
+   <h3 class="ed">Doanh nghiệp bỏ ra</h3>
+   <div class="roi-row"><span class="ed">Chi phí đầu tư ban đầu<small>xây dựng và triển khai, trả một lần</small></span><b class="ed">20 triệu đ</b></div>
+   <div class="roi-row"><span class="ed">Máy chủ, bảo trì, vận hành cố định<small>1 triệu đ/tháng × 12 tháng</small></span><b class="ed">12 triệu đ/năm</b></div>
+   <div class="roi-row"><span class="ed">Chi phí AI và kho dữ liệu (BigQuery)<small>300 câu × 220 đ × 12 tháng</small></span><b class="ed">792.000 đ/năm</b></div>
+   <div class="roi-tot"><span class="ed">Tổng chi phí năm đầu</span><b class="ed">32,792 triệu đ</b></div>
+   <p class="roi-fx ed">= 20.000.000 + 1.000.000 × 12 + 300 × 220 × 12</p>
+  </div>
+  <div class="roi-blk roi-out rv d3">
+   <h3 class="ed">Doanh nghiệp nhận lại</h3>
+   <div class="roi-row"><span class="ed">Câu tự phục vụ thành công<small>300 × 80%</small></span><b class="ed">240 câu/tháng</b></div>
+   <div class="roi-row"><span class="ed">Giờ công tiết kiệm<small>240 × 20 phút</small></span><b class="ed">80 giờ/tháng</b></div>
+   <div class="roi-row roi-cut"><span class="ed">Giá trị giờ công tiềm năng<small>80 giờ × 135.000 đ</small></span><b class="ed">10,8 triệu đ/tháng</b></div>
+   <div class="roi-row"><span class="ed">Giá trị ghi nhận, chỉ tính 50%<small>10,8 triệu × 50%</small></span><b class="ed">5,4 triệu đ/tháng</b></div>
+   <div class="roi-tot"><span class="ed">Tổng lợi ích kinh tế năm đầu</span><b class="ed">64,8 triệu đ</b></div>
+   <p class="roi-fx ed">= 5,4 triệu × 12 tháng</p>
+  </div>
  </div>
- <table class="roi-vol rv d5">
-  <thead><tr><th>Số câu hỏi mỗi tháng</th><th>Giờ công tiết kiệm</th><th>Quy ra tiền</th><th>Chi phí chạy</th><th>Tương đương<br><small style="font-weight:400;font-size:18px">người toàn thời gian</small></th></tr></thead>
-  <tbody>
-   <tr><td class="ed">100 câu</td><td class="ed">27 giờ</td><td class="ed">3,6 triệu đ</td><td class="ed">22.000 đ</td><td class="roi-k ed">0,15 người</td></tr>
-   <tr><td class="ed">300 câu</td><td class="ed">80 giờ</td><td class="ed">10,8 triệu đ</td><td class="ed">66.000 đ</td><td class="roi-k ed">0,45 người</td></tr>
-   <tr><td class="ed">500 câu</td><td class="ed">133 giờ</td><td class="ed">18 triệu đ</td><td class="ed">110.000 đ</td><td class="roi-k ed">0,76 người</td></tr>
-  </tbody>
- </table>
- <div class="band rv d6" style="margin-top:34px;padding:26px 36px"><p class="ed" style="font-size:30px;line-height:1.4">Mỗi câu hệ thống trả đúng: tiết kiệm ~45.000 đ công, tốn ~220 đ. Lợi ích tăng theo số câu hỏi, chi phí chạy gần như không đáng kể.</p></div>
- <p class="roi-src ed">“Tương đương” = giờ tiết kiệm chia 176 giờ làm việc mỗi tháng của một người: hệ thống không thay người, mà trả lại thời gian cho đội Data làm câu khó. Chưa tính chi phí phát triển và hosting. Số câu mỗi tháng là các mốc để tham khảo, cần doanh nghiệp cung cấp số thật. Độ chính xác 80,4% đo trên gemini-3.5-flash-lite, chưa đo trên gpt-5.4-mini.</p>
- <aside class="notes">Trang này quy một câu hỏi ra quy mô tháng.
+ <div class="roi-flow rv d4">
+  <div><b class="ed">300 câu hỏi</b><span class="ed">mỗi tháng</span></div><i>→</i>
+  <div><b class="ed">240 câu</b><span class="ed">tự phục vụ thành công</span></div><i>→</i>
+  <div><b class="ed">80 giờ công</b><span class="ed">tiết kiệm</span></div><i>→</i>
+  <div><b class="ed">10,8 triệu đ</b><span class="ed">giá trị tiềm năng</span></div>
+ </div>
+ <p class="roi-why50 rv d5 ed"><b>Vì sao chỉ tính 50%?</b> Tiết kiệm giờ công không có nghĩa là doanh nghiệp cắt lương. Mô hình giả định doanh nghiệp chỉ tận dụng được một nửa giá trị của thời gian được giải phóng.</p>
+ <p class="roi-src ed">Số liệu giả lập để minh họa, không phải lợi nhuận thực tế. 20 triệu đ đầu tư và 1 triệu đ/tháng vận hành là giả định của nhóm. 135.000 đ/giờ = lương 23,8 triệu đ/tháng chia 176 giờ (ITviec 2025–2026). 80% = độ chính xác 80,4% trên bộ 51 câu. 220 đ/câu = chi phí AI và BigQuery đo được.</p>
+ <aside class="notes">Trang này đặt hai bên cạnh nhau: doanh nghiệp bỏ ra bao nhiêu và nhận lại bao nhiêu trong năm đầu, với kịch bản 300 câu hỏi mỗi tháng.
 
-Cứ 100 câu: hệ thống trả đúng khoảng 80 câu, theo kết quả 80,4% ở phần Độ đo. 20 câu còn lại, và các câu khó, vẫn chuyển cho đội Data như hiện nay, nên không tính tiết kiệm cho các câu đó.
+Bên trái, bỏ ra: 20 triệu đồng đầu tư ban đầu; 1 triệu đồng mỗi tháng cho máy chủ, bảo trì, vận hành, tức 12 triệu một năm; và tiền dùng AI cùng kho dữ liệu, 300 câu nhân 220 đồng nhân 12 tháng, khoảng 792.000 đồng. Tổng năm đầu khoảng 32,8 triệu đồng.
 
-80 câu × 20 phút = 1.600 phút, khoảng 27 giờ công analyst. Tính 2.250 đồng mỗi phút được khoảng 3,6 triệu đồng. Chi phí chạy cho 100 câu chỉ khoảng 22.000 đồng.
+Bên phải, nhận lại: 300 câu, hệ thống trả đúng 80%, tức 240 câu người dùng tự làm được. Mỗi câu tiết kiệm 20 phút, ra 80 giờ công mỗi tháng. Tính 135.000 đồng một giờ, giá trị tiềm năng là 10,8 triệu đồng mỗi tháng.
 
-Bảng dưới cho PO tự chọn quy mô. Ở 500 câu mỗi tháng, thời gian tiết kiệm bằng khoảng 3/4 thời gian làm việc của một analyst. Nhóm không nói hệ thống thay được người: giá trị là analyst có thêm thời gian cho câu khó.
+Nhấn mạnh: nhóm chỉ tính một nửa, 5,4 triệu mỗi tháng, vì tiết kiệm thời gian không có nghĩa là cắt lương. Cả năm là 64,8 triệu đồng. Đây là giá trị kinh tế, không phải lợi nhuận thực tế.</aside>
+</section>
 
-Điều kiện để con số này đứng vững: bấm giờ thật 20 phút làm tay, đo lại độ chính xác trên gpt-5.4-mini, và có số câu hỏi mỗi tháng của doanh nghiệp. Nhóm sẽ đo hai việc đầu trước 21/12.</aside>
+<section class="slide" data-sec="4" aria-label="Hiệu quả đầu tư khi triển khai QueryPilot">
+ <h2 class="t rv d1 ed">Hiệu quả đầu tư khi triển khai QueryPilot</h2>
+ <p class="sub rv d1 ed">Kịch bản mô phỏng trong năm đầu tiên</p>
+ <div class="roi-grid">
+  <div>
+   <div class="roi-hero2 rv d2">
+    <div><small class="ed">ROI</small><b class="ed">97,6%<span> năm đầu</span></b></div>
+    <div><small class="ed">Hoàn vốn kinh tế</small><b class="ed">≈ 4,6<span> tháng</span></b></div>
+   </div>
+   <div class="roi-kv rv d3">
+    <div><span class="ed">Tổng chi phí đầu tư</span><b class="ed">32,792 triệu đ</b></div>
+    <div><span class="ed">Tổng lợi ích kinh tế</span><b class="ed">64,8 triệu đ</b></div>
+    <div class="roi-pos"><span class="ed">Giá trị kinh tế ròng</span><b class="ed">+32,008 triệu đ</b></div>
+   </div>
+  </div>
+  <div class="rv d3">
+   <p class="roi-ct ed">Giá trị kinh tế ròng tích lũy <span>(triệu đ, theo tháng sử dụng)</span></p>
+   <svg class="roi-chart" viewBox="0 0 940 420" role="img" aria-label="Giá trị kinh tế ròng tích lũy 12 tháng: từ −20 triệu đồng ở tháng 0, hòa vốn khoảng tháng 4,6, đạt +32,008 triệu đồng ở tháng 12">
+   <line x1="70" x2="920" y1="343.8" y2="343.8" class="roi-gl"/><text x="58" y="350.8" class="roi-ax" text-anchor="end">−20</text><line x1="70" x2="920" y1="291.5" y2="291.5" class="roi-gl"/><text x="58" y="298.5" class="roi-ax" text-anchor="end">−10</text><line x1="70" x2="920" y1="239.2" y2="239.2" class="roi-gl roi-z"/><text x="58" y="246.2" class="roi-ax" text-anchor="end">0</text><line x1="70" x2="920" y1="186.9" y2="186.9" class="roi-gl"/><text x="58" y="193.9" class="roi-ax" text-anchor="end">+10</text><line x1="70" x2="920" y1="134.6" y2="134.6" class="roi-gl"/><text x="58" y="141.6" class="roi-ax" text-anchor="end">+20</text><line x1="70" x2="920" y1="82.3" y2="82.3" class="roi-gl"/><text x="58" y="89.3" class="roi-ax" text-anchor="end">+30</text><line x1="70" x2="920" y1="30.0" y2="30.0" class="roi-gl"/><text x="58" y="37.0" class="roi-ax" text-anchor="end">+40</text>
+   <polygon points="70.0,239.2 70.0,343.8 396.9,239.2" class="roi-ar"/>
+   <polygon points="396.9,239.2 920.0,71.8 920.0,239.2" class="roi-ag"/>
+   <line x1="70.0" y1="343.8" x2="396.9" y2="239.2" class="roi-lr"/>
+   <line x1="396.9" y1="239.2" x2="920.0" y2="71.8" class="roi-lg"/>
+   <line x1="396.9" x2="396.9" y1="30" y2="380" class="roi-be"/>
+   <text x="406.9" y="52" class="roi-bel">Hòa vốn ≈ 4,6 tháng</text>
+   <circle cx="70.0" cy="343.8" r="7" class="roi-ptr"><title>Tháng 0: −20 triệu đ</title></circle><text x="80.0" y="377.8" class="roi-pl" text-anchor="start">−20</text><circle cx="282.5" cy="275.8" r="7" class="roi-ptr"><title>Tháng 3: −6,998 triệu đ</title></circle><text x="282.5" y="309.8" class="roi-pl" text-anchor="middle">−6,998</text><circle cx="495.0" cy="207.8" r="7" class="roi-ptg"><title>Tháng 6: +6,004 triệu đ</title></circle><text x="495.0" y="189.8" class="roi-pl" text-anchor="middle">+6,004</text><circle cx="707.5" cy="139.8" r="7" class="roi-ptg"><title>Tháng 9: +19,006 triệu đ</title></circle><text x="707.5" y="121.8" class="roi-pl" text-anchor="middle">+19,006</text><circle cx="920.0" cy="71.8" r="7" class="roi-ptg"><title>Tháng 12: +32,008 triệu đ</title></circle><text x="916.0" y="53.8" class="roi-pl" text-anchor="end">+32,008</text>
+   <text x="70.0" y="404" class="roi-ax" text-anchor="middle">0</text><text x="282.5" y="404" class="roi-ax" text-anchor="middle">3</text><text x="495.0" y="404" class="roi-ax" text-anchor="middle">6</text><text x="707.5" y="404" class="roi-ax" text-anchor="middle">9</text><text x="920.0" y="404" class="roi-ax" text-anchor="middle">12</text>
+
+  </svg>
+  </div>
+ </div>
+ <div class="roi-fm rv d4">
+  <div class="ed">Giá trị ròng = Tổng lợi ích − Tổng chi phí<br>= 64,8 − 32,792 = 32,008 triệu đ</div>
+  <div class="ed">ROI = (Tổng lợi ích − Tổng chi phí) / Tổng chi phí × 100%<br>= (64,8 − 32,792) / 32,792 × 100% ≈ 97,6%</div>
+  <div class="ed">Vận hành mỗi tháng = 1.000.000 + 300 × 220 = 1.066.000 đ<br>Lợi ích ròng mỗi tháng = 5.400.000 − 1.066.000 = 4.334.000 đ</div>
+  <div class="ed">Hoàn vốn = 20.000.000 / 4.334.000 ≈ 4,6 tháng<br>Ròng tích lũy tháng t = −20 + 4,334 × t (triệu đ)</div>
+ </div>
+ <div class="roi-end rv d5"><p class="ed">Mỗi <b>1 đồng</b> đầu tư vào QueryPilot có thể tạo ra khoảng <b>1,98 đồng</b> giá trị kinh tế, tương đương khoảng <b>0,98 đồng</b> giá trị ròng.</p></div>
+ <aside class="notes">Trang này trả lời câu hỏi của PO: đầu tư có đáng không, bao lâu thì hồi vốn.
+
+Hai con số chính: ROI năm đầu khoảng 97,6%, và hoàn vốn kinh tế sau khoảng 4,6 tháng.
+
+Cách tính: tổng lợi ích 64,8 triệu trừ tổng chi phí 32,792 triệu, còn 32,008 triệu giá trị ròng. Chia cho chi phí ra khoảng 97,6%.
+
+Hoàn vốn: mỗi tháng tốn 1.066.000 đồng vận hành, nhận lại 5,4 triệu, ròng khoảng 4,33 triệu. Lấy 20 triệu đầu tư ban đầu chia cho 4,33 triệu được khoảng 4,6 tháng.
+
+Biểu đồ: tháng 0 doanh nghiệp đang âm 20 triệu, phần màu đỏ. Đến khoảng tháng 4,6 thì chạm mốc hòa vốn. Sau đó là phần xanh, đến tháng 12 đạt khoảng +32 triệu.
+
+Câu chốt: mỗi 1 đồng bỏ vào tạo ra khoảng 1,98 đồng giá trị kinh tế, tức lời ròng khoảng 0,98 đồng. Nhắc lại đây là kịch bản mô phỏng, chi phí đầu tư và vận hành là giả định của nhóm.</aside>
 </section>
 <!-- ==================== END VÙNG 4. ROI ==================== -->
 
