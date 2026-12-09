@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException
 
 from .config import settings
-from .query_plan import query_router
+from .query_plan import chat_router, query_router
 
 app = FastAPI(title="QueryPilot")
 app.add_middleware(
@@ -96,3 +96,4 @@ def me(user: Annotated[dict, Depends(current_user)]):
 
 
 app.include_router(query_router(current_user))
+app.include_router(chat_router(current_user))
