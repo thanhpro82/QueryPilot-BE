@@ -152,7 +152,7 @@ Lấy từ sơ đồ quan hệ tại `data_model.md` mục 3.1:
 
 ## 5. Hợp đồng giao diện với Context Adapter
 
-Vũ cắm tầng truy xuất vào LangGraph theo các kiểu dữ liệu dưới đây. Mai triển khai lớp thực thi bằng LlamaIndex. Mọi thay đổi tên trường phải cập nhật tài liệu này trước khi sửa mã.
+Vũ cắm tầng truy xuất vào LangGraph theo các kiểu dữ liệu dưới đây. Mai triển khai lớp thực thi gọi thẳng pgvector, không qua LlamaIndex, xem mục 5.1. Mọi thay đổi tên trường phải cập nhật tài liệu này trước khi sửa mã.
 
 ```python
 from __future__ import annotations
@@ -247,11 +247,17 @@ class SchemaIndexer(Protocol):
 | RAG-C05 | `to_prompt_block()` cho cùng đầu vào luôn trả cùng chuỗi, giúp kết quả đánh giá tái lập được |
 | RAG-C06 | Thời gian phản hồi phân vị 95 dưới `500 ms`, vector của câu hỏi được lưu đệm |
 
-### 5.1. Tích hợp LlamaIndex
+### 5.1. Gọi thẳng pgvector, không dùng LlamaIndex
 
-Lớp thực thi gồm hai bộ truy xuất tự viết kế thừa `BaseRetriever` của LlamaIndex. Mỗi bộ truy vấn trực tiếp một bảng trên bằng câu lệnh pgvector, trả về `NodeWithScore`, và dùng lớp embedding của LlamaIndex để đổi mô hình qua cấu hình.
+Nhóm chốt ngày 09/12/2026 không dùng LlamaIndex. Lớp thực thi tại `src/querypilot/rag_retriever.py` gọi hai hàm SQL `match_schema_columns` và `match_few_shot_examples` của migration 003 qua PostgREST bằng `httpx`, cùng cách truy cập Supabase với `preview_store.py`. Embedding gọi endpoint `/embeddings` tương thích OpenAI, mô hình đổi qua `EMBEDDING_MODEL`. Chọn ví dụ bằng MMR viết trong cùng module.
 
-Thiết kế không dùng `PGVectorStore` có sẵn vì lớp này tự tạo bảng riêng với cấu trúc cố định. Dùng nó sẽ phải lưu hai bản metadata, lệch nguồn sự thật tại `data_model.md` và trang quản trị schema, đồng thời mất khả năng lọc theo `is_allowed` của dòng mức bảng.
+Lý do:
+
+- Logic truy xuất cần lọc `is_allowed` theo cả dòng bảng và dòng cột, mở rộng khóa ngoại, chặn cột ở bước cuối. Các phần này đều phải tự viết dù có LlamaIndex, nên thư viện không giảm được mã nhưng thêm một lớp phụ thuộc.
+- `PGVectorStore` của LlamaIndex tự tạo bảng riêng với cấu trúc cố định. Dùng nó sẽ phải lưu hai bản metadata, lệch nguồn sự thật tại `data_model.md` và trang quản trị schema.
+- Ít thành phần hơn thì ít chỗ hỏng hơn, đúng nguyên tắc tối giản trong báo cáo thí nghiệm issue 21.
+
+Giao diện `ContextRetriever` và `SchemaIndexer` tại `src/querypilot/retrieval.py` giữ nguyên.
 
 ---
 

@@ -369,7 +369,7 @@ Các quy tắc dưới đây là cơ sở bắt buộc để chuẩn hóa `docs/
 
 3. **Quy tắc xác định lượng hàng tồn kho hiện tại:**
    - Trong bảng `inventory_items`, các bản ghi có `sold_at IS NULL` đại diện cho lượng hàng vật lý đang còn nằm trong kho sẵn sàng để bán.
-   - Số lượng tồn kho hiện hành theo mặt hàng hoặc theo trung tâm phân phối được tính bằng `COUNT(id)` kèm điều kiện `WHERE sold_at IS NULL`.
+   - Số lượng tồn kho hiện hành theo mặt hàng hoặc theo trung tâm phân phối được tính bằng `COUNTIF(sold_at IS NULL)` trên toàn bộ dòng, nhóm theo `product_id` và `product_distribution_center_id`. Không lọc `sold_at IS NULL` trước khi nhóm vì sẽ làm mất các cặp đã về 0, khớp M15 và M16 của `business_glossary.md`.
 
 4. **Tránh nhân bản bản ghi khi kết hợp bảng đơn hàng và chi tiết đơn hàng:**
    - Một dòng trong `orders` liên kết với nhiều dòng trong `order_items`. Khi nối hai bảng này, tuyệt đối không dùng `SUM(orders.num_of_item)` vì giá trị sẽ bị cộng lặp theo số dòng chi tiết. Thay vào đó phải dùng `COUNT(order_items.id)` để đếm tổng số đơn vị sản phẩm và `COUNT(DISTINCT orders.order_id)` để đếm tổng số đơn hàng.
@@ -595,7 +595,7 @@ Ghi nhận toàn bộ các lượt sinh câu lệnh, kiểm tra an toàn, từ c
 - `created_at`: Kiểu `TIMESTAMPTZ`, mặc định `now()`.
 
 #### 6. Bảng `schema_metadata` — Từ điển mô tả lược đồ và kho vector ngữ cảnh
-Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất bảng, cột liên quan bằng `LlamaIndex`:
+Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất bảng, cột liên quan bằng `pgvector`:
 - `id`: Kiểu `UUID`, khóa chính.
 - `table_name`: Kiểu `TEXT`, tên bảng trên BigQuery, ví dụ `'order_items'`.
 - `column_name`: Kiểu `TEXT`, để `NULL` nếu bản ghi mô tả cấp bảng, hoặc ghi tên cột cụ thể nếu mô tả cấp cột.
@@ -609,7 +609,7 @@ Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất 
 - `created_at`, `updated_at`: Kiểu `TIMESTAMPTZ`.
 
 #### 7. Bảng `few_shot_examples` — Kho cặp câu hỏi và câu lệnh SQL mẫu
-Lưu trữ các cặp câu hỏi tiếng Việt và câu lệnh BigQuery chuẩn đã kiểm chứng để cung cấp ví dụ mẫu theo ngữ cảnh cho `LlamaIndex`, đồng thời thu nhận các truy vấn chất lượng cao từ phản hồi người dùng ở giai đoạn nâng cao:
+Lưu trữ các cặp câu hỏi tiếng Việt và câu lệnh BigQuery chuẩn đã kiểm chứng để cung cấp ví dụ mẫu theo ngữ cảnh cho tầng truy xuất `pgvector`, đồng thời thu nhận các truy vấn chất lượng cao từ phản hồi người dùng ở giai đoạn nâng cao:
 - `id`: Kiểu `UUID`, khóa chính.
 - `question_vi`: Kiểu `TEXT`, câu hỏi nghiệp vụ bằng tiếng Việt tự nhiên.
 - `sql_query`: Kiểu `TEXT`, câu lệnh SQL chuẩn tương thích với kho `thelook_ecommerce_dw`.
@@ -628,7 +628,7 @@ Cho phép quản trị viên điều chỉnh linh hoạt các ngưỡng bảo v�
 - `description`: Kiểu `TEXT`, mô tả mục đích tham số.
 - `updated_by`: Kiểu `UUID`, người cập nhật cuối cùng.
 - `updated_at`: Kiểu `TIMESTAMPTZ`.
-- Các khóa cấu hình chuẩn gồm: `hitl_threshold_bytes` mặc định `52428800`, `max_bytes_billed` mặc định `209715200`, `default_result_limit` mặc định `1000` và `max_sql_retries` mặc định `3`.
+- Các khóa cấu hình chuẩn gồm: `hitl_threshold_bytes` mặc định `52428800`, `max_bytes_billed` mặc định `209715200`, `default_result_limit` mặc định `1000`, `low_stock_threshold` mặc định `3` theo O-03 và `max_sql_retries` mặc định `3`. Số lần tự sửa lỗi còn chờ chốt tại Q-05.
 
 > **Ghi chú về bảng lưu trạng thái của LangGraph:** Các bảng nội bộ phục vụ cơ chế tạm dừng và khôi phục luồng xử lý như `checkpoints`, `checkpoint_blobs` và `checkpoint_writes` do thư viện `langgraph-checkpoint-postgres` tự động quản lý trên cùng cơ sở dữ liệu PostgreSQL và liên kết với `chat_sessions.id` thông qua `thread_id`.
 

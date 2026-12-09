@@ -1,0 +1,470 @@
+{
+  "note": "is_verified = false cho tới khi Hân đối chiếu công thức. Thí nghiệm #21 dùng cờ --include-unverified.",
+  "verified_at": "2026-12-08",
+  "examples": [
+    {
+      "id": "FS01",
+      "metric_ids": [
+        "M01"
+      ],
+      "question_vi": "Doanh thu thuần của hàng nam trong tháng 3/2025 là bao nhiêu?",
+      "sql_query": "SELECT ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE p.department = 'Men'\n  AND oi.created_ym = 202503\n  AND oi.created_at >= TIMESTAMP('2025-03-01')\n  AND oi.created_at < TIMESTAMP('2025-04-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 528734,
+      "result_rows": 1
+    },
+    {
+      "id": "FS02",
+      "metric_ids": [
+        "M02"
+      ],
+      "question_vi": "GMV quý 1/2025 của từng ngành hàng?",
+      "sql_query": "SELECT p.department, ROUND(SUM(oi.sale_price), 2) AS gmv_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202503\n  AND oi.created_at >= TIMESTAMP('2025-01-01')\n  AND oi.created_at < TIMESTAMP('2025-04-01')\n  AND oi.status != 'Cancelled'\nGROUP BY p.department",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 750008,
+      "result_rows": 2
+    },
+    {
+      "id": "FS03",
+      "metric_ids": [
+        "M03"
+      ],
+      "question_vi": "Doanh thu đã hoàn tất theo từng tháng của năm 2024?",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SUM(sale_price), 2) AS doanh_thu_hoan_tat_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status = 'Complete'\nGROUP BY thang",
+      "tables_used": [
+        "order_items"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 912133,
+      "result_rows": 12
+    },
+    {
+      "id": "FS04",
+      "metric_ids": [
+        "M05"
+      ],
+      "question_vi": "Năm 2024 có bao nhiêu đơn hàng hợp lệ, không tính đơn hủy và hoàn trả?",
+      "sql_query": "SELECT COUNT(DISTINCT order_id) AS so_don_hop_le\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status NOT IN ('Cancelled', 'Returned')",
+      "tables_used": [
+        "orders"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 629042,
+      "result_rows": 1
+    },
+    {
+      "id": "FS05",
+      "metric_ids": [
+        "M06"
+      ],
+      "question_vi": "Số sản phẩm bán ra theo từng danh mục trong tháng 5/2025?",
+      "sql_query": "SELECT p.category, COUNT(oi.id) AS so_san_pham_ban_ra\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym = 202505\n  AND oi.created_at >= TIMESTAMP('2025-05-01')\n  AND oi.created_at < TIMESTAMP('2025-06-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 725810,
+      "result_rows": 26
+    },
+    {
+      "id": "FS06",
+      "metric_ids": [
+        "M07"
+      ],
+      "question_vi": "Giá trị đơn hàng trung bình theo từng tháng năm 2024?",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang",
+      "tables_used": [
+        "order_items"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 1125197,
+      "result_rows": 12
+    },
+    {
+      "id": "FS07",
+      "metric_ids": [
+        "M08"
+      ],
+      "question_vi": "Giá bán bình quân mỗi sản phẩm của từng ngành hàng trong quý 2/2025?",
+      "sql_query": "SELECT p.department, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(oi.id)), 2) AS gia_ban_tb_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202504 AND 202506\n  AND oi.created_at >= TIMESTAMP('2025-04-01')\n  AND oi.created_at < TIMESTAMP('2025-07-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.department",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 867914,
+      "result_rows": 2
+    },
+    {
+      "id": "FS08",
+      "metric_ids": [
+        "M09"
+      ],
+      "question_vi": "Tỷ lệ hủy đơn theo giới tính người đặt trong quý 4/2024?",
+      "sql_query": "SELECT gender,\n  ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN 202410 AND 202412\n  AND created_at >= TIMESTAMP('2024-10-01')\n  AND created_at < TIMESTAMP('2025-01-01')\nGROUP BY gender",
+      "tables_used": [
+        "orders"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 197693,
+      "result_rows": 2
+    },
+    {
+      "id": "FS09",
+      "metric_ids": [
+        "M10"
+      ],
+      "question_vi": "Tỷ lệ trả hàng của hàng nam và hàng nữ trong quý 2/2025?",
+      "sql_query": "SELECT p.department,\n  ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202504 AND 202506\n  AND oi.created_at >= TIMESTAMP('2025-04-01')\n  AND oi.created_at < TIMESTAMP('2025-07-01')\nGROUP BY p.department",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 722218,
+      "result_rows": 2
+    },
+    {
+      "id": "FS10",
+      "metric_ids": [
+        "M06",
+        "M11"
+      ],
+      "question_vi": "Top 5 sản phẩm bán được nhiều cái nhất trong quý 2/2025?",
+      "sql_query": "WITH theo_san_pham AS (\n  SELECT p.id AS product_id, p.name AS ten_san_pham, COUNT(oi.id) AS so_san_pham_ban_ra\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202504 AND 202506\n    AND oi.created_at >= TIMESTAMP('2025-04-01')\n    AND oi.created_at < TIMESTAMP('2025-07-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY p.id, p.name\n)\nSELECT product_id, ten_san_pham, so_san_pham_ban_ra\nFROM (\n  SELECT product_id, ten_san_pham, so_san_pham_ban_ra,\n    RANK() OVER (ORDER BY so_san_pham_ban_ra DESC) AS hang\n  FROM theo_san_pham\n)\nWHERE hang <= 5",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "hard",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2092985,
+      "result_rows": 48
+    },
+    {
+      "id": "FS11",
+      "metric_ids": [
+        "M04"
+      ],
+      "question_vi": "Số đơn hàng theo quốc gia của khách trong tháng 6/2025?",
+      "sql_query": "SELECT u.country, COUNT(DISTINCT o.order_id) AS so_don_hang\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON o.user_id = u.id\nWHERE o.created_ym = 202506\n  AND o.created_at >= TIMESTAMP('2025-06-01')\n  AND o.created_at < TIMESTAMP('2025-07-01')\nGROUP BY u.country",
+      "tables_used": [
+        "orders",
+        "users"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 1863348,
+      "result_rows": 13
+    },
+    {
+      "id": "FS12",
+      "metric_ids": [
+        "M15"
+      ],
+      "question_vi": "Số lượng hàng tồn kho hiện tại của hàng nam và hàng nữ?",
+      "sql_query": "SELECT product_department, COUNTIF(sold_at IS NULL) AS ton_kho\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`\nGROUP BY product_department",
+      "tables_used": [
+        "inventory_items"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 4378986,
+      "result_rows": 2
+    },
+    {
+      "id": "FS13",
+      "metric_ids": [
+        "M16"
+      ],
+      "question_vi": "Những sản phẩm váy đầm nào ở kho Houston đang sắp hết hàng?",
+      "sql_query": "SELECT ii.product_id, ii.product_name, COUNTIF(ii.sold_at IS NULL) AS ton_kho\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE dc.name = 'Houston TX'\n  AND ii.product_category = 'Dresses'\nGROUP BY ii.product_id, ii.product_name\nHAVING ton_kho < 3",
+      "tables_used": [
+        "inventory_items",
+        "distribution_centers"
+      ],
+      "difficulty": "hard",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 39937447,
+      "result_rows": 7
+    },
+    {
+      "id": "FS14",
+      "metric_ids": [
+        "M17"
+      ],
+      "question_vi": "Giá trị hàng tồn theo giá niêm yết tại từng kho phân phối?",
+      "sql_query": "SELECT dc.name, ROUND(SUM(ii.product_retail_price), 2) AS gia_tri_ton_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.sold_at IS NULL\nGROUP BY dc.name",
+      "tables_used": [
+        "inventory_items",
+        "distribution_centers"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 9260257,
+      "result_rows": 10
+    },
+    {
+      "id": "FS15",
+      "metric_ids": [
+        "M18"
+      ],
+      "question_vi": "Hàng tồn của từng danh mục đã nằm trong kho trung bình bao nhiêu ngày?",
+      "sql_query": "SELECT product_category, ROUND(AVG(DATE_DIFF(CURRENT_DATE(), DATE(created_at), DAY)), 1) AS tuoi_ton_kho_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`\nWHERE sold_at IS NULL\nGROUP BY product_category",
+      "tables_used": [
+        "inventory_items"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 11410336,
+      "result_rows": 26
+    },
+    {
+      "id": "FS16",
+      "metric_ids": [
+        "M19"
+      ],
+      "question_vi": "Mỗi kho mất trung bình bao nhiêu ngày để bán được một đơn vị hàng?",
+      "sql_query": "SELECT dc.name, ROUND(AVG(DATE_DIFF(DATE(ii.sold_at), DATE(ii.created_at), DAY)), 1) AS so_ngay_ban_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.sold_at IS NOT NULL\nGROUP BY dc.name",
+      "tables_used": [
+        "inventory_items",
+        "distribution_centers"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 9260257,
+      "result_rows": 10
+    },
+    {
+      "id": "FS17",
+      "metric_ids": [
+        "M20"
+      ],
+      "question_vi": "Thời gian giao hàng trung bình của khách nam và khách nữ năm 2024?",
+      "sql_query": "SELECT gender, ROUND(AVG(TIMESTAMP_DIFF(delivered_at, created_at, HOUR)) / 24, 1) AS so_ngay_giao_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE delivered_at IS NOT NULL\n  AND created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\nGROUP BY gender",
+      "tables_used": [
+        "orders"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 402000,
+      "result_rows": 2
+    },
+    {
+      "id": "FS18",
+      "metric_ids": [
+        "M21"
+      ],
+      "question_vi": "Thời gian chuẩn bị hàng trung bình theo từng tháng trong quý 1/2025?",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE shipped_at IS NOT NULL\n  AND created_ym BETWEEN 202501 AND 202503\n  AND created_at >= TIMESTAMP('2025-01-01')\n  AND created_at < TIMESTAMP('2025-04-01')\nGROUP BY thang",
+      "tables_used": [
+        "orders"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 116976,
+      "result_rows": 3
+    },
+    {
+      "id": "FS19",
+      "metric_ids": [
+        "M22"
+      ],
+      "question_vi": "Đơn đặt trong tháng 10/2025 còn tồn đọng chưa giao chia theo trạng thái?",
+      "sql_query": "SELECT status, COUNT(DISTINCT order_id) AS so_don\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym = 202510\n  AND created_at >= TIMESTAMP('2025-10-01')\n  AND created_at < TIMESTAMP('2025-11-01')\n  AND status IN ('Processing', 'Shipped')\nGROUP BY status",
+      "tables_used": [
+        "orders"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 86652,
+      "result_rows": 2
+    },
+    {
+      "id": "FS20",
+      "metric_ids": [
+        "M23"
+      ],
+      "question_vi": "Số người dùng mới đăng ký theo từng quốc gia trong năm 2024?",
+      "sql_query": "SELECT country, COUNT(id) AS khach_hang_moi\nFROM `querypilot-data01.thelook_ecommerce_dw.users`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\nGROUP BY country",
+      "tables_used": [
+        "users"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 418149,
+      "result_rows": 13
+    },
+    {
+      "id": "FS21",
+      "metric_ids": [
+        "M24"
+      ],
+      "question_vi": "Mỗi tháng trong quý 3/2025 có bao nhiêu người mua hàng?",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(DISTINCT user_id) AS so_khach_mua\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202507 AND 202509\n  AND created_at >= TIMESTAMP('2025-07-01')\n  AND created_at < TIMESTAMP('2025-10-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang",
+      "tables_used": [
+        "order_items"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 350185,
+      "result_rows": 3
+    },
+    {
+      "id": "FS22",
+      "metric_ids": [
+        "M25"
+      ],
+      "question_vi": "Chi tiêu trung bình mỗi khách theo giới tính trong năm 2025?",
+      "sql_query": "SELECT u.gender, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.user_id)), 2) AS doanh_thu_moi_khach_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.created_at >= TIMESTAMP('2025-01-01')\n  AND oi.created_at < TIMESTAMP('2026-01-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.gender",
+      "tables_used": [
+        "order_items",
+        "users"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2745117,
+      "result_rows": 2
+    },
+    {
+      "id": "FS23",
+      "metric_ids": [
+        "M26"
+      ],
+      "question_vi": "Số phiên truy cập web theo nguồn truy cập trong tháng 6/2025?",
+      "sql_query": "SELECT traffic_source, COUNT(DISTINCT session_id) AS so_phien\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = 202506\n  AND created_at >= TIMESTAMP('2025-06-01')\n  AND created_at < TIMESTAMP('2025-07-01')\nGROUP BY traffic_source",
+      "tables_used": [
+        "events"
+      ],
+      "difficulty": "easy",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2105919,
+      "result_rows": 5
+    },
+    {
+      "id": "FS24",
+      "metric_ids": [
+        "M27"
+      ],
+      "question_vi": "Conversion rate theo trình duyệt trong quý 2/2025?",
+      "sql_query": "SELECT browser,\n  ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT session_id)) * 100, 1) AS ty_le_chuyen_doi_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym BETWEEN 202504 AND 202506\n  AND created_at >= TIMESTAMP('2025-04-01')\n  AND created_at < TIMESTAMP('2025-07-01')\nGROUP BY browser",
+      "tables_used": [
+        "events"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 7052762,
+      "result_rows": 5
+    },
+    {
+      "id": "FS25",
+      "metric_ids": [
+        "M29"
+      ],
+      "question_vi": "Tỷ lệ phiên thêm giỏ mà không mua trong tháng 7/2025?",
+      "sql_query": "SELECT ROUND(SAFE_DIVIDE(\n    COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) - COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)),\n    COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL))) * 100, 1) AS ty_le_bo_gio_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = 202507\n  AND created_at >= TIMESTAMP('2025-07-01')\n  AND created_at < TIMESTAMP('2025-08-01')",
+      "tables_used": [
+        "events"
+      ],
+      "difficulty": "medium",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2212385,
+      "result_rows": 1
+    },
+    {
+      "id": "FS26",
+      "metric_ids": [
+        "M28"
+      ],
+      "question_vi": "Phễu mua sắm theo trình duyệt trong tháng 6/2025?",
+      "sql_query": "SELECT browser,\n  COUNT(DISTINCT IF(event_type = 'home', session_id, NULL)) AS phien_trang_chu,\n  COUNT(DISTINCT IF(event_type = 'department', session_id, NULL)) AS phien_nganh_hang,\n  COUNT(DISTINCT IF(event_type = 'product', session_id, NULL)) AS phien_san_pham,\n  COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) AS phien_gio_hang,\n  COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)) AS phien_mua_hang\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = 202506\n  AND created_at >= TIMESTAMP('2025-06-01')\n  AND created_at < TIMESTAMP('2025-07-01')\nGROUP BY browser",
+      "tables_used": [
+        "events"
+      ],
+      "difficulty": "hard",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2400314,
+      "result_rows": 5
+    },
+    {
+      "id": "FS27",
+      "metric_ids": [
+        "M01"
+      ],
+      "question_vi": "Doanh thu từng ngành hàng năm 2025 thay đổi bao nhiêu phần trăm so với năm 2024?",
+      "sql_query": "WITH theo_nam AS (\n  SELECT p.department, EXTRACT(YEAR FROM oi.created_at) AS nam, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202401 AND 202512\n    AND oi.created_at >= TIMESTAMP('2024-01-01')\n    AND oi.created_at < TIMESTAMP('2026-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY p.department, nam\n)\nSELECT department,\n  ROUND(SUM(IF(nam = 2024, doanh_thu_thuan, 0)), 2) AS doanh_thu_2024_usd,\n  ROUND(SUM(IF(nam = 2025, doanh_thu_thuan, 0)), 2) AS doanh_thu_2025_usd,\n  ROUND(SAFE_DIVIDE(SUM(IF(nam = 2025, doanh_thu_thuan, 0)) - SUM(IF(nam = 2024, doanh_thu_thuan, 0)), SUM(IF(nam = 2024, doanh_thu_thuan, 0))) * 100, 1) AS thay_doi_pct\nFROM theo_nam\nGROUP BY department",
+      "tables_used": [
+        "order_items",
+        "products"
+      ],
+      "difficulty": "hard",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 3180852,
+      "result_rows": 2
+    },
+    {
+      "id": "FS28",
+      "metric_ids": [
+        "M01",
+        "M11"
+      ],
+      "question_vi": "Mỗi quý năm 2025, ba kho phụ trách nào có doanh thu cao nhất?",
+      "sql_query": "WITH theo_quy AS (\n  SELECT EXTRACT(QUARTER FROM oi.created_at) AS quy, dc.name AS kho, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n    ON p.distribution_center_id = dc.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2026-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY quy, kho\n)\nSELECT quy, kho, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT quy, kho, doanh_thu_thuan, RANK() OVER (PARTITION BY quy ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_quy\n)\nWHERE hang <= 3",
+      "tables_used": [
+        "order_items",
+        "products",
+        "distribution_centers"
+      ],
+      "difficulty": "hard",
+      "source": "curated",
+      "is_verified": false,
+      "dry_run_bytes": 2111286,
+      "result_rows": 12
+    }
+  ]
+}

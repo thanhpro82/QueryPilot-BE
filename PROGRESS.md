@@ -49,5 +49,20 @@
 - `2026-12-08 19:13` · `bc3a205` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — feat(agent): thêm chart_spec, insight tiếng Việt và giới hạn hỏi lại 2 vòng (#18) · *13 file(s)*
 - `2026-12-08 20:01` · `dd9c717` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): truyền current_date_utc giữ đúng kỳ thời gian và tăng timeout kết nối (#18) · *4 file(s)*
 - `2026-12-08 20:28` · `a2b73ae` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): chặn sớm thao tác cấm, tinh chỉnh prompt phễu/toàn thời gian và bỏ cột toàn 0 khỏi biểu đồ (#18) · *5 file(s)*
+- `2026-12-08 21:54` · `90594af` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): nạp schema, few-shot và cài đặt tầng truy xuất pgvector (#21) · *12 file(s)*
+- `2026-12-08 21:54` · `d37c124` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): bộ câu hỏi 51 lượt và bộ chạy thí nghiệm so sánh RAG (#21) · *14 file(s)*
 - `2026-12-08 22:25` · `2a0f53d` (`docs/ba-user-journey-fixes`) **nghan** — docs(ba): đồng bộ user_journey, user_stories, glossary theo BE #18 · *4 file(s)*
 - `2026-12-08 22:31` · `727ab9b` (`docs/ba-user-journey-fixes`) **nghan** — docs(worklog): ghi số PR đồng bộ tài liệu BA · *1 file(s)*
+- `2026-12-08 23:23` · `1c95f6a` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): báo cáo thí nghiệm RAG lần chạy 1 trên 6 cấu hình (#21) · *9 file(s)*
+- `2026-12-08 23:31` · `79dc3f7` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): chuẩn hóa báo cáo thí nghiệm RAG theo dạng tài liệu nghiệp vụ (#21) · *1 file(s)*
+- `2026-12-08 23:48` · `ebb7ce4` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): lưu kết quả lần chạy 2 đang thực hiện của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 00:22` · `a03decd` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): cập nhật kết quả lần chạy 2 và một phần lần chạy 3 của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 05:24` · `dbb882b` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): cập nhật báo cáo thí nghiệm RAG theo kết quả đủ 3 lần chạy (#21) · *4 file(s)*
+- `2026-12-09 05:29` · `a58f6a7` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): script nạp dữ liệu vector vào Supabase và cài đặt SchemaIndexer.areindex (#21) · *6 file(s)*
+- `2026-12-09 08:00` · `1244bbc` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(rag): sửa lại bối cảnh thí nghiệm trong spec cho đúng nội dung review (#21) · *1 file(s)*
+- `2026-12-09 08:06` · `942ffd8` (`feat/rag-schema-indexing`) **maivtn-0764** — fix(eval): dừng thí nghiệm khi API mô hình từ chối request, tách 112 lượt lỗi key khỏi kết quả (#21) · *3 file(s)*
+- `2026-12-09 08:19` · `4c40359` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — fix(rag): areindex nhận id dạng orders.status theo api_spec (#21) · *2 file(s)*
+- `2026-12-09 08:19` · `89acc09` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi quyết định gọi thẳng pgvector, không dùng LlamaIndex (#21) · *3 file(s)*
+- `2026-12-09 08:19` · `2f918f7` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): đính chính kết quả thí nghiệm RAG sau khi chạy lại 112 lượt lỗi key, thêm phân tích chi phí (#21) · *5 file(s)*
+- `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
+- `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
