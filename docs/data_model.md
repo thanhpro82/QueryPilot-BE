@@ -595,7 +595,7 @@ Ghi nhận toàn bộ các lượt sinh câu lệnh, kiểm tra an toàn, từ c
 - `created_at`: Kiểu `TIMESTAMPTZ`, mặc định `now()`.
 
 #### 6. Bảng `schema_metadata` — Từ điển mô tả lược đồ và kho vector ngữ cảnh
-Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất bảng, cột liên quan bằng `LlamaIndex`:
+Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất bảng, cột liên quan bằng `pgvector`:
 - `id`: Kiểu `UUID`, khóa chính.
 - `table_name`: Kiểu `TEXT`, tên bảng trên BigQuery, ví dụ `'order_items'`.
 - `column_name`: Kiểu `TEXT`, để `NULL` nếu bản ghi mô tả cấp bảng, hoặc ghi tên cột cụ thể nếu mô tả cấp cột.
@@ -609,7 +609,7 @@ Phục vụ trang quản trị lược đồ của Admin và tầng truy xuất 
 - `created_at`, `updated_at`: Kiểu `TIMESTAMPTZ`.
 
 #### 7. Bảng `few_shot_examples` — Kho cặp câu hỏi và câu lệnh SQL mẫu
-Lưu trữ các cặp câu hỏi tiếng Việt và câu lệnh BigQuery chuẩn đã kiểm chứng để cung cấp ví dụ mẫu theo ngữ cảnh cho `LlamaIndex`, đồng thời thu nhận các truy vấn chất lượng cao từ phản hồi người dùng ở giai đoạn nâng cao:
+Lưu trữ các cặp câu hỏi tiếng Việt và câu lệnh BigQuery chuẩn đã kiểm chứng để cung cấp ví dụ mẫu theo ngữ cảnh cho tầng truy xuất `pgvector`, đồng thời thu nhận các truy vấn chất lượng cao từ phản hồi người dùng ở giai đoạn nâng cao:
 - `id`: Kiểu `UUID`, khóa chính.
 - `question_vi`: Kiểu `TEXT`, câu hỏi nghiệp vụ bằng tiếng Việt tự nhiên.
 - `sql_query`: Kiểu `TEXT`, câu lệnh SQL chuẩn tương thích với kho `thelook_ecommerce_dw`.
