@@ -106,6 +106,10 @@ class DailyQuotaExceeded(RuntimeError):
     """Nhà cung cấp báo hết số lượt gọi trong ngày."""
 
 
+class ProviderRejected(RuntimeError):
+    """Nhà cung cấp từ chối request, ví dụ key sai hoặc hết hiệu lực. Không phải lỗi của mô hình."""
+
+
 class Llm:
     """Cùng request với PreviewModel.complete, giữ lại usage và độ trễ để đo chi phí."""
 
@@ -147,6 +151,12 @@ class Llm:
             if response.status_code == 429 and "per day" in response.text.lower():
                 # Hết hạn mức trong ngày: thử lại vô ích, dừng để lần chạy sau tiếp tục.
                 raise DailyQuotaExceeded(response.text[:300])
+            if 400 <= response.status_code < 500 and response.status_code not in (
+                408,
+                429,
+            ):
+                # Key sai, hết hiệu lực hoặc request sai: mọi lượt sau đều hỏng như nhau, dừng ngay.
+                raise ProviderRejected(f"HTTP {response.status_code}")
             if response.status_code in (429, 500, 502, 503, 504) and attempt < 5:
                 await asyncio.sleep(delay + random.random())
                 delay *= 2
@@ -334,6 +344,7 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
     lock = asyncio.Lock()
     skipped: list[str] = []
     quota_hit = asyncio.Event()
+    rejected: list[str] = []
     by_id = {t.item_id: t for t in turns}
 
     async def one(config: str, run: int, item_id: str) -> None:
@@ -346,7 +357,7 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
             "tier": turn.tier,
         }
         async with semaphore:
-            if quota_hit.is_set():
+            if quota_hit.is_set() or rejected:
                 skipped.append(item_id)
                 return
             try:
@@ -385,13 +396,14 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 quota_hit.set()
                 skipped.append(item_id)
                 return
-            except (httpx.TransportError, httpx.HTTPStatusError) as error:
-                status = getattr(getattr(error, "response", None), "status_code", None)
-                if status is None or status in TRANSIENT_STATUS:
-                    # Hết hạn mức hoặc mô hình quá tải: không ghi để lần chạy sau bổ sung đúng lượt này.
-                    skipped.append(item_id)
-                    return
-                record.update(status="error", error=f"HTTP {status}", correct=False)
+            except ProviderRejected as error:
+                rejected.append(str(error))
+                skipped.append(item_id)
+                return
+            except (httpx.TransportError, httpx.HTTPStatusError):
+                # Lỗi hạ tầng của API mô hình không phản ánh chất lượng cấu hình: không ghi để lần chạy sau bổ sung đúng lượt này.
+                skipped.append(item_id)
+                return
             except Exception as error:  # noqa: BLE001 - lỗi BigQuery hoặc API đều tính là sai và ghi lại
                 record.update(
                     status="error",
@@ -418,6 +430,11 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
         log(
             f"Đã chạy {min(start + 50, len(tasks))}/{len(tasks)}, bỏ qua tạm thời {len(skipped)}"
         )
+        if rejected:
+            log(
+                f"Dừng vì nhà cung cấp từ chối request, {rejected[0]}. Kiểm tra LLM_API_KEY rồi chạy lại."
+            )
+            break
         if quota_hit.is_set():
             log(
                 "Dừng vì hết hạn mức gọi mô hình trong ngày. Chạy lại lệnh vào ngày mai để tiếp tục."
