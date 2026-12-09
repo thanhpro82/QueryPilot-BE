@@ -85,7 +85,6 @@ PUBLIC_COLUMNS = {
         "created_ym",
         "city",
         "state",
-        "postal_code",
         "browser",
         "traffic_source",
         "uri",
@@ -180,7 +179,7 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     parent = column.parent
     if isinstance(parent, exp.Distinct):
         parent = parent.parent
-    if name in {"session_id", "id"} and column.find_ancestor(exp.Count) is None:
+    if name in {"session_id", "id", "user_id"} and column.find_ancestor(exp.Count) is None:
         raise PolicyDenied("Event identifiers are count-only")
     if (
         name == "created_at"
@@ -188,7 +187,7 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
         and column.find_ancestor(exp.Where) is None
     ):
         raise PolicyDenied("Event timestamps require aggregation")
-    if name in {"city", "state"}:
+    if name in {"city", "state", "uri"}:
         group = select.args.get("group")
         grouped = group and any(
             isinstance(key, exp.Column) and key.name == name

@@ -33,6 +33,8 @@ def test_all_blocked_columns_are_denied_by_sql_policy(table: str, column: str):
 def test_build_retriever_uses_rag_when_supabase_configured(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-role-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://api.openai.com/v1")
+    monkeypatch.setenv("EMBEDDING_BASE_URL", "https://api.openai.com/v1")
     monkeypatch.setenv("LLM_API_KEY", "sk-test-key")
     monkeypatch.delenv("EMBEDDING_API_KEY", raising=False)
     settings.cache_clear()
@@ -43,6 +45,68 @@ def test_build_retriever_uses_rag_when_supabase_configured(monkeypatch):
         assert retriever.examples == 3
     finally:
         settings.cache_clear()
+
+
+def test_embedding_key_not_leaked_across_different_hosts(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-role-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://codex.fosta.app/v1")
+    monkeypatch.setenv("EMBEDDING_BASE_URL", "https://api.openai.com/v1")
+    monkeypatch.setenv("LLM_API_KEY", "sk-fosta-secret")
+    monkeypatch.delenv("EMBEDDING_API_KEY", raising=False)
+    settings.cache_clear()
+    try:
+        assert settings().embedding_key() == ""
+        retriever = build_retriever()
+        assert isinstance(retriever, RagContextRetriever)
+        assert retriever.schema_mode == "full"
+        assert retriever.examples == 0
+        assert retriever.embedder is None
+    finally:
+        settings.cache_clear()
+
+
+def test_explicit_embedding_key_allowed_for_different_host(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-role-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://api.deepseek.com/v1")
+    monkeypatch.setenv("EMBEDDING_BASE_URL", "https://api.openai.com/v1")
+    monkeypatch.setenv("LLM_API_KEY", "sk-deepseek-secret")
+    monkeypatch.setenv("EMBEDDING_API_KEY", "sk-openai-embed")
+    settings.cache_clear()
+    try:
+        assert settings().embedding_key() == "sk-openai-embed"
+        retriever = build_retriever()
+        assert isinstance(retriever, RagContextRetriever)
+        assert retriever.examples == 3
+    finally:
+        settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT postal_code FROM `{SOURCE}.events` LIMIT 10",
+        f"SELECT user_id, uri FROM `{SOURCE}.events` LIMIT 100",
+        f"SELECT user_id FROM `{SOURCE}.events`",
+        f"SELECT uri FROM `{SOURCE}.events` LIMIT 10",
+        f"SELECT COUNT(*) FROM `{SOURCE}.events` GROUP BY user_id",
+    ],
+)
+def test_events_pii_row_level_queries_are_denied(sql: str):
+    with pytest.raises(PolicyDenied):
+        validate(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT COUNT(DISTINCT user_id) AS users FROM `{SOURCE}.events`",
+        f"SELECT uri, COUNT(DISTINCT session_id) AS sessions FROM `{SOURCE}.events` GROUP BY uri",
+    ],
+)
+def test_events_grouped_aggregates_are_allowed(sql: str):
+    assert "SELECT" in validate(sql)
 
 
 def test_build_retriever_uses_schema_only_when_no_embedding_key(monkeypatch):
