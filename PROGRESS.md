@@ -79,3 +79,4 @@
 - `2026-12-09 21:44` · `cc6a48b` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide HTML báo cáo giữa kỳ và quy ước chia vùng chỉnh sửa · *7 file(s)*
 - `2026-12-09 21:46` · `4c6a658` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật quy tắc Git, cả nhóm làm chung nhánh docs/slides-html · *1 file(s)*
 - `2026-12-09 21:46` · `f44b1ff` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ nhánh chung chỉ áp dụng cho bộ slide · *1 file(s)*
+- `2026-12-09 22:03` · `d847c0c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm 3 slide ROI có căn cứ số liệu · *1 file(s)*
