@@ -66,6 +66,9 @@
 - `2026-12-09 08:19` · `2f918f7` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): đính chính kết quả thí nghiệm RAG sau khi chạy lại 112 lượt lỗi key, thêm phân tích chi phí (#21) · *5 file(s)*
 - `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
+- `2026-12-09 18:10` · `a3720f4` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — docs(admin): spec và kế hoạch API quản trị schema, ngưỡng và nhật ký G-01 · *2 file(s)*
+- `2026-12-09 18:10` · `4ae203b` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — feat(admin): API quản trị schema, ngưỡng vận hành và nhật ký truy vấn P0 (G-01) · *9 file(s)*
+- `2026-12-09 18:12` · `0b4ae90` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — fix(admin): redact không còn che ngày giờ ISO và số nguyên hợp lệ · *3 file(s)*
 - `2026-12-09 09:04` · `7c101fc` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — feat(chat): bổ sung conversations, revise, cancel, feedback và ngữ cảnh insight (#18) · *5 file(s)*
 - `2026-12-09 09:16` · `1eae835` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — fix(chat): phân trang lịch sử không rớt hội thoại mới và đọc lại snapshot khi hết hạn đồng thời (#18) · *3 file(s)*
 - `2026-12-09 09:37` · `1ee80b4` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — perf(chat): chỉ chọn trường question từ JSON snapshot khi tải danh sách hội thoại (#18) · *2 file(s)*

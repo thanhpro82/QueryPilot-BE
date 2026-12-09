@@ -1,6 +1,7 @@
 """Read-only GoogleSQL subset for the reviewed TheLook sources."""
 
 import re
+from collections.abc import Collection, Mapping
 
 from sqlglot import exp, parse
 from sqlglot.errors import ParseError, SqlglotError
@@ -166,6 +167,15 @@ COMPARISON_NODES = (
 ARITHMETIC_NODES = (exp.Add, exp.Sub, exp.Mul, exp.Div, exp.SafeDivide)
 
 
+def is_policy_permitted(table: str, column: str | None = None) -> bool:
+    """Bảng hoặc cột có nằm trong allowlist cố định của server hay không.
+
+    PII và giá vốn không có trong PUBLIC_COLUMNS nên Admin không thể bật chúng.
+    """
+    columns = PUBLIC_COLUMNS.get(table)
+    return columns is not None and (column is None or column in columns)
+
+
 class PolicyDenied(ValueError):
     """SQL touches a source, column or operation outside the reviewed policy."""
 
@@ -222,7 +232,9 @@ def _allowed_projection_literal(
     )
 
 
-def _check_scope(scope: Scope) -> None:
+def _check_scope(
+    scope: Scope, columns: Mapping[str, Collection[str]] = PUBLIC_COLUMNS
+) -> None:
     select = scope.expression
     sources = {}
     event_sources = set()
@@ -235,11 +247,11 @@ def _check_scope(scope: Scope) -> None:
             source.catalog
             and source.catalog != cfg.bigquery_project
             or source.db != cfg.bigquery_dataset
-            or source.name not in PUBLIC_COLUMNS
+            or source.name not in columns
         ):
             raise PolicyDenied("Source is not authorized")
         source.set("catalog", exp.to_identifier(cfg.bigquery_project, quoted=True))
-        sources[alias] = PUBLIC_COLUMNS[source.name]
+        sources[alias] = set(columns[source.name])
         if source.name == "events":
             event_sources.add(alias)
     if not sources or (event_sources and len(sources) != 1):
@@ -280,7 +292,9 @@ def _check_scope(scope: Scope) -> None:
             _check_event_column(col, select)
 
 
-def checked_tree(sql: str) -> exp.Select:
+def checked_tree(
+    sql: str, columns: Mapping[str, Collection[str]] | None = None
+) -> exp.Select:
     try:
         statements = parse(sql, read="bigquery")
         if len(statements) != 1 or type(statements[0]) is not exp.Select:
@@ -317,7 +331,7 @@ def checked_tree(sql: str) -> exp.Select:
             ):
                 raise PolicyDenied("Unsupported identifier")
         for scope in traverse_scope(tree):
-            _check_scope(scope)
+            _check_scope(scope, PUBLIC_COLUMNS if columns is None else columns)
         return tree
     except ParseError as exc:
         raise InvalidQuery("Invalid GoogleSQL syntax") from exc
