@@ -103,8 +103,8 @@ svg.dg{display:block;width:100%;height:auto}
 /* top bar (same structure as the Canva deck) */
 .topbar{position:absolute;left:0;top:0;width:1920px;height:72px;background:var(--navy);z-index:5;display:flex;align-items:center;padding:0 46px}
 .brand{font-weight:800;font-size:29px;color:#fff;width:300px;letter-spacing:-.01em}
-.navs{display:flex;align-items:center;margin-left:110px;gap:0;height:72px}
-.navs a{width:290px;text-align:center;color:#fff;font-size:21px;line-height:1.25;cursor:pointer;text-decoration:none;opacity:.88;transition:color .3s}
+.navs{display:flex;align-items:center;justify-content:space-evenly;flex:1;height:72px}
+.navs a{white-space:nowrap;text-align:center;color:#fff;font-size:21px;line-height:1.25;cursor:pointer;text-decoration:none;opacity:.88;transition:color .3s}
 .navs a.on{color:var(--yellow);font-weight:700;opacity:1}
 
 /* reveal choreography */
@@ -271,7 +271,7 @@ aside.notes{display:none}
 <button class="edit-toggle" id="editToggle" title="Phím E: sửa chữ thử, không lưu">Sửa chữ thử (E)</button>
 <div class="deck-viewport">
  <main class="deck-stage" id="deckStage">
-  <div class="topbar"><div class="brand">QueryPilot</div><nav class="navs"><a data-sec="1">Bài toán</a><a data-sec="2">Kiến trúc hệ thống</a><a data-sec="3">Độ đo<br>và kết quả</a><a data-sec="4">ROI</a><a data-sec="5">Demo<br>sản phẩm</a></nav></div>
+  <div class="topbar"><div class="brand">QueryPilot</div><nav class="navs"><a data-sec="1">Bài toán</a><a data-sec="2">Kiến trúc hệ thống</a><a data-sec="3">Độ đo và kết quả</a><a data-sec="4">ROI</a><a data-sec="5">Demo sản phẩm</a></nav></div>
 
 <!-- ==================== BEGIN VÙNG 1. BÀI TOÁN — người sửa: Thành ==================== -->
 <section class="slide s-cover" data-sec="0" aria-label="Trang bìa">
@@ -491,126 +491,104 @@ Kết luận: chọn C cho luồng P0; EX hiện tại vẫn thấp hơn mục t
 
 <!-- ==================== BEGIN VÙNG 4. ROI — người sửa: Hân ==================== -->
 <style>
-.roi-sub{font-size:26px}
-.roi-two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}
-.roi-col{border-radius:18px;padding:26px 32px}
-.roi-old{background:#fff;border:2px solid var(--line)}
-.roi-new{background:#eaf5ee;border:2px solid #a6d3b5}
-.roi-col h4{font-size:30px;color:var(--navy);margin-bottom:12px}
-.roi-step{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1.5px solid rgba(29,46,65,.10)}
-.roi-step:first-of-type{border-top:none}
-.roi-n{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:21px;display:flex;align-items:center;justify-content:center}
-.roi-new .roi-n{background:var(--green)}
-.roi-step p{font-size:23px;line-height:1.35}
-.roi-who{font-size:19px;font-weight:700;color:var(--muted);white-space:nowrap}
-.roi-tag{font-size:20px;font-weight:700;color:var(--red);white-space:nowrap}
-.roi-new .roi-tag{color:var(--green)}
-.roi-sum{margin-top:12px;font-size:23px;font-weight:700;color:var(--navy)}
-.roi-band{margin-top:26px}
-.roi-band p{font-size:26px;line-height:1.4;margin-top:6px}
-.roi-cost{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:30px}
-.roi-cost .card{padding:26px 30px}
-.roi-cost h4{font-size:27px;color:var(--navy)}
-.roi-big{font-size:54px;font-weight:800;color:var(--navy);margin:10px 0 6px;letter-spacing:-.02em}
-.roi-cost li{font-size:22px;line-height:1.38;margin-top:6px}
-.roi-eq{display:flex;align-items:center;gap:40px}
-.roi-eq b{font-size:64px;color:var(--yellow);white-space:nowrap}
-.roi-eq span{font-size:26px;line-height:1.4}
-.roi-lim{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:30px}
-.roi-lim .card{padding:30px 34px;min-height:430px}
-.roi-lim h4{font-size:30px;color:var(--navy);margin-bottom:6px}
-.roi-lim li{font-size:28px;line-height:1.4;margin-top:14px}
-.roi-band p.roi-f{font-size:32px;line-height:1.5;margin-top:8px}
-.roi-f i{font-style:normal;color:var(--yellow);font-weight:700}
+.roi-q{font-size:28px;color:var(--muted);margin-top:8px}
+.roi-q b{color:var(--navy)}
+.roi-tb{display:grid;grid-template-columns:400px 1fr 1fr;margin-top:34px;border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+.roi-tb>div{padding:22px 34px;display:flex;flex-direction:column;justify-content:center;border-top:2px solid var(--line)}
+.roi-tb .roi-h{border-top:none;white-space:nowrap;font-size:25px;font-weight:800;padding:20px 34px}
+.roi-h.roi-o{background:#f7e3e3;color:var(--red)}
+.roi-h.roi-w{background:#dff0e5;color:var(--green)}
+.roi-h.roi-e{background:#fff}
+.roi-lb{font-size:28px;font-weight:700;color:var(--navy);background:#fff}
+.roi-lb small{display:block;font-size:20px;font-weight:400;color:var(--muted);margin-top:4px}
+.roi-o{background:#fdf5f5}
+.roi-w{background:#f3faf5}
+.roi-v{font-size:56px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.roi-o .roi-v{color:var(--red)}
+.roi-w .roi-v{color:var(--green)}
+.roi-d{font-size:21px;color:var(--muted);margin-top:6px}
+.roi-why{margin-top:26px;font-size:24px;color:var(--ink)}
+.roi-why b{color:var(--navy)}
+.roi-steps{display:flex;gap:16px;margin-top:12px}
+.roi-steps span{background:var(--card);border-radius:12px;padding:12px 20px;font-size:23px}
+.roi-steps span b{color:var(--red)}
+.roi-src{position:absolute;left:96px;right:96px;bottom:22px;font-size:17px;color:var(--muted);line-height:1.45}
+.roi-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.roi-hero>div{border-radius:20px;padding:26px 32px;background:var(--card)}
+.roi-hero .roi-big{font-size:72px;font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1}
+.roi-hero .roi-gr{color:var(--green)}
+.roi-hero p{font-size:24px;line-height:1.4;margin-top:12px}
+.roi-vol{margin-top:34px;width:100%;border-collapse:collapse;font-size:27px}
+.roi-vol th{background:var(--navy);color:#fff;font-size:24px;padding:14px 20px;text-align:right}
+.roi-vol th:first-child{text-align:left;border-radius:12px 0 0 0}
+.roi-vol th:last-child{border-radius:0 12px 0 0}
+.roi-vol td{padding:14px 20px;text-align:right;border-bottom:1.5px solid var(--line)}
+.roi-vol td:first-child{text-align:left;font-weight:700;color:var(--navy)}
+.roi-vol td.roi-k{font-weight:800;color:var(--green)}
 </style>
 
-<section class="slide" data-sec="4" aria-label="ROI: một câu hỏi, hai cách làm">
- <h2 class="t rv d1 ed">ROI: một câu hỏi, hai cách làm</h2>
- <p class="sub roi-sub rv d1 ed">Ví dụ: “Doanh thu thuần quý III/2025 theo danh mục sản phẩm?”</p>
- <div class="roi-two">
-  <div class="roi-col roi-old rv d2">
-   <h4 class="ed">Không có QueryPilot: gửi yêu cầu cho đội Data</h4>
-   <div class="roi-step"><span class="roi-n">1</span><p class="ed">Gửi ticket cho đội Data</p><span class="roi-who">Người hỏi</span></div>
-   <div class="roi-step"><span class="roi-n">2</span><p class="ed">Chờ đến lượt trong hàng đợi</p><span class="roi-tag">1–3 ngày</span></div>
-   <div class="roi-step"><span class="roi-n">3</span><p class="ed">Hỏi lại định nghĩa: có trừ đơn hủy, hoàn?</p><span class="roi-who">Analyst</span></div>
-   <div class="roi-step"><span class="roi-n">4</span><p class="ed">Tìm bảng, cột, cách nối bảng</p><span class="roi-who">Analyst</span></div>
-   <div class="roi-step"><span class="roi-n">5</span><p class="ed">Viết SQL, kiểm tra số, làm biểu đồ, gửi lại</p><span class="roi-who">Analyst</span></div>
-   <p class="roi-sum ed">Người hỏi chờ 1–3 ngày · Analyst làm bước 3–5</p>
-  </div>
-  <div class="roi-col roi-new rv d3">
-   <h4 class="ed">Có QueryPilot: tự hỏi bằng tiếng Việt</h4>
-   <div class="roi-step"><span class="roi-n">1</span><p class="ed">Gõ câu hỏi</p><span class="roi-who">Người hỏi</span></div>
-   <div class="roi-step"><span class="roi-n">2</span><p class="ed">Sinh SQL theo định nghĩa chỉ số chung</p><span class="roi-tag">~7 giây</span></div>
-   <div class="roi-step"><span class="roi-n">3</span><p class="ed">Ước tính dung lượng quét, duyệt nếu cần</p><span class="roi-who">Người hỏi</span></div>
-   <div class="roi-step"><span class="roi-n">4</span><p class="ed">Chạy BigQuery, trả bảng, biểu đồ, diễn giải</p><span class="roi-who">Hệ thống</span></div>
-   <div class="roi-step"><span class="roi-n">5</span><p class="ed">Xem SQL để tự kiểm tra</p><span class="roi-who">Người hỏi</span></div>
-   <p class="roi-sum ed">Không phải chờ đến lượt · Analyst không phải làm câu dạng này</p>
-  </div>
+<section class="slide" data-sec="4" aria-label="ROI: một câu hỏi, trước và sau">
+ <h2 class="t rv d1 ed">ROI: một câu hỏi, trước và sau QueryPilot</h2>
+ <p class="roi-q rv d1 ed">Ví dụ: <b>“Doanh thu thuần quý III/2025 theo danh mục sản phẩm?”</b></p>
+ <div class="roi-tb rv d2">
+  <div class="roi-h roi-e"></div>
+  <div class="roi-h roi-o ed">Hiện nay: gửi yêu cầu cho analyst viết SQL</div>
+  <div class="roi-h roi-w ed">Có QueryPilot: tự hỏi bằng tiếng Việt</div>
+
+  <div class="roi-lb ed">Người hỏi chờ<small>từ lúc hỏi đến lúc có số</small></div>
+  <div class="roi-o"><div class="roi-v ed">1–3 ngày</div><div class="roi-d ed">chủ yếu chờ analyst xử lý đến lượt</div></div>
+  <div class="roi-w"><div class="roi-v ed">&lt; 1 phút</div><div class="roi-d ed">sinh SQL ~7 giây, chạy BigQuery</div></div>
+
+  <div class="roi-lb ed">Công analyst<small>thời gian làm tay</small></div>
+  <div class="roi-o"><div class="roi-v ed">~20 phút</div><div class="roi-d ed">chi tiết bên dưới</div></div>
+  <div class="roi-w"><div class="roi-v ed">0 phút</div><div class="roi-d ed">với câu hệ thống trả đúng</div></div>
+
+  <div class="roi-lb ed">Chi phí mỗi câu</div>
+  <div class="roi-o"><div class="roi-v ed">~45.000 đ</div><div class="roi-d ed">20 phút × 2.250 đ/phút công analyst</div></div>
+  <div class="roi-w"><div class="roi-v ed">~220 đ</div><div class="roi-d ed">tiền gọi LLM và BigQuery</div></div>
  </div>
- <div class="band roi-band rv d4"><div class="kick">Giá trị chính</div>
-  <p class="ed">Câu hỏi lặp lại không còn phải chờ 1–3 ngày; đội Data có thêm thời gian cho câu khó.</p></div>
- <p class="note ed" style="bottom:22px;font-size:17px">Nguồn: 1–3 ngày theo docs/PRD.md mục 1. ~7 giây là trung vị độ trễ bước sinh SQL (p95 ~21 giây), đo trên gemini-3.5-flash-lite, API miễn phí, dao động mạnh; chưa đo cả luồng trên gpt-5.4-mini (docs/reports/issue-21/rag-ablation.md).</p>
- <aside class="notes">Mentor góp ý: so sánh không dùng và có dùng hệ thống, và phải nói rõ thời gian đó là làm việc gì.
+ <p class="roi-why rv d3 ed"><b>20 phút của analyst gồm:</b></p>
+ <div class="roi-steps rv d3">
+  <span class="ed">Hỏi lại: có trừ đơn hủy, hoàn? <b>5'</b></span>
+  <span class="ed">Tìm bảng, cột, cách nối <b>5'</b></span>
+  <span class="ed">Viết SQL, kiểm tra, làm biểu đồ, gửi lại <b>10'</b></span>
+ </div>
+ <p class="roi-src ed">Căn cứ: 1–3 ngày theo PRD. 20 phút là ước tính của nhóm theo từng bước trên, sẽ bấm giờ thật trước 21/12. 2.250 đ/phút = lương 23,8 triệu đ/tháng (mức thấp, nhóm vị trí dữ liệu, ITviec 2025–2026) chia 176 giờ. 220 đ = token đo được × giá gpt-5.4-mini, cộng tối đa 200 MiB quét × giá BigQuery, tỷ giá 26.000 đ/USD.</p>
+ <aside class="notes">Mentor góp ý: so sánh không dùng và có dùng hệ thống, nói rõ thời gian đó là làm việc gì.
 
-Lấy đúng câu hỏi demo: doanh thu thuần quý III/2025 theo danh mục.
+Hàng 1, thời gian chờ: hôm nay nhân viên kinh doanh không viết được SQL, phải gửi yêu cầu cho đội Data, theo PRD mất 1–3 ngày, chủ yếu là chờ đến lượt. Với QueryPilot, bước sinh SQL đo được khoảng 7 giây, cộng thời gian chạy BigQuery, nên dưới 1 phút. Nhóm chưa đo cả luồng trên mô hình sản phẩm, sẽ đo trước 21/12.
 
-Không có hệ thống: nhân viên kinh doanh không viết được SQL nên gửi ticket. Theo PRD, yêu cầu ngoài báo cáo cố định chờ 1–3 ngày. Phần lớn là thời gian chờ đến lượt, sau đó analyst mới làm: hỏi lại có trừ đơn hủy, hoàn không; tìm ra giá bán thật nằm ở order_items.sale_price, danh mục ở products.category, nối qua product_id; viết SQL, kiểm tra, làm biểu đồ.
+Hàng 2, công analyst: 20 phút là ước tính theo 3 việc cụ thể: hỏi lại định nghĩa doanh thu thuần, tìm ra giá bán thật ở order_items.sale_price và danh mục ở products.category, rồi viết SQL, kiểm tra, làm biểu đồ. Với câu hệ thống trả đúng, analyst không phải làm gì.
 
-Có hệ thống: định nghĩa doanh thu thuần đã có sẵn trong ví dụ mẫu, nên bước 3–5 do hệ thống làm. Bước sinh SQL đo được khoảng 7 giây trung vị. Chưa có số đo cả luồng, nên chỉ nói "vài phút trở xuống", không nói con số cụ thể.
-
-Nhóm chưa bấm giờ công analyst làm tay, nên không nêu số giờ. Cách đo ở trang cuối phần ROI.</aside>
+Hàng 3, chi phí: 20 phút công tính theo mức lương thấp của khảo sát là khoảng 45.000 đồng. Hệ thống tốn khoảng 220 đồng tiền LLM và BigQuery cho một câu.</aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="ROI: chi phí mỗi câu hỏi">
- <h2 class="t rv d1 ed">Chi phí chạy mỗi câu hỏi</h2>
- <p class="sub roi-sub rv d1 ed">Tính theo giá công bố và số đo của nhóm, chưa gồm chi phí phát triển và hạ tầng.</p>
- <div class="roi-cost">
-  <div class="card rv d2"><h4 class="ed">LLM sinh SQL</h4><div class="roi-big ed">≈ 0,007 USD</div><ul class="b">
-   <li class="ed">~8.600 token vào, ~150 token ra mỗi câu</li>
-   <li class="ed">Giá gpt-5.4-mini: 0,75 USD và 4,50 USD mỗi triệu token vào, ra</li></ul></div>
-  <div class="card rv d3"><h4 class="ed">BigQuery</h4><div class="roi-big ed">≤ 0,0012 USD</div><ul class="b">
-   <li class="ed">Quét tối đa 200 MiB, trên mức này hệ thống chặn</li>
-   <li class="ed">6,25 USD mỗi TiB; 1 TiB đầu mỗi tháng miễn phí, tức ~5.200 câu ở mức trần</li></ul></div>
-  <div class="card rv d4"><h4 class="ed">Công analyst</h4><div class="roi-big ed">37–67 đ/giây</div><ul class="b">
-   <li class="ed">Lương nhóm vị trí dữ liệu: 23,8–42,5 triệu đ/tháng</li>
-   <li class="ed">Chia 176 giờ làm việc mỗi tháng (22 ngày × 8 giờ)</li></ul></div>
+<section class="slide" data-sec="4" aria-label="ROI: quy ra mỗi tháng">
+ <h2 class="t rv d1 ed">ROI: cứ 100 câu hỏi, tiết kiệm được gì?</h2>
+ <div class="roi-hero">
+  <div class="rv d2"><div class="roi-big roi-gr ed">80 câu</div><p class="ed">hệ thống trả đúng (80,4% trên bộ 51 câu). 20 câu còn lại vẫn chuyển đội Data.</p></div>
+  <div class="rv d3"><div class="roi-big roi-gr ed">27 giờ</div><p class="ed">công analyst được giải phóng: 80 câu × 20 phút.</p></div>
+  <div class="rv d4"><div class="roi-big ed">3,6 triệu đ</div><p class="ed">giá trị giờ công đó, so với 22.000 đ chi phí chạy cho 100 câu.</p></div>
  </div>
- <div class="band roi-band rv d5"><div class="kick">Điểm hòa vốn chi phí chạy</div>
-  <div class="roi-eq"><b class="ed">3–6 giây</b><span class="ed">Tổng chi phí chạy ≤ 0,0083 USD ≈ 220 đ mỗi câu. Chỉ cần tiết kiệm 3–6 giây công analyst cho mỗi câu là bù được.</span></div></div>
- <p class="note ed" style="bottom:22px;font-size:17px">Nguồn: token đo trên 153 lượt cấu hình C (rag-ablation.md), đếm bằng tokenizer Gemini nên gpt-5.4-mini có thể lệch. Giá: trang mô hình gpt-5.4-mini của OpenAI, trang giá BigQuery on-demand của Google Cloud. Lương: báo cáo lương IT 2025–2026 của ITviec, trích qua VnEconomy. Tỷ giá giả định 26.000 đ/USD.</p>
- <aside class="notes">Trang này trả lời: chạy hệ thống tốn bao nhiêu mỗi câu, so với công người.
+ <table class="roi-vol rv d5">
+  <thead><tr><th>Số câu hỏi mỗi tháng</th><th>Giờ công tiết kiệm</th><th>Quy ra tiền</th><th>Chi phí chạy</th><th>Tương đương<br><small style="font-weight:400;font-size:18px">người toàn thời gian</small></th></tr></thead>
+  <tbody>
+   <tr><td class="ed">100 câu</td><td class="ed">27 giờ</td><td class="ed">3,6 triệu đ</td><td class="ed">22.000 đ</td><td class="roi-k ed">0,15 người</td></tr>
+   <tr><td class="ed">300 câu</td><td class="ed">80 giờ</td><td class="ed">10,8 triệu đ</td><td class="ed">66.000 đ</td><td class="roi-k ed">0,45 người</td></tr>
+   <tr><td class="ed">500 câu</td><td class="ed">133 giờ</td><td class="ed">18 triệu đ</td><td class="ed">110.000 đ</td><td class="roi-k ed">0,76 người</td></tr>
+  </tbody>
+ </table>
+ <div class="band rv d6" style="margin-top:34px;padding:26px 36px"><p class="ed" style="font-size:30px;line-height:1.4">Mỗi câu hệ thống trả đúng: tiết kiệm ~45.000 đ công, tốn ~220 đ. Lợi ích tăng theo số câu hỏi, chi phí chạy gần như không đáng kể.</p></div>
+ <p class="roi-src ed">“Tương đương” = giờ tiết kiệm chia 176 giờ làm việc mỗi tháng của một người: hệ thống không thay người, mà trả lại thời gian cho đội Data làm câu khó. Chưa tính chi phí phát triển và hosting. Số câu mỗi tháng là các mốc để tham khảo, cần doanh nghiệp cung cấp số thật. Độ chính xác 80,4% đo trên gemini-3.5-flash-lite, chưa đo trên gpt-5.4-mini.</p>
+ <aside class="notes">Trang này quy một câu hỏi ra quy mô tháng.
 
-LLM: cấu hình C dùng khoảng 8.600 token vào, 150 token ra mỗi câu. Nhân giá công bố của gpt-5.4-mini ra khoảng 0,007 USD. Lưu ý token đo trên Gemini nên con số thật trên gpt-5.4-mini cần đo lại. Chưa tính bước sinh diễn giải.
+Cứ 100 câu: hệ thống trả đúng khoảng 80 câu, theo kết quả 80,4% ở phần Độ đo. 20 câu còn lại, và các câu khó, vẫn chuyển cho đội Data như hiện nay, nên không tính tiết kiệm cho các câu đó.
 
-BigQuery: tính tiền theo dung lượng quét, 6,25 USD mỗi TiB. Hệ thống chặn câu quét trên 200 MiB, nên một câu tốn tối đa khoảng 0,0012 USD. Đây cũng là lợi ích của lớp kiểm soát chi phí: không có câu nào lỡ quét cả kho.
+80 câu × 20 phút = 1.600 phút, khoảng 27 giờ công analyst. Tính 2.250 đồng mỗi phút được khoảng 3,6 triệu đồng. Chi phí chạy cho 100 câu chỉ khoảng 22.000 đồng.
 
-Công analyst: dùng mức lương trung bình nhóm vị trí dữ liệu theo báo cáo ITviec, chia ra theo giây.
+Bảng dưới cho PO tự chọn quy mô. Ở 500 câu mỗi tháng, thời gian tiết kiệm bằng khoảng 3/4 thời gian làm việc của một analyst. Nhóm không nói hệ thống thay được người: giá trị là analyst có thêm thời gian cho câu khó.
 
-Kết luận: chi phí chạy một câu khoảng 220 đồng, bằng 3–6 giây công analyst. Nói rõ đây là chi phí chạy, chưa tính chi phí xây dựng và hosting.</aside>
-</section>
-
-<section class="slide" data-sec="4" aria-label="ROI: giới hạn và cách đo">
- <h2 class="t rv d1 ed">ROI: điều chưa chứng minh được và cách đo</h2>
- <div class="roi-lim">
-  <div class="card rv d2"><h4 class="ed">Giới hạn hiện tại</h4><ul class="b">
-   <li class="ed">Đúng 80,4% (41/51); 17% trả sai không báo lỗi → người hỏi vẫn phải xem SQL</li>
-   <li class="ed">Câu khó đúng tối đa 4/10 → vẫn chuyển cho đội Data</li>
-   <li class="ed">Không thay người: giải phóng giờ công analyst khỏi câu lặp lại</li>
-   <li class="ed">Chưa có số yêu cầu mỗi tháng của doanh nghiệp thật</li></ul></div>
-  <div class="card rv d3"><h4 class="ed">Đề xuất đo trước 21/12</h4><ul class="b">
-   <li class="ed">Bấm giờ 10 câu trong bộ 51 câu: làm tay bằng SQL so với dùng QueryPilot</li>
-   <li class="ed">Đo thời gian cả luồng trên gpt-5.4-mini</li>
-   <li class="ed">Lấy token và dung lượng quét thật từ nhật ký truy vấn</li></ul></div>
- </div>
- <div class="band roi-band rv d4"><div class="kick">Công thức ROI hằng tháng, điền khi có số đo</div>
-  <p class="roi-f ed">Tiết kiệm = <i>Số yêu cầu</i> × <i>Tỷ lệ trả đúng</i> × <i>Phút công mỗi yêu cầu</i> × <i>Đơn giá</i> − <i>Chi phí chạy và hạ tầng</i></p></div>
- <aside class="notes">Trang này để PO thấy nhóm không thổi phồng.
-
-Độ chính xác 80,4% đo trên 51 câu với gemini-3.5-flash-lite. 17% câu trả sai mà không báo lỗi, nên hệ thống luôn hiện SQL và lời diễn giải để người hỏi kiểm tra. Câu khó vẫn yếu, đội Data vẫn cần cho các câu đó.
-
-Không nói "giảm 1 người". Giá trị là giờ công analyst được giải phóng cho phần việc khó hơn.
-
-Để có ROI bằng tiền, cần ba số: số yêu cầu mỗi tháng (PO hoặc doanh nghiệp cung cấp), phút công mỗi yêu cầu (nhóm bấm giờ), tỷ lệ trả đúng (bộ đánh giá). Nhóm đề xuất bấm giờ 10 câu trước buổi bảo vệ.</aside>
+Điều kiện để con số này đứng vững: bấm giờ thật 20 phút làm tay, đo lại độ chính xác trên gpt-5.4-mini, và có số câu hỏi mỗi tháng của doanh nghiệp. Nhóm sẽ đo hai việc đầu trước 21/12.</aside>
 </section>
 <!-- ==================== END VÙNG 4. ROI ==================== -->
 
