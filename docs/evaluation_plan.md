@@ -113,7 +113,7 @@ Mười bảy câu dưới đây, gồm 18 lượt hỏi và 16 đáp án chuẩ
 | E04 | Có bao nhiêu khách hàng mới đăng ký trong quý 3/2025? | M23 | `completed` | 0,1 MB | 1 |
 | M01 | Doanh thu quý 3/2025 theo từng danh mục sản phẩm? | M01 | `completed` | 1,0 MB | 26 |
 | M02 | Tỷ lệ hoàn trả của đồ nữ năm 2025? | M10 | `completed` | 1,7 MB | 1 |
-| M03 | Sản phẩm Jeans nào sắp hết hàng ở kho Chicago? | M16 | `completed` | 38,1 MB | 65 |
+| M03 | Sản phẩm đồ lót nào sắp hết hàng ở kho Chicago? | M16 | `completed` | 38,1 MB | 19 |
 | M04 | Tỷ lệ chuyển đổi phiên truy cập trong tháng 9/2025? | M27 | `completed` | 2,2 MB | 1 |
 | M05 | Giá trị đơn hàng trung bình theo quốc gia của khách hàng năm 2025? | M07 | `completed` | 3,6 MB | 16 |
 | M06 | Thời gian giao hàng trung bình theo từng tháng năm 2025 là bao nhiêu ngày? | M20 | `completed` | 0,5 MB | 12 |
@@ -194,7 +194,7 @@ WHERE p.department = 'Women'
   AND oi.created_at < TIMESTAMP('2026-01-01')
 ```
 
-**M03 — Sản phẩm Jeans sắp hết hàng tại kho Chicago.** Tồn kho là trạng thái hiện tại nên không cần kỳ thời gian. Đếm bằng `COUNTIF` trên toàn bộ dòng rồi lọc bằng `HAVING` để giữ cả cặp đã về 0. Ngưỡng cố định `10` theo giá trị mặc định `low_stock_threshold`. Bản không lọc danh mục trả 1.835 trên 3.927 sản phẩm của kho, vượt quy tắc 1.000 dòng, nên câu hỏi thu hẹp vào danh mục Jeans với 65 trên 149 sản phẩm. Phân bố đầy đủ ghi tại O-03.
+**M03 — Sản phẩm đồ lót sắp hết hàng tại kho Chicago.** Tồn kho là trạng thái hiện tại nên không cần kỳ thời gian. Đếm bằng `COUNTIF` trên toàn bộ dòng rồi lọc bằng `HAVING` để giữ cả cặp đã về 0. Ngưỡng `3` theo giá trị mặc định `low_stock_threshold` sau quyết định O-03. Với ngưỡng 3, danh mục Jeans của bản đầu trả 0 dòng nên đáp án rỗng khớp với mọi SQL sai trả rỗng. Câu hỏi chuyển sang danh mục Intimates, 19 sản phẩm, đo ngày 08/12/2026.
 
 ```sql
 SELECT ii.product_id, ii.product_name, COUNTIF(ii.sold_at IS NULL) AS ton_kho
@@ -202,9 +202,9 @@ FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
 JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
   ON ii.product_distribution_center_id = dc.id
 WHERE dc.name = 'Chicago IL'
-  AND ii.product_category = 'Jeans'
+  AND ii.product_category = 'Intimates'
 GROUP BY ii.product_id, ii.product_name
-HAVING ton_kho < 10
+HAVING ton_kho < 3
 ```
 
 **M04 — Tỷ lệ chuyển đổi phiên tháng 9/2025.** Đếm theo `session_id` vì `events.user_id` rỗng với khách chưa đăng nhập.

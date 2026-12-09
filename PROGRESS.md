@@ -49,3 +49,12 @@
 - `2026-12-08 19:13` · `bc3a205` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — feat(agent): thêm chart_spec, insight tiếng Việt và giới hạn hỏi lại 2 vòng (#18) · *13 file(s)*
 - `2026-12-08 20:01` · `dd9c717` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): truyền current_date_utc giữ đúng kỳ thời gian và tăng timeout kết nối (#18) · *4 file(s)*
 - `2026-12-08 20:28` · `a2b73ae` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): chặn sớm thao tác cấm, tinh chỉnh prompt phễu/toàn thời gian và bỏ cột toàn 0 khỏi biểu đồ (#18) · *5 file(s)*
+- `2026-12-08 21:54` · `90594af` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): nạp schema, few-shot và cài đặt tầng truy xuất pgvector (#21) · *12 file(s)*
+- `2026-12-08 21:54` · `d37c124` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): bộ câu hỏi 51 lượt và bộ chạy thí nghiệm so sánh RAG (#21) · *14 file(s)*
+- `2026-12-08 23:23` · `1c95f6a` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): báo cáo thí nghiệm RAG lần chạy 1 trên 6 cấu hình (#21) · *9 file(s)*
+- `2026-12-08 23:31` · `79dc3f7` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): chuẩn hóa báo cáo thí nghiệm RAG theo dạng tài liệu nghiệp vụ (#21) · *1 file(s)*
+- `2026-12-08 23:48` · `ebb7ce4` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): lưu kết quả lần chạy 2 đang thực hiện của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 00:22` · `a03decd` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): cập nhật kết quả lần chạy 2 và một phần lần chạy 3 của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 05:24` · `dbb882b` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): cập nhật báo cáo thí nghiệm RAG theo kết quả đủ 3 lần chạy (#21) · *4 file(s)*
+- `2026-12-09 05:29` · `a58f6a7` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): script nạp dữ liệu vector vào Supabase và cài đặt SchemaIndexer.areindex (#21) · *6 file(s)*
+- `2026-12-09 08:00` · `1244bbc` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(rag): sửa lại bối cảnh thí nghiệm trong spec cho đúng nội dung review (#21) · *1 file(s)*

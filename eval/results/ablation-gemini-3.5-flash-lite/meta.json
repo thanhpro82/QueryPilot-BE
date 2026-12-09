@@ -1,0 +1,42 @@
+{
+ "configs": [
+  {
+   "name": "full_bare",
+   "schema_mode": "full_bare",
+   "examples": 0
+  },
+  {
+   "name": "full",
+   "schema_mode": "full",
+   "examples": 0
+  },
+  {
+   "name": "rag_columns",
+   "schema_mode": "rag_columns",
+   "examples": 0
+  },
+  {
+   "name": "rag_tables",
+   "schema_mode": "rag_tables",
+   "examples": 0
+  },
+  {
+   "name": "rag_columns_fewshot",
+   "schema_mode": "rag_columns",
+   "examples": 3
+  },
+  {
+   "name": "full_fewshot",
+   "schema_mode": "full",
+   "examples": 3
+  }
+ ],
+ "runs": 3,
+ "llm_model": "gemini-3.5-flash-lite",
+ "embedding_model": "text-embedding-3-small",
+ "n_turns": 51,
+ "include_unverified": true,
+ "min_table_score": 0.3,
+ "min_example_score": 0.5,
+ "started_at": "2026-12-09T07:22:19"
+}
