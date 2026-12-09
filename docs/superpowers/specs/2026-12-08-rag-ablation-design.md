@@ -1,6 +1,6 @@
 # #21 · Thí nghiệm kiểm chứng giá trị của RAG
 
-Bổ sung cho `2026-12-06-rag-schema-indexing-design.md`. Sau review ngày 07/12/2026, mentor yêu cầu RAG phải được chứng minh bằng số liệu, đơn giản hóa các bước và bổ sung chỉ số truy xuất. Tài liệu này chốt cách đo trước khi chạy để kết quả không bị chọn lọc sau khi đã thấy số.
+Bổ sung cho `2026-12-06-rag-schema-indexing-design.md`. Sau review ngày 07/12/2026, câu hỏi đặt ra là lược đồ chỉ có 7 bảng có thật sự cần RAG hay không, nên giá trị của RAG cần được chứng minh bằng số liệu. Tài liệu này chốt cách đo trước khi chạy để kết quả không bị chọn lọc sau khi đã thấy số.
 
 ## Câu hỏi cần trả lời
 
