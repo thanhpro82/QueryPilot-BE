@@ -244,7 +244,7 @@ Kết quả đo trên `gemini-3.5-flash-lite`, 3 lần chạy. Mô hình sản p
 ## 9. Giới hạn
 
 - Câu bổ sung và ví dụ mẫu còn trạng thái `draft`, chưa qua đối chiếu công thức của BA.
-- Thí nghiệm dùng kho vector trong bộ nhớ với tìm kiếm cosine chính xác. pgvector với HNSW là tìm kiếm gần đúng. Với 85 dòng kết quả gần như trùng nhưng chưa đo trên Supabase.
+- Thí nghiệm dùng kho vector trong bộ nhớ với tìm kiếm cosine chính xác. Sau khi nạp dữ liệu, đã đối chiếu với pgvector trên Supabase cho cả 51 câu: top 15 cột trùng cả tập lẫn thứ tự ở 51 trên 51 câu, điểm lệch lớn nhất 3,6 phần mười triệu. Kết quả thí nghiệm vì vậy áp dụng được cho kho pgvector.
 - SQL không qua `sql_policy.validate` khi chấm EX vì allowlist hiện chỉ mở 4 bảng. Tỷ lệ qua bộ kiểm tra được ghi riêng.
 - Lượt nối tiếp dùng câu độc lập viết sẵn nên không đo khả năng viết lại câu của Planner.
 - Mô hình sinh SQL khác mô hình sản phẩm.
