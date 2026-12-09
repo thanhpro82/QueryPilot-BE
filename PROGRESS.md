@@ -59,3 +59,4 @@
 - `2026-12-09 05:29` · `a58f6a7` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): script nạp dữ liệu vector vào Supabase và cài đặt SchemaIndexer.areindex (#21) · *6 file(s)*
 - `2026-12-09 08:00` · `1244bbc` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(rag): sửa lại bối cảnh thí nghiệm trong spec cho đúng nội dung review (#21) · *1 file(s)*
 - `2026-12-09 08:06` · `942ffd8` (`feat/rag-schema-indexing`) **maivtn-0764** — fix(eval): dừng thí nghiệm khi API mô hình từ chối request, tách 112 lượt lỗi key khỏi kết quả (#21) · *3 file(s)*
+- `2026-12-09 08:19` · `4c40359` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — fix(rag): areindex nhận id dạng orders.status theo api_spec (#21) · *2 file(s)*
