@@ -34,7 +34,13 @@ SCHEMA_ID = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\.([A-Za-z_][A-Za-z0-9_]*))
 CURSOR_QUERY_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
-LONG_NUMBER = re.compile(r"(?<![\w.])\+?\d(?:[\s.\-]?\d){7,}(?![\w.])")
+DATE_TIME = (
+    r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?"
+)
+# Dãy từ 9 chữ số trở lên (có thể ngăn bằng dấu cách, chấm, gạch). Ngày giờ ISO được giữ nguyên.
+LONG_NUMBER = re.compile(
+    rf"(?P<date>{DATE_TIME})|(?P<num>(?<![\w.])\+?\d(?:[\s.\-]?\d){{8,}}(?![\w.]))"
+)
 LOG_KEYS = (
     "query_id",
     "conversation_id",
@@ -55,11 +61,15 @@ LOG_KEYS = (
 Reindexer = Callable[[str], Awaitable[None]]
 
 
+def redact_contact(text: str) -> str:
+    """Che email và IPv4. Dùng cho SQL: không động vào số nguyên hay ngày hợp lệ."""
+    return IPV4.sub("[ip]", EMAIL.sub("[email]", text))
+
+
 def redact(text: str) -> str:
-    """Che email, IPv4 và dãy số dài (điện thoại, thẻ, giấy tờ) trước khi trả hoặc lưu."""
-    text = EMAIL.sub("[email]", text)
-    text = IPV4.sub("[ip]", text)
-    return LONG_NUMBER.sub("[số]", text)
+    """Che email, IPv4 và dãy từ 9 chữ số (điện thoại, thẻ, giấy tờ), giữ nguyên ngày giờ ISO."""
+    text = redact_contact(text)
+    return LONG_NUMBER.sub(lambda m: m.group(0) if m.group("date") else "[số]", text)
 
 
 def utc_text(value: str | None) -> str | None:
@@ -215,9 +225,12 @@ def decode_cursor(cursor: str) -> tuple[str, str]:
 
 def log_item(row: Row) -> dict[str, Any]:
     item = {key: row.get(key) for key in LOG_KEYS}
-    for key in ("question", "sql"):
-        if isinstance(item[key], str):
-            item[key] = redact(item[key])
+    # sql đã được sql_policy.audit_sql thay literal bằng placeholder và che tên lạ trước khi
+    # vào audit; ở đây chỉ thêm lớp che email, IP và không sửa token SQL hợp lệ.
+    if isinstance(item["question"], str):
+        item["question"] = redact(item["question"])
+    if isinstance(item["sql"], str):
+        item["sql"] = redact_contact(item["sql"])
     item["created_at"] = utc_text(row.get("created_at"))
     return item
 

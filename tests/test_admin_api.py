@@ -819,3 +819,53 @@ def test_default_services_wiring(monkeypatch):
         assert default_services().reindex is not None
     finally:
         settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2024-01-15",
+        "WHERE created_at >= '2026-01-01'",
+        "2026-12-09 10:00:00",
+        "2026-12-09T10:00:00Z",
+        "2026-12-09T10:00:00.123456+00:00",
+        "SELECT 12345678",
+        "LIMIT 1000",
+        "GROUP BY 1, 2 LIMIT 1000",
+    ],
+)
+def test_redact_keeps_dates_and_plain_integers(text):
+    assert redact(text) == text
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Gọi 0912345678 nhé", "Gọi [số] nhé"),
+        ("SĐT 0912 345 678", "SĐT [số]"),
+        ("SĐT +84 912 345 678", "SĐT [số]"),
+        ("mail a.b@c.com", "mail [email]"),
+        ("ip 192.168.0.1", "ip [ip]"),
+        ("ngày 2024-01-15 gọi 0912345678", "ngày 2024-01-15 gọi [số]"),
+    ],
+)
+def test_redact_still_masks_pii(text, expected):
+    assert redact(text) == expected
+
+
+def test_sql_in_logs_only_masks_email_and_ip(api):
+    client, store, *_ = api
+    sql = "SELECT 1234567890 FROM t WHERE d >= '2026-01-01' LIMIT 1000"
+    store.logs = [{**log_row(1), "sql": sql}]
+    assert client.get("/api/v1/logs").json()["items"][0]["sql"] == sql
+
+
+def test_patch_sample_values_keeps_dates(api):
+    client, store, *_ = api
+    values = ["2024-01-15", "2026-12-09 10:00:00", "Complete"]
+    response = client.patch(
+        "/api/v1/admin/schema", json={"id": "orders.status", "sample_values": values}
+    )
+    assert response.json()["sample_values"] == values
+    saved = [v["value"] for v in store.get_schema("orders", "status")["sample_values"]]
+    assert saved == values
