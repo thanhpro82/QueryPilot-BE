@@ -57,3 +57,4 @@
 - `2026-12-09 00:22` · `a03decd` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): cập nhật kết quả lần chạy 2 và một phần lần chạy 3 của thí nghiệm RAG (#21) · *2 file(s)*
 - `2026-12-09 05:24` · `dbb882b` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): cập nhật báo cáo thí nghiệm RAG theo kết quả đủ 3 lần chạy (#21) · *4 file(s)*
 - `2026-12-09 05:29` · `a58f6a7` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): script nạp dữ liệu vector vào Supabase và cài đặt SchemaIndexer.areindex (#21) · *6 file(s)*
+- `2026-12-09 08:00` · `1244bbc` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(rag): sửa lại bối cảnh thí nghiệm trong spec cho đúng nội dung review (#21) · *1 file(s)*
