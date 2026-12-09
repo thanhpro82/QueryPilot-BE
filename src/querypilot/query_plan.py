@@ -4,10 +4,17 @@ import logging
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, TypedDict
+from typing import Annotated, Literal, TypedDict
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+)
 from fastapi.responses import JSONResponse, StreamingResponse
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
@@ -101,6 +108,25 @@ class ExecuteBody(BaseModel):
     query_id: UUID
     version: Annotated[int, Field(strict=True, ge=1)]
     approved: StrictBool
+
+
+class CancelBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: Annotated[int, Field(strict=True, ge=1)]
+
+
+class ReviseBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: Annotated[int, Field(strict=True, ge=1)]
+    sql: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10000)
+    ]
+
+
+class FeedbackBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query_id: UUID
+    rating: Literal["up", "down"]
 
 
 class PlanState(TypedDict, total=False):
@@ -231,6 +257,45 @@ async def process_execute(
                 logger.error("Could not save execution result: %s", type(exc).__name__)
 
 
+async def process_revise(
+    services: Services, revising: Snapshot, user: dict, sql: str
+) -> None:
+    try:
+        warehouse = await run_in_threadpool(services.warehouse)
+        verdict = await run_in_threadpool(
+            warehouse.preview, sql, revising["query_id"], user["id"]
+        )
+        if verdict.error_code:
+            update = failure("blocked", verdict.error_code)
+        else:
+            update = {
+                "status": verdict.status,
+                "sql": verdict.sql,
+                "version": revising["version"],
+                "estimated_bytes": verdict.estimated_bytes,
+                "requires_approval": verdict.status == "awaiting_approval",
+            }
+            if update["requires_approval"]:
+                update["_approval_expires_at"] = approval_expires_at()
+    except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
+        logger.warning("SQL revision failed: %s", type(exc).__name__)
+        update = failure("failed", "INTERNAL_ERROR")
+
+    final = {**revising, **update}
+    if final["status"] in {"blocked", "failed"}:
+        final.pop("sql", None)
+        final.pop("estimated_bytes", None)
+        final.pop("requires_approval", None)
+        final.pop("_approval_expires_at", None)
+    for attempt in range(2):
+        try:
+            await services.store.transition(user["id"], revising, final)
+            return
+        except HTTPException as exc:
+            if attempt:
+                logger.error("Could not save revision result: %s", type(exc).__name__)
+
+
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
@@ -240,14 +305,18 @@ async def process_plan(
         await services.store.save(user["id"], {**snapshot, **update})
 
     async def understand(state: PlanState) -> PlanState:
-        previous = [
-            {
+        previous = []
+        for turn in history:
+            item = {
                 key: turn[key]
                 for key in ("question", "clarification_question")
                 if key in turn
             }
-            for turn in history
-        ]
+            insight = (turn.get("result") or {}).get("insight")
+            if isinstance(insight, str) and insight.strip():
+                item["insight"] = insight.strip()[:300]
+            if item:
+                previous.append(item)
         can_clarify = consecutive_clarifications(history) < MAX_CLARIFICATIONS
         decision = await services.model.plan(
             snapshot["question"], previous, can_clarify
@@ -445,6 +514,81 @@ def query_router(current_user: Callable) -> APIRouter:
             {"error": failure("blocked", "STALE_PLAN")["error"]}, status_code=409
         )
 
+    @router.post("/{query_id}/cancel")
+    async def cancel(
+        query_id: str,
+        body: CancelBody,
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        for _ in range(2):
+            current = await get_owned(services, user, query_id)
+            if (
+                current.get("status") not in {"ready", "awaiting_approval"}
+                or current.get("version") != body.version
+            ):
+                break
+            cancelled = {
+                key: value
+                for key, value in current.items()
+                if key not in {"requires_approval", "_approval_expires_at"}
+            }
+            cancelled["status"] = "cancelled"
+            if await services.store.transition(user["id"], current, cancelled):
+                try:
+                    await run_in_threadpool(
+                        services.audit,
+                        {
+                            "query_id": current["query_id"],
+                            "user_id": user["id"],
+                            "status": "cancelled",
+                        },
+                    )
+                except Exception as exc:  # noqa: BLE001 - cancel already persisted
+                    logger.error("Cancel audit failed: %s", type(exc).__name__)
+                return public_snapshot(cancelled)
+        return JSONResponse(
+            {"error": failure("blocked", "STALE_PLAN")["error"]}, status_code=409
+        )
+
+    @router.post("/{query_id}/revise", status_code=202)
+    async def revise(
+        query_id: str,
+        body: ReviseBody,
+        tasks: BackgroundTasks,
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        for _ in range(2):
+            current = await get_owned(services, user, query_id)
+            if (
+                current.get("status") not in {"ready", "awaiting_approval"}
+                or current.get("version") != body.version
+            ):
+                break
+            revising = {
+                key: value
+                for key, value in current.items()
+                if key
+                not in {
+                    "sql",
+                    "estimated_bytes",
+                    "requires_approval",
+                    "_approval_expires_at",
+                    "_job_id",
+                    "error",
+                    "result",
+                }
+            }
+            revising["status"] = "analyzing"
+            revising["version"] = body.version + 1
+            if await services.store.transition(user["id"], current, revising):
+                tasks.add_task(process_revise, services, revising, user, body.sql)
+                return public_snapshot(revising)
+        return JSONResponse(
+            {"error": failure("blocked", "STALE_PLAN")["error"]}, status_code=409
+        )
+
     @router.get("/{query_id}")
     async def snapshot(
         query_id: str,
@@ -493,5 +637,70 @@ def query_router(current_user: Callable) -> APIRouter:
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    return router
+
+
+def chat_router(current_user: Callable) -> APIRouter:
+    router = APIRouter(prefix="/api/v1")
+    user_dependency = Depends(current_user)
+
+    @router.get("/conversations")
+    async def list_conversations(
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        return {"items": await services.store.list_conversations(user["id"])}
+
+    @router.get("/conversations/{conversation_id}")
+    async def get_conversation(
+        conversation_id: str,
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        try:
+            normalized_id = str(UUID(conversation_id))
+        except ValueError as exc:
+            raise HTTPException(404, "Không tìm thấy hội thoại.") from exc
+        turns = await services.store.conversation_turns(user["id"], normalized_id)
+        if not turns:
+            raise HTTPException(404, "Không tìm thấy hội thoại.")
+        resolved: list[Snapshot] = []
+        for turn in turns:
+            if approval_expired(turn):
+                cancelled = {**turn, "status": "cancelled"}
+                if await services.store.transition(user["id"], turn, cancelled):
+                    turn = cancelled
+            resolved.append(public_snapshot(turn))
+        return {"id": normalized_id, "turns": resolved}
+
+    @router.post("/feedback", status_code=204)
+    async def feedback(
+        body: FeedbackBody,
+        user: Annotated[dict, user_dependency],
+        services: Annotated[Services, Depends(dependencies)],
+    ):
+        current = await services.store.get(user["id"], str(body.query_id))
+        if current is None:
+            raise HTTPException(404, "Không tìm thấy truy vấn.")
+        if current.get("status") != "completed":
+            return JSONResponse(
+                {
+                    "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "Chỉ có thể đánh giá truy vấn đã hoàn thành.",
+                    }
+                },
+                status_code=422,
+            )
+        updated = {
+            **current,
+            "_feedback": {
+                "rating": body.rating,
+                "updated_at": datetime.now(UTC).isoformat(),
+            },
+        }
+        await services.store.transition(user["id"], current, updated)
+        return Response(status_code=204)
 
     return router
