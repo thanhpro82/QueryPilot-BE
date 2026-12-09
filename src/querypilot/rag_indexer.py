@@ -112,12 +112,25 @@ class SupabaseSchemaIndexer:
         self.writer = writer
         self.embedder = embedder
 
+    @staticmethod
+    def _filter(schema_id: str) -> dict[str, str]:
+        """Nhận id dạng api_spec như `orders.status` hoặc `orders`, hoặc UUID của dòng."""
+        try:
+            return {"id": f"eq.{uuid.UUID(schema_id)}"}
+        except ValueError:
+            table, _, column = schema_id.partition(".")
+            return {
+                "table_name": f"eq.{table}",
+                "column_name": f"eq.{column}" if column else "is.null",
+            }
+
     async def areindex(self, schema_id: str) -> None:
         found = await self.writer.select(
-            "schema_metadata", {"select": SCHEMA_FIELDS, "id": f"eq.{schema_id}"}
+            "schema_metadata", {"select": SCHEMA_FIELDS, **self._filter(schema_id)}
         )
         if not found:
             raise LookupError(f"schema_metadata {schema_id} not found")
+        row_id = str(found[0]["id"])
         row = SupabaseRagStore._row(found[0])
         table_row = row
         if row.column_name is not None:
@@ -135,7 +148,7 @@ class SupabaseSchemaIndexer:
         [vector] = await self.embedder.aembed([embedding_text(row, table_row)])
         await self.writer.update(
             "schema_metadata",
-            schema_id,
+            row_id,
             {
                 "embedding": SupabaseRagStore._vector_literal(vector),
                 "updated_at": datetime.now(UTC).isoformat(),

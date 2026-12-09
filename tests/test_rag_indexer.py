@@ -110,7 +110,8 @@ def test_seed_upserts_both_tables_idempotently():
         assert c.headers["apikey"] == "service"
 
 
-def test_areindex_column_row_uses_table_row_and_patches_embedding():
+@pytest.mark.parametrize("api_style", [False, True])
+def test_areindex_column_row_uses_table_row_and_patches_embedding(api_style):
     column = next(
         r for r in ROWS if r.column_name == "status" and r.table_name == "orders"
     )
@@ -134,7 +135,11 @@ def test_areindex_column_row_uses_table_row_and_patches_embedding():
 
     def handler(req: httpx.Request) -> httpx.Response:
         query = parse_qs(urlparse(str(req.url)).query)
-        if req.method == "GET" and query.get("id") == [f"eq.{column_id}"]:
+        by_uuid = query.get("id") == [f"eq.{column_id}"]
+        by_name = query.get("table_name") == ["eq.orders"] and query.get(
+            "column_name"
+        ) == ["eq.status"]
+        if req.method == "GET" and (by_uuid or by_name):
             return httpx.Response(200, json=[as_json(column, column_id)])
         if req.method == "GET" and query.get("column_name") == ["is.null"]:
             assert query["table_name"] == ["eq.orders"]
@@ -146,7 +151,9 @@ def test_areindex_column_row_uses_table_row_and_patches_embedding():
         return httpx.Response(400)
 
     embedder = FakeEmbedder()
-    run(SupabaseSchemaIndexer(writer(handler), embedder).areindex(column_id))
+    # api_spec.md dùng id dạng `orders.status` cho PATCH /admin/schema.
+    target = "orders.status" if api_style else column_id
+    run(SupabaseSchemaIndexer(writer(handler), embedder).areindex(target))
     assert embedder.texts == [embedding_text(column, table)]
     assert patched["embedding"].startswith("[") and "updated_at" in patched
 
@@ -165,3 +172,35 @@ def test_areindex_infrastructure_error_is_unavailable():
     )
     with pytest.raises(RetrievalUnavailableError):
         run(indexer.areindex(seed_id("schema", "orders", "status")))
+
+
+def test_areindex_table_id_reads_table_row_only():
+    table = next(r for r in ROWS if r.table_name == "orders" and r.column_name is None)
+    seen = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        query = parse_qs(urlparse(str(req.url)).query)
+        seen.append((req.method, query))
+        if req.method == "GET":
+            return httpx.Response(
+                200,
+                json=[
+                    {
+                        "id": "11111111-1111-5111-8111-111111111111",
+                        "table_name": "orders",
+                        "column_name": None,
+                        "business_name_vi": table.business_name_vi,
+                        "description_vi": table.description_vi,
+                        "sample_values": [],
+                        "is_allowed": True,
+                    }
+                ],
+            )
+        return httpx.Response(200, json=[])
+
+    embedder = FakeEmbedder()
+    run(SupabaseSchemaIndexer(writer(handler), embedder).areindex("orders"))
+    assert seen[0][1]["column_name"] == ["is.null"]
+    assert [m for m, _ in seen] == ["GET", "PATCH"]
+    assert seen[1][1]["id"] == ["eq.11111111-1111-5111-8111-111111111111"]
+    assert embedder.texts == [embedding_text(table, table)]
