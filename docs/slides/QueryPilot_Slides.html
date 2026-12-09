@@ -434,7 +434,7 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
 .dd-lb b{font-size:20px;color:var(--navy)}
 .dd-lb span{font-size:16px;color:var(--muted);line-height:1.25}
 .dd-v{align-items:center;font-size:27px;color:var(--ink)}
-.dd-v.dd-best{font-weight:800;color:var(--navy)}
+.dd-v{position:relative}.dd-v.dd-best{font-weight:800;color:var(--green);cursor:help}.dd-v.dd-best>span.ed{border-bottom:2px dotted rgba(47,143,91,.55)}.dd-tip{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,8px);width:460px;background:var(--navy);color:#e8edf3;font-size:19px;font-weight:400;line-height:1.45;text-align:left;padding:14px 18px;border-radius:12px;box-shadow:0 14px 30px rgba(29,46,65,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility .2s;z-index:30}.dd-tip b{color:var(--yellow);font-weight:700}.dd-tip::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:9px solid transparent;border-top-color:var(--navy)}.dd-v.dd-best:hover .dd-tip,.dd-v.dd-best:focus .dd-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}.dd-v.dd-best:hover{z-index:31}@media print{.dd-tip{display:none}}
 .dd-first{border-top:3px solid var(--navy)}
 .dd-lim{margin-top:18px;display:grid;grid-template-columns:auto 1fr 1fr;column-gap:28px;align-items:start;background:#fbecdc;border-left:8px solid var(--orange);border-radius:12px;padding:10px 26px}
 .dd-lim h4{font-size:24px;color:var(--navy);grid-row:span 2;padding-top:4px}
@@ -454,26 +454,26 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
   <div class="dd-lb rv d5 dd-first"><b class="ed">EX (↑)</b><span class="ed">SQL chạy ra đúng kết quả, ≥ 2/3 lần</span></div>
   <div class="dd-v rv d5 dd-first ed">60,8% (31/51)</div>
   <div class="dd-v rv d5 dd-first ed">29,4% (15/51)</div>
-  <div class="dd-v dd-best rv d5 dd-first ed">80,4% (41/51)</div>
+  <div class="dd-v dd-best rv d5 dd-first" tabindex="0"><span class="ed">80,4% (41/51)</span><span class="dd-tip"><b>Cao hơn A 19,6 điểm</b> (31 → 41 câu đúng), p = 0,006. Cho thấy 3 ví dụ mẫu giúp LLM dùng đúng công thức chỉ số, điều kiện thời gian và cách nối bảng. Phần tăng chủ yếu ở câu trung bình: 6 → 14/16.</span></div>
   <div class="dd-lb rv d5"><b class="ed">Trả sai không báo lỗi (↓)</b><span class="ed">SQL chạy được nhưng kết quả sai</span></div>
   <div class="dd-v rv d5 ed">36,6%</div>
   <div class="dd-v rv d5 ed">47,7%</div>
-  <div class="dd-v dd-best rv d5 ed">17,0%</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">17,0%</span><span class="dd-tip"><b>Giảm từ 36,6% (A) xuống 17,0%</b>, còn khoảng một nửa. Cho thấy người dùng ít gặp hơn loại lỗi nguy hiểm nhất: con số trông hợp lệ nhưng sai.</span></div>
   <div class="dd-lb rv d5"><b class="ed">Recall cột (↑)</b><span class="ed">Cột cần thiết có trong ngữ cảnh</span></div>
-  <div class="dd-v dd-best rv d5 ed">1,000</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">1,000</span><span class="dd-tip"><b>A đưa đủ 68 cột</b> nên không thiếu cột nào. B chỉ đạt 0,695: thiếu khoảng 30% cột cần thiết, thường là created_at và status.</span></div>
   <div class="dd-v rv d5 ed">0,695</div>
-  <div class="dd-v dd-best rv d5 ed">1,000</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">1,000</span><span class="dd-tip"><b>C giữ nguyên full schema như A</b> nên cũng không thiếu cột. Cho thấy phần tăng EX của C đến từ ví dụ mẫu, không phải từ việc cắt bớt schema.</span></div>
   <div class="dd-lb rv d5"><b class="ed">Token vào mỗi lượt (↓)</b><span class="ed">Chi phí mỗi lần gọi LLM</span></div>
   <div class="dd-v rv d5 ed">7.884</div>
-  <div class="dd-v dd-best rv d5 ed">3.067</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">3.067</span><span class="dd-tip"><b>Ít hơn A 61%</b> vì chỉ đưa 15 cột vào prompt. Nhưng rẻ hơn mỗi lượt không bù được việc EX giảm 31,4 điểm (60,8% → 29,4%).</span></div>
   <div class="dd-v rv d5 ed">8.589</div>
   <div class="dd-lb rv d5"><b class="ed">Token vào mỗi câu đúng (↓)</b><span class="ed">Tổng token vào ÷ số câu đúng</span></div>
   <div class="dd-v rv d5 ed">12.832</div>
-  <div class="dd-v dd-best rv d5 ed">10.202</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">10.202</span><span class="dd-tip"><b>Thấp nhất vì mỗi lượt rẻ</b>, nhưng chỉ đúng 15/51 câu. C chỉ tốn hơn B khoảng 5% mà đúng 41 câu, gần gấp 3; so với A, C rẻ hơn 16,7% trên mỗi câu đúng.</span></div>
   <div class="dd-v rv d5 ed">10.683</div>
   <div class="dd-lb rv d5"><b class="ed">Độ ổn định (↑)</b><span class="ed">Cùng kết quả ở cả 3 lần chạy</span></div>
   <div class="dd-v rv d5 ed">90,2%</div>
-  <div class="dd-v dd-best rv d5 ed">98,0%</div>
+  <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">98,0%</span><span class="dd-tip"><b>Cao nhất nhưng chủ yếu do sai giống nhau</b> ở cả 3 lần chạy. Ổn định chỉ có giá trị khi đi kèm EX cao: C ổn định 96,1% với EX 80,4%.</span></div>
   <div class="dd-v rv d5 ed">96,1%</div>
  </div>
  <div class="dd-lim rv d6"><h4>Giới hạn</h4>
