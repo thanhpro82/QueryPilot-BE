@@ -408,14 +408,15 @@ def test_preview_store_paginates_conversations_and_turns():
     all_rows = [
         {
             "conversation_id": f"c-{i // 2}",
-            "snapshot": {"query_id": f"q-{i}", "question": f"Câu hỏi {i}"},
+            "question": f"Câu hỏi {i}",
             "created_at": f"2026-12-09T00:{i // 60:02d}:{i % 60:02d}+00:00",
-            "revision": 3,
         }
         for i in range(505)
     ]
+    seen_selects: list[str] = []
 
     async def fake_request(method: str, params: dict, **kwargs):
+        seen_selects.append(str(params.get("select", "")))
         offset = int(params.get("offset", 0))
         limit = int(params.get("limit", 500))
         if "conversation_id" in params:
@@ -429,7 +430,9 @@ def test_preview_store_paginates_conversations_and_turns():
     store.request = fake_request
     conversations = asyncio.run(store.list_conversations("u1"))
     assert conversations[0]["id"] == "c-252"
+    assert conversations[0]["title"] == "Câu hỏi 504"
     assert len(conversations) == 253
+    assert seen_selects[0] == "conversation_id,question:snapshot->>question,created_at"
 
     # Also test conversation_turns pagination beyond 200 turns.
     long_rows = [

@@ -125,7 +125,7 @@ class PreviewStore:
                 "GET",
                 {
                     "user_id": f"eq.{user}",
-                    "select": "conversation_id,snapshot,created_at",
+                    "select": "conversation_id,question:snapshot->>question,created_at",
                     "order": "created_at.asc,query_id.asc",
                     "limit": page_size,
                     "offset": offset,
@@ -136,7 +136,11 @@ class PreviewStore:
                 cid = row["conversation_id"]
                 created_at = row.get("created_at") or ""
                 if cid not in grouped:
-                    question = (row.get("snapshot") or {}).get("question") or ""
+                    question = (
+                        row.get("question")
+                        or (row.get("snapshot") or {}).get("question")
+                        or ""
+                    )
                     title = question.strip()[:80] or "Hội thoại"
                     grouped[cid] = (title, created_at)
                 else:
