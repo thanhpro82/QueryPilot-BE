@@ -87,3 +87,4 @@
 - `2026-12-09 23:23` · `2562377` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ giới hạn mô hình đo và bỏ ý BA rà soát ở slide thực nghiệm · *1 file(s)*
 - `2026-12-09 23:57` · `4b56b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide dataset, đổi tên độ đo kèm cách tính và cân lại ô giới hạn · *1 file(s)*
 - `2026-12-10 00:28` · `bac36c1` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ sơ đồ dataset với tên tiếng Việt, mô tả bảng và nhấn bảng order_items · *1 file(s)*
+- `2026-12-10 00:33` · `c983827` (`docs/slides-html`) **maivtn-0764** — docs(slides): chỉnh sơ đồ dataset theo kiểu mermaid gốc, dòng cao và chữ to hơn · *1 file(s)*
