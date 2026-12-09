@@ -34,6 +34,29 @@ def _revenue(where: str) -> str:
         _revenue("EXTRACT(YEAR FROM oi.created_at) = EXTRACT(YEAR FROM CURRENT_DATE())"),
         _revenue("DATE(oi.created_at) >= DATE_ADD(CURRENT_DATE(), INTERVAL -7 DAY)"),
         _revenue("CAST(oi.created_at AS DATE) = CAST(oi.created_at AS DATE)"),
+        # tháng này theo khoảng đầu/cuối tháng (lỗi E2E 10/12)
+        _revenue(
+            "oi.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', "
+            "DATE_TRUNC(CURRENT_DATE('UTC'), MONTH)) AS INT64) "
+            "AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), MONTH)) AS INT64)"
+        ),
+        # 30 ngày qua / đầu tháng theo timestamp
+        _revenue("oi.created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)"),
+        _revenue("oi.created_at >= TIMESTAMP_TRUNC(CURRENT_TIMESTAMP(), MONTH)"),
+        _revenue("DATE(oi.created_at) >= PARSE_DATE('%Y%m%d', '20250701')"),
+        _revenue("DATE(oi.created_at) >= DATE(2025, 7, 1)"),
+        # quý này dựng bằng FORMAT; 30 ngày qua dựng bằng DATETIME
+        _revenue(
+            "oi.created_ym BETWEEN CAST(FORMAT('%d%02d', "
+            "EXTRACT(YEAR FROM CURRENT_DATE('UTC')), "
+            "EXTRACT(QUARTER FROM CURRENT_DATE('UTC')) * 3 - 2) AS INT64) "
+            "AND CAST(FORMAT('%d%02d', EXTRACT(YEAR FROM CURRENT_DATE('UTC')), "
+            "EXTRACT(QUARTER FROM CURRENT_DATE('UTC')) * 3) AS INT64)"
+        ),
+        _revenue(
+            "oi.created_at >= TIMESTAMP_SUB(TIMESTAMP(DATETIME(CAST('2026-12-09' AS DATE), "
+            "TIME '00:00:00'), 'UTC'), INTERVAL 30 DAY)"
+        ),
     ],
 )
 def test_relative_date_sql_is_allowed(sql: str):
@@ -50,6 +73,15 @@ def test_relative_date_sql_is_allowed(sql: str):
         # restricted columns stay denied even when wrapped in a cast
         f"SELECT COUNT(*) AS n FROM `{SOURCE}.users` u WHERE CAST(u.email AS STRING) = 'a'",
         f"SELECT MAX(CAST(u.email AS STRING)) AS e FROM `{SOURCE}.users` u",
+        f"SELECT COUNT(*) AS n FROM `{SOURCE}.users` u WHERE COALESCE(u.email, '') = 'a'",
+        f"SELECT COUNT(*) AS n FROM `{SOURCE}.users` u WHERE FORMAT('%s', u.email) = 'a'",
+        # the payload key is not a column
+        _revenue("oi.created_at >= TIMESTAMP(current_date_utc)"),
+        # event timestamps truncated per day still need aggregation
+        (
+            f"SELECT TIMESTAMP_TRUNC(e.created_at, DAY) AS d, COUNT(e.id) AS n "
+            f"FROM `{SOURCE}.events` e GROUP BY d"
+        ),
         # SAFE_CAST is not allowlisted
         _revenue("SAFE_CAST(oi.status AS INT64) = 1"),
     ],
