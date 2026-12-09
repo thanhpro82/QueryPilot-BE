@@ -62,3 +62,4 @@
 - `2026-12-09 08:19` · `4c40359` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — fix(rag): areindex nhận id dạng orders.status theo api_spec (#21) · *2 file(s)*
 - `2026-12-09 08:19` · `89acc09` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi quyết định gọi thẳng pgvector, không dùng LlamaIndex (#21) · *3 file(s)*
 - `2026-12-09 08:19` · `2f918f7` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): đính chính kết quả thí nghiệm RAG sau khi chạy lại 112 lượt lỗi key, thêm phân tích chi phí (#21) · *5 file(s)*
+- `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
