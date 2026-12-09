@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.exceptions import HTTPException
 
+from .admin_api import admin_router
 from .config import settings
 from .query_plan import query_router
 
@@ -15,7 +16,7 @@ app = FastAPI(title="QueryPilot")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings().allowed_origins.split(",")],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -26,6 +27,7 @@ async def error(request: Request, exc: HTTPException):
         401: "UNAUTHENTICATED",
         403: "ACCESS_DENIED",
         404: "NOT_FOUND",
+        422: "INVALID_REQUEST",
         500: "INTERNAL_ERROR",
         503: "SERVICE_UNAVAILABLE",
     }
@@ -96,3 +98,4 @@ def me(user: Annotated[dict, Depends(current_user)]):
 
 
 app.include_router(query_router(current_user))
+app.include_router(admin_router(current_user))

@@ -1,5 +1,5 @@
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
@@ -10,6 +10,7 @@ from typing import Literal
 import httpx
 from google.cloud import bigquery
 
+from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
 from .config import settings
 from .sql_policy import InvalidQuery, PolicyDenied, audit_sql, checked_tree, validate
 
@@ -24,8 +25,8 @@ __all__ = [
 ]
 
 MIB = 1024**2
-APPROVAL = 50 * MIB
-LIMIT = 200 * MIB
+APPROVAL = DEFAULT_HITL_BYTES
+LIMIT = DEFAULT_MAX_BYTES
 RESULT_LIMIT = 1000
 MAX_SAFE_INTEGER = 2**53 - 1
 
@@ -75,11 +76,13 @@ class Warehouse:
         *,
         approval_bytes: int = APPROVAL,
         limit_bytes: int = LIMIT,
+        allowed_columns: Mapping[str, Collection[str]] | None = None,
     ):
         if not 0 < approval_bytes <= limit_bytes:
             raise ValueError("Invalid warehouse scan thresholds")
         self.approval_bytes = approval_bytes
         self.limit_bytes = limit_bytes
+        self.allowed_columns = allowed_columns
         self.client = client
         self.audit = audit
 
@@ -92,12 +95,20 @@ class Warehouse:
             )
         else:
             client = bigquery.Client(project=cfg.bigquery_project)
-        return cls(client, write_audit)
+        # Đọc ngưỡng và quyền schema do Admin chỉnh, áp cho đúng lượt plan hoặc execute này.
+        policy = load_runtime_policy()
+        return cls(
+            client,
+            write_audit,
+            approval_bytes=policy.approval_bytes,
+            limit_bytes=policy.limit_bytes,
+            allowed_columns=policy.columns,
+        )
 
     def _assess(self, sql: str, event: dict) -> ScanPreview:
         self.audit({**event, "status": "planning"})
         try:
-            tree = checked_tree(sql)
+            tree = checked_tree(sql, self.allowed_columns)
         except InvalidQuery:
             return ScanPreview("blocked", error_code="INVALID_REQUEST")
         except PolicyDenied:
