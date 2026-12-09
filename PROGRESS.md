@@ -77,3 +77,4 @@
 - `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
+- `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
