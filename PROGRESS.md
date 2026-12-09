@@ -76,3 +76,4 @@
 - `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
 - `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
+- `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
