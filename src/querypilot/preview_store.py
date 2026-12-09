@@ -117,44 +117,60 @@ class PreviewStore:
         return [row["snapshot"] for row in reversed(result.json())]
 
     async def list_conversations(self, user: str) -> list[dict[str, str]]:
-        result = await self.request(
-            "GET",
-            {
-                "user_id": f"eq.{user}",
-                "select": "conversation_id,snapshot,created_at",
-                "order": "created_at.asc,query_id.asc",
-                "limit": 500,
-            },
-        )
+        page_size = 500
+        offset = 0
         grouped: dict[str, tuple[str, str]] = {}
-        for row in result.json():
-            cid = row["conversation_id"]
-            created_at = row.get("created_at") or ""
-            if cid not in grouped:
-                question = (row.get("snapshot") or {}).get("question") or ""
-                title = question.strip()[:80] or "Hội thoại"
-                grouped[cid] = (title, created_at)
-            else:
-                title, prev_ts = grouped[cid]
-                grouped[cid] = (title, max(prev_ts, created_at))
+        while True:
+            result = await self.request(
+                "GET",
+                {
+                    "user_id": f"eq.{user}",
+                    "select": "conversation_id,snapshot,created_at",
+                    "order": "created_at.asc,query_id.asc",
+                    "limit": page_size,
+                    "offset": offset,
+                },
+            )
+            rows = result.json()
+            for row in rows:
+                cid = row["conversation_id"]
+                created_at = row.get("created_at") or ""
+                if cid not in grouped:
+                    question = (row.get("snapshot") or {}).get("question") or ""
+                    title = question.strip()[:80] or "Hội thoại"
+                    grouped[cid] = (title, created_at)
+                else:
+                    title, prev_ts = grouped[cid]
+                    grouped[cid] = (title, max(prev_ts, created_at))
+            if len(rows) < page_size:
+                break
+            offset += page_size
         ordered = sorted(grouped.items(), key=lambda item: item[1][1], reverse=True)
         return [{"id": cid, "title": title} for cid, (title, _) in ordered]
 
     async def conversation_turns(self, user: str, conversation: str) -> list[Snapshot]:
-        result = await self.request(
-            "GET",
-            {
-                "user_id": f"eq.{user}",
-                "conversation_id": f"eq.{conversation}",
-                "select": "snapshot,created_at,revision",
-                "order": "created_at.asc,query_id.asc",
-                "limit": 200,
-            },
-        )
+        page_size = 200
+        offset = 0
         turns: list[Snapshot] = []
-        for row in result.json():
-            snap = {**row["snapshot"], "_created_at": row["created_at"]}
-            if "revision" in row:
-                snap["_revision"] = row["revision"]
-            turns.append(snap)
+        while True:
+            result = await self.request(
+                "GET",
+                {
+                    "user_id": f"eq.{user}",
+                    "conversation_id": f"eq.{conversation}",
+                    "select": "snapshot,created_at,revision",
+                    "order": "created_at.asc,query_id.asc",
+                    "limit": page_size,
+                    "offset": offset,
+                },
+            )
+            rows = result.json()
+            for row in rows:
+                snap = {**row["snapshot"], "_created_at": row["created_at"]}
+                if "revision" in row:
+                    snap["_revision"] = row["revision"]
+                turns.append(snap)
+            if len(rows) < page_size:
+                break
+            offset += page_size
         return turns

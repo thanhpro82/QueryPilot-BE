@@ -369,3 +369,79 @@ def test_follow_up_plan_receives_previous_insight():
     assert res.status_code == 202
     assert len(model.seen_turns) == 1
     assert model.seen_turns[0][0]["insight"].startswith("Outerwear & Coats")
+
+
+def test_get_conversation_reloads_snapshot_when_expiry_transition_loses_race():
+    store = FakeStore()
+    cid, qid = str(uuid4()), str(uuid4())
+    expired_at = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+    store.rows[("u1", qid)] = {
+        "query_id": qid,
+        "conversation_id": cid,
+        "question": "Phễu web",
+        "status": "awaiting_approval",
+        "version": 1,
+        "_approval_expires_at": expired_at,
+        "_created_at": "2026-12-09T02:00:00+00:00",
+        "_revision": 3,
+    }
+    store.order.append(("u1", qid))
+
+    async def losing_transition(user: str, current: dict, updated: dict) -> bool:
+        # Simulate another concurrent request moving this turn to executing.
+        store.rows[(user, current["query_id"])]["status"] = "executing"
+        return False
+
+    store.transition = losing_transition
+    client, _, _ = make_client(store, user_id="u1")
+    detail = client.get(f"/api/v1/conversations/{cid}")
+    assert detail.status_code == 200
+    assert detail.json()["turns"][0]["status"] == "executing"
+
+
+def test_preview_store_paginates_conversations_and_turns():
+    import asyncio
+
+    from querypilot.preview_store import PreviewStore
+
+    store = PreviewStore()
+    all_rows = [
+        {
+            "conversation_id": f"c-{i // 2}",
+            "snapshot": {"query_id": f"q-{i}", "question": f"Câu hỏi {i}"},
+            "created_at": f"2026-12-09T00:{i // 60:02d}:{i % 60:02d}+00:00",
+            "revision": 3,
+        }
+        for i in range(505)
+    ]
+
+    async def fake_request(method: str, params: dict, **kwargs):
+        offset = int(params.get("offset", 0))
+        limit = int(params.get("limit", 500))
+        if "conversation_id" in params:
+            cid = params["conversation_id"].removeprefix("eq.")
+            filtered = [r for r in all_rows if r["conversation_id"] == cid]
+        else:
+            filtered = all_rows
+        page = filtered[offset : offset + limit]
+        return SimpleNamespace(json=lambda: page)
+
+    store.request = fake_request
+    conversations = asyncio.run(store.list_conversations("u1"))
+    assert conversations[0]["id"] == "c-252"
+    assert len(conversations) == 253
+
+    # Also test conversation_turns pagination beyond 200 turns.
+    long_rows = [
+        {
+            "conversation_id": "c-long",
+            "snapshot": {"query_id": f"q-{i}", "question": f"Lượt {i}"},
+            "created_at": f"2026-12-09T00:{i // 60:02d}:{i % 60:02d}+00:00",
+            "revision": 3,
+        }
+        for i in range(205)
+    ]
+    all_rows[:] = long_rows
+    turns = asyncio.run(store.conversation_turns("u1", "c-long"))
+    assert len(turns) == 205
+    assert turns[-1]["query_id"] == "q-204"

@@ -671,6 +671,10 @@ def chat_router(current_user: Callable) -> APIRouter:
                 cancelled = {**turn, "status": "cancelled"}
                 if await services.store.transition(user["id"], turn, cancelled):
                     turn = cancelled
+                else:
+                    refreshed = await services.store.get(user["id"], turn["query_id"])
+                    if refreshed is not None:
+                        turn = refreshed
             resolved.append(public_snapshot(turn))
         return {"id": normalized_id, "turns": resolved}
 
