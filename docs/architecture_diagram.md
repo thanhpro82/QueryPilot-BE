@@ -9,7 +9,7 @@ flowchart TB
     subgraph BE["BACKEND  ·  VŨ"]
       API["API · FastAPI + Pydantic<br/>Xác minh JWT và kiểm tra request"]
       SERVICE["Application Service · LangGraph<br/>Lập kế hoạch, tạm dừng và tiếp tục lượt hỏi"]
-      RAG["LlamaIndex + LLM<br/>Tìm schema và đề xuất SQL"]
+      RAG["pgvector RAG + LLM<br/>Tìm schema/ví dụ qua PostgREST và đề xuất SQL"]
       POLICY["Business Logic · sqlglot + HITL<br/>Kiểm tra quyền, SQL và ngưỡng duyệt"]
       ADAPTER["BigQuery adapter<br/>Dry-run và chạy job với trần bytes"]
       API --> SERVICE

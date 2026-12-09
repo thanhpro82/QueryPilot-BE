@@ -23,6 +23,12 @@ from starlette.concurrency import run_in_threadpool
 from .config import settings
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
+from .rag_retriever import (
+    CachedEmbedder,
+    OpenAIEmbedder,
+    RagContextRetriever,
+    SupabaseRagStore,
+)
 from .result_presentation import build_chart_spec, fallback_insight
 from .retrieval import (
     ColumnContext,
@@ -85,11 +91,49 @@ class Services:
     audit: Callable[[dict], None]
 
 
+_EMBEDDER_CACHE: dict[tuple[str, str, str], CachedEmbedder] = {}
+
+
+def _shared_embedder(base_url: str, model: str, api_key: str) -> CachedEmbedder:
+    cache_key = (base_url, model, api_key)
+    embedder = _EMBEDDER_CACHE.get(cache_key)
+    if embedder is None:
+        embedder = CachedEmbedder(
+            OpenAIEmbedder(base_url, model, api_key, timeout=20),
+            max_items=512,
+        )
+        _EMBEDDER_CACHE[cache_key] = embedder
+    return embedder
+
+
+def build_retriever() -> ContextRetriever:
+    cfg = settings()
+    service_key = cfg.supabase_service_role_key.get_secret_value()
+    if cfg.supabase_url and service_key:
+        store = SupabaseRagStore(cfg.supabase_url, service_key, timeout=15)
+        embed_key = cfg.embedding_key()
+        embedder = (
+            _shared_embedder(cfg.embedding_base_url, cfg.embedding_model, embed_key)
+            if embed_key
+            else None
+        )
+        return RagContextRetriever(
+            store=store,
+            embedder=embedder,
+            namespace=f"{cfg.bigquery_project}.{cfg.bigquery_dataset}",
+            schema_mode="full",
+            examples=3 if embedder is not None else 0,
+            min_table_score=cfg.rag_min_table_score,
+            min_example_score=cfg.rag_min_example_score,
+        )
+    return StaticSchemaRetriever()
+
+
 def dependencies() -> Services:
     return Services(
         PreviewStore(),
         PreviewModel(),
-        StaticSchemaRetriever(),
+        build_retriever(),
         Warehouse.configured,
         write_audit,
     )

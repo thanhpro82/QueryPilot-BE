@@ -44,7 +44,7 @@ Quỹ thời gian toàn dự án là **18 ngày (`03/12 → 21/12/2026`)**. Nhó
 
 ### 🟢 P0 — Mức Cơ bản *(Bắt buộc sống và chạy ổn định trước `14/12/2026`)*
 1. **Đăng nhập & Phân quyền 2 vai trò:** Xác thực người dùng qua Supabase Auth, phân tách rõ giao diện và quyền hạn giữa `Analyst` và `Admin`.
-2. **Luồng Agent Text-to-SQL Cốt lõi (LangGraph + LlamaIndex):**
+2. **Luồng Agent Text-to-SQL Cốt lõi (LangGraph + pgvector RAG):**
    - Nhận câu hỏi tiếng Việt, ghi nhớ ngữ cảnh hội thoại và hỏi lại khi câu hỏi thiếu thông tin.
    - Truy xuất đúng thông tin bảng/cột và ví dụ mẫu liên quan từ kho vector để sinh SQL đúng schema trên BigQuery.
    - Kiểm tra hợp lệ câu SQL (đảm bảo chỉ đọc dữ liệu) trước khi chạy.
