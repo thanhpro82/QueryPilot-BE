@@ -100,3 +100,4 @@
 - `2026-12-10 08:38` · `f8c4578` (`docs/slides-html`) **maivtn-0764** — docs(slides): đổi tên inventory_items thành hàng nhập kho cho đúng nghĩa · *1 file(s)*
 - `2026-12-10 08:41` · `3306858` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ số câu được chấm ở mỗi lượt MMR · *1 file(s)*
 - `2026-12-10 08:42` · `3c28452` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại ý schema đưa nguyên vào prompt ở bước sinh SQL · *1 file(s)*
+- `2026-12-10 08:43` · `0ec1645` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại bước kiểm tra an toàn cho dễ hiểu · *1 file(s)*
