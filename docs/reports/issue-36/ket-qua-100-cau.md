@@ -112,3 +112,15 @@ H03 (lỗi cú pháp ngẫu nhiên) và C05 (SQL sai nghiệp vụ) phụ thuộ
 - H06: câu hỏi lọc "tại Mỹ" trên `events`, nhưng bảng này không có quốc gia.
 
 Pytest: **450/450 passed**, ruff sạch.
+
+## Đổi sang cổng FPT AI (10/12 tối)
+
+Khóa OpenAI cũ đã bị thu hồi. Nhóm chuyển sang cổng `token-api.fpt.ai` (khóa do mentor FPT cấp). Chạy lại bộ 100 câu trên hai model tốt nhất của lượt thử 8 câu lỗi demo:
+
+| Model | Đạt | Lọt qua lẽ ra phải chặn | Ghi chú |
+| :--- | ---: | ---: | :--- |
+| `GLM-5.3-Flash` | **92/100** | 0 | Chọn làm `LLM_MODEL`. [`ket-qua-100-cau-glm-5.3-flash.json`](ket-qua-100-cau-glm-5.3-flash.json) |
+| `Azure:gpt-5.6-luna` | 86/100 | 0 | Hỏi lại thừa 5 câu. [`ket-qua-100-cau-gpt-5.6-luna.json`](ket-qua-100-cau-gpt-5.6-luna.json) |
+| `gpt-5.4-mini` (OpenAI, trước đó) | 94/100 | 0 | Để so sánh |
+
+Hai câu "bán chạy" (B08, D04) bị tính lệch vì lượt chạy này chưa gọi lớp kiểm tra cố định sau planner. Script đã được cập nhật để gọi lớp đó. Phần embedding của RAG đang tắt vì không còn khóa OpenAI; schema vẫn đưa đầy đủ vào prompt.

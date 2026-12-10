@@ -376,11 +376,36 @@ MISSING_CRITERION = (
 )
 
 
-def missing_detail(question: str) -> str | None:
-    """Return a clarification when a standalone question lacks a required detail."""
-    lower = question.lower()
-    if _BEST_SELLER_HINT.search(lower) and not _CRITERION_HINT.search(lower):
+_DELEGATE_HINT = re.compile(
+    r"tùy|tuỳ|mặc định|gì cũng được|sao cũng được|bạn chọn|bạn quyết|bạn tự"
+)
+
+
+def user_wording(question: str, history: list[Snapshot]) -> str:
+    """Join the user's own words of the current clarification chain."""
+    texts = [question]
+    for turn in reversed(history):
+        if turn.get("status") != "clarification":
+            break
+        asked = turn.get("question")
+        if isinstance(asked, str):
+            texts.append(asked)
+    return " ".join(reversed(texts))
+
+
+def missing_detail(standalone: str, wording: str | None = None) -> str | None:
+    """Return a clarification when a question lacks a required detail.
+
+    Tiêu chí "bán chạy" xét trên lời người dùng (`wording`) vì planner hay tự thêm
+    "theo doanh thu" vào câu viết lại. Kỳ báo cáo xét trên câu viết lại vì câu đó đã
+    gộp ngữ cảnh các lượt trước (ví dụ "còn theo danh mục thì sao?").
+    """
+    said = (wording if wording is not None else standalone).lower()
+    if _DELEGATE_HINT.search(said):
+        return None
+    if _BEST_SELLER_HINT.search(said) and not _CRITERION_HINT.search(said):
         return MISSING_CRITERION
+    lower = standalone.lower()
     if (
         _TRANSACTION_HINT.search(lower)
         and not _SNAPSHOT_HINT.search(lower)
@@ -453,7 +478,11 @@ async def process_plan(
             or len(question) > 4000
         ):
             raise ValueError("Planner response missing standalone question")
-        missing = missing_detail(question) if can_clarify else None
+        missing = (
+            missing_detail(question, user_wording(snapshot["question"], history))
+            if can_clarify
+            else None
+        )
         if missing is not None:
             return {
                 "outcome": {"status": "clarification", "clarification_question": missing}

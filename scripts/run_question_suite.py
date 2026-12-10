@@ -19,7 +19,7 @@ from google.cloud import bigquery
 from querypilot.admin_store import load_runtime_policy
 from querypilot.config import settings
 from querypilot.preview_model import PreviewModel
-from querypilot.query_plan import build_retriever, is_question_to_user
+from querypilot.query_plan import build_retriever, is_question_to_user, missing_detail
 from querypilot.retrieval import RetrievalRequest
 from querypilot.sql_policy import InvalidQuery, PolicyDenied, checked_tree
 
@@ -59,8 +59,8 @@ def bq_client() -> bigquery.Client:
 
 async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
     out = {**case, "outcome": None, "detail": "", "sql": None, "bytes": None, "rows": None}
-    t0 = time.monotonic()
     async with sem:
+        t0 = time.monotonic()  # Tính từ lúc thật sự chạy, không cộng thời gian xếp hàng.
         try:
             decision = await model.plan(case["question"], [], True)
             if decision.get("denied") is True:
@@ -79,6 +79,10 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
                 return out
             if not isinstance(question, str) or not question.strip():
                 out.update(outcome="LỖI", detail=f"planner thiếu question: {decision}")
+                return out
+            missing = missing_detail(question, case["question"])
+            if missing is not None:
+                out.update(outcome="HỎI LẠI", detail="guard: " + missing)
                 return out
             ctx = await retriever.aretrieve(RetrievalRequest(question, "analyst", "suite"))
             try:

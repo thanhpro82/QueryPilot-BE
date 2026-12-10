@@ -558,3 +558,34 @@ def test_missing_period_or_criterion_is_clarified(api, standalone, expected):
 )
 def test_complete_questions_pass_the_detail_check(text):
     assert missing_detail(text) is None
+
+
+def test_best_seller_criterion_is_judged_on_user_words(api):
+    # Planner tự thêm "theo doanh thu" nhưng người dùng chưa nói: vẫn phải hỏi lại.
+    client, model, _warehouse, _ = api
+    model.plan.return_value = {"question": "Top 10 sản phẩm bán chạy theo doanh thu năm 2025"}
+    receipt = client.post(
+        "/api/v1/query/plan", json={"question": "Top 10 sản phẩm bán chạy năm 2025"}
+    ).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["clarification_question"] == MISSING_CRITERION
+    model.sql.assert_not_called()
+
+
+@pytest.mark.parametrize("answer", ["Theo doanh thu", "Tùy bạn"])
+def test_best_seller_answer_or_delegation_resumes(api, answer):
+    client, model, warehouse, _ = api
+    model.plan.side_effect = [
+        {"question": "Top 10 sản phẩm bán chạy năm 2025"},
+        {"question": "Top 10 sản phẩm bán chạy theo doanh thu năm 2025"},
+    ]
+    model.sql.return_value = "SQL"
+    warehouse.preview.return_value = ScanPreview("ready", "SQL", 100)
+    first = client.post(
+        "/api/v1/query/plan", json={"question": "Top 10 sản phẩm bán chạy năm 2025"}
+    ).json()
+    second = client.post(
+        "/api/v1/query/plan",
+        json={"question": answer, "conversation_id": first["conversation_id"]},
+    ).json()
+    assert client.get("/api/v1/query/" + second["query_id"]).json()["status"] == "ready"
