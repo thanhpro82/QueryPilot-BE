@@ -63,6 +63,32 @@ def test_relative_date_sql_is_allowed(sql: str):
     assert checked_tree(sql) is not None
 
 
+THIS_MONTH = "oi.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)"
+
+
+def test_coalesce_zero_fallback_on_aggregate_is_allowed():
+    # Lỗi E2E 10/12: model thêm COALESCE(..., 0) cho tháng chưa có dữ liệu.
+    sql = (
+        "SELECT ROUND(COALESCE(SUM(CASE WHEN oi.status NOT IN ('Cancelled', 'Returned') "
+        f"THEN oi.sale_price ELSE 0 END), 0), 2) AS net_revenue FROM {ITEMS} oi "
+        f"WHERE {THIS_MONTH}"
+    )
+    assert checked_tree(sql) is not None
+
+
+@pytest.mark.parametrize(
+    "projection",
+    [
+        "COALESCE(SUM(oi.sale_price), 1000) AS revenue",  # số tự đặt khác 0
+        "COALESCE(NULL, 0) AS revenue",  # không có số liệu thật
+        "COALESCE(0, SUM(oi.sale_price)) AS revenue",  # 0 đứng đầu
+    ],
+)
+def test_coalesce_fabricated_values_are_denied(projection: str):
+    with pytest.raises(PolicyDenied):
+        checked_tree(f"SELECT {projection} FROM {ITEMS} oi")
+
+
 @pytest.mark.parametrize(
     "sql",
     [

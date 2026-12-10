@@ -268,6 +268,16 @@ def _allowed_projection_literal(
         and value.find_ancestor(exp.AggFunc) is not None
     ):
         return True
+    # COALESCE(SUM(...), 0): chỉ số 0 làm giá trị thay thế khi kỳ báo cáo chưa có dữ liệu,
+    # không cho số tự đặt khác để tránh bịa kết quả.
+    if (
+        isinstance(parent, exp.Coalesce)
+        and parent.this is not value
+        and parent.this.find(exp.AggFunc) is not None
+        and not value.is_string
+        and value.to_py() == 0
+    ):
+        return True
     return not value.is_string and isinstance(
         parent, (*ARITHMETIC_NODES, exp.If, exp.Case)
     )
