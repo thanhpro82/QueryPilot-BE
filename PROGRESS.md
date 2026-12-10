@@ -86,3 +86,4 @@
 - `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
 - `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
 - `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
+- `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
