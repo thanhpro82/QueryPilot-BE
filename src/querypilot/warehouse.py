@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import date, time
@@ -13,6 +14,8 @@ from google.cloud import bigquery
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
 from .config import settings
 from .sql_policy import InvalidQuery, PolicyDenied, audit_sql, checked_tree, validate
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "APPROVAL",
@@ -111,7 +114,9 @@ class Warehouse:
             tree = checked_tree(sql, self.allowed_columns)
         except InvalidQuery:
             return ScanPreview("blocked", error_code="INVALID_REQUEST")
-        except PolicyDenied:
+        except PolicyDenied as exc:
+            # Chỉ ghi lý do của luật, không ghi SQL.
+            logger.warning("SQL policy denied: %s", exc)
             return ScanPreview("blocked", error_code="ACCESS_DENIED")
         checked = tree.sql(dialect="bigquery", comments=False)
         event["sql"] = audit_sql(tree)
