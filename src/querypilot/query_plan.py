@@ -352,6 +352,44 @@ _ADDRESSING_ANYWHERE = re.compile(
 )
 
 
+# Lớp chặn cố định sau planner (#36 BUG-01): model lúc hỏi lúc không, nên hai trường hợp
+# US-05 AC1 (thiếu kỳ báo cáo) và US-06 AC2 ("bán chạy" chưa rõ tiêu chí) luôn hỏi lại.
+_TIME_HINT = re.compile(
+    r"\b(?:19|20)\d{2}\b|\bq[1-4]\b|tháng|quý|tuần|ngày|hôm nay|hôm qua|năm nay|năm ngoái"
+    r"|năm trước|gần nhất|(?:đến|tới) nay|toàn bộ|toàn thời gian|lịch sử|mọi thời|hiện tại"
+    r"|hiện nay|\bytd\b|\bmtd\b|all[- ]time"
+)
+_TRANSACTION_HINT = re.compile(
+    r"doanh thu|doanh số|đơn hàng|số đơn|\bđơn\b|(?<!giá )bán|\bgmv\b|hoàn trả|\bhủy\b"
+)
+_SNAPSHOT_HINT = re.compile(r"tồn kho|hàng tồn|trong kho|sắp hết|còn hàng|hết hàng")
+_BEST_SELLER_HINT = re.compile(r"bán chạy|bán tốt|bán nhiều nhất|top sản phẩm")
+_CRITERION_HINT = re.compile(
+    r"số lượng|doanh thu|doanh số|số đơn|lượt bán|giá trị|số sản phẩm|số món"
+)
+MISSING_PERIOD = (
+    "Bạn muốn xem trong khoảng thời gian nào? Ví dụ: tháng này, quý 3/2025, "
+    "năm 2025 hoặc từ trước đến nay."
+)
+MISSING_CRITERION = (
+    "Bạn muốn xếp hạng bán chạy theo số lượng bán ra hay theo doanh thu thuần?"
+)
+
+
+def missing_detail(question: str) -> str | None:
+    """Return a clarification when a standalone question lacks a required detail."""
+    lower = question.lower()
+    if _BEST_SELLER_HINT.search(lower) and not _CRITERION_HINT.search(lower):
+        return MISSING_CRITERION
+    if (
+        _TRANSACTION_HINT.search(lower)
+        and not _SNAPSHOT_HINT.search(lower)
+        and not _TIME_HINT.search(lower)
+    ):
+        return MISSING_PERIOD
+    return None
+
+
 def is_question_to_user(text: str) -> bool:
     """Câu hỏi ngược cho người dùng, khác với câu hỏi độc lập để sinh SQL.
 
@@ -415,6 +453,11 @@ async def process_plan(
             or len(question) > 4000
         ):
             raise ValueError("Planner response missing standalone question")
+        missing = missing_detail(question) if can_clarify else None
+        if missing is not None:
+            return {
+                "outcome": {"status": "clarification", "clarification_question": missing}
+            }
         await publish({"status": "generating_sql"})
         return {"standalone_question": question.strip()}
 

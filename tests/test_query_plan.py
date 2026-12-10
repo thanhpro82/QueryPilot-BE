@@ -7,7 +7,14 @@ from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
 from querypilot.preview_store import PreviewStore
-from querypilot.query_plan import Services, StaticSchemaRetriever, dependencies
+from querypilot.query_plan import (
+    MISSING_CRITERION,
+    MISSING_PERIOD,
+    Services,
+    StaticSchemaRetriever,
+    dependencies,
+    missing_detail,
+)
 from querypilot.sql_policy import PolicyDenied
 from querypilot.warehouse import ScanPreview, Warehouse
 
@@ -111,7 +118,7 @@ def test_http_preview(api, status, size, error):
 def start_execution_preview(api, status="awaiting_approval"):
     client, model, warehouse, _ = api
     sql = "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"
-    model.plan.return_value = {"question": "Đếm đơn"}
+    model.plan.return_value = {"question": "Đếm đơn Q3/2025"}
     model.sql.return_value = sql
     warehouse.preview.return_value = ScanPreview(status, sql, 52428800)
     receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"})
@@ -468,7 +475,7 @@ def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api):
 )
 def test_dependency_failure_updates_snapshot_and_audits(api, exception, status, code):
     client, model, warehouse, user = api
-    model.plan.return_value = {"question": "Đếm đơn"}
+    model.plan.return_value = {"question": "Đếm đơn Q3/2025"}
     model.sql.side_effect = exception
     receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
     snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
@@ -515,3 +522,39 @@ def test_plan_requires_login_and_valid_body(api):
         == 401
     )
     model.plan.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("standalone", "expected"),
+    [
+        # #36 BUG-01: US-05 AC1 thiếu kỳ báo cáo, US-06 AC2 "bán chạy" chưa rõ tiêu chí.
+        ("Doanh thu theo danh mục", MISSING_PERIOD),
+        ("Top 10 sản phẩm bán chạy năm 2025", MISSING_CRITERION),
+    ],
+)
+def test_missing_period_or_criterion_is_clarified(api, standalone, expected):
+    client, model, warehouse, _ = api
+    model.plan.return_value = {"question": standalone}
+    receipt = client.post("/api/v1/query/plan", json={"question": standalone}).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["status"] == "clarification"
+    assert snapshot["clarification_question"] == expected
+    model.sql.assert_not_called()
+    warehouse.preview.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Doanh thu theo danh mục năm 2025",
+        "Doanh thu theo danh mục từ trước đến nay",
+        "Doanh thu quý này",
+        "Top 10 sản phẩm bán chạy theo số lượng bán ra năm 2025",
+        "Sản phẩm sắp hết hàng tại kho Chicago",
+        "Chênh lệch giữa giá niêm yết và giá bán trung bình theo danh mục",
+        "Số đơn đang xử lý tính đến nay",
+        "Số khách hàng theo quốc gia",
+    ],
+)
+def test_complete_questions_pass_the_detail_check(text):
+    assert missing_detail(text) is None

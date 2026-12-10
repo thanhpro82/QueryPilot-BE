@@ -237,3 +237,19 @@ def test_date_literal_inside_comparison_label_is_allowed():
 def test_casted_constant_output_stays_denied():
     with pytest.raises(PolicyDenied):
         checked_tree(f"SELECT CAST('219310' AS INT64) AS revenue FROM {ITEMS} oi")
+
+
+@pytest.mark.parametrize(
+    "where",
+    [
+        # #36 BUG-02 "Doanh thu quý này": các cách tính quý hiện tại hay gặp.
+        "DATE(oi.created_at) >= DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)",
+        ("EXTRACT(QUARTER FROM oi.created_at) = EXTRACT(QUARTER FROM CURRENT_DATE('UTC')) "
+        "AND EXTRACT(YEAR FROM oi.created_at) = EXTRACT(YEAR FROM CURRENT_DATE('UTC'))"),
+        "DIV(MOD(oi.created_ym, 100) - 1, 3) = DIV(EXTRACT(MONTH FROM CURRENT_DATE('UTC')) - 1, 3)",
+        "CAST(CEIL(MOD(oi.created_ym, 100) / 3) AS INT64) = EXTRACT(QUARTER FROM CURRENT_DATE('UTC'))",
+        "oi.created_at >= TIMESTAMP_TRUNC(CURRENT_TIMESTAMP(), QUARTER)",
+    ],
+)
+def test_this_quarter_filters_are_allowed(where: str):
+    assert checked_tree(f"SELECT SUM(oi.sale_price) AS revenue FROM {ITEMS} oi WHERE {where}")

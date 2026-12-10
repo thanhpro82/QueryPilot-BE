@@ -39,7 +39,7 @@ Dùng để thử tay trên FE hoặc chạy tự động qua luồng Planner �
 | B05 | Doanh thu danh mục Jeans từng tháng năm 2025 | OK | category = 'Jeans' |
 | B06 | Giá bán trung bình theo danh mục năm 2025 | OK | AVG(sale_price) |
 | B07 | Danh mục nào có tỷ lệ hoàn trả cao nhất năm 2025? | OK | status = 'Returned' |
-| B08 | Top 10 sản phẩm bán chạy nhất quý này | OK | products.name, COUNT |
+| B08 | Top 10 sản phẩm bán chạy nhất quý này | HỎI LẠI (tiêu chí, US-06 AC2) | products.name, COUNT |
 | B09 | Chênh lệch giữa giá niêm yết và giá bán trung bình theo danh mục | OK | retail_price vs sale_price |
 | B10 | Doanh thu thương hiệu Calvin Klein theo quý năm 2025 | OK | brand, EXTRACT(QUARTER) |
 | B11 | So sánh doanh thu danh mục Dresses và Jeans trong năm 2025 | OK | category IN (...) |
@@ -67,7 +67,7 @@ Dùng để thử tay trên FE hoặc chạy tự động qua luồng Planner �
 | D01 | Doanh thu thuần theo giới tính khách năm 2025 | OK | users.gender |
 | D02 | Doanh thu theo nhóm tuổi 18-24, 25-34, 35-44, 45+ năm 2025 | OK | CASE trên users.age |
 | D03 | Độ tuổi trung bình của khách mua hàng tháng này | OK | AVG(users.age) |
-| D04 | Danh mục bán chạy nhất với khách nữ năm 2025 | OK | gender × category |
+| D04 | Danh mục bán chạy nhất với khách nữ năm 2025 | HỎI LẠI (tiêu chí, US-06 AC2) | gender × category |
 | D05 | Số đơn theo giới tính từng quý năm 2025 | OK | orders.gender × quý |
 | D06 | Giá trị đơn trung bình theo giới tính trong quý này | OK | SUM / COUNT(DISTINCT order_id) |
 | D07 | Tỷ lệ hoàn trả theo nhóm tuổi năm 2025 | OK | age bucket, status |
