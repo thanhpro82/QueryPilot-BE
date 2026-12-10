@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 import httpx
 
+from .block_reasons import UNSAFE_PROMPT
 from .config import settings
 from .sql_policy import PolicyDenied
 
@@ -38,6 +39,15 @@ LLM_RETRY_DELAY = 1.0
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
+def _content_filtered(response: httpx.Response) -> bool:
+    """Bộ lọc nội dung của cổng LLM (Azure Prompt Shields trên cổng FPT) chặn câu jailbreak
+    bằng HTTP 400; đây là lượt bị chặn vì an toàn, không phải lỗi hệ thống."""
+    if response.status_code != 400:
+        return False
+    text = response.text.casefold()
+    return "content management policy" in text or "content_filter" in text
+
+
 class PreviewModel:
     async def complete(self, system: str, payload: dict) -> dict:
         cfg = settings()
@@ -61,6 +71,8 @@ class PreviewModel:
                     if response.status_code in RETRY_STATUS and attempt + 1 < LLM_ATTEMPTS:
                         await asyncio.sleep(LLM_RETRY_DELAY)
                         continue
+                    if _content_filtered(response):
+                        raise PolicyDenied("LLM gateway content filter", UNSAFE_PROMPT)
                     response.raise_for_status()
                     break
                 except httpx.TransportError:

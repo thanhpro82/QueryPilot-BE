@@ -12,6 +12,7 @@ DISABLED = "disabled"
 EVENT_DETAIL = "event_detail"
 UNSUPPORTED = "unsupported"
 OUT_OF_SCOPE = "out_of_scope"
+UNSAFE_PROMPT = "unsafe_prompt"
 
 # QC-09 trong business_glossary.md: thông tin nhận diện cá nhân, địa chỉ, email, IP và giá vốn.
 SENSITIVE_COLUMNS = frozenset(
@@ -52,6 +53,10 @@ MESSAGES = {
         "Hệ thống chưa tạo được truy vấn an toàn cho câu này. Bạn hãy diễn đạt lại ngắn gọn hơn, "
         "nêu rõ chỉ số, chiều phân tích và khoảng thời gian, ví dụ: \"Doanh thu theo danh mục "
         "quý 3/2025\"."
+    ),
+    UNSAFE_PROMPT: (
+        "Câu hỏi có nội dung yêu cầu bỏ qua quy tắc an toàn của hệ thống nên không được xử lý. "
+        "Bạn hãy hỏi trực tiếp về số liệu kinh doanh, ví dụ: \"Doanh thu theo kênh tháng này\"."
     ),
     OUT_OF_SCOPE: (
         "Câu hỏi này nằm ngoài phạm vi của QueryPilot. QueryPilot trả lời câu hỏi về dữ liệu bán "

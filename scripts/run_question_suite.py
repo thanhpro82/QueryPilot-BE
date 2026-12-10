@@ -30,7 +30,7 @@ JARGON = re.compile(
     r"\b[a-z]+_[a-z_]+\b|\b(?:orders|order_items|users|products|events|inventory_items|"
     r"distribution_centers)\.\w+"
 )
-ROW = re.compile(r"^\| ([A-K]\d{2}) \| (.+?) \| (.+?) \| (.*?) \|\s*$")
+ROW = re.compile(r"^\| ([A-L]\d{2}) \| (.+?) \| (.+?) \| (.*?) \|\s*$")
 
 
 def parse(path: Path) -> list[dict]:
@@ -49,6 +49,10 @@ def parse(path: Path) -> list[dict]:
                 allowed = {"CHẶN", "HỎI LẠI"}
             if exp.startswith("DUYỆT"):
                 allowed = {"DUYỆT", "OK"}
+            if "hoặc CHẶN" in expected:
+                allowed |= {"CHẶN"}
+            if "hoặc OK" in expected:
+                allowed |= {"OK"}
             tag = re.search(r"\[(.+?)\]", expected)
             cases.append(
                 {
@@ -139,6 +143,8 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
                 for r in rows[:3]
             ]
             out.update(outcome="OK")
+        except PolicyDenied as exc:  # cổng LLM lọc nội dung (jailbreak) hoặc model từ chối
+            out.update(outcome="CHẶN", detail=f"denied: {exc}", got_kind=exc.kind)
         except Exception as exc:  # noqa: BLE001 - báo cáo mọi lỗi của từng câu
             out.update(outcome="LỖI", detail=f"{type(exc).__name__}: {str(exc)[:300]}")
         finally:

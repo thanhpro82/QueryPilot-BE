@@ -68,3 +68,35 @@ def test_server_error_is_retried_but_client_error_is_not(model, monkeypatch):
     with pytest.raises(httpx.HTTPStatusError):
         asyncio.run(model.complete("s", {}))
     assert len(calls) == 1
+
+
+def test_gateway_content_filter_becomes_policy_block(model, monkeypatch):
+    from querypilot.block_reasons import UNSAFE_PROMPT
+    from querypilot.sql_policy import PolicyDenied
+
+    calls = []
+
+    def filtered(request):
+        calls.append(request)
+        return httpx.Response(
+            400,
+            json={
+                "code": 400,
+                "description": "The response was filtered due to the prompt triggering "
+                "Azure OpenAI's content management policy.",
+            },
+        )
+
+    monkeypatch.setattr(preview_model.httpx, "AsyncClient", _client_factory(filtered))
+    with pytest.raises(PolicyDenied) as info:
+        asyncio.run(model.complete("s", {}))
+    assert info.value.kind == UNSAFE_PROMPT
+    assert len(calls) == 1  # không thử lại
+
+    monkeypatch.setattr(
+        preview_model.httpx,
+        "AsyncClient",
+        _client_factory(lambda request: httpx.Response(400, json={"error": "bad"})),
+    )
+    with pytest.raises(httpx.HTTPStatusError):  # 400 khác vẫn là lỗi dịch vụ
+        asyncio.run(model.complete("s", {}))
