@@ -43,6 +43,10 @@ from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
 from .warehouse import Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
+REVISE_ADMIN_ONLY = (
+    "Chỉ quản trị viên được sửa câu SQL. Bạn có thể duyệt, hủy, hoặc hỏi lại với phạm vi hẹp hơn "
+    "(ví dụ rút ngắn khoảng thời gian)."
+)
 ERROR_MESSAGE = {
     "ACCESS_DENIED": "Truy vấn yêu cầu dữ liệu hoặc thao tác không được phép.",
     "COST_LIMIT": "Truy vấn vượt giới hạn dung lượng quét.",
@@ -723,6 +727,10 @@ def query_router(current_user: Callable) -> APIRouter:
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
+        # Chỉ Admin được sửa SQL (quyết định 11/12/2026). SQL sửa vẫn qua sql_policy và dry-run,
+        # nhưng Analyst chỉ duyệt hoặc hủy đúng câu do hệ thống sinh.
+        if user.get("role") != "admin":
+            raise HTTPException(403, REVISE_ADMIN_ONLY)
         for _ in range(2):
             current = await get_owned(services, user, query_id)
             if (

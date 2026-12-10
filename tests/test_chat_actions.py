@@ -90,7 +90,14 @@ class FakeStore:
         ]
 
 
-def make_client(store: FakeStore, *, user_id: str = "u1", preview_outcome=None, model=None):
+def make_client(
+    store: FakeStore,
+    *,
+    user_id: str = "u1",
+    preview_outcome=None,
+    model=None,
+    role: str = "analyst",
+):
     audits: list[dict] = []
 
     class FakeWarehouse:
@@ -125,7 +132,7 @@ def make_client(store: FakeStore, *, user_id: str = "u1", preview_outcome=None, 
     app.dependency_overrides[current_user] = lambda: {
         "id": user_id,
         "email": f"{user_id}@example.org",
-        "role": "analyst",
+        "role": role,
     }
     app.dependency_overrides[dependencies] = lambda: services
     return TestClient(app), audits, used_model
@@ -252,6 +259,7 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
         preview_outcome=SimpleNamespace(
             status="ready", sql=SQL_SMALL, estimated_bytes=36208, error_code=None
         ),
+        role="admin",
     )
     res = client.post(
         f"/api/v1/query/{qid}/revise", json={"version": 1, "sql": SQL_SMALL}
@@ -277,6 +285,7 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     # Revise v2 with blocked SQL -> blocked ACCESS_DENIED
     client_denied, _, _ = make_client(
         store,
+        role="admin",
         preview_outcome=SimpleNamespace(
             status="blocked",
             sql="",
@@ -294,6 +303,34 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     assert final["error"]["code"] == "ACCESS_DENIED"
     assert final["error"]["message"].startswith("QueryPilot chỉ hỗ trợ đọc")
     assert "sql" not in final
+
+
+def test_analyst_cannot_revise_sql():
+    store = FakeStore()
+    qid = str(uuid4())
+    row = {
+        "query_id": qid,
+        "conversation_id": str(uuid4()),
+        "question": "Phễu web",
+        "status": "awaiting_approval",
+        "sql": SQL_LARGE,
+        "version": 1,
+        "estimated_bytes": 133245462,
+        "requires_approval": True,
+        "_created_at": datetime.now(UTC).isoformat(),
+        "_revision": 3,
+    }
+    store.rows[("u1", qid)] = dict(row)
+    store.order.append(("u1", qid))
+    client, audits, _ = make_client(store)  # analyst
+    res = client.post(
+        f"/api/v1/query/{qid}/revise", json={"version": 1, "sql": "DELETE FROM orders"}
+    )
+    assert res.status_code == 403
+    assert res.json()["error"]["code"] == "ACCESS_DENIED"
+    assert res.json()["error"]["message"].startswith("Chỉ quản trị viên được sửa câu SQL.")
+    assert store.rows[("u1", qid)] == row  # bản xem trước giữ nguyên, vẫn duyệt hoặc hủy được
+    assert audits == []
 
 
 def test_feedback_upsert_and_validation():
