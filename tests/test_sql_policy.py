@@ -115,3 +115,125 @@ def test_coalesce_fabricated_values_are_denied(projection: str):
 def test_unsafe_casts_are_denied(sql: str):
     with pytest.raises(PolicyDenied):
         checked_tree(sql)
+
+
+USERS = f"`{SOURCE}.users`"
+JOIN_USERS = f"FROM {ITEMS} oi JOIN {USERS} u ON oi.user_id = u.id"
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # Nhãn nhóm tuổi theo điều kiện trên cột (bộ 100 câu D02, D07).
+        ("SELECT CASE WHEN u.age BETWEEN 18 AND 24 THEN '18-24' "
+        "WHEN u.age BETWEEN 25 AND 34 THEN '25-34' ELSE '35+' END AS age_group, "
+        f"SUM(oi.sale_price) AS revenue {JOIN_USERS} GROUP BY age_group"),
+        # Nhãn quý bằng IF (B10, D05).
+        ("SELECT IF(EXTRACT(QUARTER FROM oi.created_at) = 1, 'Q1', 'Khác') AS quarter, "
+        f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY quarter"),
+        # CASE <cột> WHEN <số> THEN '<nhãn>' (E12).
+        ("SELECT CASE EXTRACT(DAYOFWEEK FROM DATE(oi.created_at)) WHEN 1 THEN 'Sunday' "
+        "WHEN 2 THEN 'Monday' ELSE 'Khác' END AS weekday, "
+        f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY weekday"),
+        # Tham số định dạng của FORMAT_DATE trong cột kết quả (B05, F11).
+        ("SELECT FORMAT_DATE('%Y-%m', DATE(oi.created_at)) AS month, "
+        f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY month"),
+        # Nhãn thay thế cho cột chữ (A04).
+        ("SELECT COALESCE(u.traffic_source, 'Unknown') AS channel, "
+        f"SUM(oi.sale_price) AS revenue {JOIN_USERS} GROUP BY channel"),
+        # CASE ... ELSE 0 ở từng dòng trong CTE (I05).
+        ("WITH base AS (SELECT CASE WHEN oi.status NOT IN ('Cancelled', 'Returned') "
+        f"THEN oi.sale_price ELSE 0 END AS revenue FROM {ITEMS} oi) "
+        "SELECT SUM(base.revenue) AS revenue FROM base"),
+        # Mốc tháng hiện tại tính từ CURRENT_DATE (E04).
+        ("SELECT CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64) AS month_ym, "
+        f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi WHERE {THIS_MONTH}"),
+        # LAG so với kỳ trước (E09).
+        ("WITH m AS (SELECT oi.created_ym AS ym, SUM(oi.sale_price) AS revenue "
+        f"FROM {ITEMS} oi GROUP BY ym) "
+        "SELECT m.ym, m.revenue, LAG(m.revenue, 1) OVER (ORDER BY m.ym) AS prev_revenue FROM m"),
+        # QUALIFY lấy top N theo alias (I06).
+        ("SELECT u.country, SUM(oi.sale_price) AS revenue "
+        f"{JOIN_USERS} GROUP BY u.country "
+        "QUALIFY ROW_NUMBER() OVER (ORDER BY revenue DESC) <= 5"),
+        # Gom theo tuần (E07).
+        ("SELECT DATE_TRUNC(DATE(oi.created_at), WEEK(MONDAY)) AS week, "
+        f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY week"),
+    ],
+)
+def test_labels_and_analytic_functions_are_allowed(sql: str):
+    assert checked_tree(sql) is not None
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT 219310 AS revenue FROM {ITEMS} oi",
+        f"SELECT 'Search' AS channel, SUM(oi.sale_price) AS revenue FROM {ITEMS} oi",
+        f"SELECT IF(oi.status = 'Complete', 999999, 0) AS fake FROM {ITEMS} oi",
+        f"SELECT CASE WHEN oi.status = 'Complete' THEN 5000 ELSE 0 END AS fake FROM {ITEMS} oi",
+        f"SELECT CASE oi.status WHEN 'Complete' THEN 777 END AS fake FROM {ITEMS} oi",
+        f"SELECT CURRENT_DATE() AS d, 219310 AS revenue FROM {ITEMS} oi",
+        f"SELECT DATE_ADD(DATE '2025-01-01', INTERVAL 219310 DAY) AS d FROM {ITEMS} oi",
+        # Nhãn vẫn không mở được cột cấm.
+        ("SELECT CASE WHEN u.email LIKE '%a' THEN 'A' ELSE 'B' END AS g, COUNT(*) AS n "
+        f"FROM {USERS} u GROUP BY g"),
+        ("SELECT COALESCE(u.email, 'Unknown') AS e, COUNT(*) AS n "
+        f"FROM {USERS} u GROUP BY e"),
+    ],
+)
+def test_fabricated_outputs_stay_denied(sql: str):
+    with pytest.raises(PolicyDenied):
+        checked_tree(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT oi.order_id, COUNT(1) AS items FROM {ITEMS} oi GROUP BY oi.order_id",
+        (
+            f"WITH r AS (SELECT oi.product_id, COUNT(oi.id) AS cnt FROM {ITEMS} oi "
+            "GROUP BY oi.product_id) "
+            f"SELECT p.category, COALESCE(r.cnt, 0) AS cnt FROM `{SOURCE}.products` p "
+            "LEFT JOIN r ON p.id = r.product_id"
+        ),
+        (
+            "SELECT CONCAT('W', CAST(EXTRACT(WEEK FROM DATE(oi.created_at)) AS STRING)) AS week, "
+            f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY week"
+        ),
+    ],
+)
+def test_count_one_coalesce_zero_and_concat_are_allowed(sql: str):
+    assert checked_tree(sql) is not None
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT CONCAT(u.email, '') AS e, COUNT(*) AS n FROM {USERS} u GROUP BY e",
+        (
+            f"WITH r AS (SELECT oi.product_id, COUNT(oi.id) AS cnt FROM {ITEMS} oi "
+            "GROUP BY oi.product_id) "
+            f"SELECT p.category, COALESCE(r.cnt, 1000) AS cnt FROM `{SOURCE}.products` p "
+            "LEFT JOIN r ON p.id = r.product_id"
+        ),
+    ],
+)
+def test_concat_and_coalesce_cannot_fabricate(sql: str):
+    with pytest.raises(PolicyDenied):
+        checked_tree(sql)
+
+
+def test_date_literal_inside_comparison_label_is_allowed():
+    # Bộ 100 câu E08: so sánh 2 quý bằng CASE trên ngày đầu quý.
+    sql = (
+        "SELECT CASE WHEN DATE_TRUNC(DATE(oi.created_at), QUARTER) = CAST('2025-07-01' AS DATE) "
+        "THEN 'Q3 2025' ELSE 'Q3 2024' END AS period, SUM(oi.sale_price) AS revenue "
+        f"FROM {ITEMS} oi WHERE oi.created_ym BETWEEN 202407 AND 202509 GROUP BY period"
+    )
+    assert checked_tree(sql) is not None
+
+
+def test_casted_constant_output_stays_denied():
+    with pytest.raises(PolicyDenied):
+        checked_tree(f"SELECT CAST('219310' AS INT64) AS revenue FROM {ITEMS} oi")
