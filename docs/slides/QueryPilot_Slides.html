@@ -408,7 +408,17 @@ OpenAI được gọi ở chặng 1, 3 và 6; không chạm kho dữ liệu. Sup
  <div class="steps">
   <div class="card rv d3"><h4 class="ed">1. Thư viện ví dụ</h4><ul class="b">
    <li class="ed">28 cặp câu hỏi – SQL</li><li class="ed">BA rà soát công thức</li><li class="ed">Lưu vector trong pgvector</li></ul></div>
-  <div class="card rv d4"><h4 class="ed">2. Chọn ví dụ</h4><ul class="b">
+  <div class="card rv d4"><h4 class="ed hd-has" tabindex="0"><span class="hd-term">2. Chọn ví dụ</span><span class="hd-tip hd-ex" style="width:780px;font-weight:400"><b>Vài ví dụ trong kho 28 cặp câu hỏi – SQL:</b><br>• Doanh thu thuần của hàng nam trong tháng 3/2025 là bao nhiêu?<code style="display:block;font-family:Consolas,monospace;font-size:16px;line-height:1.35;color:#cfe3ff;margin:4px 0 10px;white-space:pre-wrap">SELECT ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+FROM order_items oi JOIN products p ON oi.product_id = p.id
+WHERE p.department = 'Men' AND oi.created_ym = 202503
+  AND oi.status NOT IN ('Cancelled', 'Returned')</code>• Doanh thu đã hoàn tất theo từng tháng của năm 2024?<code style="display:block;font-family:Consolas,monospace;font-size:16px;line-height:1.35;color:#cfe3ff;margin:4px 0 10px;white-space:pre-wrap">SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,
+       ROUND(SUM(sale_price), 2) AS doanh_thu_hoan_tat_usd
+FROM order_items
+WHERE created_ym BETWEEN 202401 AND 202412 AND status = 'Complete'
+GROUP BY thang</code>• Số sản phẩm bán ra theo từng danh mục trong tháng 5/2025?<code style="display:block;font-family:Consolas,monospace;font-size:16px;line-height:1.35;color:#cfe3ff;margin:4px 0 10px;white-space:pre-wrap">SELECT p.category, COUNT(oi.id) AS so_san_pham_ban_ra
+FROM order_items oi JOIN products p ON oi.product_id = p.id
+WHERE oi.created_ym = 202505 AND oi.status NOT IN ('Cancelled', 'Returned')
+GROUP BY p.category</code>SQL rút gọn để dễ đọc; bản trong kho có thêm tên dataset đầy đủ và điều kiện lọc theo created_at.</span></h4><ul class="b">
    <li class="ed">Top-10 câu mẫu gần nghĩa</li><li class="ed">Bỏ câu tương đồng &lt; 0,50</li><li class="hd-has" tabindex="0"><span class="ed hd-term">MMR</span><span class="ed"> chọn 3 câu khác ý</span><span class="hd-tip"><b>MMR chọn từng câu một, theo công thức:</b><br><b>Điểm = 0.7 × Độ gần câu hỏi − 0.3 × Độ trùng cao nhất với các câu đã chọn</b><br><b>Ví dụ minh họa</b> (câu mẫu có thật trong kho, điểm số minh họa), câu hỏi: "Doanh thu tháng 8 giảm bao nhiêu so với tháng 7?"<br>• <b>Lượt 1:</b> chưa có câu nào, lấy câu gần nhất: A "Doanh thu đã hoàn tất theo từng tháng của năm 2024?" (độ gần 0.92)<br>• <b>Lượt 2:</b> chấm các câu còn lại, so với A:<br>&nbsp;&nbsp;B "Giá trị đơn hàng trung bình theo từng tháng năm 2024?": gần 0.90, trùng A 0.85 → 0.7×0.90 − 0.3×0.85 = 0.375<br>&nbsp;&nbsp;C "Doanh thu từng ngành hàng năm 2025 thay đổi bao nhiêu phần trăm so với năm 2024?": gần 0.75, trùng A 0.30 → 0.7×0.75 − 0.3×0.30 = 0.435 → <b>chọn C</b><br>&nbsp;&nbsp;B gần câu hỏi hơn nhưng gần như lặp lại A nên thua.<br>• <b>Lượt 3:</b> chấm tiếp, lấy mức trùng cao nhất so với cả A và C.<br>Kết quả: A dạy cách gom doanh thu theo tháng, C dạy cách tính % chênh lệch giữa hai kỳ, LLM có nhiều góc tham khảo hơn để viết SQL đúng.</span></li></ul></div>
   <div class="card rv d5"><h4 class="ed">3. Sinh SQL</h4><ul class="b">
    <li class="ed">Câu hỏi + schema 7 bảng</li><li class="ed">+ 3 ví dụ vừa chọn</li><li class="ed">Schema không qua truy xuất</li></ul></div>
