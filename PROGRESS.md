@@ -82,3 +82,4 @@
 - `2026-12-10 08:20` · `65389e8` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(prompt): "kênh" dùng users.traffic_source, không gán cột cho bảng khác (#36) · *2 file(s)*
 - `2026-12-10 08:45` · `c169a56` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): bộ 100 câu hỏi test, nới luật hằng số đúng chỗ và siết prompt (#36) · *9 file(s)*
 - `2026-12-10 18:25` · `9001297` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa phần BE của BUG-01..04 trong báo cáo E2E 10/12 (#36) · *9 file(s)*
+- `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
