@@ -78,3 +78,4 @@
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
 - `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
+- `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
