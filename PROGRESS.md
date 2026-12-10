@@ -85,3 +85,4 @@
 - `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
 - `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
 - `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
+- `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
