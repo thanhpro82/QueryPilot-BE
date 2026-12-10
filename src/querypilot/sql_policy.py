@@ -7,6 +7,14 @@ from sqlglot import exp, parse
 from sqlglot.errors import ParseError, SqlglotError
 from sqlglot.optimizer.scope import Scope, traverse_scope
 
+from .block_reasons import (
+    DISABLED,
+    EVENT_DETAIL,
+    SENSITIVE,
+    SENSITIVE_COLUMNS,
+    UNSUPPORTED,
+    WRITE,
+)
 from .config import settings
 
 PUBLIC_COLUMNS = {
@@ -263,7 +271,14 @@ def is_policy_permitted(table: str, column: str | None = None) -> bool:
 
 
 class PolicyDenied(ValueError):
-    """SQL touches a source, column or operation outside the reviewed policy."""
+    """SQL touches a source, column or operation outside the reviewed policy.
+
+    `kind` chọn lời báo cho người dùng trong `block_reasons`; lý do tiếng Anh chỉ ghi log.
+    """
+
+    def __init__(self, reason: str, kind: str = UNSUPPORTED) -> None:
+        super().__init__(reason)
+        self.kind = kind
 
 
 class InvalidQuery(ValueError):
@@ -276,13 +291,13 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     if isinstance(parent, exp.Distinct):
         parent = parent.parent
     if name in {"session_id", "id", "user_id"} and column.find_ancestor(exp.Count) is None:
-        raise PolicyDenied("Event identifiers are count-only")
+        raise PolicyDenied("Event identifiers are count-only", EVENT_DETAIL)
     if (
         name == "created_at"
         and not isinstance(parent, (exp.Min, exp.Max, exp.Date, exp.DateTrunc, exp.Extract))
         and column.find_ancestor(exp.Where) is None
     ):
-        raise PolicyDenied("Event timestamps require aggregation")
+        raise PolicyDenied("Event timestamps require aggregation", EVENT_DETAIL)
     if name in {"city", "state", "uri"}:
         group = select.args.get("group")
         grouped = group and any(
@@ -294,9 +309,9 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
         if not filtering and not (
             grouped
             and metric
-            and isinstance(parent, (exp.Select, exp.Group, exp.Alias))
+            and isinstance(parent, (exp.Select, exp.Group, exp.Alias, exp.Ordered))
         ):
-            raise PolicyDenied("Event geography requires grouped metrics")
+            raise PolicyDenied("Event geography requires grouped metrics", EVENT_DETAIL)
 
 
 def _has_column(node: exp.Expression) -> bool:
@@ -332,7 +347,10 @@ def _scaled_column_literal(value: exp.Literal, parent: exp.Expression | None) ->
     """Hằng số trong phép tính trên cột thật: DIV(created_ym, 100), MOD(created_ym, 100),
     (tháng - 1) / 3 + 1 để ra quý, tỷ lệ * 100. Giới hạn hẹp để không dựng được số tùy ý:
     chỉ nhân 1 hoặc 100, chỉ chia cho số >= 1, chỉ cộng/trừ 1."""
-    if parent is None or value.is_string or not _has_column(parent):
+    if parent is None or value.is_string:
+        return False
+    # COUNT(*) không chứa cột nhưng vẫn là số đo trên dữ liệu thật.
+    if not _has_column(parent) and parent.find(exp.AggFunc) is None:
         return False
     try:
         number = float(value.to_py())  # 24.0 được sqlglot trả về dạng Decimal
@@ -464,6 +482,7 @@ def _check_scope(
 ) -> None:
     select = scope.expression
     sources = {}
+    tables: dict[str, str] = {}
     event_sources = set()
     cfg = settings()
     for alias, (_, source) in scope.selected_sources.items():
@@ -476,9 +495,11 @@ def _check_scope(
             or source.db != cfg.bigquery_dataset
             or source.name not in columns
         ):
-            raise PolicyDenied("Source is not authorized")
+            kind = DISABLED if source.name in PUBLIC_COLUMNS else SENSITIVE
+            raise PolicyDenied("Source is not authorized", kind)
         source.set("catalog", exp.to_identifier(cfg.bigquery_project, quoted=True))
         sources[alias] = set(columns[source.name])
+        tables[alias] = source.name
         if source.name == "events":
             event_sources.add(alias)
     if not sources or (event_sources and len(sources) != 1):
@@ -518,9 +539,21 @@ def _check_scope(
             if col.name in names and (not col.table or col.table == alias)
         ]
         if len(matches) != 1 or len(col.parts) > 2:
-            raise PolicyDenied("Unknown, restricted or ambiguous column")
+            kind = UNSUPPORTED if matches else _column_kind(col, tables)
+            raise PolicyDenied("Unknown, restricted or ambiguous column", kind)
         if matches[0] in event_sources:
             _check_event_column(col, select)
+
+
+def _column_kind(col: exp.Column, tables: Mapping[str, str]) -> str:
+    """Cột không tìm thấy: QC-09 là dữ liệu nhạy cảm; cột công khai của chính bảng đó là do Admin
+    tắt; còn lại là SQL sinh sai (cột bịa, sai bảng)."""
+    if col.name.casefold() in SENSITIVE_COLUMNS:
+        return SENSITIVE
+    candidates = [tables[col.table]] if col.table in tables else list(tables.values())
+    if any(col.name in PUBLIC_COLUMNS.get(table, ()) for table in candidates):
+        return DISABLED
+    return UNSUPPORTED
 
 
 def checked_tree(
@@ -529,7 +562,8 @@ def checked_tree(
     try:
         statements = parse(sql, read="bigquery")
         if len(statements) != 1 or type(statements[0]) is not exp.Select:
-            raise PolicyDenied("Expected one SELECT")
+            reads = all(isinstance(item, exp.Query) for item in statements if item is not None)
+            raise PolicyDenied("Expected one SELECT", UNSUPPORTED if reads else WRITE)
         tree = statements[0]
         for node in tree.walk():
             if type(node) not in NODES:

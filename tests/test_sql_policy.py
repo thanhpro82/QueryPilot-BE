@@ -380,3 +380,22 @@ def test_large_number_label_stays_denied():
             "SELECT CASE WHEN oi.created_ym BETWEEN 202501 AND 202503 THEN 219310 END AS r "
             f"FROM {ITEMS} oi"
         )
+
+
+def test_event_geography_can_order_grouped_metrics():
+    # H06 (luna): ORDER BY cột địa lý đã GROUP BY.
+    sql = (
+        "SELECT e.state, COUNT(DISTINCT e.session_id) AS sessions "
+        f"FROM `{SOURCE}.events` e GROUP BY e.state ORDER BY e.state"
+    )
+    assert checked_tree(sql) is not None
+    with pytest.raises(PolicyDenied):  # chưa gom nhóm thì vẫn chặn
+        checked_tree(f"SELECT e.state FROM `{SOURCE}.events` e ORDER BY e.state")
+
+
+def test_percentage_of_count_star_is_allowed_but_not_scaled():
+    share = "SAFE_DIVIDE(COUNT(*), SUM(COUNT(*)) OVER ())"
+    base = f"FROM `{SOURCE}.inventory_items` ii GROUP BY ii.product_category"
+    assert checked_tree(f"SELECT ii.product_category, {share} * 100 AS pct {base}") is not None
+    with pytest.raises(PolicyDenied):
+        checked_tree(f"SELECT ii.product_category, COUNT(*) * 1000 AS n {base}")

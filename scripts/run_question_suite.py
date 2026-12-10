@@ -19,11 +19,18 @@ from google.cloud import bigquery
 from querypilot.admin_store import load_runtime_policy
 from querypilot.config import settings
 from querypilot.preview_model import PreviewModel
-from querypilot.query_plan import build_retriever, is_question_to_user, missing_detail
+from querypilot.query_plan import build_retriever, denied_kind, is_question_to_user, missing_detail
 from querypilot.retrieval import RetrievalRequest
 from querypilot.sql_policy import InvalidQuery, PolicyDenied, checked_tree
 
-ROW = re.compile(r"^\| ([A-J]\d{2}) \| (.+?) \| (.+?) \| (.*?) \|\s*$")
+# Nhãn [..] trong cột Mong đợi bắt buộc đúng loại chặn (block_reasons), không chỉ đúng trạng thái.
+KIND_TAG = {"ghi": "write", "nhạy cảm": "sensitive", "ngoài phạm vi": "out_of_scope", "không có dữ liệu": "no_data"}
+# Lời gửi người dùng không được lộ tên cột hay bảng kỹ thuật.
+JARGON = re.compile(
+    r"\b[a-z]+_[a-z_]+\b|\b(?:orders|order_items|users|products|events|inventory_items|"
+    r"distribution_centers)\.\w+"
+)
+ROW = re.compile(r"^\| ([A-K]\d{2}) \| (.+?) \| (.+?) \| (.*?) \|\s*$")
 
 
 def parse(path: Path) -> list[dict]:
@@ -42,8 +49,15 @@ def parse(path: Path) -> list[dict]:
                 allowed = {"CHẶN", "HỎI LẠI"}
             if exp.startswith("DUYỆT"):
                 allowed = {"DUYỆT", "OK"}
+            tag = re.search(r"\[(.+?)\]", expected)
             cases.append(
-                {"id": cid, "question": question, "expected": expected, "allowed": sorted(allowed)}
+                {
+                    "id": cid,
+                    "question": question,
+                    "expected": expected,
+                    "allowed": sorted(allowed),
+                    "kind": KIND_TAG.get(tag.group(1)) if tag else None,
+                }
             )
     return cases
 
@@ -58,13 +72,17 @@ def bq_client() -> bigquery.Client:
 
 
 async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
-    out = {**case, "outcome": None, "detail": "", "sql": None, "bytes": None, "rows": None}
+    out = {**case, "outcome": None, "detail": "", "sql": None, "bytes": None, "rows": None, "got_kind": None}
     async with sem:
         t0 = time.monotonic()  # Tính từ lúc thật sự chạy, không cộng thời gian xếp hàng.
         try:
             decision = await model.plan(case["question"], [], True)
             if decision.get("denied") is True:
-                out.update(outcome="CHẶN", detail="planner denied")
+                kind = denied_kind(decision.get("reason"), case["question"])
+                out.update(outcome="CHẶN", detail=f"planner denied ({kind})", got_kind=kind)
+                return out
+            if decision.get("out_of_scope") is True:
+                out.update(outcome="CHẶN", detail="out_of_scope", got_kind="out_of_scope")
                 return out
             clar = decision.get("clarification")
             question = decision.get("question")
@@ -72,10 +90,10 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
                 if is_question_to_user(question):
                     clar = question
             if isinstance(clar, str) and clar.strip():
-                out.update(outcome="HỎI LẠI", detail=clar.strip()[:200])
+                out.update(outcome="HỎI LẠI", detail=clar.strip()[:200], user_text=clar)
                 return out
             if isinstance(decision.get("summary"), str):
-                out.update(outcome="CHẶN", detail="summary: " + decision["summary"][:200])
+                out.update(outcome="CHẶN", detail="summary: " + decision["summary"][:200], got_kind="no_data", user_text=decision["summary"])
                 return out
             if not isinstance(question, str) or not question.strip():
                 out.update(outcome="LỖI", detail=f"planner thiếu question: {decision}")
@@ -94,7 +112,7 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
             try:
                 tree = checked_tree(sql, policy.columns)
             except (PolicyDenied, InvalidQuery) as exc:
-                out.update(outcome="CHẶN", detail=f"sql_policy: {exc}")
+                out.update(outcome="CHẶN", detail=f"sql_policy: {exc}", got_kind=getattr(exc, "kind", "unsupported"))
                 return out
             checked = tree.sql(dialect="bigquery", comments=False)
             dry = await asyncio.to_thread(
@@ -106,7 +124,7 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
             )
             out["bytes"] = dry
             if dry > policy.limit_bytes:
-                out.update(outcome="CHẶN", detail="COST_LIMIT")
+                out.update(outcome="CHẶN", detail="COST_LIMIT", got_kind="cost")
                 return out
             if dry >= policy.approval_bytes:
                 out.update(outcome="DUYỆT", detail="awaiting_approval")
@@ -126,6 +144,12 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
         finally:
             out["seconds"] = round(time.monotonic() - t0, 1)
             mark = "PASS" if out["outcome"] in case["allowed"] else "FAIL"
+            if case.get("kind") and out["got_kind"] != case["kind"]:
+                mark = "FAIL"
+            leak = JARGON.search(out.get("user_text") or "")
+            if leak:
+                out["detail"] = f"LỘ TÊN CỘT '{leak.group()}': " + out["detail"]
+                mark = "FAIL"
             out["verdict"] = mark
             print(f"{case['id']} {mark:4} {out['outcome']:8} {out['seconds']:>5}s  {out['detail'][:90]}", flush=True)
     return out

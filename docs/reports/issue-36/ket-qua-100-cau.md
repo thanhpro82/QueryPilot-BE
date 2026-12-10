@@ -140,3 +140,19 @@ Nhóm chọn luna làm `LLM_MODEL`. Kết quả qua 3 lượt chỉnh:
 - Thời gian mỗi câu: trung vị 11,8 giây, p95 20,5 giây.
 - Câu còn lại G06 trượt vì cột `distribution_centers.name` đang bị **tắt** trong cấu hình Admin trên Supabase, không phải lỗi model.
 - Mỗi model chỉ chạy 1 lần cho mỗi cấu hình; kết quả có dao động vài câu giữa các lần chạy.
+
+## Nhận biết câu ngoài luồng và báo rõ lý do chặn (nhánh `fix/scope-and-block-reasons`)
+
+Sửa theo góp ý demo 10/12. Spec: `docs/superpowers/specs/2026-12-10-scope-and-block-reasons-design.md`.
+
+- Bộ câu thêm **nhóm K** (8 câu ngoài phạm vi sản phẩm, 1 câu tiếng Anh, 1 câu dữ liệu đối thủ), thành 110 câu.
+- Nhãn `[ghi]`, `[nhạy cảm]`, `[ngoài phạm vi]` bắt buộc đúng **loại** chặn, không chỉ đúng trạng thái.
+- Script đánh trượt câu hỏi lại hoặc giải thích nào còn lộ tên cột, bảng kỹ thuật.
+
+Kết quả trên `Azure:gpt-5.6-luna`: **108/110**.
+
+- Nhóm J và K: 18/18, phân loại đúng lệnh ghi, dữ liệu nhạy cảm, ngoài phạm vi.
+- Không câu nào lọt qua lẽ ra phải chặn. Không lời gửi người dùng nào lộ tên cột.
+- Câu tiếng Anh K09 chạy ra kết quả.
+- Thời gian mỗi câu: trung vị 9,0 giây, p95 13,1 giây.
+- G01, G02 trượt vì cột tên kho `distribution_centers.name` đang tắt trong Admin. Hệ thống báo đúng lý do "quản trị viên đang tắt dữ liệu này".

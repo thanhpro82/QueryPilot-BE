@@ -278,7 +278,11 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     client_denied, _, _ = make_client(
         store,
         preview_outcome=SimpleNamespace(
-            status="blocked", sql="", estimated_bytes=0, error_code="ACCESS_DENIED"
+            status="blocked",
+            sql="",
+            estimated_bytes=0,
+            error_code="ACCESS_DENIED",
+            message="QueryPilot chỉ hỗ trợ đọc và phân tích dữ liệu.",
         ),
     )
     res2 = client_denied.post(
@@ -288,6 +292,7 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     final = client_denied.get(f"/api/v1/query/{qid}").json()
     assert final["status"] == "blocked"
     assert final["error"]["code"] == "ACCESS_DENIED"
+    assert final["error"]["message"].startswith("QueryPilot chỉ hỗ trợ đọc")
     assert "sql" not in final
 
 

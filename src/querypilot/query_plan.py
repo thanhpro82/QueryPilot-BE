@@ -21,6 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
+from .block_reasons import OUT_OF_SCOPE, SENSITIVE, UNSUPPORTED, WRITE, message_for
 from .config import settings
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
@@ -278,12 +279,12 @@ async def process_execute(
                     "_approval_expires_at": approval_expires_at(),
                 }
             case "blocked":
-                update = failure("blocked", "COST_LIMIT")
+                update = failure("blocked", "COST_LIMIT", result.get("message"))
             case _:
                 raise ValueError("Unexpected execution outcome")
     except (PolicyDenied, InvalidQuery) as exc:
         code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
-        update = failure("blocked", code)
+        update = failure("blocked", code, message_for(getattr(exc, "kind", UNSUPPORTED)))
     except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
         logger.warning("Execution failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
@@ -311,7 +312,7 @@ async def process_revise(
             warehouse.preview, sql, revising["query_id"], user["id"]
         )
         if verdict.error_code:
-            update = failure("blocked", verdict.error_code)
+            update = failure("blocked", verdict.error_code, verdict.message)
         else:
             update = {
                 "status": verdict.status,
@@ -393,6 +394,20 @@ def user_wording(question: str, history: list[Snapshot]) -> str:
     return " ".join(reversed(texts))
 
 
+_WRITE_HINT = re.compile(
+    r"\b(xóa|xoá|sửa|cập nhật|chèn|thêm mới|insert|update|delete|drop|truncate|alter|"
+    r"create|merge|grant)\b",
+    re.IGNORECASE,
+)
+
+
+def denied_kind(reason: object, question: str) -> str:
+    """Loại từ chối của planner; thiếu `reason` thì đoán theo lời người dùng."""
+    if reason in (WRITE, SENSITIVE):
+        return str(reason)
+    return WRITE if _WRITE_HINT.search(question) else SENSITIVE
+
+
 def missing_detail(standalone: str, wording: str | None = None) -> str | None:
     """Return a clarification when a question lacks a required detail.
 
@@ -453,7 +468,12 @@ async def process_plan(
             snapshot["question"], previous, can_clarify
         )
         if decision.get("denied") is True:
-            raise PolicyDenied("Question asks for a restricted action or source")
+            raise PolicyDenied(
+                "Question asks for a restricted action or source",
+                denied_kind(decision.get("reason"), snapshot["question"]),
+            )
+        if decision.get("out_of_scope") is True:
+            return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(OUT_OF_SCOPE))}
         summary = decision.get("summary")
         clarification = decision.get("clarification")
         if not (isinstance(clarification, str) and clarification.strip()):
@@ -515,7 +535,7 @@ async def process_plan(
             warehouse.preview, state["sql"], snapshot["query_id"], user["id"]
         )
         if verdict.error_code:
-            return {"outcome": failure("blocked", verdict.error_code)}
+            return {"outcome": failure("blocked", verdict.error_code, verdict.message)}
         preview = {
             "status": verdict.status,
             "sql": verdict.sql,
@@ -545,8 +565,8 @@ async def process_plan(
         async with asyncio.timeout(120):
             result = await graph.compile().ainvoke({})
         outcome = result["outcome"]
-    except PolicyDenied:
-        outcome = failure("blocked", "ACCESS_DENIED")
+    except PolicyDenied as exc:
+        outcome = failure("blocked", "ACCESS_DENIED", message_for(exc.kind))
     except Exception as exc:  # noqa: BLE001 - finalize accepted background work
         logger.warning("Preview processing failed: %s", type(exc).__name__)
         outcome = failure("failed", "INTERNAL_ERROR")
