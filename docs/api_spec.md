@@ -8,7 +8,7 @@
 | POST /query/plan | {"question":"Đếm đơn hàng","conversation_id":"c1"}; bỏ conversation_id ở lượt đầu | 202 {"query_id":"q1","conversation_id":"c1","status":"analyzing"} |
 | GET /query/{query_id} | — | 200 snapshot mô tả bên dưới |
 | GET /query/{query_id}/events | Accept: text/event-stream | 200 SSE |
-| POST /query/{query_id}/revise | {"version":1,"sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"} | 202 snapshot analyzing; xử lý lại SQL, tăng version |
+| POST /query/{query_id}/revise | {"version":1,"sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"} | 202 snapshot analyzing; xử lý lại SQL, tăng version. Chỉ Admin; Analyst nhận 403 ACCESS_DENIED |
 | POST /query/execute | {"query_id":"q1","version":1,"approved":true} | 202 snapshot executing; ready có thể gửi approved=false, awaiting_approval bắt buộc true |
 | POST /query/{query_id}/cancel | {"version":1} | 200 snapshot cancelled khi ready hoặc awaiting_approval |
 | GET /conversations | — | 200 {"items":[{"id":"c1","title":"Đếm đơn hàng"}]} chỉ phiên của user |
@@ -53,10 +53,10 @@ Execute lặp lại cùng phiên bản trả snapshot hiện hành (200 nếu đ
 ## Audit và lỗi
 Mỗi phần tử items của logs có query_id, conversation_id, user_id, role, question, sql, version, estimated_bytes, processed_bytes, status, approved_by, job_id, error_code và created_at. Giá trị chưa phát sinh trả null. question và sql đã lọc nội dung nhạy cảm. next_cursor là string hoặc null.
 
-Lỗi HTTP bọc trong {"error":{"code":"ACCESS_DENIED","message":"Quyền truy cập không hợp lệ."}}. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND (gồm tài nguyên người khác), 409 STALE_PLAN, 422 INVALID_REQUEST hoặc COST_LIMIT, 429 RATE_LIMITED, 500 INTERNAL_ERROR. Lỗi sau khi đã trả 202 được chuyển thành blocked (chính sách) hoặc failed (dịch vụ) qua snapshot. UI không bật nút chạy ở các trạng thái này.
+Lỗi HTTP bọc trong {"error":{"code":"ACCESS_DENIED","message":"Quyền truy cập không hợp lệ."}}. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND (gồm tài nguyên người khác), 409 STALE_PLAN, 422 INVALID_REQUEST hoặc COST_LIMIT, 429 RATE_LIMITED, 500 INTERNAL_ERROR. Lỗi sau khi đã trả 202 được chuyển thành blocked (chính sách) hoặc failed (dịch vụ) qua snapshot. UI không bật nút chạy ở các trạng thái này. Với snapshot `blocked`, `error.message` là lời báo tiếng Việt nêu lý do cụ thể kèm gợi ý (lệnh ghi, dữ liệu nhạy cảm, dữ liệu Admin tắt, chi tiết phiên web, vượt trần kèm dung lượng ước tính và trần, câu ngoài phạm vi, câu bị bộ lọc an toàn chặn); FE hiển thị nguyên văn, không thay bằng câu chung.
 
 ## Duyệt, sửa SQL và phân trang
-FE gửi version từ preview cuối cùng. Với trạng thái awaiting_approval, approved=false trả 409 APPROVAL_REQUIRED và giữ nguyên preview. Nếu sửa SQL, FE chờ preview mới từ revise rồi mới cho bấm chạy. Khi chuyển sang executing, backend lưu approved_by từ JWT đối với lượt cần duyệt. Lượt chạy thẳng có approved_by=null. Gửi lại execute cho cùng job luôn dùng job_id đã lưu.
+FE gửi version từ preview cuối cùng. Với trạng thái awaiting_approval, approved=false trả 409 APPROVAL_REQUIRED và giữ nguyên preview. Nếu sửa SQL, FE chờ preview mới từ revise rồi mới cho bấm chạy. Chỉ Admin được gọi revise (US-13 AC5, 11/12/2026): Analyst nhận 403 ACCESS_DENIED với message tiếng Việt, preview và version giữ nguyên để duyệt hoặc hủy; FE ẩn ô sửa SQL với Analyst. Khi chuyển sang executing, backend lưu approved_by từ JWT đối với lượt cần duyệt. Lượt chạy thẳng có approved_by=null. Gửi lại execute cho cùng job luôn dùng job_id đã lưu.
 
 GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor vào lần gọi sau. Khi next_cursor=null thì đã hết dữ liệu. Ví dụ một dòng kết quả của Admin:
 
