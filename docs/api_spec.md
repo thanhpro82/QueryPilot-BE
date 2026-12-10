@@ -72,9 +72,9 @@ Bốn endpoint dưới đây dùng tiền tố /api/v1 và kiểm tra JWT ở ba
 |---|---|---|
 | GET /admin/schema | Không có body | {"items":[{"id":"orders.status","table_name":"orders","column_name":"status","business_name_vi":"Trạng thái đơn","description_vi":"Trạng thái hiện tại của đơn hàng","sample_values":["Complete"],"is_allowed":true,"updated_by":null,"updated_at":null}]} |
 | PATCH /admin/schema | {"id":"orders.status","description_vi":"Trạng thái của đơn theo TheLook"} | Bản ghi đã lưu, cùng cấu trúc một phần tử items của GET |
-| GET /admin/settings | Không có body | {"hitl_threshold_bytes":52428800,"max_bytes_billed":209715200,"low_stock_threshold":10} |
-| PATCH /admin/settings | {"hitl_threshold_bytes":41943040} | {"hitl_threshold_bytes":41943040,"max_bytes_billed":209715200,"low_stock_threshold":10} |
+| GET /admin/settings | Không có body | {"hitl_threshold_bytes":52428800,"max_bytes_billed":209715200,"low_stock_threshold":3} |
+| PATCH /admin/settings | {"hitl_threshold_bytes":41943040} | {"hitl_threshold_bytes":41943040,"max_bytes_billed":209715200,"low_stock_threshold":3} |
 
 Schema có id dạng chuỗi do server cấp. Bản ghi mô tả bảng có column_name=null. PATCH yêu cầu id và một hoặc nhiều trường business_name_vi (string), description_vi (string), sample_values (mảng chuỗi đã lọc dữ liệu nhạy cảm), is_allowed (boolean). id không tồn tại trả 404 NOT_FOUND. updated_by và updated_at là chuỗi hoặc null khi chưa từng sửa. Tắt bảng làm mất quyền dùng các cột của bảng. Lượt plan tiếp theo phải dùng metadata mới; execute kiểm tra lại quyền trước khi chạy. Chính sách bảo vệ PII và giá vốn là giới hạn của server: yêu cầu bật nguồn bị cấm trả 403 ACCESS_DENIED.
 
-Settings nhận một hoặc nhiều trường số nguyên dương như phản hồi GET. Kiểm tra trên toàn bộ cấu hình sau khi ghép phần cập nhật: hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed. low_stock_threshold tính theo đơn vị sản phẩm; 10 là mặc định đề xuất trong BA Q-04. FE đổi MiB sang byte trước khi gửi. Áp dụng cấu hình mới cho lượt plan kế tiếp và kiểm tra lại giới hạn đang hiệu lực trước execute.
+Settings nhận một hoặc nhiều trường số nguyên dương như phản hồi GET. Kiểm tra trên toàn bộ cấu hình sau khi ghép phần cập nhật: hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed. low_stock_threshold tính theo đơn vị sản phẩm; 3 là mặc định theo quyết định O-03 của PM trong PR #19. FE đổi MiB sang byte trước khi gửi. Áp dụng cấu hình mới cho lượt plan kế tiếp và kiểm tra lại giới hạn đang hiệu lực trước execute.
