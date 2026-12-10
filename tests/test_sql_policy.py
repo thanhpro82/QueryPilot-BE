@@ -253,3 +253,130 @@ def test_casted_constant_output_stays_denied():
 )
 def test_this_quarter_filters_are_allowed(where: str):
     assert checked_tree(f"SELECT SUM(oi.sale_price) AS revenue FROM {ITEMS} oi WHERE {where}")
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # Bộ 100 câu trên GLM-5.3-Flash: B10, D05, E11 (năm, quý từ created_ym) và C08 (phần trăm).
+        f"SELECT DIV(oi.created_ym, 100) AS nam, SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY nam",
+        (
+            "SELECT DIV(MOD(oi.created_ym, 100) - 1, 3) + 1 AS quy, SUM(oi.sale_price) AS revenue "
+            f"FROM {ITEMS} oi GROUP BY quy"
+        ),
+        (
+            "SELECT CAST(FLOOR((MOD(oi.created_ym, 100) - 1) / 3) + 1 AS INT64) AS quy, "
+            f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY quy"
+        ),
+        (
+            "SELECT ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Cancelled'), COUNT(*)) * 100, 2) AS pct "
+            f"FROM {ITEMS} oi"
+        ),
+    ],
+)
+def test_arithmetic_on_real_columns_is_allowed(sql: str):
+    assert checked_tree(sql) is not None
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT oi.sale_price * 0 + 219310 AS revenue FROM {ITEMS} oi",
+        f"SELECT SUM(oi.sale_price) / 0.001 AS revenue FROM {ITEMS} oi",
+        f"SELECT SUM(oi.sale_price) * 1000 AS revenue FROM {ITEMS} oi",
+        f"SELECT SUM(oi.sale_price) + 500 AS revenue FROM {ITEMS} oi",
+        f"SELECT 100 / SUM(oi.sale_price) AS r FROM {ITEMS} oi",
+    ],
+)
+def test_arithmetic_cannot_fabricate_numbers(sql: str):
+    with pytest.raises(PolicyDenied):
+        checked_tree(sql)
+
+
+def test_event_geography_filter_in_where_is_allowed():
+    # H06: lọc bang trong WHERE, kết quả vẫn gom nhóm.
+    sql = (
+        f"SELECT e.state, COUNT(DISTINCT e.session_id) AS sessions FROM `{SOURCE}.events` e "
+        "WHERE e.created_ym = 202612 AND e.state IS NOT NULL GROUP BY e.state"
+    )
+    assert checked_tree(sql) is not None
+
+
+def test_event_geography_still_needs_grouping_in_output():
+    with pytest.raises(PolicyDenied):
+        checked_tree(f"SELECT e.city FROM `{SOURCE}.events` e WHERE e.created_ym = 202612")
+
+
+def test_case_inside_aggregate_only_counts_zero_or_one():
+    ok = (
+        "SELECT SUM(CASE WHEN oi.status = 'Complete' THEN 1 ELSE 0 END) AS n, "
+        "SUM(CASE WHEN oi.status = 'Complete' THEN oi.sale_price ELSE 0 END) AS r "
+        f"FROM {ITEMS} oi"
+    )
+    assert checked_tree(ok) is not None
+    with pytest.raises(PolicyDenied):
+        checked_tree(
+            "SELECT SUM(CASE WHEN oi.status = 'Complete' THEN oi.sale_price ELSE 1000 END) AS r "
+            f"FROM {ITEMS} oi"
+        )
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # F08 (luna): đổi giờ sang ngày bằng / 24.0.
+        (
+            "SELECT AVG(TIMESTAMP_DIFF(oi.shipped_at, oi.created_at, HOUR)) / 24.0 AS days "
+            f"FROM {ITEMS} oi"
+        ),
+        # F10 (GLM): ngưỡng 3 ngày viết bằng phép tính hằng trong điều kiện.
+        (
+            "SELECT COUNT(DISTINCT CASE WHEN TIMESTAMP_DIFF(o.delivered_at, o.created_at, SECOND) "
+            "<= 3 * 24 * 60 * 60 THEN o.order_id END) AS n "
+            f"FROM `{SOURCE}.orders` o"
+        ),
+    ],
+)
+def test_unit_conversions_are_allowed(sql: str):
+    assert checked_tree(sql) is not None
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # B10 (luna): số quý 1-4 theo khoảng created_ym.
+        (
+            "SELECT CASE WHEN oi.created_ym BETWEEN 202501 AND 202503 THEN 1 "
+            "WHEN oi.created_ym BETWEEN 202504 AND 202506 THEN 2 ELSE 3 END AS quy, "
+            f"SUM(oi.sale_price) AS revenue FROM {ITEMS} oi GROUP BY quy"
+        ),
+        # H03 (luna): thứ tự bước phễu.
+        (
+            "SELECT e.event_type, CASE e.event_type WHEN 'home' THEN 1 WHEN 'cart' THEN 2 END AS stage, "
+            f"COUNT(DISTINCT e.session_id) AS sessions FROM `{SOURCE}.events` e "
+            "GROUP BY e.event_type, stage"
+        ),
+        # D02 (luna): alias dùng trong CASE của ORDER BY.
+        (
+            "SELECT CASE WHEN u.age < 25 THEN '18-24' ELSE '25+' END AS age_group, "
+            f"SUM(oi.sale_price) AS revenue {JOIN_USERS} GROUP BY age_group "
+            "ORDER BY CASE age_group WHEN '18-24' THEN 1 ELSE 2 END"
+        ),
+        # H03 (luna): FIRST_VALUE.
+        (
+            "WITH m AS (SELECT oi.created_ym AS ym, SUM(oi.sale_price) AS revenue "
+            f"FROM {ITEMS} oi GROUP BY ym) "
+            "SELECT m.ym, FIRST_VALUE(m.revenue) OVER (ORDER BY m.ym) AS first_revenue FROM m"
+        ),
+    ],
+)
+def test_luna_sql_shapes_are_allowed(sql: str):
+    assert checked_tree(sql) is not None
+
+
+def test_large_number_label_stays_denied():
+    with pytest.raises(PolicyDenied):
+        checked_tree(
+            "SELECT CASE WHEN oi.created_ym BETWEEN 202501 AND 202503 THEN 219310 END AS r "
+            f"FROM {ITEMS} oi"
+        )

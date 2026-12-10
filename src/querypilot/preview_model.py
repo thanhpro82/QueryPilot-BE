@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime
 
@@ -5,6 +6,36 @@ import httpx
 
 from .config import settings
 from .sql_policy import PolicyDenied
+
+# Định nghĩa mặc định theo docs/business_glossary.md: planner không hỏi lại các thuật ngữ này,
+# bước sinh SQL dùng đúng công thức (#36, chỉnh cho Azure:gpt-5.6-luna hay hỏi lại thừa).
+GLOSSARY_DEFAULTS = (
+    "Định nghĩa mặc định (business_glossary.md), dùng thẳng, KHÔNG hỏi lại: "
+    "doanh thu = doanh thu thuần SUM(order_items.sale_price) loại Cancelled và Returned; "
+    "GMV chỉ loại Cancelled; số đơn = COUNT(DISTINCT order_id); "
+    "giá trị đơn trung bình = doanh thu thuần / COUNT(DISTINCT order_id); "
+    "số sản phẩm trung bình mỗi đơn = COUNT(order_items.id) / COUNT(DISTINCT order_id), cùng bộ lọc doanh thu thuần; "
+    "tỷ lệ hủy đơn = số đơn Cancelled / tổng số đơn trên bảng orders, nhân 100; "
+    "tỷ lệ hoàn trả = COUNTIF(order_items.status = 'Returned') / COUNTIF(order_items.status != 'Cancelled'), nhân 100; "
+    "kênh / nguồn khách = users.traffic_source (nguồn đăng ký); nguồn truy cập của phiên web = events.traffic_source; "
+    "sắp hết hàng = cặp (sản phẩm, kho) có tồn kho COUNTIF(inventory_items.sold_at IS NULL) dưới 3 đơn vị, "
+    "gồm cả tồn bằng 0; kho lọc theo distribution_centers.name (ví dụ 'Chicago IL'); "
+    "mức giảm giá = products.retail_price - order_items.sale_price; "
+    "cùng kỳ = cùng khoảng thời gian của năm trước; "
+    "kênh không nói rõ = users.traffic_source (Facebook, Email, Search, Organic, Display là giá trị của cột này); "
+    "nhóm hàng Nam/Nữ = products.department ('Men', 'Women'); "
+    "đơn đang xử lý chưa giao = orders.status IN ('Processing', 'Shipped'); "
+    "gửi hàng = shipped_at, giao hàng = delivered_at, thời gian tính từ created_at; "
+    "tỷ lệ giao trong N ngày = đơn có delivered_at - created_at <= N ngày / đơn đã giao, kỳ theo ngày tạo đơn; "
+    "số phiên = COUNT(DISTINCT events.session_id), số lượt sự kiện = COUNT(*); "
+    "nhóm tuổi mặc định: 18-24, 25-34, 35-44, 45-54, 55+; "
+    "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
+)
+
+
+LLM_ATTEMPTS = 2
+LLM_RETRY_DELAY = 1.0
+RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 class PreviewModel:
@@ -14,23 +45,29 @@ class PreviewModel:
         if not cfg.llm_base_url or not cfg.llm_model:
             raise RuntimeError("Query planning model unavailable")
         headers = {"Authorization": f"Bearer {key}"} if key else {}
+        body = {
+            "model": cfg.llm_model,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+            ],
+        }
+        url = cfg.llm_base_url.rstrip("/") + "/chat/completions"
         async with httpx.AsyncClient(timeout=45) as client:
-            response = await client.post(
-                cfg.llm_base_url.rstrip("/") + "/chat/completions",
-                headers=headers,
-                json={
-                    "model": cfg.llm_model,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {
-                            "role": "user",
-                            "content": json.dumps(payload, ensure_ascii=False),
-                        },
-                    ],
-                },
-            )
-            response.raise_for_status()
+            for attempt in range(LLM_ATTEMPTS):
+                try:
+                    response = await client.post(url, headers=headers, json=body)
+                    if response.status_code in RETRY_STATUS and attempt + 1 < LLM_ATTEMPTS:
+                        await asyncio.sleep(LLM_RETRY_DELAY)
+                        continue
+                    response.raise_for_status()
+                    break
+                except httpx.TransportError:
+                    # Cổng LLM đôi khi ngắt kết nối giữa chừng; thử lại 1 lần (#36, cổng FPT).
+                    if attempt + 1 >= LLM_ATTEMPTS:
+                        raise
+                    await asyncio.sleep(LLM_RETRY_DELAY)
         result = json.loads(response.json()["choices"][0]["message"]["content"])
         if not isinstance(result, dict):
             raise TypeError("Model response must be a JSON object")
@@ -72,6 +109,12 @@ class PreviewModel:
             "câu hỏi cho người dùng trong question; mọi câu hỏi làm rõ gửi người dùng phải nằm "
             "trong clarification. Thuật ngữ có định nghĩa mặc định như 'doanh thu' "
             "(doanh thu thuần) thì không cần hỏi lại. "
+            + GLOSSARY_DEFAULTS
+            + "Khi có nhiều cách hiểu hợp lý, CHỌN cách phổ biến nhất theo định nghĩa trên, chạy luôn và "
+            "nêu giả định trong question; KHÔNG hỏi lại chỉ để xác nhận định nghĩa, cột hay mẫu số. "
+            "Chỉ hỏi lại khi thiếu kỳ báo cáo cho dữ liệu giao dịch, khi 'bán chạy' không nói theo số lượng "
+            "hay doanh thu, hoặc khi thuật ngữ hoàn toàn không có trong kho. "
+            "'Bán được nhiều sản phẩm nhất' đã rõ là theo số lượng sản phẩm bán ra. "
             "Nếu vẫn quá mơ hồ để chạy truy vấn chính xác khi can_clarify=false, trả JSON với duy nhất "
             "summary là 1-2 câu tiếng Việt ngắn kết luận những gì đã hiểu tới hiện tại và gợi ý 2-3 "
             "phương án hỏi lại cụ thể. "
@@ -100,7 +143,8 @@ class PreviewModel:
             "quý này created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), "
             "QUARTER)) AS INT64) AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), "
             "QUARTER)) AS INT64). Không dùng LPAD, CONCAT, UNNEST hay CROSS JOIN cho mốc thời gian. "
-            "Đếm đơn theo order_id. Doanh thu thuần dùng order_items.sale_price, loại "
+            + GLOSSARY_DEFAULTS
+            + "Đếm đơn theo order_id. Doanh thu thuần dùng order_items.sale_price, loại "
             "Cancelled và Returned. Nối order_items.product_id với products.id khi lấy danh mục. "
             "Chỉ dùng cột có đúng trong bảng đó theo schema payload, không gán cột của bảng khác. "
             "Trả một câu SELECT/WITH duy nhất, KHÔNG dùng UNION; so sánh nhiều kỳ thì dùng "
@@ -116,6 +160,12 @@ class PreviewModel:
             "Câu hỏi về sự kiện, phiên, lượt truy cập, phễu web theo khu vực/vùng/bang/thành phố dùng "
             "events.state và events.city; theo nguồn truy cập dùng events.traffic_source; KHÔNG JOIN users "
             "để lấy địa lý hay nguồn cho dữ liệu sự kiện. "
+            "Thứ trong tuần dùng EXTRACT(DAYOFWEEK FROM ...) (1 = Chủ nhật, 7 = Thứ bảy); BigQuery KHÔNG có "
+            "ISO_DAY_OF_WEEK. Kho/trung tâm phân phối lọc theo distribution_centers.name (ví dụ 'Chicago IL'), "
+            "KHÔNG dùng hàm địa lý ST_* hay tọa độ. "
+            "Tên CTE phải khác mọi tên cột và alias (ví dụ CTE country_totals, cột country_revenue). "
+            "Luôn đặt alias ngắn cho mỗi bảng (oi, o, u, p, ii, dc, e) và chọn cột qua alias (oi.sale_price); "
+            "KHÔNG viết tên bảng đầy đủ trước tên cột. "
             "'Kênh' / nguồn khách của doanh thu hoặc đơn hàng là users.traffic_source, nối "
             "order_items.user_id với users.id (order_items và orders KHÔNG có traffic_source). "
             "Khi dùng địa lý sự kiện chỉ đưa ra kết quả tổng hợp. "

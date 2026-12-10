@@ -124,3 +124,19 @@ Khóa OpenAI cũ đã bị thu hồi. Nhóm chuyển sang cổng `token-api.fpt.
 | `gpt-5.4-mini` (OpenAI, trước đó) | 94/100 | 0 | Để so sánh |
 
 Hai câu "bán chạy" (B08, D04) bị tính lệch vì lượt chạy này chưa gọi lớp kiểm tra cố định sau planner. Script đã được cập nhật để gọi lớp đó. Phần embedding của RAG đang tắt vì không còn khóa OpenAI; schema vẫn đưa đầy đủ vào prompt.
+
+## Tinh chỉnh cho `Azure:gpt-5.6-luna` (nhánh `fix/tune-glm-5.3`)
+
+Nhóm chọn luna làm `LLM_MODEL`. Kết quả qua 3 lượt chỉnh:
+
+| Lượt | Đạt | Thay đổi |
+| :--- | ---: | :--- |
+| Trước chỉnh | 86/100 | Luna hỏi lại thừa 6 câu, luật chặn nhầm 7 câu |
+| 1 | 86/100 | Luật: cho phép phép tính trên cột (năm/quý từ `created_ym`, phần trăm), lọc địa lý `events` trong `WHERE`. Siết lỗ cũ `SUM(...) * 1000`, `ELSE 1000` |
+| 2 | 94/100 | Prompt: định nghĩa mặc định theo `business_glossary.md` (kênh, tỷ lệ hủy/hoàn trả, sắp hết hàng...), "chọn cách hiểu phổ biến nhất, không hỏi để xác nhận định nghĩa" |
+| 3 (cuối) | **99/100** | Luật: số thứ tự nhỏ làm nhãn, alias trong `ORDER BY`, `FIRST_VALUE`. Prompt: alias bảng, nhóm tuổi mặc định. Gọi LLM thử lại 1 lần khi cổng ngắt kết nối hoặc lỗi 5xx/429 |
+
+- Không câu nào lọt qua lẽ ra phải chặn. Nhóm J 8/8.
+- Thời gian mỗi câu: trung vị 11,8 giây, p95 20,5 giây.
+- Câu còn lại G06 trượt vì cột `distribution_centers.name` đang bị **tắt** trong cấu hình Admin trên Supabase, không phải lỗi model.
+- Mỗi model chỉ chạy 1 lần cho mỗi cấu hình; kết quả có dao động vài câu giữa các lần chạy.
