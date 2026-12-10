@@ -90,3 +90,4 @@
 - `2026-12-10 00:33` · `c983827` (`docs/slides-html`) **maivtn-0764** — docs(slides): chỉnh sơ đồ dataset theo kiểu mermaid gốc, dòng cao và chữ to hơn · *1 file(s)*
 - `2026-12-10 01:58` · `e322e04` (`docs/slides-html`) **nghan** — docs(slides): thay 3 slide ROI bằng 2 slide chi phí đầu tư và hiệu quả đầu tư · *1 file(s)*
 - `2026-12-10 08:02` · `ff0dc3c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm giải thích MMR và token khi rê chuột, thống nhất định dạng số và làm rõ giới hạn ở slide thực nghiệm · *1 file(s)*
+- `2026-12-10 08:07` · `31919de` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại giới hạn về quy mô bộ test ở slide thực nghiệm · *1 file(s)*
