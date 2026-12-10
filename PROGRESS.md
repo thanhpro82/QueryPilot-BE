@@ -92,3 +92,4 @@
 - `2026-12-10 08:02` · `ff0dc3c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm giải thích MMR và token khi rê chuột, thống nhất định dạng số và làm rõ giới hạn ở slide thực nghiệm · *1 file(s)*
 - `2026-12-10 08:07` · `31919de` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại giới hạn về quy mô bộ test ở slide thực nghiệm · *1 file(s)*
 - `2026-12-10 08:17` · `49640df` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa bảng order_items lên đầu bên trái sơ đồ dataset, bỏ đơn vị token và dùng dấu cách ngăn hàng nghìn · *1 file(s)*
+- `2026-12-10 08:19` · `68b7d53` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm công thức và ví dụ minh họa vào giải thích MMR · *1 file(s)*
