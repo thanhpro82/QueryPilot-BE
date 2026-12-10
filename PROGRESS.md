@@ -96,3 +96,4 @@
 - `2026-12-10 08:21` · `0d69d21` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng công thức MMR có trọng số đúng với code · *1 file(s)*
 - `2026-12-10 08:23` · `878df24` (`docs/slides-html`) **maivtn-0764** — docs(slides): ví dụ MMR từng lượt với câu hỏi cụ thể · *1 file(s)*
 - `2026-12-10 08:27` · `f65d135` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng câu mẫu có thật trong kho cho ví dụ MMR · *1 file(s)*
+- `2026-12-10 08:28` · `2401908` (`docs/slides-html`) **maivtn-0764** — docs(slides): rê chuột vào bước chọn ví dụ để xem vài câu mẫu SQL trong kho · *1 file(s)*
