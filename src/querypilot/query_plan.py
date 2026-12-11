@@ -21,6 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
+from .admin_store import DEFAULT_LOW_STOCK, load_runtime_policy
 from .block_reasons import OUT_OF_SCOPE, SENSITIVE, UNSUPPORTED, WRITE, message_for
 from .config import settings
 from .preview_model import PreviewModel
@@ -59,6 +60,13 @@ ERROR_MESSAGE = {
     "APPROVAL_REQUIRED": "Bạn cần xác nhận chạy phiên bản SQL này.",
 }
 APPROVAL_TTL = timedelta(minutes=15)
+# Worker chạy lâu nhất khoảng 95 giây (gửi job 15 + chờ kết quả 65 + insight 15). Quá mốc này mà
+# lượt vẫn "executing" thì coi như worker đã chết hoặc không lưu được kết quả và cho phục hồi.
+EXECUTION_STALE = timedelta(seconds=150)
+SAVE_ATTEMPTS = 3
+SAVE_BACKOFF_SECONDS = 0.5
+_recovering: set[str] = set()
+_background: set[asyncio.Task] = set()
 MAX_CLARIFICATIONS = 2
 
 
@@ -98,6 +106,17 @@ class Services:
     retriever: ContextRetriever
     warehouse: Callable[[], Warehouse]
     audit: Callable[[dict], None]
+    # Mặc định không gọi mạng (test dựng Services 5 tham số); dependencies() truyền current_low_stock.
+    low_stock: Callable[[], int] = lambda: DEFAULT_LOW_STOCK
+
+
+def current_low_stock() -> int:
+    """Ngưỡng "sắp hết hàng" Admin đang cấu hình; lỗi đọc thì dùng mặc định O-03 (review 11/12 P2)."""
+    try:
+        return load_runtime_policy().low_stock_threshold
+    except Exception as exc:  # noqa: BLE001 - không để lỗi cấu hình chặn lượt hỏi
+        logger.warning("Could not read low_stock_threshold: %s", type(exc).__name__)
+        return DEFAULT_LOW_STOCK
 
 
 _EMBEDDER_CACHE: dict[tuple[str, str, str], CachedEmbedder] = {}
@@ -145,6 +164,7 @@ def dependencies() -> Services:
         build_retriever(),
         Warehouse.configured,
         write_audit,
+        current_low_stock,
     )
 
 
@@ -226,6 +246,7 @@ async def process_execute(
     services: Services, running: Snapshot, user_id: str, approved: bool
 ) -> None:
     def run():
+        # Cùng job_id: lần phục hồi chỉ đọc lại kết quả job cũ, không chạy truy vấn lần hai.
         return services.warehouse().run(
             running["sql"],
             running["query_id"],
@@ -301,13 +322,57 @@ async def process_execute(
     if final["status"] in {"blocked", "failed"}:
         final.pop("sql", None)
         final.pop("requires_approval", None)
-    for attempt in range(2):
+    for attempt in range(SAVE_ATTEMPTS):
         try:
             await services.store.transition(user_id, running, final)
             return
         except HTTPException as exc:
-            if attempt:
+            if attempt == SAVE_ATTEMPTS - 1:
+                # Lượt còn "executing"; lần đọc sau quá EXECUTION_STALE sẽ phục hồi theo job_id.
                 logger.error("Could not save execution result: %s", type(exc).__name__)
+            else:
+                await asyncio.sleep(SAVE_BACKOFF_SECONDS * 2**attempt)
+
+
+def execution_stalled(snapshot: Snapshot, now: datetime | None = None) -> bool:
+    if snapshot.get("status") != "executing" or not snapshot.get("_job_id"):
+        return False
+    started = snapshot.get("_executing_at") or snapshot.get("_created_at")
+    if not started:
+        return False
+    return (now or datetime.now(UTC)) - datetime.fromisoformat(started) >= EXECUTION_STALE
+
+
+async def recover_execution(services: Services, user_id: str, stalled: Snapshot) -> None:
+    """Nhận lại lượt kẹt "executing" rồi chạy lại worker với cùng job_id (P1 review 11/12).
+
+    transition so khớp cả _executing_at nên chỉ một tiến trình nhận được lượt này.
+    """
+    claimed = {**stalled, "_executing_at": datetime.now(UTC).isoformat()}
+    if not await services.store.transition(user_id, stalled, claimed):
+        return
+    logger.warning("Recovering stalled execution %s", stalled["query_id"])
+    approved = bool(stalled.get("_approved", stalled.get("requires_approval")))
+    await process_execute(services, claimed, user_id, approved)
+
+
+def schedule_recovery(services: Services, user_id: str, snapshot: Snapshot) -> None:
+    query_id = snapshot.get("query_id")
+    if not query_id or query_id in _recovering or not execution_stalled(snapshot):
+        return
+    _recovering.add(query_id)
+
+    async def runner() -> None:
+        try:
+            await recover_execution(services, user_id, snapshot)
+        except Exception as exc:  # noqa: BLE001 - lần đọc sau thử lại
+            logger.error("Execution recovery failed: %s", type(exc).__name__)
+        finally:
+            _recovering.discard(query_id)
+
+    task = asyncio.create_task(runner())
+    _background.add(task)
+    task.add_done_callback(_background.discard)
 
 
 async def process_revise(
@@ -528,11 +593,12 @@ async def process_plan(
         return {"context": context.to_prompt_block()}
 
     async def generate(state: PlanState) -> PlanState:
-        return {
-            "sql": await services.model.sql(
-                state["standalone_question"], state["context"]
-            )
-        }
+        threshold = await run_in_threadpool(services.low_stock)
+        context = (
+            f"{state['context']}\nlow_stock_threshold = {threshold}: sắp hết hàng là tồn "
+            f"kho dưới {threshold} đơn vị (Admin cấu hình)."
+        )
+        return {"sql": await services.model.sql(state["standalone_question"], context)}
 
     async def estimate(state: PlanState) -> PlanState:
         nonlocal handed_to_warehouse
@@ -655,6 +721,7 @@ def query_router(current_user: Callable) -> APIRouter:
                 break
             status = current["status"]
             if status == "executing":
+                schedule_recovery(services, user["id"], current)
                 return JSONResponse(public_snapshot(current), status_code=202)
             if status == "completed" or (
                 status in {"blocked", "failed"} and current.get("_job_id")
@@ -671,6 +738,8 @@ def query_router(current_user: Callable) -> APIRouter:
                 **current,
                 "status": "executing",
                 "_job_id": f"qp_{body.query_id}_v{body.version}",
+                "_executing_at": datetime.now(UTC).isoformat(),
+                "_approved": status == "awaiting_approval",
             }
             if await services.store.transition(user["id"], current, running):
                 tasks.add_task(
@@ -770,7 +839,9 @@ def query_router(current_user: Callable) -> APIRouter:
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
-        return public_snapshot(await get_owned(services, user, query_id))
+        current = await get_owned(services, user, query_id)
+        schedule_recovery(services, user["id"], current)
+        return public_snapshot(current)
 
     @router.get("/{query_id}/events")
     async def stream(
@@ -780,6 +851,7 @@ def query_router(current_user: Callable) -> APIRouter:
         services: Annotated[Services, Depends(dependencies)],
     ):
         initial = await get_owned(services, user, query_id)
+        schedule_recovery(services, user["id"], initial)
 
         async def events() -> AsyncIterator[str]:
             current = initial

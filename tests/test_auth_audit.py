@@ -161,3 +161,33 @@ def test_auth_missing_role_is_403_and_not_cached(configured, monkeypatch):
     monkeypatch.setattr(main_module, "_auth_http", lambda: SimpleNamespace(get=get))
     assert _me().status_code == 403
     assert not main_module._auth_cache
+
+
+# --- Review 11/12 P2: quyền Admin không được giữ trong cache 60 giây ------------------------
+
+
+def test_admin_operations_always_recheck_auth(configured, monkeypatch):
+    calls = []
+    state = {"status": 200, "role": "admin"}
+
+    def get(url, headers):
+        calls.append(url)
+        return _user_response(url, state["status"], state["role"])
+
+    monkeypatch.setattr(main_module, "_auth_http", lambda: SimpleNamespace(get=get))
+    client = TestClient(app)
+    auth = {"Authorization": "Bearer session-token"}
+    assert client.get("/api/v1/auth/me", headers=auth).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=auth).status_code == 200
+    assert len(calls) == 1  # API thường vẫn dùng cache
+
+    # Admin bị hạ xuống analyst: thao tác quản trị kế tiếp bị chặn ngay, không chờ hết 60 giây.
+    state["role"] = "analyst"
+    assert client.get("/api/v1/admin/settings", headers=auth).status_code == 403
+    assert client.get("/api/v1/logs", headers=auth).status_code == 403
+    assert len(calls) == 3
+
+    # Phiên bị thu hồi: API quản trị trả 401 và cache cũ cũng bị xóa cho API thường.
+    state["status"] = 401
+    assert client.get("/api/v1/admin/users", headers=auth).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=auth).status_code == 401

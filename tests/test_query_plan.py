@@ -1,19 +1,29 @@
+import asyncio
+import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from threading import Event
 from unittest.mock import AsyncMock, Mock
 
+import httpx
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from google.api_core.exceptions import Conflict
 
+from querypilot import query_plan
 from querypilot.main import app, current_user
 from querypilot.preview_store import PreviewStore
 from querypilot.query_plan import (
+    EXECUTION_STALE,
     MISSING_CRITERION,
     MISSING_PERIOD,
     Services,
     StaticSchemaRetriever,
     dependencies,
+    execution_stalled,
     missing_detail,
+    recover_execution,
 )
 from querypilot.sql_policy import PolicyDenied
 from querypilot.warehouse import ScanPreview, Warehouse
@@ -42,9 +52,11 @@ class Memory:
     async def transition(self, user, current, updated):
         key = user, current["query_id"]
         row = self.rows.get(key)
-        if row is None or any(
-            row.get(field) != current.get(field) for field in ("status", "version")
-        ):
+        # Giống PreviewStore: lượt executing so khớp thêm _job_id và _executing_at.
+        fields = ("status", "version")
+        if current.get("status") == "executing":
+            fields += ("_job_id", "_executing_at")
+        if row is None or any(row.get(field) != current.get(field) for field in fields):
             return False
         self.rows[key] = updated.copy()
         return True
@@ -612,3 +624,146 @@ def test_best_seller_answer_or_delegation_resumes(api, answer):
         json={"question": answer, "conversation_id": first["conversation_id"]},
     ).json()
     assert client.get("/api/v1/query/" + second["query_id"]).json()["status"] == "ready"
+
+
+# --- Review 11/12 P1: lượt kẹt "executing" khi không lưu được kết quả --------------------
+
+
+def _wait_status(client, query_id, status, tries=100):
+    for _ in range(tries):
+        snap = client.get(f"/api/v1/query/{query_id}").json()
+        if snap["status"] == status:
+            return snap
+        time.sleep(0.02)
+    raise AssertionError(f"still {snap['status']}")
+
+
+def test_stalled_execution_recovers_result_by_job_id(api, monkeypatch):
+    monkeypatch.setattr(query_plan, "SAVE_BACKOFF_SECONDS", 0)
+    _, _, warehouse, user = api
+    store = app.dependency_overrides[dependencies]().store
+    query_id, _ = start_execution_preview(api)
+    warehouse.run.return_value = {
+        "status": "completed", "columns": ["n"], "rows": [{"n": 7}], "truncated": False,
+    }
+    real_transition = store.transition
+    outage = {"on": True}
+
+    async def flaky(user_id, current, updated):
+        if outage["on"] and updated.get("status") == "completed":
+            raise HTTPException(500, "Supabase down")
+        return await real_transition(user_id, current, updated)
+
+    store.transition = flaky
+    body = {"query_id": query_id, "version": 1, "approved": True}
+    with TestClient(app) as client:
+        assert client.post("/api/v1/query/execute", json=body).status_code == 202
+        # Hết 3 lần ghi: lượt vẫn executing, gửi lại chỉ nhận 202 và chưa phục hồi (chưa quá hạn).
+        assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "executing"
+        assert client.post("/api/v1/query/execute", json=body).status_code == 202
+        assert warehouse.run.call_count == 1
+
+        outage["on"] = False
+        row = store.rows[user["id"], query_id]
+        row["_executing_at"] = (datetime.now(UTC) - EXECUTION_STALE).isoformat()
+        snap = _wait_status(client, query_id, "completed")
+    assert snap["result"]["rows"] == [{"n": 7}]
+    assert warehouse.run.call_count == 2
+    jobs = {call.kwargs["job_id"] for call in warehouse.run.call_args_list}
+    assert jobs == {f"qp_{query_id}_v1"}
+    assert warehouse.run.call_args.args[3] is True  # giữ nguyên quyết định duyệt
+
+
+def test_recovery_claim_is_exclusive(api):
+    _, _, warehouse, user = api
+    store = app.dependency_overrides[dependencies]().store
+    query_id, _ = start_execution_preview(api)
+    stalled = {
+        **store.rows[user["id"], query_id],
+        "status": "executing",
+        "_job_id": f"qp_{query_id}_v1",
+        "_executing_at": (datetime.now(UTC) - EXECUTION_STALE).isoformat(),
+    }
+    store.rows[user["id"], query_id] = dict(stalled)
+    warehouse.run.return_value = {
+        "status": "completed", "columns": [], "rows": [], "truncated": False,
+    }
+    services = app.dependency_overrides[dependencies]()
+
+    async def both():
+        await asyncio.gather(
+            recover_execution(services, user["id"], stalled),
+            recover_execution(services, user["id"], stalled),
+        )
+
+    asyncio.run(both())
+    assert warehouse.run.call_count == 1
+
+
+def test_fresh_execution_is_not_stalled():
+    now = datetime.now(UTC)
+    snap = {"status": "executing", "_job_id": "j", "_executing_at": now.isoformat()}
+    assert not execution_stalled(snap, now + EXECUTION_STALE / 2)
+    assert execution_stalled(snap, now + EXECUTION_STALE)
+    assert not execution_stalled({**snap, "status": "completed"}, now + EXECUTION_STALE)
+
+
+def test_warehouse_reads_existing_job_instead_of_running_twice():
+    client = Mock()
+    client.query.return_value.total_bytes_processed = 10
+    sql = "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders` WHERE created_ym = 202507"
+    warehouse = Warehouse(client, Mock())
+
+    def query(sql_text, **kwargs):
+        if "job_id" in kwargs:
+            raise Conflict("Already Exists: Job qp_q_v1")
+        return client.query.return_value
+
+    client.query.side_effect = query
+    job = client.get_job.return_value
+    job.result.return_value = [{"n": 3}]
+    job.total_bytes_processed = 10
+    out = warehouse.run(sql, "q", "u", job_id="qp_q_v1")
+    assert out["status"] == "completed" and out["rows"] == [{"n": 3}]
+    client.get_job.assert_called_once_with("qp_q_v1")
+
+
+
+# --- Review 11/12 P2: ngưỡng tồn kho lấy từ cấu hình Admin ------------------------------
+
+
+def test_sql_prompt_uses_configured_low_stock_threshold(api):
+    client, model, warehouse, _ = api
+    services = app.dependency_overrides[dependencies]()
+    services_with_threshold = Services(
+        services.store, model, services.retriever, services.warehouse, services.audit,
+        lambda: 7,
+    )
+    app.dependency_overrides[dependencies] = lambda: services_with_threshold
+    sql = "SELECT COUNT(*) FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`"
+    model.plan.return_value = {"question": "Sản phẩm sắp hết hàng ở kho Chicago"}
+    model.sql.return_value = sql
+    warehouse.preview.return_value = ScanPreview("ready", sql, 10)
+    client.post("/api/v1/query/plan", json={"question": "Sản phẩm sắp hết hàng ở Chicago"})
+    context = model.sql.call_args.args[1]
+    assert "low_stock_threshold = 7" in context and "dưới 7 đơn vị" in context
+
+
+def test_runtime_policy_carries_low_stock_threshold():
+    from querypilot.admin_store import AdminStore
+
+    def handler(request):
+        if request.url.path.endswith("/system_settings"):
+            return httpx.Response(200, json=[{"key": "low_stock_threshold", "value": 9}])
+        return httpx.Response(200, json=[])
+
+    store = AdminStore("https://x.invalid", "k", transport=httpx.MockTransport(handler))
+    assert store.runtime_policy().low_stock_threshold == 9
+
+
+def test_current_low_stock_falls_back_on_error(monkeypatch):
+    def boom():
+        raise RuntimeError("supabase down")
+
+    monkeypatch.setattr(query_plan, "load_runtime_policy", boom)
+    assert query_plan.current_low_stock() == 3

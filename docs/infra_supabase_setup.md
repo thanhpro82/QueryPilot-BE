@@ -15,6 +15,9 @@
 - **Migrations đã áp dụng:**
   - `migrations/001_query_audit_events.sql` — bảng `public.query_audit_events` (RLS bật, chỉ `service_role` có quyền `SELECT, INSERT`).
   - `migrations/002_query_previews.sql` — bảng `public.query_previews` + index `query_previews_conversation` (RLS bật, chỉ `service_role` có quyền `SELECT, INSERT, UPDATE`).
+- **Migrations chờ áp dụng (chạy tay trong SQL Editor, theo thứ tự):**
+  - `migrations/006_query_logs_latest_bytes.sql` — view `query_logs` lấy dung lượng của phiên bản SQL mới nhất (#45).
+  - `migrations/007_update_settings_atomic.sql` — hàm `update_system_settings` khóa, kiểm tra và ghi cấu hình trong một transaction (review 11/12). Trước khi chạy, backend tự dùng cách lưu cũ.
 
 ---
 

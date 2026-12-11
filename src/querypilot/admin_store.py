@@ -6,6 +6,7 @@ Dùng service role phía server, không bao giờ lộ ra client. Cài đặt đ
 
 from __future__ import annotations
 
+import logging
 import re
 import threading
 import time
@@ -64,6 +65,13 @@ class AdminStoreError(RuntimeError):
     """Dữ liệu cấu hình lưu trữ sai định dạng."""
 
 
+logger = logging.getLogger(__name__)
+
+
+class SettingsConflict(ValueError):
+    """Cấu hình sau khi ghép có hitl_threshold_bytes > max_bytes_billed."""
+
+
 class AccountExists(ValueError):
     """Email đã có tài khoản trên Supabase Auth."""
 
@@ -89,6 +97,7 @@ class RuntimePolicy:
     approval_bytes: int
     limit_bytes: int
     columns: Mapping[str, Collection[str]] | None = None
+    low_stock_threshold: int = DEFAULT_LOW_STOCK
 
 
 def _positive_int(value: object) -> bool:
@@ -210,6 +219,42 @@ class AdminStore:
                     raise AdminStoreError(f"Giá trị {row['key']} không hợp lệ")
                 merged[row["key"]] = row["value"]
         return merged
+
+    def update_settings(
+        self, changes: Mapping[str, int], user_id: str, now: str
+    ) -> dict[str, int]:
+        """Khóa, ghép, kiểm tra và ghi trong một transaction (migration 007, review 11/12).
+
+        Hai Admin lưu cùng lúc thì lần sau xếp hàng sau lần trước và được kiểm tra trên kết quả
+        của lần trước. Chưa chạy migration 007 thì dùng cách cũ và ghi cảnh báo.
+        """
+        headers = {"apikey": self._key, "Authorization": "Bearer " + self._key}
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                response = client.post(
+                    self.base + "/rpc/update_system_settings",
+                    headers=headers,
+                    json={"p_changes": dict(changes), "p_user": user_id, "p_now": now},
+                )
+        except httpx.HTTPError as exc:
+            raise HTTPException(500, "Chưa thể truy cập kho cấu hình quản trị.") from exc
+        if response.status_code == 200:
+            merged = dict(DEFAULT_SETTINGS)
+            for key, value in (response.json() or {}).items():
+                if key in merged and _positive_int(value):
+                    merged[key] = value
+            return merged
+        try:
+            code = (response.json() or {}).get("code")
+        except ValueError:
+            code = None
+        if code == "22023":
+            raise SettingsConflict("hitl_threshold_bytes > max_bytes_billed")
+        if response.status_code == 404 or code == "PGRST202":
+            logger.warning("update_system_settings missing; run migration 007")
+            self.save_settings(changes, user_id, now)
+            return self.read_settings()
+        raise HTTPException(500, "Chưa thể lưu cấu hình quản trị.")
 
     def save_settings(self, changes: Mapping[str, int], user_id: str, now: str) -> None:
         """Một POST upsert nhiều dòng là một câu lệnh nên các thay đổi được lưu nguyên tử."""
@@ -342,9 +387,13 @@ class AdminStore:
             for table, cols in PUBLIC_COLUMNS.items()
             if table not in denied_tables
         }
-        return RuntimePolicy(
-            values["hitl_threshold_bytes"], values["max_bytes_billed"], columns
-        )
+        hitl, limit = values["hitl_threshold_bytes"], values["max_bytes_billed"]
+        if hitl > limit:
+            # Cấu hình hỏng (ví dụ ghi trước migration 007) không được làm hỏng mọi lượt hỏi:
+            # Warehouse từ chối ngưỡng duyệt lớn hơn trần, nên hạ ngưỡng duyệt về bằng trần.
+            logger.error("Invalid settings: hitl_threshold_bytes > max_bytes_billed; clamping")
+            hitl = limit
+        return RuntimePolicy(hitl, limit, columns, values["low_stock_threshold"])
 
 
 def load_runtime_policy() -> RuntimePolicy:

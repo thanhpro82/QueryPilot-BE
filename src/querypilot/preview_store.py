@@ -87,6 +87,9 @@ class PreviewStore:
         }
         if current["status"] == "executing":
             params["snapshot->>_job_id"] = f"eq.{current['_job_id']}"
+            # Phục hồi lượt kẹt đổi _executing_at; so khớp để worker cũ và người phục hồi không ghi đè nhau.
+            started = current.get("_executing_at")
+            params["snapshot->>_executing_at"] = f"eq.{started}" if started else "is.null"
         next_revision = int(current.get("_revision", 3)) + 1
         result = await self.request(
             "PATCH",

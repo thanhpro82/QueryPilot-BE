@@ -9,6 +9,7 @@ from math import isfinite
 from typing import Literal
 
 import httpx
+from google.api_core.exceptions import Conflict
 from google.cloud import bigquery
 
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
@@ -206,15 +207,19 @@ class Warehouse:
                 approved_by=user_id if approved else None,
             )
             self.audit({**event, "status": "executing"})
-            job = self.client.query(
-                preview.sql,
-                job_id=job_id,
-                job_config=bigquery.QueryJobConfig(
-                    maximum_bytes_billed=self.limit_bytes, job_timeout_ms=60000
-                ),
-                timeout=15,
-                job_retry=None,
-            )
+            try:
+                job = self.client.query(
+                    preview.sql,
+                    job_id=job_id,
+                    job_config=bigquery.QueryJobConfig(
+                        maximum_bytes_billed=self.limit_bytes, job_timeout_ms=60000
+                    ),
+                    timeout=15,
+                    job_retry=None,
+                )
+            except Conflict:
+                # Job đã gửi ở lần trước (worker chết hoặc không lưu được kết quả): đọc lại, không chạy lần hai.
+                job = self.client.get_job(job_id)
             result = job.result(
                 max_results=RESULT_LIMIT + 1, timeout=65, job_retry=None
             )

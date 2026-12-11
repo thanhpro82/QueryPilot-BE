@@ -60,6 +60,10 @@ async def invalid_request(request: Request, exc: RequestValidationError):
 
 
 AUTH_CACHE_TTL = 60.0
+# Thao tác quản trị luôn hỏi lại Supabase Auth, không dùng cache 60 giây: Admin bị hạ quyền hoặc
+# bị khóa thì mất quyền ngay ở lượt gọi kế tiếp (review 11/12 P2).
+ADMIN_PATH_PREFIXES = ("/api/v1/admin/", "/api/v1/logs")
+ADMIN_PATH_SUFFIXES = ("/revise",)
 AUTH_CACHE_MAX = 1024
 AUTH_RETRY_DELAY = 0.25
 _auth_cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
@@ -100,6 +104,11 @@ def _cache_get(key: str) -> dict | None:
         return dict(entry[1])
 
 
+def _cache_drop(key: str) -> None:
+    with _auth_cache_lock:
+        _auth_cache.pop(key, None)
+
+
 def _cache_put(key: str, user: dict) -> None:
     now = time.monotonic()
     with _auth_cache_lock:
@@ -127,7 +136,15 @@ def _fetch_auth_user(url: str, headers: dict[str, str]) -> httpx.Response:
     raise AssertionError("unreachable")
 
 
+def _needs_fresh_auth(request: Request | None) -> bool:
+    if request is None:
+        return False
+    path = request.url.path
+    return path.startswith(ADMIN_PATH_PREFIXES) or path.endswith(ADMIN_PATH_SUFFIXES)
+
+
 def current_user(
+    request: Request,
     token: Annotated[
         HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
     ],
@@ -140,7 +157,7 @@ def current_user(
         raise HTTPException(503, "Chưa cấu hình Supabase Auth.")
     cache_key = _cache_key(token.credentials)
     cached = _cache_get(cache_key)
-    if cached is not None:
+    if cached is not None and not _needs_fresh_auth(request):
         return cached
     try:
         response = _fetch_auth_user(
@@ -148,11 +165,13 @@ def current_user(
             {"apikey": key, "Authorization": "Bearer " + token.credentials},
         )
         if response.status_code in (401, 403):
+            _cache_drop(cache_key)  # phiên bị thu hồi: bỏ luôn bản cache cho các API khác
             raise HTTPException(401, "Phiên không hợp lệ.")
         response.raise_for_status()
         user = response.json()
         role = user.get("app_metadata", {}).get("role")
         if role not in ("analyst", "admin"):
+            _cache_drop(cache_key)
             raise HTTPException(403, "Tài khoản chưa được cấp quyền.")
         result = {"id": user["id"], "email": user["email"], "role": role}
     except (httpx.HTTPError, ValueError, KeyError, AttributeError) as exc:
