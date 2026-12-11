@@ -444,6 +444,11 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
 <style>
 .dd-chips{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;justify-content:center}
 .dd-chips .chip{font-size:20px;padding:8px 20px}
+.bm-has{position:relative;cursor:help;border-bottom:2px dotted rgba(29,46,65,.45)}.bm-has:focus{outline:none}
+.bm-tip{position:absolute;left:50%;top:calc(100% + 12px);transform:translate(-50%,-6px);width:700px;background:var(--navy);color:#e8edf3;font-size:18px;font-weight:400;line-height:1.45;text-align:left;padding:16px 20px;border-radius:12px;box-shadow:0 14px 30px rgba(29,46,65,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s;z-index:45}
+.bm-tip b{color:var(--yellow)}.bm-tip ul{margin:6px 0 0;padding-left:20px}.bm-tip li{margin:3px 0}
+.bm-tip::after{content:'';position:absolute;left:50%;bottom:100%;transform:translateX(-50%);border:9px solid transparent;border-bottom-color:var(--navy)}
+.bm-has:hover .bm-tip,.bm-has:focus .bm-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}.bm-has:hover{z-index:46}
 .dd-grid{display:grid;grid-template-columns:290px repeat(3,1fr);column-gap:18px;margin-top:16px}
 .dd-cfg{background:var(--card);border-radius:16px;padding:12px 10px 4px}.dd-cfg h4,.dd-cfg .dd-term{padding:0 10px}.dd-cfg svg{margin-top:2px;height:150px;width:100%}.dd-grid .dd-v{padding:2px 0;font-size:25px}.dd-grid .dd-lb{padding:3px 0}.dd-lb span{line-height:1.15}
 .dd-cfg h4{font-size:23px;color:var(--navy);white-space:nowrap}
@@ -461,8 +466,8 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
 </style>
  <h2 class="t rv d1 ed">Thực nghiệm: 3 cách đưa ngữ cảnh cho LLM sinh SQL</h2>
  <div class="dd-chips rv d1">
-  <div class="chip ed">51 câu hỏi tiếng Việt có SQL chuẩn</div>
-  <div class="chip ed">15 dễ · 16 trung bình · 10 khó · 5 mơ hồ · 5 nối tiếp</div>
+  <div class="chip bm-has" tabindex="0"><span class="ed">51 câu hỏi tiếng Việt có SQL chuẩn</span><span class="bm-tip"><b>Nguồn phương pháp:</b> làm theo cách đánh giá của hai benchmark Text-to-SQL phổ biến là Spider (Yu và cộng sự, 2018) và BIRD (Li và cộng sự, 2023).<ul><li><b>Mượn từ Spider và BIRD:</b> chỉ số Execution Accuracy, tức chạy SQL của AI và SQL chuẩn rồi so hai bảng kết quả, cùng cách chia câu theo độ khó.</li><li><b>Vì sao không dùng thẳng bộ gốc:</b> Spider và BIRD hỏi bằng tiếng Anh trên các database mẫu khác. Sản phẩm cần đo đúng câu hỏi tiếng Việt trên kho TheLook, với công thức nghiệp vụ riêng.</li><li><b>Nhóm tự xây:</b> câu hỏi tiếng Việt theo 5 nhóm chỉ số bán hàng, tồn kho, vận hành, khách hàng và hành vi web, có thêm câu mơ hồ và câu hỏi nối tiếp.</li><li><b>Cách lấy đáp án:</b> SQL chuẩn viết tay theo từ điển chỉ số nghiệp vụ, chạy trực tiếp trên BigQuery để lấy bảng kết quả chuẩn.</li></ul></span></div>
+  <div class="chip bm-has" tabindex="0"><span class="ed">15 dễ · 16 trung bình · 10 khó · 5 mơ hồ · 5 nối tiếp</span><span class="bm-tip"><b>Tiêu chí chia mức,</b> tham khảo cách Spider chia câu theo độ phức tạp của SQL:<ul><li><b>Dễ:</b> một bảng, một phép tổng hợp, lọc theo thời gian hoặc giá trị.</li><li><b>Trung bình:</b> nối hai bảng, gom nhóm, ánh xạ giá trị tiếng Việt, tính tỷ lệ.</li><li><b>Khó:</b> truy vấn nhiều bước, hàm cửa sổ, từ ba bảng, so sánh giữa các kỳ, phễu nhiều bước.</li><li><b>Mơ hồ:</b> thiếu kỳ thời gian hoặc dùng từ đa nghĩa. Chấm theo việc hệ thống có hỏi lại không, không tính vào EX.</li><li><b>Nối tiếp:</b> hai lượt, lượt sau kế thừa chỉ số và chiều phân tích của lượt trước.</li></ul>EX tính trên 51 lượt có đáp án: 41 câu đơn và 10 lượt của 5 hội thoại nối tiếp.</span></div>
   <div class="chip ed">gemini-3.5-flash-lite · 3 lần mỗi cấu hình</div>
  </div>
  <div class="dd-grid">
