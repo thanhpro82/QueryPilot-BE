@@ -91,3 +91,4 @@
 - `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
 - `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
+- `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
