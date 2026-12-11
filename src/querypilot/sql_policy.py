@@ -7,6 +7,14 @@ from sqlglot import exp, parse
 from sqlglot.errors import ParseError, SqlglotError
 from sqlglot.optimizer.scope import Scope, traverse_scope
 
+from .block_reasons import (
+    DISABLED,
+    EVENT_DETAIL,
+    SENSITIVE,
+    SENSITIVE_COLUMNS,
+    UNSUPPORTED,
+    WRITE,
+)
 from .config import settings
 
 PUBLIC_COLUMNS = {
@@ -169,6 +177,8 @@ NODES = {
     exp.Qualify,
     exp.WeekStart,
     exp.Concat,
+    exp.FirstValue,
+    exp.LastValue,
     exp.Mod,
     exp.IntDiv,
     exp.Ceil,
@@ -261,7 +271,14 @@ def is_policy_permitted(table: str, column: str | None = None) -> bool:
 
 
 class PolicyDenied(ValueError):
-    """SQL touches a source, column or operation outside the reviewed policy."""
+    """SQL touches a source, column or operation outside the reviewed policy.
+
+    `kind` chọn lời báo cho người dùng trong `block_reasons`; lý do tiếng Anh chỉ ghi log.
+    """
+
+    def __init__(self, reason: str, kind: str = UNSUPPORTED) -> None:
+        super().__init__(reason)
+        self.kind = kind
 
 
 class InvalidQuery(ValueError):
@@ -274,13 +291,13 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     if isinstance(parent, exp.Distinct):
         parent = parent.parent
     if name in {"session_id", "id", "user_id"} and column.find_ancestor(exp.Count) is None:
-        raise PolicyDenied("Event identifiers are count-only")
+        raise PolicyDenied("Event identifiers are count-only", EVENT_DETAIL)
     if (
         name == "created_at"
         and not isinstance(parent, (exp.Min, exp.Max, exp.Date, exp.DateTrunc, exp.Extract))
         and column.find_ancestor(exp.Where) is None
     ):
-        raise PolicyDenied("Event timestamps require aggregation")
+        raise PolicyDenied("Event timestamps require aggregation", EVENT_DETAIL)
     if name in {"city", "state", "uri"}:
         group = select.args.get("group")
         grouped = group and any(
@@ -288,12 +305,13 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
             for key in group.expressions
         )
         metric = any(item.find(exp.AggFunc) for item in select.expressions)
-        if not (
+        filtering = column.find_ancestor(exp.Where) is not None  # WHERE state IS NOT NULL
+        if not filtering and not (
             grouped
             and metric
-            and isinstance(parent, (exp.Select, exp.Group, exp.Alias))
+            and isinstance(parent, (exp.Select, exp.Group, exp.Alias, exp.Ordered))
         ):
-            raise PolicyDenied("Event geography requires grouped metrics")
+            raise PolicyDenied("Event geography requires grouped metrics", EVENT_DETAIL)
 
 
 def _has_column(node: exp.Expression) -> bool:
@@ -322,6 +340,31 @@ def _is_label(value: exp.Literal, parent: exp.Expression | None) -> bool:
     return False
 
 
+SCALE_NODES = (exp.Div, exp.IntDiv, exp.Mod, exp.SafeDivide)
+
+
+def _scaled_column_literal(value: exp.Literal, parent: exp.Expression | None) -> bool:
+    """Hằng số trong phép tính trên cột thật: DIV(created_ym, 100), MOD(created_ym, 100),
+    (tháng - 1) / 3 + 1 để ra quý, tỷ lệ * 100. Giới hạn hẹp để không dựng được số tùy ý:
+    chỉ nhân 1 hoặc 100, chỉ chia cho số >= 1, chỉ cộng/trừ 1."""
+    if parent is None or value.is_string:
+        return False
+    # COUNT(*) không chứa cột nhưng vẫn là số đo trên dữ liệu thật.
+    if not _has_column(parent) and parent.find(exp.AggFunc) is None:
+        return False
+    try:
+        number = float(value.to_py())  # 24.0 được sqlglot trả về dạng Decimal
+    except (TypeError, ValueError):
+        return False
+    if isinstance(parent, exp.Mul):
+        return number in (1, 100)
+    if isinstance(parent, SCALE_NODES):
+        return parent.this is not value and number >= 1
+    if isinstance(parent, (exp.Add, exp.Sub)):
+        return number in (0, 1)
+    return False
+
+
 def _allowed_projection_literal(
     value: exp.Literal, projection: exp.Expression
 ) -> bool:
@@ -338,9 +381,14 @@ def _allowed_projection_literal(
         # Điều kiện so sánh với cột: `u.age BETWEEN 18 AND 24`, `status IN ('Returned')`,
         # kể cả khi hằng số nằm trong CAST/hàm ngày: `DATE_TRUNC(...) = CAST('2025-07-01' AS DATE)`.
         holder = parent
-        while isinstance(holder, (exp.Cast, *DATE_ARGUMENT_NODES)):
+        # Đi qua cả phép tính hằng: `TIMESTAMP_DIFF(...) <= 3 * 24 * 60 * 60`.
+        while isinstance(
+            holder, (exp.Cast, exp.Paren, *ARITHMETIC_NODES, *SCALE_NODES, *DATE_ARGUMENT_NODES)
+        ):
             holder = holder.parent
         if isinstance(holder, COMPARISON_NODES) and _has_column(holder):
+            return True
+        if _scaled_column_literal(value, parent):
             return True
         # Tham số của hàm ngày giờ: '%Y-%m', 'UTC', INTERVAL 1 MONTH.
         if isinstance(parent, DATE_ARGUMENT_NODES):
@@ -366,6 +414,17 @@ def _allowed_projection_literal(
             and isinstance(parent.parent, exp.Case)
             and parent.parent.this is not None
             and _has_column(parent.parent.this)
+        ):
+            return True
+        # Số thứ tự nhỏ làm nhãn theo điều kiện trên cột: quý 1-4, bước phễu 1-4 (CASE không
+        # nằm trong phép tổng hợp). Số lớn như 5000 vẫn bị chặn.
+        if (
+            not value.is_string
+            and isinstance(parent, (exp.If, exp.Case))
+            and value.find_ancestor(exp.AggFunc) is None
+            and _is_label(value, parent)
+            and float(value.to_py()).is_integer()
+            and 0 <= float(value.to_py()) <= 12
         ):
             return True
         # CASE WHEN <điều kiện trên cột> THEN <cột> ELSE 0: chỉ số 0 làm giá trị thay thế.
@@ -407,9 +466,15 @@ def _allowed_projection_literal(
         and value.to_py() == 0
     ):
         return True
-    return not value.is_string and isinstance(
-        parent, (*ARITHMETIC_NODES, exp.If, exp.Case)
-    )
+    if value.is_string:
+        return False
+    if isinstance(parent, (*ARITHMETIC_NODES, *SCALE_NODES)):
+        return _scaled_column_literal(value, parent)
+    # SUM(CASE WHEN ... THEN 1 ELSE 0 END), SUM(CASE WHEN ... THEN x ELSE 0 END): chỉ 0 hoặc 1,
+    # không cho ELSE 1000 làm lệch tổng.
+    if isinstance(parent, (exp.If, exp.Case)) and value.find_ancestor(exp.AggFunc) is not None:
+        return value.to_py() in (0, 1)
+    return False
 
 
 def _check_scope(
@@ -417,6 +482,7 @@ def _check_scope(
 ) -> None:
     select = scope.expression
     sources = {}
+    tables: dict[str, str] = {}
     event_sources = set()
     cfg = settings()
     for alias, (_, source) in scope.selected_sources.items():
@@ -429,9 +495,11 @@ def _check_scope(
             or source.db != cfg.bigquery_dataset
             or source.name not in columns
         ):
-            raise PolicyDenied("Source is not authorized")
+            kind = DISABLED if source.name in PUBLIC_COLUMNS else SENSITIVE
+            raise PolicyDenied("Source is not authorized", kind)
         source.set("catalog", exp.to_identifier(cfg.bigquery_project, quoted=True))
         sources[alias] = set(columns[source.name])
+        tables[alias] = source.name
         if source.name == "events":
             event_sources.add(alias)
     if not sources or (event_sources and len(sources) != 1):
@@ -458,6 +526,8 @@ def _check_scope(
                 or col.parent is select.args.get("group")
                 or col.find_ancestor(exp.Having) is select.args.get("having")
                 and select.args.get("having") is not None
+                or col.find_ancestor(exp.Order) is select.args.get("order")
+                and select.args.get("order") is not None
                 or col.find_ancestor(exp.Qualify) is select.args.get("qualify")
                 and select.args.get("qualify") is not None
             )
@@ -469,9 +539,21 @@ def _check_scope(
             if col.name in names and (not col.table or col.table == alias)
         ]
         if len(matches) != 1 or len(col.parts) > 2:
-            raise PolicyDenied("Unknown, restricted or ambiguous column")
+            kind = UNSUPPORTED if matches else _column_kind(col, tables)
+            raise PolicyDenied("Unknown, restricted or ambiguous column", kind)
         if matches[0] in event_sources:
             _check_event_column(col, select)
+
+
+def _column_kind(col: exp.Column, tables: Mapping[str, str]) -> str:
+    """Cột không tìm thấy: QC-09 là dữ liệu nhạy cảm; cột công khai của chính bảng đó là do Admin
+    tắt; còn lại là SQL sinh sai (cột bịa, sai bảng)."""
+    if col.name.casefold() in SENSITIVE_COLUMNS:
+        return SENSITIVE
+    candidates = [tables[col.table]] if col.table in tables else list(tables.values())
+    if any(col.name in PUBLIC_COLUMNS.get(table, ()) for table in candidates):
+        return DISABLED
+    return UNSUPPORTED
 
 
 def checked_tree(
@@ -480,7 +562,8 @@ def checked_tree(
     try:
         statements = parse(sql, read="bigquery")
         if len(statements) != 1 or type(statements[0]) is not exp.Select:
-            raise PolicyDenied("Expected one SELECT")
+            reads = all(isinstance(item, exp.Query) for item in statements if item is not None)
+            raise PolicyDenied("Expected one SELECT", UNSUPPORTED if reads else WRITE)
         tree = statements[0]
         for node in tree.walk():
             if type(node) not in NODES:
@@ -533,7 +616,21 @@ def validate(sql: str) -> str:
     return checked_tree(sql).sql(dialect="bigquery", comments=False)
 
 
-def audit_sql(tree: exp.Select) -> str:
+def audit_denied_sql(sql: str) -> str | None:
+    """SQL bị luật chặn, đã che như audit_sql, để Admin thấy câu nào bị chặn (#45).
+
+    Lệnh ghi, nhiều câu lệnh vẫn được ghi (đã che literal và tên lạ); không đọc được thì None.
+    """
+    try:
+        statements = [s for s in parse(sql, read="bigquery") if s is not None]
+    except SqlglotError:
+        return None
+    if not statements:
+        return None
+    return ";\n".join(audit_sql(statement) for statement in statements)[:4000]
+
+
+def audit_sql(tree: exp.Expression) -> str:
     # Retain known schema and operations. User-supplied literals and names can contain PII.
     known = set(PUBLIC_COLUMNS).union(
         *PUBLIC_COLUMNS.values(),

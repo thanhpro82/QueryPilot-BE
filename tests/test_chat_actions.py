@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
-from querypilot.query_plan import Services, dependencies
+from querypilot.query_plan import MAX_HISTORY_TURNS, Services, dependencies
 
 SQL_LARGE = (
     "SELECT traffic_source, COUNT(DISTINCT session_id) AS sessions "
@@ -90,7 +90,14 @@ class FakeStore:
         ]
 
 
-def make_client(store: FakeStore, *, user_id: str = "u1", preview_outcome=None, model=None):
+def make_client(
+    store: FakeStore,
+    *,
+    user_id: str = "u1",
+    preview_outcome=None,
+    model=None,
+    role: str = "analyst",
+):
     audits: list[dict] = []
 
     class FakeWarehouse:
@@ -125,7 +132,7 @@ def make_client(store: FakeStore, *, user_id: str = "u1", preview_outcome=None, 
     app.dependency_overrides[current_user] = lambda: {
         "id": user_id,
         "email": f"{user_id}@example.org",
-        "role": "analyst",
+        "role": role,
     }
     app.dependency_overrides[dependencies] = lambda: services
     return TestClient(app), audits, used_model
@@ -252,6 +259,7 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
         preview_outcome=SimpleNamespace(
             status="ready", sql=SQL_SMALL, estimated_bytes=36208, error_code=None
         ),
+        role="admin",
     )
     res = client.post(
         f"/api/v1/query/{qid}/revise", json={"version": 1, "sql": SQL_SMALL}
@@ -277,8 +285,13 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     # Revise v2 with blocked SQL -> blocked ACCESS_DENIED
     client_denied, _, _ = make_client(
         store,
+        role="admin",
         preview_outcome=SimpleNamespace(
-            status="blocked", sql="", estimated_bytes=0, error_code="ACCESS_DENIED"
+            status="blocked",
+            sql="",
+            estimated_bytes=0,
+            error_code="ACCESS_DENIED",
+            message="QueryPilot chỉ hỗ trợ đọc và phân tích dữ liệu.",
         ),
     )
     res2 = client_denied.post(
@@ -288,7 +301,36 @@ def test_revise_query_increments_version_and_handles_blocked_sql():
     final = client_denied.get(f"/api/v1/query/{qid}").json()
     assert final["status"] == "blocked"
     assert final["error"]["code"] == "ACCESS_DENIED"
+    assert final["error"]["message"].startswith("QueryPilot chỉ hỗ trợ đọc")
     assert "sql" not in final
+
+
+def test_analyst_cannot_revise_sql():
+    store = FakeStore()
+    qid = str(uuid4())
+    row = {
+        "query_id": qid,
+        "conversation_id": str(uuid4()),
+        "question": "Phễu web",
+        "status": "awaiting_approval",
+        "sql": SQL_LARGE,
+        "version": 1,
+        "estimated_bytes": 133245462,
+        "requires_approval": True,
+        "_created_at": datetime.now(UTC).isoformat(),
+        "_revision": 3,
+    }
+    store.rows[("u1", qid)] = dict(row)
+    store.order.append(("u1", qid))
+    client, audits, _ = make_client(store)  # analyst
+    res = client.post(
+        f"/api/v1/query/{qid}/revise", json={"version": 1, "sql": "DELETE FROM orders"}
+    )
+    assert res.status_code == 403
+    assert res.json()["error"]["code"] == "ACCESS_DENIED"
+    assert res.json()["error"]["message"].startswith("Chỉ quản trị viên được sửa câu SQL.")
+    assert store.rows[("u1", qid)] == row  # bản xem trước giữ nguyên, vẫn duyệt hoặc hủy được
+    assert audits == []
 
 
 def test_feedback_upsert_and_validation():
@@ -369,6 +411,32 @@ def test_follow_up_plan_receives_previous_insight():
     assert res.status_code == 202
     assert len(model.seen_turns) == 1
     assert model.seen_turns[0][0]["insight"].startswith("Outerwear & Coats")
+
+
+def test_follow_up_plan_sends_only_recent_turns():
+    # #42: chat dài không gửi toàn bộ lịch sử cho model, chỉ các lượt gần nhất.
+    store = FakeStore()
+    cid = str(uuid4())
+    start = datetime.now(UTC) - timedelta(hours=1)
+    for i in range(20):
+        qid = str(uuid4())
+        store.rows[("u1", qid)] = {
+            "query_id": qid,
+            "conversation_id": cid,
+            "question": f"Câu {i:02d}",
+            "status": "completed",
+            "version": 1,
+            "result": {"columns": [], "rows": [], "chart_spec": None, "insight": f"Kết quả {i:02d}"},
+            "_created_at": (start + timedelta(minutes=i)).isoformat(),
+            "_revision": 2,
+        }
+        store.order.append(("u1", qid))
+    client, _, model = make_client(store)
+    res = client.post("/api/v1/query/plan", json={"question": "Còn quý 4?", "conversation_id": cid})
+    assert res.status_code == 202
+    turns = model.seen_turns[0]
+    assert len(turns) == MAX_HISTORY_TURNS
+    assert [t["question"] for t in turns] == [f"Câu {i:02d}" for i in range(20 - MAX_HISTORY_TURNS, 20)]
 
 
 def test_get_conversation_reloads_snapshot_when_expiry_transition_loses_race():

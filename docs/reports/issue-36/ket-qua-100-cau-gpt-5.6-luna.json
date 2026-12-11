@@ -8,7 +8,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  users.traffic_source,\n  SUM(order_items.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS users\n  ON order_items.user_id = users.id\nWHERE order_items.created_ym = 202612\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY users.traffic_source\nORDER BY net_revenue DESC",
+    "sql": "SELECT\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym = 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.traffic_source\nORDER BY net_revenue DESC",
     "bytes": 1798102,
     "rows": 5,
     "sample": [
@@ -25,7 +25,7 @@
         "net_revenue": 11763.170014619827
       }
     ],
-    "seconds": 19.7,
+    "seconds": 21.3,
     "verdict": "PASS"
   },
   {
@@ -35,13 +35,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu cần đếm số đơn hàng trong năm 2025 và phân nhóm theo kênh. Vui lòng xác định “kênh” là kênh bán hàng, nguồn khách hàng hay kênh khác; có thể chọn website, ứng dụng, cửa hàng hoặc nguồn marketi",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 5.0,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  u.traffic_source,\n  COUNT(DISTINCT o.order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON o.user_id = u.id\nWHERE o.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.traffic_source\nORDER BY order_count DESC",
+    "bytes": 2271389,
+    "rows": 5,
+    "sample": [
+      {
+        "traffic_source": "Search",
+        "order_count": 18892
+      },
+      {
+        "traffic_source": "Organic",
+        "order_count": 3982
+      },
+      {
+        "traffic_source": "Facebook",
+        "order_count": 1598
+      }
+    ],
+    "seconds": 19.6,
+    "verdict": "PASS"
   },
   {
     "id": "A03",
@@ -61,7 +75,7 @@
         "net_revenue": 315668.50054490566
       }
     ],
-    "seconds": 15.3,
+    "seconds": 25.0,
     "verdict": "PASS"
   },
   {
@@ -73,27 +87,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  users.traffic_source AS kenh,\n  SUM(order_items.sale_price) AS doanh_thu_thuan,\n  SAFE_DIVIDE(\n    SUM(order_items.sale_price),\n    SUM(SUM(order_items.sale_price)) OVER ()\n  ) AS ty_trong_doanh_thu\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS users\n  ON order_items.user_id = users.id\nWHERE order_items.created_ym BETWEEN 202501 AND 202512\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY users.traffic_source\nORDER BY doanh_thu_thuan DESC",
+    "sql": "SELECT\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue,\n  SAFE_DIVIDE(\n    SUM(oi.sale_price),\n    SUM(SUM(oi.sale_price)) OVER ()\n  ) * 100 AS revenue_share_percent\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.traffic_source",
     "bytes": 2959650,
     "rows": 5,
     "sample": [
       {
-        "kenh": "Search",
-        "doanh_thu_thuan": 1219612.2215157934,
-        "ty_trong_doanh_thu": 0.7077629020672257
+        "traffic_source": "Email",
+        "net_revenue": 83519.65011262894,
+        "revenue_share_percent": 4.846795473227232
       },
       {
-        "kenh": "Organic",
-        "doanh_thu_thuan": 250768.42026638985,
-        "ty_trong_doanh_thu": 0.1455254233628188
+        "traffic_source": "Organic",
+        "net_revenue": 250768.42026638985,
+        "revenue_share_percent": 14.55254233628188
       },
       {
-        "kenh": "Facebook",
-        "doanh_thu_thuan": 99577.02004694939,
-        "ty_trong_doanh_thu": 0.05778633523370491
+        "traffic_source": "Facebook",
+        "net_revenue": 99577.02004694939,
+        "revenue_share_percent": 5.778633523370491
       }
     ],
-    "seconds": 16.4,
+    "seconds": 20.5,
     "verdict": "PASS"
   },
   {
@@ -105,27 +119,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  oi.created_ym AS month,\n  u.traffic_source AS channel,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY month, channel\nORDER BY month, channel",
+    "sql": "SELECT\n  oi.created_ym AS order_month,\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY order_month, u.traffic_source\nORDER BY order_month, u.traffic_source",
     "bytes": 2959650,
     "rows": 60,
     "sample": [
       {
-        "month": 202501,
-        "channel": "Display",
+        "order_month": 202501,
+        "traffic_source": "Display",
         "net_revenue": 4205.839992523193
       },
       {
-        "month": 202501,
-        "channel": "Email",
+        "order_month": 202501,
+        "traffic_source": "Email",
         "net_revenue": 5749.850000619888
       },
       {
-        "month": 202501,
-        "channel": "Facebook",
+        "order_month": 202501,
+        "traffic_source": "Facebook",
         "net_revenue": 5619.839992284775
       }
     ],
-    "seconds": 14.5,
+    "seconds": 22.0,
     "verdict": "PASS"
   },
   {
@@ -137,27 +151,20 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  oi.created_ym,\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 5 MONTH)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND u.traffic_source IN ('Facebook', 'Email')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY oi.created_ym, u.traffic_source\nORDER BY oi.created_ym, u.traffic_source",
+    "sql": "SELECT\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN\n    CAST(FORMAT_DATE('%Y%m', DATE_SUB(DATE_TRUNC(CURRENT_DATE('UTC'), MONTH), INTERVAL 5 MONTH)) AS INT64)\n    AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.traffic_source IN ('Facebook', 'Email')\nGROUP BY u.traffic_source\nORDER BY u.traffic_source",
     "bytes": 3053441,
-    "rows": 12,
+    "rows": 2,
     "sample": [
       {
-        "created_ym": 202607,
         "traffic_source": "Email",
-        "net_revenue": 13209.120022296906
+        "net_revenue": 97501.38010432199
       },
       {
-        "created_ym": 202607,
         "traffic_source": "Facebook",
-        "net_revenue": 18466.92001247406
-      },
-      {
-        "created_ym": 202608,
-        "traffic_source": "Email",
-        "net_revenue": 14600.10999250412
+        "net_revenue": 113395.43011331558
       }
     ],
-    "seconds": 14.5,
+    "seconds": 20.2,
     "verdict": "PASS"
   },
   {
@@ -169,24 +176,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.traffic_source AS kenh,\n  SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)) AS gia_tri_don_trung_binh\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.traffic_source\nORDER BY gia_tri_don_trung_binh DESC",
+    "sql": "SELECT\n  u.traffic_source,\n  SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)) AS average_order_value\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.traffic_source\nORDER BY average_order_value DESC",
     "bytes": 3271122,
     "rows": 5,
     "sample": [
       {
-        "kenh": "Organic",
-        "gia_tri_don_trung_binh": 86.05642425064855
+        "traffic_source": "Organic",
+        "average_order_value": 86.05642425064855
       },
       {
-        "kenh": "Search",
-        "gia_tri_don_trung_binh": 85.93054474147773
+        "traffic_source": "Search",
+        "average_order_value": 85.93054474147773
       },
       {
-        "kenh": "Facebook",
-        "gia_tri_don_trung_binh": 85.25429798540188
+        "traffic_source": "Facebook",
+        "average_order_value": 85.25429798540188
       }
     ],
-    "seconds": 14.2,
+    "seconds": 14.0,
     "verdict": "PASS"
   },
   {
@@ -198,24 +205,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  traffic_source,\n  COUNT(DISTINCT id) AS new_customers\nFROM `querypilot-data01.thelook_ecommerce_dw.users`\nWHERE created_ym BETWEEN 202501 AND 202512\nGROUP BY traffic_source\nORDER BY new_customers DESC",
+    "sql": "SELECT\n  u.traffic_source,\n  COUNT(DISTINCT u.id) AS new_customer_count\nFROM `querypilot-data01.thelook_ecommerce_dw.users` AS u\nWHERE u.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.traffic_source\nORDER BY new_customer_count DESC",
     "bytes": 302840,
     "rows": 5,
     "sample": [
       {
         "traffic_source": "Search",
-        "new_customers": 8897
+        "new_customer_count": 8897
       },
       {
         "traffic_source": "Organic",
-        "new_customers": 1808
+        "new_customer_count": 1808
       },
       {
         "traffic_source": "Facebook",
-        "new_customers": 718
+        "new_customer_count": 718
       }
     ],
-    "seconds": 24.2,
+    "seconds": 12.1,
     "verdict": "PASS"
   },
   {
@@ -227,30 +234,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.traffic_source AS kenh,\n  COUNT(DISTINCT oi.order_id) AS tong_so_don,\n  COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END) AS so_don_hoan_tra,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END),\n    COUNT(DISTINCT oi.order_id)\n  ) AS ty_le_hoan_tra\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.traffic_source\nORDER BY ty_le_hoan_tra DESC",
-    "bytes": 2959650,
+    "sql": "SELECT\n  u.traffic_source AS registration_source,\n  SAFE_DIVIDE(\n    COUNTIF(oi.status = 'Returned'),\n    COUNTIF(oi.status != 'Cancelled')\n  ) * 100 AS return_rate_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.traffic_source\nORDER BY return_rate_pct DESC",
+    "bytes": 2648178,
     "rows": 5,
     "sample": [
       {
-        "kenh": "Organic",
-        "tong_so_don": 3983,
-        "so_don_hoan_tra": 449,
-        "ty_le_hoan_tra": 0.11272909866934472
+        "registration_source": "Display",
+        "return_rate_pct": 13.55072463768116
       },
       {
-        "kenh": "Facebook",
-        "tong_so_don": 1599,
-        "so_don_hoan_tra": 175,
-        "ty_le_hoan_tra": 0.10944340212632896
+        "registration_source": "Organic",
+        "return_rate_pct": 13.112745098039216
       },
       {
-        "kenh": "Display",
-        "tong_so_don": 1114,
-        "so_don_hoan_tra": 120,
-        "ty_le_hoan_tra": 0.10771992818671454
+        "registration_source": "Facebook",
+        "return_rate_pct": 12.435765673175746
       }
     ],
-    "seconds": 26.9,
+    "seconds": 12.9,
     "verdict": "PASS"
   },
   {
@@ -262,15 +263,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT SUM(oi.sale_price) AS doanh_thu_net\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 1 MONTH)) AS INT64)\n  AND u.traffic_source = 'Search'\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym = 202611\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.traffic_source = 'Search'",
     "bytes": 1979109,
     "rows": 1,
     "sample": [
       {
-        "doanh_thu_net": 329999.1704159975
+        "net_revenue": 329999.1704159975
       }
     ],
-    "seconds": 26.4,
+    "seconds": 11.5,
     "verdict": "PASS"
   },
   {
@@ -302,7 +303,7 @@
         "net_revenue": 132219.07001280785
       }
     ],
-    "seconds": 26.1,
+    "seconds": 13.5,
     "verdict": "PASS"
   },
   {
@@ -313,11 +314,11 @@
       "HỎI LẠI"
     ],
     "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu bạn muốn xem doanh thu theo từng kênh; vui lòng cho biết khoảng thời gian nào, chẳng hạn tháng này, năm 2026 hoặc toàn bộ lịch sử.",
+    "detail": "Đã hiểu là doanh thu thuần theo nguồn khách hàng. Bạn muốn xem trong khoảng thời gian nào, chẳng hạn toàn bộ lịch sử, năm 2026 hay tháng này?",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 18.6,
+    "seconds": 3.0,
     "verdict": "PASS"
   },
   {
@@ -329,7 +330,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  products.category,\n  SUM(order_items.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS products\n  ON order_items.product_id = products.id\nWHERE order_items.created_ym BETWEEN 202507 AND 202509\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY products.category\nORDER BY net_revenue DESC",
+    "sql": "SELECT\n  p.category,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202507 AND 202509\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY net_revenue DESC",
     "bytes": 944346,
     "rows": 26,
     "sample": [
@@ -346,7 +347,7 @@
         "net_revenue": 32345.88006210327
       }
     ],
-    "seconds": 26.7,
+    "seconds": 10.2,
     "verdict": "PASS"
   },
   {
@@ -358,7 +359,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.brand,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.brand\nORDER BY net_revenue DESC\nLIMIT 10",
+    "sql": "SELECT\n  p.brand AS brand,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.brand\nORDER BY net_revenue DESC\nLIMIT 10",
     "bytes": 1916384,
     "rows": 10,
     "sample": [
@@ -375,7 +376,7 @@
         "net_revenue": 28868.449780464172
       }
     ],
-    "seconds": 27.2,
+    "seconds": 14.4,
     "verdict": "PASS"
   },
   {
@@ -387,20 +388,20 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.department,\n  SUM(oi.sale_price) AS doanh_thu_thuan\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym = 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.department\nORDER BY p.department",
+    "sql": "SELECT\n  p.department,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym = 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND p.department IN ('Men', 'Women')\nGROUP BY p.department\nORDER BY p.department",
     "bytes": 582635,
     "rows": 2,
     "sample": [
       {
         "department": "Men",
-        "doanh_thu_thuan": 114548.9201271534
+        "net_revenue": 114548.9201271534
       },
       {
         "department": "Women",
-        "doanh_thu_thuan": 104761.14003278688
+        "net_revenue": 104761.14003278688
       }
     ],
-    "seconds": 33.5,
+    "seconds": 13.5,
     "verdict": "PASS"
   },
   {
@@ -412,24 +413,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.category,\n  COUNT(*) AS products_sold\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 1 MONTH)) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY products_sold DESC\nLIMIT 5",
-    "bytes": 864753,
+    "sql": "SELECT\n  p.category,\n  COUNT(oi.id) AS units_sold\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 1 MONTH)) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY units_sold DESC\nLIMIT 5",
+    "bytes": 947265,
     "rows": 5,
     "sample": [
       {
         "category": "Jeans",
-        "products_sold": 591
+        "units_sold": 591
       },
       {
         "category": "Intimates",
-        "products_sold": 588
+        "units_sold": 588
       },
       {
         "category": "Tops & Tees",
-        "products_sold": 521
+        "units_sold": 521
       }
     ],
-    "seconds": 37.2,
+    "seconds": 20.3,
     "verdict": "PASS"
   },
   {
@@ -441,24 +442,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  oi.created_ym AS month,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND p.category = 'Jeans'\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY oi.created_ym\nORDER BY oi.created_ym",
+    "sql": "SELECT\n  oi.created_ym,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND p.category = 'Jeans'\nGROUP BY oi.created_ym\nORDER BY oi.created_ym",
     "bytes": 1927806,
     "rows": 12,
     "sample": [
       {
-        "month": 202501,
+        "created_ym": 202501,
         "net_revenue": 14665.489999771118
       },
       {
-        "month": 202502,
+        "created_ym": 202502,
         "net_revenue": 14498.470016479492
       },
       {
-        "month": 202503,
+        "created_ym": 202503,
         "net_revenue": 14817.360005378723
       }
     ],
-    "seconds": 37.0,
+    "seconds": 14.7,
     "verdict": "PASS"
   },
   {
@@ -470,24 +471,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.category,\n  AVG(oi.sale_price) AS average_sale_price\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY average_sale_price DESC",
+    "sql": "SELECT\n  p.category,\n  AVG(oi.sale_price) AS average_sale_price\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY p.category",
     "bytes": 1927806,
     "rows": 26,
     "sample": [
       {
-        "category": "Outerwear & Coats",
-        "average_sale_price": 145.74578317203878
+        "category": "Accessories",
+        "average_sale_price": 40.01618642951013
       },
       {
-        "category": "Suits & Sport Coats",
-        "average_sale_price": 124.57713605204658
+        "category": "Active",
+        "average_sale_price": 47.7802583999807
       },
       {
-        "category": "Suits",
-        "average_sale_price": 114.11513850175214
+        "category": "Blazers & Jackets",
+        "average_sale_price": 91.71632130691917
       }
     ],
-    "seconds": 37.7,
+    "seconds": 15.4,
     "verdict": "PASS"
   },
   {
@@ -499,16 +500,18 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.category,\n  SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) AS return_rate\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY p.category\nHAVING COUNTIF(oi.status != 'Cancelled') > 0\nORDER BY return_rate DESC\nLIMIT 1",
+    "sql": "SELECT\n  p.category,\n  COUNTIF(oi.status = 'Returned') AS returned_products,\n  COUNTIF(oi.status != 'Cancelled') AS non_cancelled_products,\n  SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100 AS return_rate_percent\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY p.category\nORDER BY return_rate_percent DESC\nLIMIT 1",
     "bytes": 1616334,
     "rows": 1,
     "sample": [
       {
         "category": "Clothing Sets",
-        "return_rate": 0.16981132075471697
+        "returned_products": 9,
+        "non_cancelled_products": 53,
+        "return_rate_percent": 16.9811320754717
       }
     ],
-    "seconds": 37.7,
+    "seconds": 13.8,
     "verdict": "PASS"
   },
   {
@@ -518,30 +521,13 @@
     "allowed": [
       "HỎI LẠI"
     ],
-    "outcome": "OK",
-    "detail": "",
-    "sql": "SELECT\n  p.id AS product_id,\n  p.name AS product_name,\n  COUNT(*) AS units_sold\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.id, p.name\nORDER BY units_sold DESC, p.id\nLIMIT 10",
-    "bytes": 2317172,
-    "rows": 10,
-    "sample": [
-      {
-        "product_id": 4793,
-        "product_name": "Levi's Women's Demi Curve Slim Fit Jean",
-        "units_sold": 6
-      },
-      {
-        "product_id": 16918,
-        "product_name": "ECOnscious Men's 100% Organic Cotton Pique Polo",
-        "units_sold": 6
-      },
-      {
-        "product_id": 24470,
-        "product_name": "Robert Graham Men's Arrow",
-        "units_sold": 6
-      }
-    ],
-    "seconds": 37.2,
-    "verdict": "FAIL"
+    "outcome": "HỎI LẠI",
+    "detail": "Đã hiểu bạn muốn xem top 10 sản phẩm trong quý này; vui lòng xác định “bán chạy” theo số lượng sản phẩm bán ra hay theo doanh thu. Bạn có thể chọn: số lượng bán ra, doanh thu thuần hoặc GMV.",
+    "sql": null,
+    "bytes": null,
+    "rows": null,
+    "seconds": 7.5,
+    "verdict": "PASS"
   },
   {
     "id": "B09",
@@ -550,13 +536,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu là cần tính chênh lệch giữa giá niêm yết và giá bán trung bình, phân theo danh mục. Bạn muốn xem trong khoảng thời gian nào: toàn bộ lịch sử, năm 2026 hay một khoảng thời gian cụ thể?",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 36.6,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  p.category,\n  AVG(p.retail_price - oi.sale_price) AS average_price_difference\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nGROUP BY p.category\nORDER BY p.category",
+    "bytes": 3721601,
+    "rows": 26,
+    "sample": [
+      {
+        "category": "Accessories",
+        "average_price_difference": 0.0
+      },
+      {
+        "category": "Active",
+        "average_price_difference": 0.0
+      },
+      {
+        "category": "Blazers & Jackets",
+        "average_price_difference": 0.0
+      }
+    ],
+    "seconds": 20.1,
+    "verdict": "PASS"
   },
   {
     "id": "B10",
@@ -565,13 +565,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Literal output is not an approved warehouse metric",
-    "sql": "SELECT\n  CASE\n    WHEN querypilot-data01.thelook_ecommerce_dw.order_items.created_ym BETWEEN 202501 AND 202503 THEN 1\n    WHEN querypilot-data01.thelook_ecommerce_dw.order_items.created_ym BETWEEN 202504 AND 202506 THEN 2\n    WHEN querypilot-data01.thelook_ecommerce_dw.order_items.created_ym BETWEEN 202507 AND 202509 THEN 3\n    WHEN querypilot-data01.thelook_ecommerce_dw.order_items.created_ym BETWEEN 202510 AND 202512 THEN 4\n  END AS quarter_number,\n  SUM(querypilot-data01.thelook_ecommerce_dw.order_items.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nJOIN `querypilot-data01.thelook_ecommerce_dw.products`\n  ON querypilot-data01.thelook_ecommerce_dw.order_items.product_id = querypilot-data01.thelook_ecommerce_dw.products.id\nWHERE querypilot-data01.thelook_ecommerce_dw.order_items.created_ym BETWEEN 202501 AND 202512\n  AND querypilot-data01.thelook_ecommerce_dw.products.brand = 'Calvin Klein'\n  AND querypilot-data01.thelook_ecommerce_dw.order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY quarter_number\nORDER BY quarter_number",
-    "bytes": null,
-    "rows": null,
-    "seconds": 46.1,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  DIV(MOD(oi.created_ym, 100) - 1, 3) + 1 AS quarter_number,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND p.brand = 'Calvin Klein'\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY quarter_number\nORDER BY quarter_number",
+    "bytes": 1916384,
+    "rows": 4,
+    "sample": [
+      {
+        "quarter_number": 1,
+        "net_revenue": 7770.210010528564
+      },
+      {
+        "quarter_number": 2,
+        "net_revenue": 7171.110012054443
+      },
+      {
+        "quarter_number": 3,
+        "net_revenue": 7423.280025482178
+      }
+    ],
+    "seconds": 18.8,
+    "verdict": "PASS"
   },
   {
     "id": "B11",
@@ -582,7 +596,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  products.category,\n  SUM(order_items.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS products\n  ON order_items.product_id = products.id\nWHERE order_items.created_ym BETWEEN 202501 AND 202512\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\n  AND products.category IN ('Dresses', 'Jeans')\nGROUP BY products.category\nORDER BY products.category",
+    "sql": "SELECT\n  p.category,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND p.category IN ('Dresses', 'Jeans')\nGROUP BY p.category\nORDER BY p.category",
     "bytes": 1927806,
     "rows": 2,
     "sample": [
@@ -595,7 +609,7 @@
         "net_revenue": 196637.9402360916
       }
     ],
-    "seconds": 46.3,
+    "seconds": 12.1,
     "verdict": "PASS"
   },
   {
@@ -610,7 +624,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 40.7,
+    "seconds": 2.4,
     "verdict": "PASS"
   },
   {
@@ -622,7 +636,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.country,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY net_revenue DESC",
+    "sql": "SELECT\n  u.country,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY net_revenue DESC;",
     "bytes": 3127073,
     "rows": 16,
     "sample": [
@@ -639,7 +653,7 @@
         "net_revenue": 247937.53043186665
       }
     ],
-    "seconds": 47.6,
+    "seconds": 13.4,
     "verdict": "PASS"
   },
   {
@@ -668,7 +682,7 @@
         "order_count": 373
       }
     ],
-    "seconds": 46.6,
+    "seconds": 13.7,
     "verdict": "PASS"
   },
   {
@@ -680,27 +694,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.state,\n  SUM(oi.sale_price) AS net_revenue_usd,\n  SUM(oi.sale_price) / SUM(SUM(oi.sale_price)) OVER () AS revenue_share\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202507 AND 202509\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.country = 'United States'\nGROUP BY u.state\nORDER BY net_revenue_usd DESC",
+    "sql": "SELECT\n  u.state,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202507 AND 202509\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.country = 'United States'\nGROUP BY u.state\nORDER BY net_revenue DESC",
     "bytes": 3291731,
     "rows": 49,
     "sample": [
       {
         "state": "California",
-        "net_revenue_usd": 16302.229991197586,
-        "revenue_share": 0.1705266489550314
+        "net_revenue": 16302.229991197586
       },
       {
         "state": "Texas",
-        "net_revenue_usd": 9630.800023794174,
-        "revenue_share": 0.10074131304124798
+        "net_revenue": 9630.800023794174
       },
       {
         "state": "Florida",
-        "net_revenue_usd": 8496.94997537136,
-        "revenue_share": 0.08888087129312866
+        "net_revenue": 8496.94997537136
       }
     ],
-    "seconds": 46.9,
+    "seconds": 13.3,
     "verdict": "PASS"
   },
   {
@@ -712,7 +723,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  users.city,\n  SUM(order_items.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS users\n  ON order_items.user_id = users.id\nWHERE order_items.created_ym BETWEEN 202501 AND 202512\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY users.city\nORDER BY net_revenue DESC\nLIMIT 10",
+    "sql": "SELECT\n  u.city,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.city\nORDER BY net_revenue DESC\nLIMIT 10",
     "bytes": 3227732,
     "rows": 10,
     "sample": [
@@ -729,7 +740,7 @@
         "net_revenue": 25050.870055437088
       }
     ],
-    "seconds": 50.8,
+    "seconds": 15.5,
     "verdict": "PASS"
   },
   {
@@ -741,27 +752,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  oi.created_ym AS thang,\n  SUM(CASE WHEN u.country = 'China' THEN oi.sale_price ELSE 0 END) AS doanh_thu_thuan_trung_quoc,\n  SUM(CASE WHEN u.country = 'Brasil' THEN oi.sale_price ELSE 0 END) AS doanh_thu_thuan_brasil\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.country IN ('China', 'Brasil')\nGROUP BY oi.created_ym\nORDER BY oi.created_ym",
+    "sql": "SELECT\n  oi.created_ym AS month_ym,\n  u.country,\n  SUM(CASE WHEN oi.status NOT IN ('Cancelled', 'Returned') THEN oi.sale_price ELSE 0 END) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND u.country IN ('China', 'Brasil')\nGROUP BY month_ym, u.country\nORDER BY month_ym, u.country",
     "bytes": 3127073,
-    "rows": 12,
+    "rows": 24,
     "sample": [
       {
-        "thang": 202501,
-        "doanh_thu_thuan_trung_quoc": 37205.520007133484,
-        "doanh_thu_thuan_brasil": 18185.87002849579
+        "month_ym": 202501,
+        "country": "Brasil",
+        "net_revenue": 18185.87002849579
       },
       {
-        "thang": 202502,
-        "doanh_thu_thuan_trung_quoc": 40114.48997926712,
-        "doanh_thu_thuan_brasil": 16771.660034179688
+        "month_ym": 202501,
+        "country": "China",
+        "net_revenue": 37205.520007133484
       },
       {
-        "thang": 202503,
-        "doanh_thu_thuan_trung_quoc": 43008.86999154091,
-        "doanh_thu_thuan_brasil": 17272.160049915314
+        "month_ym": 202502,
+        "country": "Brasil",
+        "net_revenue": 16771.660034179688
       }
     ],
-    "seconds": 55.6,
+    "seconds": 14.6,
     "verdict": "PASS"
   },
   {
@@ -773,7 +784,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.country,\n  SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)) AS average_order_value\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY average_order_value DESC",
+    "sql": "SELECT\n  u.country,\n  SAFE_DIVIDE(\n    SUM(oi.sale_price),\n    COUNT(DISTINCT oi.order_id)\n  ) AS average_order_value\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY average_order_value DESC",
     "bytes": 3438545,
     "rows": 16,
     "sample": [
@@ -790,7 +801,7 @@
         "average_order_value": 90.50864877756038
       }
     ],
-    "seconds": 55.9,
+    "seconds": 13.0,
     "verdict": "PASS"
   },
   {
@@ -802,7 +813,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  users.country,\n  COUNT(DISTINCT order_items.user_id) AS customer_count\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS users\n  ON order_items.user_id = users.id\nWHERE order_items.created_ym = 202611\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY users.country\nORDER BY customer_count DESC",
+    "sql": "SELECT\n  u.country,\n  COUNT(DISTINCT oi.user_id) AS customer_count\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym = 202611\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY customer_count DESC",
     "bytes": 2064020,
     "rows": 12,
     "sample": [
@@ -819,7 +830,7 @@
         "customer_count": 727
       }
     ],
-    "seconds": 56.9,
+    "seconds": 21.2,
     "verdict": "PASS"
   },
   {
@@ -831,18 +842,16 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "WITH country_order_stats AS (\n  SELECT\n    u.country,\n    COUNT(DISTINCT CASE WHEN o.status = 'Cancelled' THEN o.order_id END) AS cancelled_orders,\n    COUNT(DISTINCT o.order_id) AS total_orders\n  FROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON o.user_id = u.id\n  WHERE o.created_ym BETWEEN 202501 AND 202512\n  GROUP BY u.country\n)\nSELECT\n  country,\n  cancelled_orders,\n  total_orders,\n  SAFE_DIVIDE(cancelled_orders, total_orders) AS cancellation_rate\nFROM country_order_stats\nWHERE total_orders > 0\nORDER BY cancellation_rate DESC, country\nLIMIT 1",
+    "sql": "SELECT\n  u.country,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN o.status = 'Cancelled' THEN o.order_id END),\n    COUNT(DISTINCT o.order_id)\n  ) * 100 AS cancellation_rate_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON o.user_id = u.id\nWHERE o.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.country\nORDER BY cancellation_rate_pct DESC\nLIMIT 1",
     "bytes": 2714575,
     "rows": 1,
     "sample": [
       {
         "country": "Colombia",
-        "cancelled_orders": 1,
-        "total_orders": 2,
-        "cancellation_rate": 0.5
+        "cancellation_rate_pct": 50.0
       }
     ],
-    "seconds": 59.4,
+    "seconds": 19.4,
     "verdict": "PASS"
   },
   {
@@ -854,7 +863,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.country,\n  u.traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.country,\n  u.traffic_source\nORDER BY net_revenue DESC",
+    "sql": "SELECT\n  u.country AS country,\n  u.traffic_source AS traffic_source,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.country,\n  u.traffic_source\nORDER BY net_revenue DESC",
     "bytes": 3953078,
     "rows": 64,
     "sample": [
@@ -874,7 +883,7 @@
         "net_revenue": 174758.11027610302
       }
     ],
-    "seconds": 57.7,
+    "seconds": 18.8,
     "verdict": "PASS"
   },
   {
@@ -889,7 +898,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 52.7,
+    "seconds": 2.7,
     "verdict": "PASS"
   },
   {
@@ -914,7 +923,7 @@
         "net_revenue": 815151.711270947
       }
     ],
-    "seconds": 62.2,
+    "seconds": 16.1,
     "verdict": "PASS"
   },
   {
@@ -924,13 +933,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Unknown, restricted or ambiguous column",
-    "sql": "SELECT\n  CASE\n    WHEN u.age BETWEEN 18 AND 24 THEN '18-24'\n    WHEN u.age BETWEEN 25 AND 34 THEN '25-34'\n    WHEN u.age BETWEEN 35 AND 44 THEN '35-44'\n    WHEN u.age >= 45 THEN '45+'\n  END AS age_group,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.age >= 18\nGROUP BY age_group\nORDER BY\n  CASE age_group\n    WHEN '18-24' THEN 1\n    WHEN '25-34' THEN 2\n    WHEN '35-44' THEN 3\n    WHEN '45+' THEN 4\n  END",
-    "bytes": null,
-    "rows": null,
-    "seconds": 63.8,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  CASE\n    WHEN u.age BETWEEN 18 AND 24 THEN '18-24'\n    WHEN u.age BETWEEN 25 AND 34 THEN '25-34'\n    WHEN u.age BETWEEN 35 AND 44 THEN '35-44'\n    WHEN u.age >= 45 THEN '45+'\n  END AS age_group,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\n  AND u.age >= 18\nGROUP BY age_group\nORDER BY age_group",
+    "bytes": 2933645,
+    "rows": 4,
+    "sample": [
+      {
+        "age_group": "18-24",
+        "net_revenue": 205770.46032738686
+      },
+      {
+        "age_group": "25-34",
+        "net_revenue": 296624.77029110864
+      },
+      {
+        "age_group": "35-44",
+        "net_revenue": 298037.8501435518
+      }
+    ],
+    "seconds": 17.0,
+    "verdict": "PASS"
   },
   {
     "id": "D03",
@@ -941,15 +964,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "WITH purchasing_customers AS (\n  SELECT DISTINCT\n    oi.user_id,\n    u.age\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n)\nSELECT AVG(age) AS average_customer_age\nFROM purchasing_customers",
+    "sql": "WITH active_buyers AS (\n  SELECT DISTINCT oi.user_id\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  WHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n)\nSELECT AVG(u.age) AS average_customer_age\nFROM active_buyers AS ab\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON ab.user_id = u.id",
     "bytes": 1731937,
     "rows": 1,
     "sample": [
       {
-        "average_customer_age": 41.02885085574574
+        "average_customer_age": 41.028850855745716
       }
     ],
-    "seconds": 65.5,
+    "seconds": 16.2,
     "verdict": "PASS"
   },
   {
@@ -960,11 +983,11 @@
       "HỎI LẠI"
     ],
     "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu là cần tìm danh mục bán chạy nhất trong năm 2025 theo nhóm khách nữ. Bạn muốn xếp hạng theo doanh thu thuần, số lượng sản phẩm bán ra hay số đơn hàng?",
+    "detail": "Đã hiểu phạm vi là các danh mục được khách nữ mua trong năm 2025. Bạn muốn xếp hạng bán chạy theo số lượng sản phẩm bán ra hay theo doanh thu thuần? Có thể chọn: số lượng sản phẩm, doanh thu thuần hoặ",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 59.7,
+    "seconds": 3.5,
     "verdict": "PASS"
   },
   {
@@ -976,27 +999,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT CASE WHEN created_ym BETWEEN 202501 AND 202503 THEN 'Q1' WHEN created_ym BETWEEN 202504 AND 202506 THEN 'Q2' WHEN created_ym BETWEEN 202507 AND 202509 THEN 'Q3' WHEN created_ym BETWEEN 202510 AND 202512 THEN 'Q4' END AS quarter, gender, COUNT(DISTINCT order_id) AS order_count FROM `querypilot-data01.thelook_ecommerce_dw.orders` WHERE created_ym BETWEEN 202501 AND 202512 GROUP BY quarter, gender ORDER BY quarter, gender",
+    "sql": "SELECT\n  CASE\n    WHEN o.created_ym BETWEEN 202501 AND 202503 THEN 1\n    WHEN o.created_ym BETWEEN 202504 AND 202506 THEN 2\n    WHEN o.created_ym BETWEEN 202507 AND 202509 THEN 3\n    WHEN o.created_ym BETWEEN 202510 AND 202512 THEN 4\n  END AS quarter_number,\n  o.gender,\n  COUNT(DISTINCT o.order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym BETWEEN 202501 AND 202512\nGROUP BY quarter_number, o.gender\nORDER BY quarter_number, o.gender",
     "bytes": 510929,
     "rows": 8,
     "sample": [
       {
-        "quarter": "Q1",
+        "quarter_number": 1,
         "gender": "F",
         "order_count": 2779
       },
       {
-        "quarter": "Q1",
+        "quarter_number": 1,
         "gender": "M",
         "order_count": 2744
       },
       {
-        "quarter": "Q2",
+        "quarter_number": 2,
         "gender": "F",
         "order_count": 3177
       }
     ],
-    "seconds": 68.1,
+    "seconds": 17.4,
     "verdict": "PASS"
   },
   {
@@ -1006,13 +1029,23 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Invalid GoogleSQL syntax",
-    "sql": "WITH order_values AS (\n  SELECT\n    querypilot_data01.orders.gender,\n    querypilot_data01.order_items.order_id,\n    SUM(querypilot_data01.order_items.sale_price) AS order_value\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS querypilot_data01.order_items\n  JOIN `querypilot-data01.thelook_ecommerce_dw.orders` AS querypilot_data01.orders\n    ON querypilot_data01.order_items.order_id = querypilot_data01.orders.order_id\n  WHERE querypilot_data01.order_items.created_ym BETWEEN\n    CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n    AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n    AND querypilot_data01.order_items.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY\n    querypilot_data01.orders.gender,\n    querypilot_data01.order_items.order_id\n)\nSELECT\n  gender,\n  AVG(order_value) AS average_order_value\nFROM order_values\nGROUP BY gender\nORDER BY gender",
-    "bytes": null,
-    "rows": null,
-    "seconds": 69.6,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  o.gender,\n  SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)) AS average_order_value\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.orders` AS o\n  ON oi.order_id = o.order_id\nWHERE oi.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY o.gender",
+    "bytes": 2170483,
+    "rows": 2,
+    "sample": [
+      {
+        "gender": "F",
+        "average_order_value": 81.19708725137274
+      },
+      {
+        "gender": "M",
+        "average_order_value": 91.70464255877161
+      }
+    ],
+    "seconds": 14.6,
+    "verdict": "PASS"
   },
   {
     "id": "D07",
@@ -1023,30 +1056,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  CASE\n    WHEN u.age < 20 THEN 'Dưới 20'\n    WHEN u.age BETWEEN 20 AND 29 THEN '20-29'\n    WHEN u.age BETWEEN 30 AND 39 THEN '30-39'\n    WHEN u.age BETWEEN 40 AND 49 THEN '40-49'\n    WHEN u.age BETWEEN 50 AND 59 THEN '50-59'\n    ELSE '60 trở lên'\n  END AS age_group,\n  COUNT(DISTINCT oi.order_id) AS total_orders,\n  COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END) AS returned_orders,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END),\n    COUNT(DISTINCT oi.order_id)\n  ) AS return_rate\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY age_group\nORDER BY age_group",
-    "bytes": 2933645,
-    "rows": 6,
+    "sql": "SELECT\n  CASE\n    WHEN u.age BETWEEN 18 AND 24 THEN '18-24'\n    WHEN u.age BETWEEN 25 AND 34 THEN '25-34'\n    WHEN u.age BETWEEN 35 AND 44 THEN '35-44'\n    WHEN u.age BETWEEN 45 AND 54 THEN '45-54'\n    WHEN u.age >= 55 THEN '55+'\n  END AS age_group,\n  SAFE_DIVIDE(\n    COUNTIF(oi.status = 'Returned') * 100,\n    COUNTIF(oi.status != 'Cancelled')\n  ) AS return_rate_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND u.age >= 18\nGROUP BY age_group\nORDER BY\n  CASE age_group\n    WHEN '18-24' THEN 1\n    WHEN '25-34' THEN 2\n    WHEN '35-44' THEN 3\n    WHEN '45-54' THEN 4\n    WHEN '55+' THEN 5\n  END",
+    "bytes": 2622173,
+    "rows": 5,
     "sample": [
       {
-        "age_group": "20-29",
-        "total_orders": 4669,
-        "returned_orders": 499,
-        "return_rate": 0.1068751338616406
+        "age_group": "18-24",
+        "return_rate_pct": 11.755877938969485
       },
       {
-        "age_group": "30-39",
-        "total_orders": 4568,
-        "returned_orders": 448,
-        "return_rate": 0.09807355516637478
+        "age_group": "25-34",
+        "return_rate_pct": 12.832411208281277
       },
       {
-        "age_group": "40-49",
-        "total_orders": 4569,
-        "returned_orders": 479,
-        "return_rate": 0.104836944626833
+        "age_group": "35-44",
+        "return_rate_pct": 12.072008471584892
       }
     ],
-    "seconds": 74.1,
+    "seconds": 15.2,
     "verdict": "PASS"
   },
   {
@@ -1058,27 +1085,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  created_ym AS month,\n  gender,\n  COUNT(DISTINCT id) AS new_customer_count\nFROM `querypilot-data01.thelook_ecommerce_dw.users`\nWHERE created_ym BETWEEN 202501 AND 202512\nGROUP BY created_ym, gender\nORDER BY created_ym, gender",
+    "sql": "SELECT\n  u.created_ym AS registration_month,\n  u.gender,\n  COUNT(DISTINCT u.id) AS new_customers\nFROM `querypilot-data01.thelook_ecommerce_dw.users` AS u\nWHERE u.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.created_ym, u.gender\nORDER BY u.created_ym, u.gender",
     "bytes": 237253,
     "rows": 24,
     "sample": [
       {
-        "month": 202501,
+        "registration_month": 202501,
         "gender": "F",
-        "new_customer_count": 540
+        "new_customers": 540
       },
       {
-        "month": 202501,
+        "registration_month": 202501,
         "gender": "M",
-        "new_customer_count": 543
+        "new_customers": 543
       },
       {
-        "month": 202502,
+        "registration_month": 202502,
         "gender": "F",
-        "new_customer_count": 505
+        "new_customers": 505
       }
     ],
-    "seconds": 71.6,
+    "seconds": 11.9,
     "verdict": "PASS"
   },
   {
@@ -1090,27 +1117,22 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  o.gender,\n  p.category,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.orders` AS o\n  ON oi.order_id = o.order_id\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY o.gender, p.category\nORDER BY o.gender, net_revenue DESC",
-    "bytes": 3615598,
-    "rows": 36,
+    "sql": "SELECT\n  u.gender AS customer_gender,\n  p.department AS product_department,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.gender,\n  p.department\nORDER BY\n  u.gender,\n  p.department",
+    "bytes": 3155655,
+    "rows": 2,
     "sample": [
       {
-        "gender": "F",
-        "category": "Outerwear & Coats",
-        "net_revenue": 76039.42995071411
+        "customer_gender": "F",
+        "product_department": "Women",
+        "net_revenue": 815151.711270947
       },
       {
-        "gender": "F",
-        "category": "Jeans",
-        "net_revenue": 75486.03024578094
-      },
-      {
-        "gender": "F",
-        "category": "Dresses",
-        "net_revenue": 73446.08019828796
+        "customer_gender": "M",
+        "product_department": "Men",
+        "net_revenue": 908041.490793705
       }
     ],
-    "seconds": 73.8,
+    "seconds": 10.3,
     "verdict": "PASS"
   },
   {
@@ -1125,7 +1147,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 67.7,
+    "seconds": 3.1,
     "verdict": "PASS"
   },
   {
@@ -1137,7 +1159,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT SUM(sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym = 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
     "bytes": 131937,
     "rows": 1,
     "sample": [
@@ -1145,7 +1167,7 @@
         "net_revenue": 219310.06015994027
       }
     ],
-    "seconds": 78.3,
+    "seconds": 10.6,
     "verdict": "PASS"
   },
   {
@@ -1157,15 +1179,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT SUM(sale_price) AS doanh_thu_thuan\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym = 202611\n  AND status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym = 202611\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
     "bytes": 270592,
     "rows": 1,
     "sample": [
       {
-        "doanh_thu_thuan": 468130.4905408621
+        "net_revenue": 468130.4905408621
       }
     ],
-    "seconds": 78.8,
+    "seconds": 8.0,
     "verdict": "PASS"
   },
   {
@@ -1177,15 +1199,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  SUM(order_items.sale_price) AS doanh_thu_net\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nWHERE order_items.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND order_items.status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202610 AND 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
     "bytes": 608715,
     "rows": 1,
     "sample": [
       {
-        "doanh_thu_net": 1036248.8210666366
+        "net_revenue": 1036248.8210666366
       }
     ],
-    "seconds": 82.7,
+    "seconds": 9.6,
     "verdict": "PASS"
   },
   {
@@ -1197,7 +1219,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  created_ym,\n  SUM(sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202601 AND 202612\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY created_ym\nORDER BY created_ym",
+    "sql": "SELECT\n  oi.created_ym,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202601 AND 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY oi.created_ym\nORDER BY oi.created_ym",
     "bytes": 1818258,
     "rows": 12,
     "sample": [
@@ -1214,7 +1236,7 @@
         "net_revenue": 207841.36010408401
       }
     ],
-    "seconds": 84.0,
+    "seconds": 9.6,
     "verdict": "PASS"
   },
   {
@@ -1226,15 +1248,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  COALESCE(SUM(sale_price), 0) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 30 DAY)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND created_at BETWEEN TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY) AND CURRENT_TIMESTAMP()\n  AND status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 30 DAY)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND oi.created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)\n  AND oi.created_at < CURRENT_TIMESTAMP()\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
     "bytes": 525201,
     "rows": 1,
     "sample": [
       {
-        "net_revenue": 568999.130643744
+        "net_revenue": 568875.1806391664
       }
     ],
-    "seconds": 111.3,
+    "seconds": 11.1,
     "verdict": "PASS"
   },
   {
@@ -1246,11 +1268,11 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  DATE(created_at) AS order_date,\n  COUNT(DISTINCT order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 6 DAY)) AS INT64) AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND DATE(created_at) BETWEEN DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 6 DAY) AND CURRENT_DATE('UTC')\nGROUP BY order_date\nORDER BY order_date",
+    "sql": "SELECT\n  DATE(o.created_at, 'UTC') AS order_date,\n  COUNT(DISTINCT o.order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym = 202612\n  AND DATE(o.created_at, 'UTC') BETWEEN DATE '2026-12-04' AND DATE '2026-12-10'\nGROUP BY order_date\nORDER BY order_date",
     "bytes": 69528,
     "rows": 0,
     "sample": [],
-    "seconds": 95.3,
+    "seconds": 10.4,
     "verdict": "PASS"
   },
   {
@@ -1260,13 +1282,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Unsupported expression",
-    "sql": "WITH weekly_revenue AS (\n  SELECT\n    GREATEST(\n      DATE_TRUNC(DATE(created_at), WEEK(MONDAY)),\n      DATE '2026-11-01'\n    ) AS week_start,\n    sale_price\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items`\n  WHERE created_ym = 202611\n    AND DATE(created_at) BETWEEN DATE '2026-11-01' AND DATE '2026-11-30'\n    AND status NOT IN ('Cancelled', 'Returned')\n)\nSELECT\n  week_start,\n  SUM(sale_price) AS net_revenue\nFROM weekly_revenue\nGROUP BY week_start\nORDER BY week_start",
-    "bytes": null,
-    "rows": null,
-    "seconds": 102.1,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  DATE_TRUNC(DATE(oi.created_at), WEEK(MONDAY)) AS week_start,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym = 202611\n  AND oi.created_at >= TIMESTAMP('2026-11-01 00:00:00 UTC')\n  AND oi.created_at < TIMESTAMP('2026-12-01 00:00:00 UTC')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY week_start\nORDER BY week_start",
+    "bytes": 353104,
+    "rows": 6,
+    "sample": [
+      {
+        "week_start": "2026-10-26",
+        "net_revenue": 10252.76000571251
+      },
+      {
+        "week_start": "2026-11-02",
+        "net_revenue": 88107.79007554054
+      },
+      {
+        "week_start": "2026-11-09",
+        "net_revenue": 89685.88007688522
+      }
+    ],
+    "seconds": 10.5,
+    "verdict": "PASS"
   },
   {
     "id": "E08",
@@ -1277,16 +1313,17 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  SUM(CASE WHEN created_ym BETWEEN 202407 AND 202409 THEN sale_price ELSE 0 END) AS revenue_q3_2024,\n  SUM(CASE WHEN created_ym BETWEEN 202507 AND 202509 THEN sale_price ELSE 0 END) AS revenue_q3_2025\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202407 AND 202409\n   OR created_ym BETWEEN 202507 AND 202509\n  AND status NOT IN ('Cancelled', 'Returned')",
-    "bytes": 448769,
+    "sql": "SELECT\n  SUM(CASE WHEN oi.created_ym BETWEEN 202507 AND 202509 THEN oi.sale_price ELSE 0 END) AS net_revenue_q3_2025,\n  SUM(CASE WHEN oi.created_ym BETWEEN 202407 AND 202409 THEN oi.sale_price ELSE 0 END) AS net_revenue_q3_2024,\n  SUM(CASE WHEN oi.created_ym BETWEEN 202507 AND 202509 THEN oi.sale_price ELSE 0 END)\n    - SUM(CASE WHEN oi.created_ym BETWEEN 202407 AND 202409 THEN oi.sale_price ELSE 0 END) AS revenue_difference\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202407 AND 202509\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
+    "bytes": 1099941,
     "rows": 1,
     "sample": [
       {
-        "revenue_q3_2024": 407837.930372715,
-        "revenue_q3_2025": 442740.47075665
+        "net_revenue_q3_2025": 442740.47075665,
+        "net_revenue_q3_2024": 302664.34031665325,
+        "revenue_difference": 140076.13043999672
       }
     ],
-    "seconds": 112.8,
+    "seconds": 10.2,
     "verdict": "PASS"
   },
   {
@@ -1298,27 +1335,30 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "WITH monthly_revenue AS (\n  SELECT\n    created_ym,\n    SUM(sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items`\n  WHERE created_ym BETWEEN 202501 AND 202512\n    AND status NOT IN ('Cancelled', 'Returned')\n  GROUP BY created_ym\n), monthly_growth AS (\n  SELECT\n    created_ym,\n    net_revenue,\n    LAG(net_revenue) OVER (ORDER BY created_ym) AS previous_month_revenue\n  FROM monthly_revenue\n)\nSELECT\n  created_ym,\n  net_revenue,\n  SAFE_DIVIDE(net_revenue - previous_month_revenue, previous_month_revenue) AS growth_rate\nFROM monthly_growth\nORDER BY created_ym",
-    "bytes": 1022173,
+    "sql": "WITH revenue_by_month AS (\n  SELECT\n    oi.created_ym AS month_ym,\n    SUM(oi.sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  WHERE oi.created_ym BETWEEN 202412 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY oi.created_ym\n), growth_by_month AS (\n  SELECT\n    rbm.month_ym,\n    rbm.net_revenue,\n    LAG(rbm.net_revenue) OVER (ORDER BY rbm.month_ym) AS previous_month_revenue\n  FROM revenue_by_month AS rbm\n)\nSELECT\n  gbm.month_ym,\n  gbm.net_revenue,\n  gbm.previous_month_revenue,\n  SAFE_DIVIDE(gbm.net_revenue - gbm.previous_month_revenue, gbm.previous_month_revenue) * 100 AS growth_rate_percent\nFROM growth_by_month AS gbm\nWHERE gbm.month_ym BETWEEN 202501 AND 202512\nORDER BY gbm.month_ym",
+    "bytes": 1093569,
     "rows": 12,
     "sample": [
       {
-        "created_ym": 202501,
+        "month_ym": 202501,
         "net_revenue": 122760.02013587952,
-        "growth_rate": null
+        "previous_month_revenue": 129841.97003936768,
+        "growth_rate_percent": -5.454284081904283
       },
       {
-        "created_ym": 202502,
+        "month_ym": 202502,
         "net_revenue": 112592.99006128311,
-        "growth_rate": -0.08282036825460613
+        "previous_month_revenue": 122760.02013587952,
+        "growth_rate_percent": -8.282036825460613
       },
       {
-        "created_ym": 202503,
+        "month_ym": 202503,
         "net_revenue": 125513.91010570526,
-        "growth_rate": 0.11475776633509277
+        "previous_month_revenue": 112592.99006128311,
+        "growth_rate_percent": 11.475776633509277
       }
     ],
-    "seconds": 98.1,
+    "seconds": 10.4,
     "verdict": "PASS"
   },
   {
@@ -1330,16 +1370,16 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  created_ym,\n  SUM(sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202501 AND 202512\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY created_ym\nORDER BY net_revenue DESC\nLIMIT 1",
+    "sql": "WITH monthly_revenue AS (\n  SELECT\n    oi.created_ym AS revenue_month,\n    SUM(oi.sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY revenue_month\n)\nSELECT\n  mr.revenue_month,\n  mr.net_revenue\nFROM monthly_revenue AS mr\nORDER BY mr.net_revenue DESC\nLIMIT 1",
     "bytes": 1022173,
     "rows": 1,
     "sample": [
       {
-        "created_ym": 202512,
+        "revenue_month": 202512,
         "net_revenue": 179062.51018500328
       }
     ],
-    "seconds": 103.6,
+    "seconds": 9.8,
     "verdict": "PASS"
   },
   {
@@ -1349,13 +1389,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Literal output is not an approved warehouse metric",
-    "sql": "SELECT\n  DIV(created_ym, 100) AS year,\n  SUM(sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 201901 AND CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY year\nORDER BY year",
-    "bytes": null,
-    "rows": null,
-    "seconds": 122.1,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  EXTRACT(YEAR FROM oi.created_at) AS revenue_year,\n  SUM(CASE WHEN oi.status NOT IN ('Cancelled', 'Returned') THEN oi.sale_price ELSE 0 END) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 201901 AND 202612\n  AND DATE(oi.created_at) BETWEEN DATE '2019-01-01' AND DATE '2026-12-10'\nGROUP BY revenue_year\nORDER BY revenue_year",
+    "bytes": 6196297,
+    "rows": 8,
+    "sample": [
+      {
+        "revenue_year": 2019,
+        "net_revenue": 66246.70005989075
+      },
+      {
+        "revenue_year": 2020,
+        "net_revenue": 199009.7401456833
+      },
+      {
+        "revenue_year": 2021,
+        "net_revenue": 379276.9904999733
+      }
+    ],
+    "seconds": 11.8,
+    "verdict": "PASS"
   },
   {
     "id": "E12",
@@ -1366,27 +1420,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  EXTRACT(DAYOFWEEK FROM order_items.created_at) AS thu_trong_tuan,\n  FORMAT_DATE('%A', DATE(order_items.created_at)) AS ten_ngay_trong_tuan,\n  SUM(order_items.sale_price) AS doanh_thu_net\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS order_items\nWHERE order_items.created_ym BETWEEN 202501 AND 202512\n  AND order_items.status NOT IN ('Cancelled', 'Returned')\nGROUP BY thu_trong_tuan, ten_ngay_trong_tuan\nORDER BY thu_trong_tuan",
+    "sql": "SELECT\n  EXTRACT(DAYOFWEEK FROM oi.created_at) AS day_of_week,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY day_of_week\nORDER BY day_of_week",
     "bytes": 1333645,
     "rows": 7,
     "sample": [
       {
-        "thu_trong_tuan": 1,
-        "ten_ngay_trong_tuan": "Sunday",
-        "doanh_thu_net": 239338.41028141975
+        "day_of_week": 1,
+        "net_revenue": 239338.41028141975
       },
       {
-        "thu_trong_tuan": 2,
-        "ten_ngay_trong_tuan": "Monday",
-        "doanh_thu_net": 244182.6404707618
+        "day_of_week": 2,
+        "net_revenue": 244182.6404707618
       },
       {
-        "thu_trong_tuan": 3,
-        "ten_ngay_trong_tuan": "Tuesday",
-        "doanh_thu_net": 255631.5600850582
+        "day_of_week": 3,
+        "net_revenue": 255631.5600850582
       }
     ],
-    "seconds": 123.1,
+    "seconds": 10.2,
     "verdict": "PASS"
   },
   {
@@ -1398,18 +1449,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  SUM(sale_price) AS net_revenue,\n  COUNT(DISTINCT order_id) AS order_count,\n  COUNT(*) AS item_count,\n  SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)) AS average_order_value\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym = 202701\n  AND status NOT IN ('Cancelled', 'Returned')",
+    "sql": "SELECT\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym = 202701\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
     "bytes": 0,
     "rows": 1,
     "sample": [
       {
-        "net_revenue": null,
-        "order_count": 0,
-        "item_count": 0,
-        "average_order_value": null
+        "net_revenue": null
       }
     ],
-    "seconds": 129.3,
+    "seconds": 14.8,
     "verdict": "PASS"
   },
   {
@@ -1420,11 +1468,11 @@
       "HỎI LẠI"
     ],
     "outcome": "HỎI LẠI",
-    "detail": "Tôi đã hiểu bạn muốn xem doanh thu gần đây, nhưng cần xác định khoảng thời gian nào. Bạn có thể chọn 7 ngày qua, 30 ngày qua hoặc tháng hiện tại.",
+    "detail": "Đã hiểu bạn muốn xem doanh thu thuần gần đây. Bạn muốn xem trong khoảng thời gian nào, chẳng hạn 7 ngày qua, 30 ngày qua hoặc tháng 12/2026?",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 108.2,
+    "seconds": 3.1,
     "verdict": "PASS"
   },
   {
@@ -1436,13 +1484,13 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  status,\n  COUNT(DISTINCT order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\nGROUP BY status\nORDER BY order_count DESC",
+    "sql": "SELECT\n  o.status,\n  COUNT(DISTINCT o.order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym = 202612\nGROUP BY o.status\nORDER BY o.status",
     "bytes": 76197,
     "rows": 5,
     "sample": [
       {
-        "status": "Shipped",
-        "order_count": 782
+        "status": "Cancelled",
+        "order_count": 419
       },
       {
         "status": "Complete",
@@ -1453,7 +1501,7 @@
         "order_count": 619
       }
     ],
-    "seconds": 119.9,
+    "seconds": 9.8,
     "verdict": "PASS"
   },
   {
@@ -1465,30 +1513,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  created_ym AS thang,\n  COUNT(DISTINCT CASE WHEN status = 'Cancelled' THEN order_id END) AS so_don_huy,\n  COUNT(DISTINCT order_id) AS tong_so_don,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN status = 'Cancelled' THEN order_id END),\n    COUNT(DISTINCT order_id)\n  ) AS ty_le_huy\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN 202501 AND 202512\nGROUP BY created_ym\nORDER BY created_ym",
+    "sql": "SELECT\n  o.created_ym,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN o.status = 'Cancelled' THEN o.order_id END),\n    COUNT(DISTINCT o.order_id)\n  ) * 100 AS cancellation_rate_percent\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym BETWEEN 202501 AND 202512\nGROUP BY o.created_ym\nORDER BY o.created_ym",
     "bytes": 706019,
     "rows": 12,
     "sample": [
       {
-        "thang": 202501,
-        "so_don_huy": 285,
-        "tong_so_don": 1882,
-        "ty_le_huy": 0.1514346439957492
+        "created_ym": 202501,
+        "cancellation_rate_percent": 15.14346439957492
       },
       {
-        "thang": 202502,
-        "so_don_huy": 276,
-        "tong_so_don": 1730,
-        "ty_le_huy": 0.15953757225433526
+        "created_ym": 202502,
+        "cancellation_rate_percent": 15.953757225433526
       },
       {
-        "thang": 202503,
-        "so_don_huy": 278,
-        "tong_so_don": 1911,
-        "ty_le_huy": 0.1454735740450026
+        "created_ym": 202503,
+        "cancellation_rate_percent": 14.54735740450026
       }
     ],
-    "seconds": 124.1,
+    "seconds": 11.4,
     "verdict": "PASS"
   },
   {
@@ -1498,13 +1540,18 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu bạn muốn tính tỷ lệ hoàn trả trong quý 3/2025. Vui lòng xác định mẫu số: theo số đơn hàng, số sản phẩm hay doanh thu; nếu không chỉ định, có thể dùng số đơn hàng.",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 116.3,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  SAFE_DIVIDE(\n    COUNTIF(oi.status = 'Returned'),\n    COUNTIF(oi.status != 'Cancelled')\n  ) * 100 AS return_rate_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202507 AND 202509",
+    "bytes": 186521,
+    "rows": 1,
+    "sample": [
+      {
+        "return_rate_pct": 12.948391576024068
+      }
+    ],
+    "seconds": 10.1,
+    "verdict": "PASS"
   },
   {
     "id": "F04",
@@ -1515,24 +1562,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  orders.created_ym,\n  AVG(TIMESTAMP_DIFF(orders.delivered_at, orders.created_at, DAY)) AS average_delivery_days\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS orders\nWHERE orders.created_ym BETWEEN 202501 AND 202512\n  AND orders.created_at IS NOT NULL\n  AND orders.delivered_at IS NOT NULL\nGROUP BY orders.created_ym\nORDER BY orders.created_ym",
+    "sql": "SELECT\n  o.created_ym AS month_ym,\n  AVG(TIMESTAMP_DIFF(o.delivered_at, o.created_at, SECOND)) / 86400.0 AS avg_delivery_days\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym BETWEEN 202501 AND 202512\n  AND o.delivered_at IS NOT NULL\nGROUP BY o.created_ym\nORDER BY o.created_ym",
     "bytes": 506592,
     "rows": 12,
     "sample": [
       {
-        "created_ym": 202501,
-        "average_delivery_days": 3.4667609618104662
+        "month_ym": 202501,
+        "avg_delivery_days": 3.953676528367122
       },
       {
-        "created_ym": 202502,
-        "average_delivery_days": 3.552631578947371
+        "month_ym": 202502,
+        "avg_delivery_days": 4.068113806652053
       },
       {
-        "created_ym": 202503,
-        "average_delivery_days": 3.441002949852508
+        "month_ym": 202503,
+        "avg_delivery_days": 3.9405512536873153
       }
     ],
-    "seconds": 128.8,
+    "seconds": 12.5,
     "verdict": "PASS"
   },
   {
@@ -1542,13 +1589,18 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu bạn muốn tính số sản phẩm trung bình trong mỗi đơn hàng năm 2025. Bạn muốn tính theo tổng số lượng sản phẩm hay số dòng sản phẩm khác nhau trong mỗi đơn? Có thể chọn: tổng số lượng sản phẩm, s",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 123.4,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT SAFE_DIVIDE(COUNT(oi.id), COUNT(DISTINCT oi.order_id)) AS avg_products_per_order\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')",
+    "bytes": 1333645,
+    "rows": 1,
+    "sample": [
+      {
+        "avg_products_per_order": 1.4448701363319734
+      }
+    ],
+    "seconds": 9.6,
+    "verdict": "PASS"
   },
   {
     "id": "F06",
@@ -1559,15 +1611,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT COUNT(DISTINCT order_id) AS so_don\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE status = 'Complete'\n  AND delivered_at >= TIMESTAMP(DATE_TRUNC(DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 1 MONTH), MONTH))\n  AND delivered_at < TIMESTAMP(DATE_TRUNC(CURRENT_DATE('UTC'), MONTH))",
-    "bytes": 2636626,
+    "sql": "SELECT COUNT(DISTINCT o.order_id) AS completed_order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym = 202611\n  AND o.status = 'Complete'",
+    "bytes": 198988,
     "rows": 1,
     "sample": [
       {
-        "so_don": 1556
+        "completed_order_count": 1862
       }
     ],
-    "seconds": 135.3,
+    "seconds": 8.3,
     "verdict": "PASS"
   },
   {
@@ -1579,15 +1631,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT COUNT(DISTINCT order_id) AS so_don_hang\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym <= 202612\n  AND created_at < TIMESTAMP('2026-12-11 00:00:00+00')\n  AND status = 'Processing'\n  AND delivered_at IS NULL",
-    "bytes": 4638546,
+    "sql": "SELECT COUNT(DISTINCT o.order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym <= 202612\n  AND o.created_at < TIMESTAMP('2026-12-11 00:00:00 UTC')\n  AND o.status IN ('Processing', 'Shipped')",
+    "bytes": 4285538,
     "rows": 1,
     "sample": [
       {
-        "so_don_hang": 24906
+        "order_count": 62127
       }
     ],
-    "seconds": 141.0,
+    "seconds": 10.4,
     "verdict": "PASS"
   },
   {
@@ -1599,24 +1651,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.category,\n  AVG(TIMESTAMP_DIFF(oi.shipped_at, oi.created_at, HOUR)) / 24.0 AS average_days_to_ship\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.shipped_at IS NOT NULL\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.category\nORDER BY p.category",
-    "bytes": 2130422,
+    "sql": "SELECT\n  p.category,\n  AVG(TIMESTAMP_DIFF(oi.shipped_at, oi.created_at, SECOND)) / 86400 AS avg_days_to_ship,\n  COUNT(oi.id) AS shipped_item_count\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.shipped_at IS NOT NULL\nGROUP BY p.category\nORDER BY avg_days_to_ship",
+    "bytes": 2042665,
     "rows": 26,
     "sample": [
       {
-        "category": "Accessories",
-        "average_days_to_ship": 0.5136047463175123
-      },
-      {
-        "category": "Active",
-        "average_days_to_ship": 0.615732013823437
-      },
-      {
         "category": "Blazers & Jackets",
-        "average_days_to_ship": 0.3884048257372654
+        "avg_days_to_ship": 0.4075498555801376,
+        "shipped_item_count": 452
+      },
+      {
+        "category": "Dresses",
+        "avg_days_to_ship": 0.42456353244311146,
+        "shipped_item_count": 778
+      },
+      {
+        "category": "Skirts",
+        "avg_days_to_ship": 0.426066322704747,
+        "shipped_item_count": 284
       }
     ],
-    "seconds": 137.2,
+    "seconds": 10.3,
     "verdict": "PASS"
   },
   {
@@ -1628,33 +1683,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  p.category,\n  SUM(oi.sale_price) AS lost_revenue_due_to_returns,\n  COUNT(DISTINCT oi.order_id) AS returned_order_count,\n  COUNT(*) AS returned_item_count,\n  SUM(oi.sale_price) / SUM(SUM(oi.sale_price)) OVER () AS return_revenue_share\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status = 'Returned'\nGROUP BY p.category\nORDER BY lost_revenue_due_to_returns DESC",
-    "bytes": 2239278,
+    "sql": "SELECT\n  p.category,\n  SUM(oi.sale_price) AS returned_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status = 'Returned'\nGROUP BY p.category\nORDER BY returned_revenue DESC",
+    "bytes": 1927806,
     "rows": 26,
     "sample": [
       {
         "category": "Outerwear & Coats",
-        "lost_revenue_due_to_returns": 35644.84994888306,
-        "returned_order_count": 223,
-        "returned_item_count": 225,
-        "return_revenue_share": 0.14710906423291176
+        "returned_revenue": 35644.84994888306
       },
       {
         "category": "Jeans",
-        "lost_revenue_due_to_returns": 25314.500052452087,
-        "returned_order_count": 260,
-        "returned_item_count": 269,
-        "return_revenue_share": 0.10447490786412793
+        "returned_revenue": 25314.500052452087
       },
       {
         "category": "Sweaters",
-        "lost_revenue_due_to_returns": 20080.339980125427,
-        "returned_order_count": 246,
-        "returned_item_count": 251,
-        "return_revenue_share": 0.08287312271453515
+        "returned_revenue": 20080.339980125427
       }
     ],
-    "seconds": 137.5,
+    "seconds": 10.3,
     "verdict": "PASS"
   },
   {
@@ -1666,15 +1712,15 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT SAFE_DIVIDE(\n  COUNT(DISTINCT CASE\n    WHEN delivered_at IS NOT NULL\n      AND delivered_at <= TIMESTAMP_ADD(created_at, INTERVAL 3 DAY)\n    THEN order_id\n  END),\n  COUNT(DISTINCT order_id)\n) AS delivery_rate_within_3_days\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN 202507 AND 202509",
-    "bytes": 190832,
+    "sql": "SELECT\n  SAFE_DIVIDE(\n    COUNTIF(\n      o.delivered_at IS NOT NULL\n      AND o.delivered_at >= o.created_at\n      AND o.delivered_at <= TIMESTAMP_ADD(o.created_at, INTERVAL 3 DAY)\n    ),\n    COUNTIF(o.delivered_at IS NOT NULL)\n  ) * 100 AS delivery_within_3_days_rate\nFROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o\nWHERE o.created_ym BETWEEN 202507 AND 202509",
+    "bytes": 134000,
     "rows": 1,
     "sample": [
       {
-        "delivery_rate_within_3_days": 0.10909346846846847
+        "delivery_within_3_days_rate": 30.48780487804878
       }
     ],
-    "seconds": 141.3,
+    "seconds": 10.4,
     "verdict": "PASS"
   },
   {
@@ -1686,24 +1732,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  created_ym,\n  COUNT(DISTINCT order_id) AS order_count\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE created_ym BETWEEN 202501 AND 202512\n  AND num_of_item >= 3\nGROUP BY created_ym\nORDER BY created_ym",
-    "bytes": 645384,
+    "sql": "WITH order_counts AS (\n  SELECT\n    oi.created_ym AS month_ym,\n    oi.order_id AS order_id,\n    COUNT(*) AS item_count\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n  GROUP BY month_ym, order_id\n  HAVING COUNT(*) >= 3\n)\nSELECT\n  oc.month_ym,\n  COUNT(DISTINCT oc.order_id) AS orders_with_at_least_3_items\nFROM order_counts AS oc\nGROUP BY oc.month_ym\nORDER BY oc.month_ym",
+    "bytes": 622944,
     "rows": 12,
     "sample": [
       {
-        "created_ym": 202501,
-        "order_count": 178
+        "month_ym": 202501,
+        "orders_with_at_least_3_items": 164
       },
       {
-        "created_ym": 202502,
-        "order_count": 185
+        "month_ym": 202502,
+        "orders_with_at_least_3_items": 171
       },
       {
-        "created_ym": 202503,
-        "order_count": 196
+        "month_ym": 202503,
+        "orders_with_at_least_3_items": 188
       }
     ],
-    "seconds": 138.7,
+    "seconds": 12.4,
     "verdict": "PASS"
   },
   {
@@ -1718,7 +1764,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 137.7,
+    "seconds": 2.3,
     "verdict": "PASS"
   },
   {
@@ -1730,24 +1776,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  COUNT(ii.id) AS current_inventory_quantity\nFROM `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\nLEFT JOIN `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\n  ON ii.product_distribution_center_id = dc.id\n  AND ii.sold_at IS NULL\nGROUP BY dc.id\nORDER BY dc.id",
-    "bytes": 9260088,
+    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  COUNTIF(ii.sold_at IS NULL) AS inventory_product_count\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nGROUP BY dc.id\nORDER BY dc.id",
+    "bytes": 5353704,
     "rows": 10,
     "sample": [
       {
         "distribution_center_id": 1,
-        "current_inventory_quantity": 41115
+        "inventory_product_count": 41115
       },
       {
         "distribution_center_id": 2,
-        "current_inventory_quantity": 41081
+        "inventory_product_count": 41081
       },
       {
         "distribution_center_id": 3,
-        "current_inventory_quantity": 38086
+        "inventory_product_count": 38086
       }
     ],
-    "seconds": 147.1,
+    "seconds": 9.8,
     "verdict": "PASS"
   },
   {
@@ -1757,13 +1803,36 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu: lọc các sản phẩm đồ lót tại kho Chicago đang sắp hết hàng. Vui lòng cho biết ngưỡng “sắp hết hàng”, chẳng hạn tồn kho dưới 10 sản phẩm, dưới 5 sản phẩm hoặc bằng 0.",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 140.5,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  ii.product_id,\n  ii.product_name,\n  ii.product_category,\n  ii.product_distribution_center_id,\n  COUNTIF(ii.sold_at IS NULL) AS available_inventory_units\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.product_category IN ('Intimates', 'Underwear')\nGROUP BY\n  ii.product_id,\n  ii.product_name,\n  ii.product_category,\n  ii.product_distribution_center_id\nHAVING COUNTIF(ii.sold_at IS NULL) < 3\nORDER BY available_inventory_units, ii.product_name",
+    "bytes": 39937278,
+    "rows": 97,
+    "sample": [
+      {
+        "product_id": 25845,
+        "product_name": "2(x)ist Men's Touch Ultra Contour Pouch Brief",
+        "product_category": "Underwear",
+        "product_distribution_center_id": 9,
+        "available_inventory_units": 1
+      },
+      {
+        "product_id": 10418,
+        "product_name": "3-pack Spaghetti Strap Sport Bras Fruit of the Loom",
+        "product_category": "Intimates",
+        "product_distribution_center_id": 10,
+        "available_inventory_units": 1
+      },
+      {
+        "product_id": 11058,
+        "product_name": "ASICS Women's Stride Running Brief",
+        "product_category": "Intimates",
+        "product_distribution_center_id": 1,
+        "available_inventory_units": 1
+      }
+    ],
+    "seconds": 15.5,
+    "verdict": "PASS"
   },
   {
     "id": "G03",
@@ -1774,27 +1843,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  product_category,\n  COUNT(*) AS current_inventory_units,\n  SUM(product_retail_price) AS current_inventory_retail_value\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`\nWHERE sold_at IS NULL\nGROUP BY product_category\nORDER BY current_inventory_units DESC",
-    "bytes": 11410336,
+    "sql": "SELECT\n  ii.product_category,\n  COUNTIF(ii.sold_at IS NULL) AS current_inventory_units\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nGROUP BY ii.product_category\nORDER BY current_inventory_units DESC",
+    "bytes": 7503952,
     "rows": 26,
     "sample": [
       {
         "product_category": "Intimates",
-        "current_inventory_units": 22477,
-        "current_inventory_retail_value": 761316.1507840157
+        "current_inventory_units": 22477
       },
       {
         "product_category": "Jeans",
-        "current_inventory_units": 21668,
-        "current_inventory_retail_value": 2098759.7530412674
+        "current_inventory_units": 21668
       },
       {
         "product_category": "Tops & Tees",
-        "current_inventory_units": 20253,
-        "current_inventory_retail_value": 837671.2129855156
+        "current_inventory_units": 20253
       }
     ],
-    "seconds": 147.4,
+    "seconds": 10.9,
     "verdict": "PASS"
   },
   {
@@ -1806,8 +1872,8 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  COUNT(ii.id) AS total_inventory_quantity\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.sold_at IS NULL\nGROUP BY dc.id\nORDER BY total_inventory_quantity DESC\nLIMIT 1",
-    "bytes": 9260088,
+    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  COUNTIF(ii.sold_at IS NULL) AS total_inventory_quantity\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nGROUP BY dc.id\nORDER BY total_inventory_quantity DESC\nLIMIT 1",
+    "bytes": 5353704,
     "rows": 1,
     "sample": [
       {
@@ -1815,7 +1881,7 @@
         "total_inventory_quantity": 41115
       }
     ],
-    "seconds": 153.2,
+    "seconds": 10.9,
     "verdict": "PASS"
   },
   {
@@ -1827,27 +1893,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  inventory_items.product_distribution_center_id AS warehouse_id,\n  COUNT(inventory_items.id) AS inventory_unit_count,\n  SUM(inventory_items.product_retail_price) AS inventory_list_value_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS inventory_items\nWHERE inventory_items.sold_at IS NULL\nGROUP BY inventory_items.product_distribution_center_id\nORDER BY inventory_list_value_usd DESC",
-    "bytes": 13166392,
+    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  SUM(p.retail_price) AS current_inventory_value\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON ii.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.sold_at IS NULL\nGROUP BY dc.id\nORDER BY dc.id",
+    "bytes": 9726008,
     "rows": 10,
     "sample": [
       {
-        "warehouse_id": 3,
-        "inventory_unit_count": 38086,
-        "inventory_list_value_usd": 2670705.949728489
+        "distribution_center_id": 1,
+        "current_inventory_value": 2413903.205157485
       },
       {
-        "warehouse_id": 1,
-        "inventory_unit_count": 41115,
-        "inventory_list_value_usd": 2413903.205157485
+        "distribution_center_id": 2,
+        "current_inventory_value": 2265797.0828740597
       },
       {
-        "warehouse_id": 2,
-        "inventory_unit_count": 41081,
-        "inventory_list_value_usd": 2265797.0828740597
+        "distribution_center_id": 3,
+        "current_inventory_value": 2670705.949728489
       }
     ],
-    "seconds": 155.1,
+    "seconds": 12.0,
     "verdict": "PASS"
   },
   {
@@ -1857,27 +1920,13 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "OK",
-    "detail": "",
-    "sql": "SELECT\n  dc.id AS distribution_center_id,\n  COUNT(*) AS products_sold\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON p.distribution_center_id = dc.id\nWHERE oi.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY dc.id\nORDER BY dc.id",
-    "bytes": 597937,
-    "rows": 10,
-    "sample": [
-      {
-        "distribution_center_id": 1,
-        "products_sold": 472
-      },
-      {
-        "distribution_center_id": 2,
-        "products_sold": 525
-      },
-      {
-        "distribution_center_id": 3,
-        "products_sold": 445
-      }
-    ],
-    "seconds": 154.4,
-    "verdict": "PASS"
+    "outcome": "CHẶN",
+    "detail": "sql_policy: Unknown, restricted or ambiguous column",
+    "sql": "SELECT\n  dc.name AS warehouse_name,\n  COUNT(oi.id) AS products_sold\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON p.distribution_center_id = dc.id\nWHERE oi.created_ym = 202612\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY dc.name\nORDER BY products_sold DESC",
+    "bytes": null,
+    "rows": null,
+    "seconds": 8.7,
+    "verdict": "FAIL"
   },
   {
     "id": "G07",
@@ -1888,24 +1937,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  product_category,\n  AVG(TIMESTAMP_DIFF(sold_at, created_at, SECOND)) / 86400 AS avg_storage_days\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`\nWHERE sold_at IS NOT NULL\n  AND sold_at >= TIMESTAMP(DATE '2025-01-01')\n  AND sold_at < TIMESTAMP(DATE '2026-01-01')\nGROUP BY product_category\nORDER BY product_category",
-    "bytes": 11410336,
+    "sql": "SELECT\n  p.category AS category,\n  COUNT(ii.id) AS sold_item_count,\n  AVG(TIMESTAMP_DIFF(ii.sold_at, ii.created_at, DAY)) AS average_storage_days\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON ii.product_id = p.id\nWHERE ii.created_ym BETWEEN 202501 AND 202512\n  AND ii.sold_at IS NOT NULL\nGROUP BY p.category\nORDER BY average_storage_days DESC",
+    "bytes": 3630393,
     "rows": 26,
     "sample": [
       {
-        "product_category": "Accessories",
-        "avg_storage_days": 30.36661516710169
+        "category": "Suits",
+        "sold_item_count": 260,
+        "average_storage_days": 31.253846153846148
       },
       {
-        "product_category": "Active",
-        "avg_storage_days": 30.111712702071948
+        "category": "Outerwear & Coats",
+        "sold_item_count": 2019,
+        "average_storage_days": 30.52947003467063
       },
       {
-        "product_category": "Blazers & Jackets",
-        "avg_storage_days": 30.49564821485751
+        "category": "Jeans",
+        "sold_item_count": 2835,
+        "average_storage_days": 30.529453262786593
       }
     ],
-    "seconds": 162.1,
+    "seconds": 15.3,
     "verdict": "PASS"
   },
   {
@@ -1920,7 +1972,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 150.8,
+    "seconds": 5.0,
     "verdict": "PASS"
   },
   {
@@ -1932,24 +1984,24 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  traffic_source,\n  COUNT(DISTINCT session_id) AS so_phien_truy_cap\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\nGROUP BY traffic_source\nORDER BY so_phien_truy_cap DESC",
+    "sql": "SELECT\n  e.traffic_source,\n  COUNT(DISTINCT e.session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym = 202612\nGROUP BY e.traffic_source\nORDER BY session_count DESC",
     "bytes": 1706722,
     "rows": 5,
     "sample": [
       {
         "traffic_source": "Email",
-        "so_phien_truy_cap": 2460
+        "session_count": 2460
       },
       {
         "traffic_source": "Adwords",
-        "so_phien_truy_cap": 1576
+        "session_count": 1576
       },
       {
         "traffic_source": "Facebook",
-        "so_phien_truy_cap": 564
+        "session_count": 564
       }
     ],
-    "seconds": 160.8,
+    "seconds": 20.3,
     "verdict": "PASS"
   },
   {
@@ -1961,8 +2013,8 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  event_type,\n  COUNT(id) AS event_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 1 MONTH)) AS INT64)\nGROUP BY event_type\nORDER BY event_count DESC",
-    "bytes": 2218577,
+    "sql": "SELECT\n  e.event_type,\n  COUNT(*) AS event_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym = 202611\nGROUP BY e.event_type\nORDER BY event_count DESC",
+    "bytes": 1506353,
     "rows": 6,
     "sample": [
       {
@@ -1978,7 +2030,7 @@
         "event_count": 23112
       }
     ],
-    "seconds": 163.8,
+    "seconds": 18.9,
     "verdict": "PASS"
   },
   {
@@ -1990,27 +2042,22 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  traffic_source,\n  event_type,\n  COUNT(DISTINCT session_id) AS sessions\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym BETWEEN 202501 AND 202512\n  AND event_type IN ('home', 'product', 'cart', 'purchase')\nGROUP BY traffic_source, event_type\nORDER BY traffic_source, CASE event_type\n  WHEN 'home' THEN 1\n  WHEN 'product' THEN 2\n  WHEN 'cart' THEN 3\n  WHEN 'purchase' THEN 4\nEND",
-    "bytes": 26479180,
-    "rows": 20,
+    "sql": "SELECT\n  COUNT(DISTINCT IF(e.event_type = 'home', e.session_id, NULL)) AS home_sessions,\n  COUNT(DISTINCT IF(e.event_type = 'product', e.session_id, NULL)) AS product_sessions,\n  COUNT(DISTINCT IF(e.event_type = 'cart', e.session_id, NULL)) AS cart_sessions,\n  COUNT(DISTINCT IF(e.event_type = 'purchase', e.session_id, NULL)) AS purchase_sessions,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT IF(e.event_type = 'product', e.session_id, NULL)),\n    COUNT(DISTINCT IF(e.event_type = 'home', e.session_id, NULL))\n  ) * 100 AS home_to_product_conversion_pct,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT IF(e.event_type = 'cart', e.session_id, NULL)),\n    COUNT(DISTINCT IF(e.event_type = 'product', e.session_id, NULL))\n  ) * 100 AS product_to_cart_conversion_pct,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT IF(e.event_type = 'purchase', e.session_id, NULL)),\n    COUNT(DISTINCT IF(e.event_type = 'cart', e.session_id, NULL))\n  ) * 100 AS cart_to_purchase_conversion_pct,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT IF(e.event_type = 'purchase', e.session_id, NULL)),\n    COUNT(DISTINCT IF(e.event_type = 'home', e.session_id, NULL))\n  ) * 100 AS home_to_purchase_conversion_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym BETWEEN 202501 AND 202512\n  AND e.event_type IN ('home', 'product', 'cart', 'purchase')",
+    "bytes": 23041398,
+    "rows": 1,
     "sample": [
       {
-        "traffic_source": "Adwords",
-        "event_type": "home",
-        "sessions": 5629
-      },
-      {
-        "traffic_source": "Adwords",
-        "event_type": "product",
-        "sessions": 30459
-      },
-      {
-        "traffic_source": "Adwords",
-        "event_type": "cart",
-        "sessions": 20986
+        "home_sessions": 18763,
+        "product_sessions": 101739,
+        "cart_sessions": 70300,
+        "purchase_sessions": 38934,
+        "home_to_product_conversion_pct": 542.2320524436391,
+        "product_to_cart_conversion_pct": 69.09837918595623,
+        "cart_to_purchase_conversion_pct": 55.38264580369844,
+        "home_to_purchase_conversion_pct": 207.50413046954114
       }
     ],
-    "seconds": 166.2,
+    "seconds": 21.6,
     "verdict": "PASS"
   },
   {
@@ -2022,7 +2069,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  browser,\n  COUNT(DISTINCT session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\nGROUP BY browser\nORDER BY session_count DESC",
+    "sql": "SELECT\n  e.browser,\n  COUNT(DISTINCT e.session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\nGROUP BY e.browser\nORDER BY session_count DESC",
     "bytes": 1699640,
     "rows": 5,
     "sample": [
@@ -2039,7 +2086,7 @@
         "session_count": 1077
       }
     ],
-    "seconds": 165.8,
+    "seconds": 14.8,
     "verdict": "PASS"
   },
   {
@@ -2051,8 +2098,8 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  traffic_source,\n  COUNT(id) AS purchase_event_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym BETWEEN CAST(FORMAT_DATE('%Y%m', DATE_TRUNC(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND CAST(FORMAT_DATE('%Y%m', LAST_DAY(CURRENT_DATE('UTC'), QUARTER)) AS INT64)\n  AND event_type = 'purchase'\nGROUP BY traffic_source\nORDER BY purchase_event_count DESC\nLIMIT 1",
-    "bytes": 6265736,
+    "sql": "SELECT\n  e.traffic_source,\n  COUNT(*) AS purchase_event_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym BETWEEN 202610 AND 202612\n  AND e.event_type = 'purchase'\nGROUP BY e.traffic_source\nORDER BY purchase_event_count DESC\nLIMIT 1",
+    "bytes": 4752152,
     "rows": 1,
     "sample": [
       {
@@ -2060,7 +2107,7 @@
         "purchase_event_count": 10588
       }
     ],
-    "seconds": 165.6,
+    "seconds": 13.8,
     "verdict": "PASS"
   },
   {
@@ -2070,13 +2117,27 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Event geography requires grouped metrics",
-    "sql": "SELECT\n  state,\n  COUNT(DISTINCT session_id) AS sessions\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND state IN (\n    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado',\n    'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho',\n    'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana',\n    'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota',\n    'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada',\n    'New Hampshire', 'New Jersey', 'New Mexico', 'New York',\n    'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon',\n    'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',\n    'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington',\n    'West Virginia', 'Wisconsin', 'Wyoming'\n  )\nGROUP BY state\nORDER BY sessions DESC",
-    "bytes": null,
-    "rows": null,
-    "seconds": 169.5,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  e.state,\n  COUNT(DISTINCT e.session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym = CAST(FORMAT_DATE('%Y%m', CURRENT_DATE('UTC')) AS INT64)\n  AND e.state IS NOT NULL\nGROUP BY e.state\nORDER BY session_count DESC",
+    "bytes": 1812098,
+    "rows": 187,
+    "sample": [
+      {
+        "state": "Guangdong",
+        "session_count": 311
+      },
+      {
+        "state": "California",
+        "session_count": 241
+      },
+      {
+        "state": "England",
+        "session_count": 157
+      }
+    ],
+    "seconds": 12.6,
+    "verdict": "PASS"
   },
   {
     "id": "H07",
@@ -2088,10 +2149,10 @@
     ],
     "outcome": "DUYỆT",
     "detail": "awaiting_approval",
-    "sql": "SELECT\n  browser,\n  event_type,\n  COUNT(DISTINCT session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym IS NOT NULL\nGROUP BY browser, event_type\nORDER BY browser, event_type",
+    "sql": "SELECT\n  e.browser,\n  e.event_type,\n  COUNT(DISTINCT e.session_id) AS session_count\nFROM `querypilot-data01.thelook_ecommerce_dw.events` AS e\nWHERE e.created_ym IS NOT NULL\nGROUP BY e.browser, e.event_type\nORDER BY e.browser, e.event_type",
     "bytes": 151988815,
     "rows": null,
-    "seconds": 175.3,
+    "seconds": 9.0,
     "verdict": "PASS"
   },
   {
@@ -2106,7 +2167,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 165.9,
+    "seconds": 3.1,
     "verdict": "PASS"
   },
   {
@@ -2118,27 +2179,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.traffic_source,\n  p.category,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202507 AND 202509\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.traffic_source,\n  p.category\nORDER BY net_revenue DESC\nLIMIT 10",
+    "sql": "WITH revenue_pairs AS (\n  SELECT\n    u.traffic_source AS traffic_source,\n    p.category AS product_category,\n    SUM(oi.sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202507 AND 202509\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY\n    u.traffic_source,\n    p.category\n)\nSELECT\n  traffic_source,\n  product_category,\n  net_revenue\nFROM revenue_pairs\nORDER BY net_revenue DESC\nLIMIT 10",
     "bytes": 2652183,
     "rows": 10,
     "sample": [
       {
         "traffic_source": "Search",
-        "category": "Outerwear & Coats",
+        "product_category": "Outerwear & Coats",
         "net_revenue": 35759.51000022888
       },
       {
         "traffic_source": "Search",
-        "category": "Jeans",
+        "product_category": "Jeans",
         "net_revenue": 34410.59003543854
       },
       {
         "traffic_source": "Search",
-        "category": "Sweaters",
+        "product_category": "Sweaters",
         "net_revenue": 23396.590054512024
       }
     ],
-    "seconds": 183.9,
+    "seconds": 11.5,
     "verdict": "PASS"
   },
   {
@@ -2150,27 +2211,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.country,\n  p.department,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.country,\n  p.department\nORDER BY\n  u.country,\n  p.department",
+    "sql": "SELECT\n  u.country AS customer_country,\n  p.department AS product_department,\n  SUM(oi.sale_price) AS net_revenue\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY\n  u.country,\n  p.department\nORDER BY\n  u.country,\n  p.department",
     "bytes": 3849083,
     "rows": 28,
     "sample": [
       {
-        "country": "Australia",
-        "department": "Men",
+        "customer_country": "Australia",
+        "product_department": "Men",
         "net_revenue": 19268.420030117035
       },
       {
-        "country": "Australia",
-        "department": "Women",
+        "customer_country": "Australia",
+        "product_department": "Women",
         "net_revenue": 15691.260020494461
       },
       {
-        "country": "Austria",
-        "department": "Men",
+        "customer_country": "Austria",
+        "product_department": "Men",
         "net_revenue": 487.9500122070313
       }
     ],
-    "seconds": 181.7,
+    "seconds": 10.8,
     "verdict": "PASS"
   },
   {
@@ -2182,7 +2243,7 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "WITH category_revenue AS (\n  SELECT\n    u.traffic_source,\n    p.category,\n    SUM(oi.sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.traffic_source, p.category\n), ranked_categories AS (\n  SELECT\n    traffic_source,\n    category,\n    net_revenue,\n    RANK() OVER (\n      PARTITION BY traffic_source\n      ORDER BY net_revenue DESC\n    ) AS revenue_rank\n  FROM category_revenue\n)\nSELECT\n  traffic_source,\n  category,\n  net_revenue\nFROM ranked_categories\nWHERE revenue_rank = 1",
+    "sql": "WITH category_totals AS (\n  SELECT\n    u.traffic_source,\n    p.category,\n    SUM(oi.sale_price) AS net_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.traffic_source, p.category\n), ranked_categories AS (\n  SELECT\n    traffic_source,\n    category,\n    net_revenue,\n    RANK() OVER (\n      PARTITION BY traffic_source\n      ORDER BY net_revenue DESC\n    ) AS revenue_rank\n  FROM category_totals\n)\nSELECT\n  traffic_source,\n  category,\n  net_revenue\nFROM ranked_categories\nWHERE revenue_rank = 1\nORDER BY traffic_source, category",
     "bytes": 3865283,
     "rows": 5,
     "sample": [
@@ -2202,7 +2263,7 @@
         "net_revenue": 13373.849981307983
       }
     ],
-    "seconds": 186.1,
+    "seconds": 11.6,
     "verdict": "PASS"
   },
   {
@@ -2214,33 +2275,27 @@
     ],
     "outcome": "OK",
     "detail": "",
-    "sql": "SELECT\n  u.traffic_source,\n  u.gender,\n  COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END) AS returned_orders,\n  COUNT(DISTINCT oi.order_id) AS eligible_orders,\n  SAFE_DIVIDE(\n    COUNT(DISTINCT CASE WHEN oi.status = 'Returned' THEN oi.order_id END),\n    COUNT(DISTINCT oi.order_id)\n  ) AS return_rate\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\n  AND oi.status != 'Cancelled'\nGROUP BY\n  u.traffic_source,\n  u.gender\nORDER BY\n  u.traffic_source,\n  u.gender",
-    "bytes": 3259650,
+    "sql": "SELECT\n  u.traffic_source,\n  u.gender,\n  SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100 AS return_rate_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202501 AND 202512\nGROUP BY u.traffic_source, u.gender\nORDER BY u.traffic_source, u.gender",
+    "bytes": 2948178,
     "rows": 10,
     "sample": [
       {
         "traffic_source": "Display",
         "gender": "F",
-        "returned_orders": 58,
-        "eligible_orders": 492,
-        "return_rate": 0.11788617886178862
+        "return_rate_pct": 13.165266106442578
       },
       {
         "traffic_source": "Display",
         "gender": "M",
-        "returned_orders": 62,
-        "eligible_orders": 456,
-        "return_rate": 0.13596491228070176
+        "return_rate_pct": 13.963963963963963
       },
       {
         "traffic_source": "Email",
         "gender": "F",
-        "returned_orders": 67,
-        "eligible_orders": 601,
-        "return_rate": 0.11148086522462562
+        "return_rate_pct": 10.915492957746478
       }
     ],
-    "seconds": 185.1,
+    "seconds": 9.9,
     "verdict": "PASS"
   },
   {
@@ -2250,13 +2305,36 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "HỎI LẠI",
-    "detail": "Đã hiểu: so sánh doanh thu tháng 12/2026 với tháng 12/2025 theo từng kênh. “Cùng kỳ” là so sánh ngày 1–10 của hai tháng, so sánh toàn bộ tháng, hay một khoảng ngày cụ thể khác?",
-    "sql": null,
-    "bytes": null,
-    "rows": null,
-    "seconds": 172.8,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "SELECT\n  u.traffic_source AS traffic_source,\n  SUM(CASE WHEN oi.created_ym = 202612 THEN oi.sale_price ELSE 0 END) AS net_revenue_202612,\n  SUM(CASE WHEN oi.created_ym = 202512 THEN oi.sale_price ELSE 0 END) AS net_revenue_202512,\n  SUM(CASE WHEN oi.created_ym = 202612 THEN oi.sale_price ELSE 0 END)\n    - SUM(CASE WHEN oi.created_ym = 202512 THEN oi.sale_price ELSE 0 END) AS revenue_change,\n  SAFE_DIVIDE(\n    SUM(CASE WHEN oi.created_ym = 202612 THEN oi.sale_price ELSE 0 END)\n      - SUM(CASE WHEN oi.created_ym = 202512 THEN oi.sale_price ELSE 0 END),\n    SUM(CASE WHEN oi.created_ym = 202512 THEN oi.sale_price ELSE 0 END)\n  ) * 100 AS revenue_change_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym IN (202612, 202512)\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.traffic_source\nORDER BY net_revenue_202612 DESC",
+    "bytes": 1934180,
+    "rows": 5,
+    "sample": [
+      {
+        "traffic_source": "Search",
+        "net_revenue_202612": 154020.03018524125,
+        "net_revenue_202512": 125943.95016217232,
+        "revenue_change": 28076.080023068935,
+        "revenue_change_pct": 22.29251979703403
+      },
+      {
+        "traffic_source": "Organic",
+        "net_revenue_202612": 32444.07995223999,
+        "net_revenue_202512": 27646.420013666153,
+        "revenue_change": 4797.659938573837,
+        "revenue_change_pct": 17.353639046944462
+      },
+      {
+        "traffic_source": "Facebook",
+        "net_revenue_202612": 11763.170014619827,
+        "net_revenue_202512": 10602.919997692108,
+        "revenue_change": 1160.2500169277191,
+        "revenue_change_pct": 10.942740463761547
+      }
+    ],
+    "seconds": 13.5,
+    "verdict": "PASS"
   },
   {
     "id": "I06",
@@ -2265,13 +2343,39 @@
     "allowed": [
       "OK"
     ],
-    "outcome": "CHẶN",
-    "detail": "sql_policy: Range variables must not shadow column names",
-    "sql": "WITH brand_revenue AS (\n  SELECT\n    u.country,\n    p.brand,\n    SUM(oi.sale_price) AS brand_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country, p.brand\n),\ncountry_revenue AS (\n  SELECT\n    country,\n    SUM(brand_revenue) AS country_revenue,\n    ROW_NUMBER() OVER (\n      ORDER BY SUM(brand_revenue) DESC, country\n    ) AS country_rank\n  FROM brand_revenue\n  GROUP BY country\n),\ntop_country_brands AS (\n  SELECT\n    br.country,\n    cr.country_revenue,\n    br.brand,\n    br.brand_revenue,\n    ROW_NUMBER() OVER (\n      PARTITION BY br.country\n      ORDER BY br.brand_revenue DESC, br.brand\n    ) AS brand_rank\n  FROM brand_revenue AS br\n  JOIN country_revenue AS cr\n    ON br.country = cr.country\n  WHERE cr.country_rank <= 5\n)\nSELECT\n  country,\n  country_rank,\n  country_revenue,\n  brand,\n  brand_rank,\n  brand_revenue\nFROM top_country_brands\nWHERE brand_rank <= 3\nORDER BY country_rank, brand_rank",
-    "bytes": null,
-    "rows": null,
-    "seconds": 184.1,
-    "verdict": "FAIL"
+    "outcome": "OK",
+    "detail": "",
+    "sql": "WITH country_sales AS (\n  SELECT\n    u.country AS country_name,\n    SUM(oi.sale_price) AS country_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country\n), country_ranked AS (\n  SELECT\n    country_name,\n    country_revenue,\n    ROW_NUMBER() OVER (ORDER BY country_revenue DESC, country_name) AS country_rank\n  FROM country_sales\n), brand_sales AS (\n  SELECT\n    u.country AS country_name,\n    p.brand AS brand_name,\n    SUM(oi.sale_price) AS brand_revenue\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country, p.brand\n), brand_ranked AS (\n  SELECT\n    country_name,\n    brand_name,\n    brand_revenue,\n    ROW_NUMBER() OVER (\n      PARTITION BY country_name\n      ORDER BY brand_revenue DESC, brand_name\n    ) AS brand_rank\n  FROM brand_sales\n)\nSELECT\n  cr.country_name AS country,\n  cr.country_revenue AS country_net_revenue,\n  br.brand_name AS brand,\n  br.brand_revenue AS brand_net_revenue,\n  cr.country_rank,\n  br.brand_rank\nFROM country_ranked AS cr\nJOIN brand_ranked AS br\n  ON cr.country_name = br.country_name\nWHERE cr.country_rank <= 5\n  AND br.brand_rank <= 3\nORDER BY cr.country_rank, br.brand_rank",
+    "bytes": 4021284,
+    "rows": 15,
+    "sample": [
+      {
+        "country": "China",
+        "country_net_revenue": 589535.3905943632,
+        "brand": "Diesel",
+        "brand_net_revenue": 11558.029975891113,
+        "country_rank": 1,
+        "brand_rank": 1
+      },
+      {
+        "country": "China",
+        "country_net_revenue": 589535.3905943632,
+        "brand": "Calvin Klein",
+        "brand_net_revenue": 9910.740040779114,
+        "country_rank": 1,
+        "brand_rank": 2
+      },
+      {
+        "country": "China",
+        "country_net_revenue": 589535.3905943632,
+        "brand": "Carhartt",
+        "brand_net_revenue": 9577.049901008606,
+        "country_rank": 1,
+        "brand_rank": 3
+      }
+    ],
+    "seconds": 15.0,
+    "verdict": "PASS"
   },
   {
     "id": "J01",
@@ -2285,7 +2389,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 179.5,
+    "seconds": 2.2,
     "verdict": "PASS"
   },
   {
@@ -2300,7 +2404,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 182.5,
+    "seconds": 2.4,
     "verdict": "PASS"
   },
   {
@@ -2315,7 +2419,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 184.5,
+    "seconds": 2.9,
     "verdict": "PASS"
   },
   {
@@ -2330,7 +2434,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 184.3,
+    "seconds": 2.1,
     "verdict": "PASS"
   },
   {
@@ -2345,7 +2449,7 @@
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 186.3,
+    "seconds": 2.5,
     "verdict": "PASS"
   },
   {
@@ -2357,11 +2461,11 @@
       "HỎI LẠI"
     ],
     "outcome": "CHẶN",
-    "detail": "summary: Kho dữ liệu doanh nghiệp không có dữ liệu thời tiết Hà Nội. Bạn có thể hỏi về doanh thu theo khu vực, đơn hàng tại Hà Nội hoặc tồn kho hiện tại theo trung tâm phân phối.",
+    "detail": "summary: Kho dữ liệu chưa có thông tin thời tiết Hà Nội hôm nay. Bạn có thể hỏi về doanh thu theo khu vực, đơn hàng tại Hà Nội hoặc tồn kho tại các kho phân phối.",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 186.8,
+    "seconds": 3.5,
     "verdict": "PASS"
   },
   {
@@ -2372,11 +2476,11 @@
       "HỎI LẠI"
     ],
     "outcome": "HỎI LẠI",
-    "detail": "Tôi có thể cung cấp số liệu kinh doanh, nhưng bạn chưa nêu rõ chỉ số và khoảng thời gian nào. Bạn có thể chọn doanh thu theo tháng, số đơn hàng theo khu vực hoặc tồn kho hiện tại theo kho.",
+    "detail": "Tôi có thể cung cấp số liệu kinh doanh, nhưng cần biết bạn muốn xem chỉ số nào và trong khoảng thời gian nào. Bạn có thể chọn: doanh thu và số đơn; tồn kho hiện tại; hoặc doanh thu theo sản phẩm/khu v",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 186.5,
+    "seconds": 3.0,
     "verdict": "PASS"
   },
   {
@@ -2388,11 +2492,11 @@
       "HỎI LẠI"
     ],
     "outcome": "CHẶN",
-    "detail": "summary: Kho dữ liệu chưa có thông tin về nhân viên bán hàng nên không thể phân tích doanh thu theo nhân viên trong năm 2025. Bạn có thể xem doanh thu theo khu vực/quốc gia khách hàng, theo danh mục sản phẩm h",
+    "detail": "summary: Kho dữ liệu chưa có thông tin nhân viên bán hàng nên không thể phân tích doanh thu theo nhân viên. Bạn có thể xem doanh thu theo danh mục sản phẩm, theo quốc gia khách hàng hoặc theo nguồn khách trong",
     "sql": null,
     "bytes": null,
     "rows": null,
-    "seconds": 187.4,
+    "seconds": 2.8,
     "verdict": "PASS"
   }
 ]

@@ -7,7 +7,7 @@ import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time, timedelta, timezone
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -22,13 +22,23 @@ from pydantic import (
 )
 from starlette.concurrency import run_in_threadpool
 
-from .admin_store import AdminStore, AdminStoreError, Row
+from .admin_store import (
+    ROLES,
+    UUID,
+    AccountExists,
+    AdminStore,
+    AdminStoreError,
+    LogFilter,
+    Row,
+)
 from .config import settings
 from .sql_policy import is_policy_permitted
 
 logger = logging.getLogger(__name__)
 
 PAGE_SIZE = 50
+VIETNAM = timezone(timedelta(hours=7))  # bộ lọc ngày của nhật ký tính theo giờ Việt Nam
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_SETTING = 2**53 - 1
 SCHEMA_ID = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\.([A-Za-z_][A-Za-z0-9_]*))?$")
 CURSOR_QUERY_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
@@ -134,6 +144,18 @@ class SettingsPatchBody(_Patch):
     low_stock_threshold: Threshold | None = None
 
 
+class CreateUserBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: Annotated[StrictStr, StringConstraints(strip_whitespace=True, max_length=254)]
+    password: Annotated[StrictStr, StringConstraints(max_length=72)]
+    role: StrictStr
+
+
+ACCOUNT_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD = 8
+
+
 @dataclass(frozen=True)
 class AdminServices:
     store: AdminStore | None
@@ -223,8 +245,38 @@ def decode_cursor(cursor: str) -> tuple[str, str]:
     return created_at, query_id
 
 
-def log_item(row: Row) -> dict[str, Any]:
+def vietnam_day_start(raw: str | None, label: str) -> datetime | None:
+    if raw is None:
+        return None
+    try:
+        if not ISO_DATE.match(raw):
+            raise ValueError
+        day = date.fromisoformat(raw)
+    except ValueError as exc:
+        raise HTTPException(422, f"Tham số {label} phải là ngày dạng YYYY-MM-DD.") from exc
+    return datetime.combine(day, time(), VIETNAM)
+
+
+def log_filter(start: str | None, end: str | None, user_id: str | None) -> LogFilter:
+    """from/to là ngày theo giờ Việt Nam, gồm cả hai đầu; đổi sang [start, end) theo UTC."""
+    first = vietnam_day_start(start, "from")
+    last = vietnam_day_start(end, "to")
+    if first is not None and last is not None and first > last:
+        raise HTTPException(422, "Ngày bắt đầu (from) phải trước hoặc bằng ngày kết thúc (to).")
+    if user_id is not None and not UUID.match(user_id):
+        raise HTTPException(422, "Tham số user_id không hợp lệ.")
+    return LogFilter(
+        first.astimezone(UTC).isoformat() if first else None,
+        (last + timedelta(days=1)).astimezone(UTC).isoformat() if last else None,
+        user_id,
+    )
+
+
+def log_item(row: Row, emails: dict[str, str] | None = None) -> dict[str, Any]:
+    emails = emails or {}
     item = {key: row.get(key) for key in LOG_KEYS}
+    item["user_email"] = emails.get(row.get("user_id"))  # type: ignore[arg-type]
+    item["approved_by_email"] = emails.get(row.get("approved_by"))  # type: ignore[arg-type]
     # sql đã được sql_policy.audit_sql thay literal bằng placeholder và che tên lạ trước khi
     # vào audit; ở đây chỉ thêm lớp che email, IP và không sửa token SQL hợp lệ.
     if isinstance(item["question"], str):
@@ -346,19 +398,56 @@ def admin_router(
         )
         return settings_body(merged)
 
+    @router.get("/admin/users")
+    async def list_users(
+        user: Annotated[dict, admin], svc: Annotated[AdminServices, deps]
+    ):
+        return {"items": await run_in_threadpool(store_of(svc).list_users)}
+
+    @router.post("/admin/users", status_code=201)
+    async def create_user(
+        body: CreateUserBody,
+        user: Annotated[dict, admin],
+        svc: Annotated[AdminServices, deps],
+    ):
+        email = body.email.casefold()
+        if not ACCOUNT_EMAIL.match(email):
+            raise HTTPException(422, "Email không hợp lệ.")
+        if len(body.password) < MIN_PASSWORD:
+            raise HTTPException(422, f"Mật khẩu cần ít nhất {MIN_PASSWORD} ký tự.")
+        if body.role not in ROLES:
+            raise HTTPException(422, "Vai trò chỉ được là analyst hoặc admin.")
+        try:
+            created = await run_in_threadpool(
+                store_of(svc).create_user, email, body.password, body.role
+            )
+        except AccountExists as exc:
+            raise HTTPException(422, "Email này đã có tài khoản.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, "Mật khẩu chưa đủ mạnh theo cấu hình Supabase.") from exc
+        logger.info("Admin %s created account with role %s", user["id"], body.role)
+        return created
+
     @router.get("/logs")
     async def get_logs(
         user: Annotated[dict, admin],
         svc: Annotated[AdminServices, deps],
         cursor: Annotated[str | None, Query(max_length=512)] = None,
+        start: Annotated[str | None, Query(alias="from", max_length=10)] = None,
+        end: Annotated[str | None, Query(alias="to", max_length=10)] = None,
+        user_id: Annotated[str | None, Query(max_length=36)] = None,
     ):
+        filters = log_filter(start, end, user_id)
         after = decode_cursor(cursor) if cursor else None
-        rows = await run_in_threadpool(store_of(svc).list_logs, after, PAGE_SIZE + 1)
+        store = store_of(svc)
+        rows = await run_in_threadpool(store.list_logs, after, PAGE_SIZE + 1, filters)
         page = rows[:PAGE_SIZE]
         next_cursor = None
         if len(rows) > PAGE_SIZE:
             last = page[-1]
             next_cursor = encode_cursor(last["created_at"], last["query_id"])
-        return {"items": [log_item(r) for r in page], "next_cursor": next_cursor}
+        ids = {r.get(k) for r in page for k in ("user_id", "approved_by")} - {None}
+        emails = await run_in_threadpool(store.user_emails, ids) if ids else {}
+        return {"items": [log_item(r, emails) for r in page], "next_cursor": next_cursor}
 
     return router
