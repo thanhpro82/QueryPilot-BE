@@ -934,3 +934,12 @@ def test_transient_error_during_recovery_keeps_executing(api):
     asyncio.run(recover_execution(services, user["id"], exhausted))
     assert services.store.rows[user["id"], query_id]["status"] == "failed"
 
+
+
+def test_aggregate_over_empty_period_returns_no_rows():
+    # E2E-38: SUM trên kỳ không có dữ liệu trả 1 dòng toàn null. api_spec: dữ liệu trống trả rows rỗng.
+    from querypilot.query_plan import drop_empty_rows
+
+    assert drop_empty_rows([{"net_revenue": None}]) == []
+    assert drop_empty_rows([{"n": 0}]) == [{"n": 0}]
+    assert drop_empty_rows([{"a": None, "b": 1}]) == [{"a": None, "b": 1}]

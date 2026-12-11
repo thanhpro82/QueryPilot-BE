@@ -243,6 +243,11 @@ def approval_expired(snapshot: Snapshot) -> bool:
     return datetime.now(UTC) >= expiry
 
 
+def drop_empty_rows(rows: list[dict]) -> list[dict]:
+    """Dòng toàn null (SUM/MAX trên kỳ không có dữ liệu) nghĩa là không có dữ liệu (E2E-38)."""
+    return [row for row in rows if any(value is not None for value in row.values())]
+
+
 async def process_execute(
     services: Services,
     running: Snapshot,
@@ -266,7 +271,7 @@ async def process_execute(
         result = await run_in_threadpool(run)
         match result["status"]:
             case "completed":
-                rows = result["rows"]
+                rows = drop_empty_rows(result["rows"])
                 columns = result["columns"]
                 truncated = result["truncated"]
                 chart_spec = build_chart_spec(
