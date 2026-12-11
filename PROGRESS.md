@@ -76,6 +76,7 @@
 - `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
 - `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
+- `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
 - `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
 - `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
