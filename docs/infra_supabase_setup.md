@@ -18,6 +18,9 @@
 - **Migrations chờ áp dụng (chạy tay trong SQL Editor, theo thứ tự):**
   - `migrations/006_query_logs_latest_bytes.sql` — view `query_logs` lấy dung lượng của phiên bản SQL mới nhất (#45).
   - `migrations/007_update_settings_atomic.sql` — hàm `update_system_settings` khóa, kiểm tra và ghi cấu hình trong một transaction (review 11/12). **Bắt buộc trước deploy:** chưa chạy thì `PATCH /admin/settings` trả 503.
+  - `migrations/008_reconcile_job_audit.sql` — **chạy trước khi triển khai worker mới**. Hai trigger giữ đúng dung lượng theo job, tránh ghi trùng và ghi bù nhật ký khi lưu kết quả. Nếu bảng audit tạm thời không ghi được, snapshot vẫn giữ kết quả và đánh dấu `_audit_pending`. Lần đọc chi tiết tiếp theo thử ghi bù, không tăng revision hay gửi lại BigQuery. Migration áp dụng cho các lần ghi mới, không tự sửa dữ liệu lịch sử.
+
+Kiểm tra trên PostgreSQL thử nghiệm bằng `tests/sql/audit_recovery.sql` sau các migration. Script dùng dữ liệu tổng hợp trong transaction và kết thúc bằng `rollback`.
 
 ---
 

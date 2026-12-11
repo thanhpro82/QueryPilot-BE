@@ -41,7 +41,7 @@ from .retrieval import (
     TableContext,
 )
 from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
-from .warehouse import Warehouse, write_audit
+from .warehouse import JobOutcomeUnknown, Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
 # Số lượt gần nhất của cuộc chat gửi cho planner (#42). Gửi toàn bộ lịch sử làm prompt dài dần:
@@ -259,6 +259,7 @@ async def process_execute(
             approved,
             job_id=running["_job_id"],
             recover=recover,
+            estimated_bytes=running.get("estimated_bytes"),
         )
 
     try:
@@ -298,6 +299,7 @@ async def process_execute(
                         logger.warning("Insight synthesis failed: %s", type(exc).__name__)
                 update = {
                     "status": "completed",
+                    "_processed_bytes": result.get("processed_bytes"),
                     "result": {
                         "columns": columns,
                         "rows": rows,
@@ -320,10 +322,11 @@ async def process_execute(
         code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
         update = failure("blocked", code, message_for(getattr(exc, "kind", UNSUPPORTED)))
     except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
-        if recover and int(running.get("_recoveries", 0)) < MAX_RECOVERIES:
-            # Lỗi tạm thời (BigQuery/Supabase chập chờn) khi phục hồi: giữ executing để lần sau thử
-            # lại, không chốt failed vĩnh viễn cho một job có thể đã có kết quả.
-            logger.warning("Recovery attempt failed, will retry: %s", type(exc).__name__)
+        if (recover or isinstance(exc, JobOutcomeUnknown)) and int(
+            running.get("_recoveries", 0)
+        ) < MAX_RECOVERIES:
+            # Kể cả lần gửi đầu tiên: giữ SQL và quyết định duyệt để tra lại đúng job.
+            logger.warning("Execution pending recovery: %s", type(exc).__name__)
             return
         logger.warning("Execution failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")

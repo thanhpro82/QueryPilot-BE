@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 import httpx
@@ -6,6 +7,7 @@ from fastapi import HTTPException
 from .config import settings
 
 Snapshot = dict[str, Any]
+logger = logging.getLogger(__name__)
 
 
 class PreviewStore:
@@ -75,9 +77,26 @@ class PreviewStore:
         snap = {**row["snapshot"], "_created_at": row["created_at"]}
         if "revision" in row:
             snap["_revision"] = row["revision"]
+        if snap.get("_audit_pending") and "revision" in row:
+            # Kích hoạt lại trigger 008, không gửi lại dữ liệu hay tăng ID SSE.
+            try:
+                await self.request(
+                    "PATCH",
+                    {
+                        "user_id": f"eq.{user}",
+                        "query_id": f"eq.{qid}",
+                        "revision": f"eq.{row['revision']}",
+                        "snapshot->>_audit_pending": "eq.true",
+                    },
+                    json={"revision": row["revision"]},
+                )
+            except HTTPException:
+                logger.warning("Audit repair still pending for %s", qid)
+            snap.pop("_audit_pending")
         return snap
 
     async def transition(self, user: str, current: Snapshot, updated: Snapshot) -> bool:
+        """On success, pass the committed revision to the next worker via updated."""
         params = {
             "user_id": f"eq.{user}",
             "query_id": f"eq.{current['query_id']}",
@@ -85,6 +104,8 @@ class PreviewStore:
             "snapshot->>version": f"eq.{current['version']}",
             "select": "query_id",
         }
+        if "_revision" in current:
+            params["revision"] = f"eq.{current['_revision']}"
         if current["status"] == "executing":
             params["snapshot->>_job_id"] = f"eq.{current['_job_id']}"
             # Phục hồi lượt kẹt đổi _executing_at; so khớp để worker cũ và người phục hồi không ghi đè nhau.
@@ -104,7 +125,10 @@ class PreviewStore:
                 "revision": next_revision,
             },
         )
-        return bool(result.json())
+        if not result.json():
+            return False
+        updated["_revision"] = next_revision
+        return True
 
     async def history(self, user: str, conversation: str) -> list[Snapshot]:
         result = await self.request(

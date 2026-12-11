@@ -1,6 +1,7 @@
 import asyncio
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime
 from threading import Event
 from unittest.mock import AsyncMock, Mock
@@ -237,6 +238,25 @@ def test_expired_approval_must_not_execute(api, monkeypatch):
     warehouse.run.assert_not_called()
 
 
+@pytest.mark.parametrize("repair_error", [False, True])
+def test_pending_audit_retries_without_overwriting_snapshot(repair_error):
+    store = PreviewStore()
+    snap = {"status": "completed", "_job_id": "qp_q_v1", "_audit_pending": True}
+    initial = Mock(json=lambda: [{"snapshot": snap, "created_at": "now", "revision": 7}])
+    store.request = AsyncMock(side_effect=[initial, HTTPException(500) if repair_error else Mock()])
+    result = asyncio.run(store.get("u", "q"))
+    assert result["status"] == "completed" and result["_revision"] == 7
+    assert "_audit_pending" not in query_plan.public_snapshot(result)
+    store.request.assert_called_with(
+        "PATCH",
+        {
+            "user_id": "eq.u", "query_id": "eq.q", "revision": "eq.7",
+            "snapshot->>_audit_pending": "eq.true",
+        },
+        json={"revision": 7},
+    )
+
+
 def test_store_transition_filters_owner_status_and_version():
     import asyncio
 
@@ -253,12 +273,16 @@ def test_store_transition_filters_owner_status_and_version():
     executing = {**preview, "status": "executing", "_job_id": "qp_q_v1"}
     expected_snapshot = {k: v for k, v in executing.items() if k != "_revision"}
     assert asyncio.run(store.transition("u", preview, executing))
-    assert not asyncio.run(store.transition("u", preview, executing))
-    store.request.assert_called_with(
+    assert executing["_revision"] == 5
+    lost = dict(preview)
+    assert not asyncio.run(store.transition("u", preview, lost))
+    assert lost["_revision"] == 4
+    store.request.assert_any_call(
         "PATCH",
         {
             "user_id": "eq.u",
             "query_id": "eq.q",
+            "revision": "eq.4",
             "snapshot->>status": "eq.awaiting_approval",
             "snapshot->>version": "eq.1",
             "select": "query_id",
@@ -784,6 +808,49 @@ def _done_job(rows):
     return job
 
 
+@pytest.mark.parametrize("stage", ["submit", "result"])
+def test_first_timeout_preserves_job_until_recovery(api, stage):
+    client, _, _, user = api
+    qid, sql = start_execution_preview(api)
+    original = app.dependency_overrides[dependencies]()
+    bq = Mock()
+    job = _done_job([{"n": 42}])
+    bq.get_job.return_value = job
+    bq.query.side_effect = [
+        Mock(total_bytes_processed=80 * 1024**2),
+        TimeoutError() if stage == "submit" else job,
+    ]
+    if stage == "result":
+        job.result.side_effect = [TimeoutError(), [{"n": 42}]]
+    events = []
+    wh = Warehouse(bq, events.append)
+    svc = replace(original, warehouse=lambda: wh)
+    app.dependency_overrides[dependencies] = lambda: svc
+    body = {"query_id": qid, "version": 1, "approved": True}
+    assert client.post("/api/v1/query/execute", json=body).status_code == 202
+    row = svc.store.rows[user["id"], qid]
+    assert row["status"] == "executing" and row["sql"] == sql and row["_approved"]
+    assert [e["status"] for e in events] == ["planning", "executing"]
+    row["_executing_at"] = (datetime.now(UTC) - EXECUTION_STALE).isoformat()
+    asyncio.run(recover_execution(svc, user["id"], row))
+    done = client.post("/api/v1/query/execute", json=body).json()
+    assert done["status"] == "completed" and done["result"]["rows"] == [{"n": 42}]
+    assert bq.query.call_count == 2  # Một dry-run và một lần gửi.
+    bq.get_job.assert_called_once_with(f"qp_{qid}_v1", timeout=15)
+    assert events[-1]["estimated_bytes"] == row["estimated_bytes"]
+    assert events[-1]["approved_by"] == user["id"]
+
+
+def test_pre_submit_audit_timeout_never_submits():
+    bq = Mock()
+    bq.query.return_value.total_bytes_processed = 1
+    audit = Mock(side_effect=[None, TimeoutError(), None])
+    with pytest.raises(TimeoutError):
+        Warehouse(bq, audit).run(SQL_ORDERS, "q", "u")
+    assert bq.query.call_count == 1
+    assert bq.query.call_args.kwargs["job_config"].dry_run
+
+
 def test_recovery_reads_finished_job_without_dry_run():
     client = Mock()
     client.get_job.return_value = _done_job([{"n": 5}])
@@ -823,6 +890,24 @@ def test_audit_failure_after_success_keeps_result():
 
     out = Warehouse(client, audit).run(SQL_ORDERS, "q", "u", job_id="qp_q_v1")
     assert out["status"] == "completed" and out["rows"] == [{"n": 2}]
+
+
+def test_snapshot_keeps_processed_bytes_for_audit_repair(api):
+    client, _, _, user = api
+    qid, _ = start_execution_preview(api, status="ready")
+    svc = app.dependency_overrides[dependencies]()
+    bq = Mock()
+    bq.query.side_effect = [Mock(total_bytes_processed=100), _done_job([{"n": 2}])]
+    audit = Mock(side_effect=[None, None, TimeoutError(), TimeoutError()])
+    wh = Warehouse(bq, audit)
+    app.dependency_overrides[dependencies] = lambda: replace(svc, warehouse=lambda: wh)
+    body = {"query_id": qid, "version": 1, "approved": False}
+    assert client.post("/api/v1/query/execute", json=body).status_code == 202
+    assert audit.call_count == 4
+    row = svc.store.rows[user["id"], qid]
+    assert row["status"] == "completed" and row["_processed_bytes"] == 10
+    assert "_processed_bytes" not in client.get(f"/api/v1/query/{qid}").json()
+    assert bq.query.call_count == 2
 
 
 def test_transient_error_during_recovery_keeps_executing(api):

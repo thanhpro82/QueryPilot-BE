@@ -9,8 +9,10 @@ from math import isfinite
 from typing import Literal
 
 import httpx
-from google.api_core.exceptions import Conflict, NotFound
+from google.api_core.exceptions import Conflict, NotFound, RetryError, ServerError
+from google.api_core.retry import if_transient_error
 from google.cloud import bigquery
+from requests.exceptions import Timeout
 
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
 from .block_reasons import UNSUPPORTED, cost_message, message_for
@@ -41,6 +43,16 @@ APPROVAL = DEFAULT_HITL_BYTES
 LIMIT = DEFAULT_MAX_BYTES
 RESULT_LIMIT = 1000
 MAX_SAFE_INTEGER = 2**53 - 1
+
+
+class JobOutcomeUnknown(RuntimeError):
+    """BigQuery có thể đã nhận job, chỉ được phục hồi theo ID đã lưu."""
+
+
+def _uncertain(exc: Exception) -> bool:
+    return isinstance(
+        exc, (TimeoutError, ConnectionError, Timeout, RetryError, ServerError)
+    ) or if_transient_error(exc)
 
 
 def result_cell(value: object) -> str | int | float | bool | None:
@@ -184,6 +196,7 @@ class Warehouse:
         *,
         job_id: str | None = None,
         recover: bool = False,
+        estimated_bytes: int | None = None,
     ) -> dict:
         """Trusted caller supplies persisted ownership and approval for this exact SQL version.
 
@@ -195,7 +208,12 @@ class Warehouse:
             existing = self._existing_job(job_id)
             if existing is not None:
                 tree = checked_tree(sql, self.allowed_columns)  # quyền bị thu hồi thì vẫn chặn
-                event.update(job_id=job_id, sql=audit_sql(tree))
+                event.update(
+                    job_id=job_id,
+                    sql=audit_sql(tree),
+                    estimated_bytes=estimated_bytes,
+                    approved_by=user_id if approved else None,
+                )
                 return self._collect(existing, event)
         preview = self._assess(sql, event)
         if preview.status == "blocked" or (
@@ -211,13 +229,15 @@ class Warehouse:
                 "estimated_bytes": preview.estimated_bytes,
                 "message": preview.message,
             }
+        job_id = job_id or "qp_" + query_id
+        event.update(job_id=job_id, approved_by=user_id if approved else None)
+        # Lỗi audit ở đây xảy ra trước khi gửi, không được kích hoạt phục hồi job.
         try:
-            job_id = job_id or "qp_" + query_id
-            event.update(
-                job_id=job_id,
-                approved_by=user_id if approved else None,
-            )
             self.audit({**event, "status": "executing"})
+        except Exception:
+            self._audit_after({**event, "status": "failed", "error_code": "QUERY_FAILED"})
+            raise
+        try:
             try:
                 job = self.client.query(
                     preview.sql,
@@ -231,7 +251,9 @@ class Warehouse:
             except Conflict:
                 # Job đã gửi ở lần trước (worker chết hoặc không lưu được kết quả): đọc lại, không chạy lần hai.
                 job = self.client.get_job(job_id)
-        except Exception:
+        except Exception as exc:
+            if _uncertain(exc):
+                raise JobOutcomeUnknown(job_id) from exc
             self._audit_after({**event, "status": "failed", "error_code": "QUERY_FAILED"})
             raise
         return self._collect(job, event)
@@ -251,7 +273,9 @@ class Warehouse:
                 {name: result_cell(value) for name, value in dict(row).items()}
                 for row in islice(result, RESULT_LIMIT + 1)
             ]
-        except Exception:
+        except Exception as exc:
+            if _uncertain(exc) and not isinstance(getattr(job, "error_result", None), dict):
+                raise JobOutcomeUnknown(event["job_id"]) from exc
             self._audit_after({**event, "status": "failed", "error_code": "QUERY_FAILED"})
             raise
         columns = [field.name for field in getattr(result, "schema", ())]
@@ -262,6 +286,7 @@ class Warehouse:
         )
         return {
             "status": "completed",
+            "processed_bytes": job.total_bytes_processed,
             "columns": columns,
             "rows": rows[:RESULT_LIMIT],
             "truncated": len(rows) > RESULT_LIMIT,
@@ -270,7 +295,7 @@ class Warehouse:
     def _audit_after(self, event: dict) -> None:
         """Nhật ký sau khi BigQuery đã chạy không được đổi kết quả đã có (review 11/12 P1).
 
-        Thử ghi 2 lần; vẫn lỗi thì ghi log lỗi kèm sự kiện (không có SQL) để đối soát tay.
+        Thử ghi 2 lần. Trigger 008 ghi bù sự kiện thiếu khi lưu snapshot cuối.
         """
         for attempt in range(2):
             try:

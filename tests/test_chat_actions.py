@@ -1,10 +1,13 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Event
 from types import SimpleNamespace
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
+from querypilot.preview_store import PreviewStore
 from querypilot.query_plan import MAX_HISTORY_TURNS, Services, dependencies
 
 SQL_LARGE = (
@@ -522,6 +525,7 @@ def test_sse_ids_increase_through_reapproval():
     # Review 11/12: ready → execute → dry-run vượt ngưỡng (awaiting_approval) → duyệt → completed.
     # Trước đây id là 3 → 5 → 4 → 5; client lọc sự kiện cũ có thể bỏ mất kết quả cuối.
     store = FakeStore()
+    started, release = Event(), Event()
     client, _, _ = make_client(store)
     services = app.dependency_overrides[dependencies]()
     outcomes = iter(
@@ -536,7 +540,11 @@ def test_sse_ids_increase_through_reapproval():
             return SimpleNamespace(status="ready", sql=SQL_SMALL, estimated_bytes=1024, error_code=None)
 
         def run(self, *args, **kwargs):
-            return next(outcomes)
+            result = next(outcomes)
+            if result["status"] == "completed":
+                started.set()
+                assert release.wait(timeout=5)
+            return result
 
     app.dependency_overrides[dependencies] = lambda: Services(
         services.store, services.model, services.retriever, lambda: Gate(), services.audit
@@ -545,16 +553,42 @@ def test_sse_ids_increase_through_reapproval():
         "query_id"
     ]
 
-    def last_id():
-        text = client.get(f"/api/v1/query/{query_id}/events").text
-        return int([line for line in text.splitlines() if line.startswith("id: ")][-1][4:])
+    # Dùng đúng cách tính revision của PreviewStore, chỉ giả lập HTTP tới PostgREST.
+    row = store.rows["u1", query_id]
 
-    ids = [last_id()]
+    async def request(method, params, **kwargs):
+        if method == "PATCH":
+            row.update(kwargs["json"]["snapshot"], _revision=kwargs["json"]["revision"])
+            return SimpleNamespace(json=lambda: [{"query_id": query_id}])
+        snapshot = dict(row)
+        if started.is_set() and snapshot["status"] == "executing":
+            release.set()
+        return SimpleNamespace(json=lambda: [{
+            "snapshot": snapshot, "revision": snapshot["_revision"],
+            "created_at": snapshot["_created_at"],
+        }])
+
+    real = PreviewStore()
+    real.request = request
+    store.transition = real.transition
+    store.get = real.get
+
+    def event_ids():
+        text = client.get(f"/api/v1/query/{query_id}/events").text
+        return [int(line[4:]) for line in text.splitlines() if line.startswith("id: ")]
+
+    ids = event_ids()
     body = {"query_id": query_id, "version": 1, "approved": False}
     client.post("/api/v1/query/execute", json=body)
     assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "awaiting_approval"
-    ids.append(last_id())
-    client.post("/api/v1/query/execute", json={**body, "approved": True})
+    ids.extend(event_ids())
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(client.post, "/api/v1/query/execute", json={**body, "approved": True})
+        try:
+            assert started.wait(timeout=5)
+            ids.extend(event_ids())
+        finally:
+            release.set()
+        assert future.result(timeout=5).status_code == 202
     assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "completed"
-    ids.append(last_id())
-    assert ids == sorted(ids) and len(set(ids)) == 3, ids
+    assert ids == [3, 5, 6, 7]
