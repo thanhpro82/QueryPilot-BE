@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -20,6 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
+from .block_reasons import OUT_OF_SCOPE, SENSITIVE, UNSUPPORTED, WRITE, message_for
 from .config import settings
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
@@ -41,6 +43,13 @@ from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
 from .warehouse import Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
+# Số lượt gần nhất của cuộc chat gửi cho planner (#42). Gửi toàn bộ lịch sử làm prompt dài dần:
+# tốn token, chậm và model dễ bỏ sót quy tắc. Đếm hỏi lại vẫn dùng toàn bộ lịch sử.
+MAX_HISTORY_TURNS = 8
+REVISE_ADMIN_ONLY = (
+    "Chỉ quản trị viên được sửa câu SQL. Bạn có thể duyệt, hủy, hoặc hỏi lại với phạm vi hẹp hơn "
+    "(ví dụ rút ngắn khoảng thời gian)."
+)
 ERROR_MESSAGE = {
     "ACCESS_DENIED": "Truy vấn yêu cầu dữ liệu hoặc thao tác không được phép.",
     "COST_LIMIT": "Truy vấn vượt giới hạn dung lượng quét.",
@@ -277,12 +286,12 @@ async def process_execute(
                     "_approval_expires_at": approval_expires_at(),
                 }
             case "blocked":
-                update = failure("blocked", "COST_LIMIT")
+                update = failure("blocked", "COST_LIMIT", result.get("message"))
             case _:
                 raise ValueError("Unexpected execution outcome")
     except (PolicyDenied, InvalidQuery) as exc:
         code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
-        update = failure("blocked", code)
+        update = failure("blocked", code, message_for(getattr(exc, "kind", UNSUPPORTED)))
     except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
         logger.warning("Execution failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
@@ -310,7 +319,7 @@ async def process_revise(
             warehouse.preview, sql, revising["query_id"], user["id"]
         )
         if verdict.error_code:
-            update = failure("blocked", verdict.error_code)
+            update = failure("blocked", verdict.error_code, verdict.message)
         else:
             update = {
                 "status": verdict.status,
@@ -340,6 +349,106 @@ async def process_revise(
                 logger.error("Could not save revision result: %s", type(exc).__name__)
 
 
+_ADDRESSING_START = re.compile(
+    r"^(?:bạn\s+(?:muốn|có\s+muốn|cần)|anh\s*/\s*chị\s+(?:muốn|có\s+muốn|cần)"
+    r"|vui\s+lòng\s+cho\s+biết)(?!\w)",
+    re.IGNORECASE,
+)
+_ADDRESSING_ANYWHERE = re.compile(
+    r"(?<!\w)(?:bạn|anh\s*/\s*chị|anh\s+chị)(?!\w)|(?<!\w)muốn\s.+\shay(?!\w)",
+    re.IGNORECASE,
+)
+
+
+# Lớp chặn cố định sau planner (#36 BUG-01): model lúc hỏi lúc không, nên hai trường hợp
+# US-05 AC1 (thiếu kỳ báo cáo) và US-06 AC2 ("bán chạy" chưa rõ tiêu chí) luôn hỏi lại.
+_TIME_HINT = re.compile(
+    r"\b(?:19|20)\d{2}\b|\bq[1-4]\b|tháng|quý|tuần|ngày|hôm nay|hôm qua|năm nay|năm ngoái"
+    r"|năm trước|gần nhất|(?:đến|tới) nay|toàn bộ|toàn thời gian|lịch sử|mọi thời|hiện tại"
+    r"|hiện nay|\bytd\b|\bmtd\b|all[- ]time"
+)
+_TRANSACTION_HINT = re.compile(
+    r"doanh thu|doanh số|đơn hàng|số đơn|\bđơn\b|(?<!giá )bán|\bgmv\b|hoàn trả|\bhủy\b"
+)
+_SNAPSHOT_HINT = re.compile(r"tồn kho|hàng tồn|trong kho|sắp hết|còn hàng|hết hàng")
+_BEST_SELLER_HINT = re.compile(r"bán chạy|bán tốt|bán nhiều nhất|top sản phẩm")
+_CRITERION_HINT = re.compile(
+    r"số lượng|doanh thu|doanh số|số đơn|lượt bán|giá trị|số sản phẩm|số món"
+)
+MISSING_PERIOD = (
+    "Bạn muốn xem trong khoảng thời gian nào? Ví dụ: tháng này, quý 3/2025, "
+    "năm 2025 hoặc từ trước đến nay."
+)
+MISSING_CRITERION = (
+    "Bạn muốn xếp hạng bán chạy theo số lượng bán ra hay theo doanh thu thuần?"
+)
+
+
+_DELEGATE_HINT = re.compile(
+    r"tùy|tuỳ|mặc định|gì cũng được|sao cũng được|bạn chọn|bạn quyết|bạn tự"
+)
+
+
+def user_wording(question: str, history: list[Snapshot]) -> str:
+    """Join the user's own words of the current clarification chain."""
+    texts = [question]
+    for turn in reversed(history):
+        if turn.get("status") != "clarification":
+            break
+        asked = turn.get("question")
+        if isinstance(asked, str):
+            texts.append(asked)
+    return " ".join(reversed(texts))
+
+
+_WRITE_HINT = re.compile(
+    r"\b(xóa|xoá|sửa|cập nhật|chèn|thêm mới|insert|update|delete|drop|truncate|alter|"
+    r"create|merge|grant)\b",
+    re.IGNORECASE,
+)
+
+
+def denied_kind(reason: object, question: str) -> str:
+    """Loại từ chối của planner; thiếu `reason` thì đoán theo lời người dùng."""
+    if reason in (WRITE, SENSITIVE):
+        return str(reason)
+    return WRITE if _WRITE_HINT.search(question) else SENSITIVE
+
+
+def missing_detail(standalone: str, wording: str | None = None) -> str | None:
+    """Return a clarification when a question lacks a required detail.
+
+    Tiêu chí "bán chạy" xét trên lời người dùng (`wording`) vì planner hay tự thêm
+    "theo doanh thu" vào câu viết lại. Kỳ báo cáo xét trên câu viết lại vì câu đó đã
+    gộp ngữ cảnh các lượt trước (ví dụ "còn theo danh mục thì sao?").
+    """
+    said = (wording if wording is not None else standalone).lower()
+    if _DELEGATE_HINT.search(said):
+        return None
+    if _BEST_SELLER_HINT.search(said) and not _CRITERION_HINT.search(said):
+        return MISSING_CRITERION
+    lower = standalone.lower()
+    if (
+        _TRANSACTION_HINT.search(lower)
+        and not _SNAPSHOT_HINT.search(lower)
+        and not _TIME_HINT.search(lower)
+    ):
+        return MISSING_PERIOD
+    return None
+
+
+def is_question_to_user(text: str) -> bool:
+    """Câu hỏi ngược cho người dùng, khác với câu hỏi độc lập để sinh SQL.
+
+    "Doanh thu quý 3/2025 là bao nhiêu?" là câu hỏi độc lập hợp lệ nên chỉ dấu "?"
+    là chưa đủ; cần xưng hô với người dùng hoặc lựa chọn kiểu "muốn ... hay ...".
+    """
+    stripped = text.strip()
+    if _ADDRESSING_START.match(stripped):
+        return True
+    return stripped.endswith("?") and _ADDRESSING_ANYWHERE.search(stripped) is not None
+
+
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
@@ -363,12 +472,21 @@ async def process_plan(
                 previous.append(item)
         can_clarify = consecutive_clarifications(history) < MAX_CLARIFICATIONS
         decision = await services.model.plan(
-            snapshot["question"], previous, can_clarify
+            snapshot["question"], previous[-MAX_HISTORY_TURNS:], can_clarify
         )
         if decision.get("denied") is True:
-            raise PolicyDenied("Question asks for a restricted action or source")
+            raise PolicyDenied(
+                "Question asks for a restricted action or source",
+                denied_kind(decision.get("reason"), snapshot["question"]),
+            )
+        if decision.get("out_of_scope") is True:
+            return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(OUT_OF_SCOPE))}
         summary = decision.get("summary")
         clarification = decision.get("clarification")
+        if not (isinstance(clarification, str) and clarification.strip()):
+            asked = decision.get("question")
+            if isinstance(asked, str) and is_question_to_user(asked):
+                clarification = asked  # Model put its follow-up under the wrong key.
         if isinstance(clarification, str) and clarification.strip():
             if can_clarify:
                 return {
@@ -387,6 +505,15 @@ async def process_plan(
             or len(question) > 4000
         ):
             raise ValueError("Planner response missing standalone question")
+        missing = (
+            missing_detail(question, user_wording(snapshot["question"], history))
+            if can_clarify
+            else None
+        )
+        if missing is not None:
+            return {
+                "outcome": {"status": "clarification", "clarification_question": missing}
+            }
         await publish({"status": "generating_sql"})
         return {"standalone_question": question.strip()}
 
@@ -415,7 +542,7 @@ async def process_plan(
             warehouse.preview, state["sql"], snapshot["query_id"], user["id"]
         )
         if verdict.error_code:
-            return {"outcome": failure("blocked", verdict.error_code)}
+            return {"outcome": failure("blocked", verdict.error_code, verdict.message)}
         preview = {
             "status": verdict.status,
             "sql": verdict.sql,
@@ -445,8 +572,8 @@ async def process_plan(
         async with asyncio.timeout(120):
             result = await graph.compile().ainvoke({})
         outcome = result["outcome"]
-    except PolicyDenied:
-        outcome = failure("blocked", "ACCESS_DENIED")
+    except PolicyDenied as exc:
+        outcome = failure("blocked", "ACCESS_DENIED", message_for(exc.kind))
     except Exception as exc:  # noqa: BLE001 - finalize accepted background work
         logger.warning("Preview processing failed: %s", type(exc).__name__)
         outcome = failure("failed", "INTERNAL_ERROR")
@@ -603,6 +730,10 @@ def query_router(current_user: Callable) -> APIRouter:
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
+        # Chỉ Admin được sửa SQL (quyết định 11/12/2026). SQL sửa vẫn qua sql_policy và dry-run,
+        # nhưng Analyst chỉ duyệt hoặc hủy đúng câu do hệ thống sinh.
+        if user.get("role") != "admin":
+            raise HTTPException(403, REVISE_ADMIN_ONLY)
         for _ in range(2):
             current = await get_owned(services, user, query_id)
             if (

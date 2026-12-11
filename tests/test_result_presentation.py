@@ -84,3 +84,41 @@ def test_fallback_insight_variants():
         chart_spec={"type": "bar", "x": "category", "y": "net_revenue_usd"},
     )
     assert "Outerwear" in multi and "3.400,75" in multi
+
+
+def test_constant_year_column_is_not_used_as_x_axis():
+    # BUG-04 (#36 E2E-12): year lặp 2025 cho cả 12 dòng, trục X phải là month.
+    columns = ["year", "month", "net_revenue"]
+    rows = [{"year": 2025, "month": m, "net_revenue": 1000.0 + m} for m in range(1, 13)]
+    spec = build_chart_spec(columns, rows, question="Doanh thu theo tháng năm 2025")
+    assert spec == {"type": "line", "x": "month", "y": "net_revenue"}
+
+
+def test_time_columns_are_never_the_metric():
+    columns = ["category", "year", "orders"]
+    rows = [
+        {"category": "Jeans", "year": 2025, "orders": 10},
+        {"category": "Tops", "year": 2025, "orders": 30},
+    ]
+    spec = build_chart_spec(columns, rows, question="Số đơn theo danh mục năm 2025")
+    assert spec == {"type": "bar", "x": "category", "y": "orders"}
+
+
+def test_name_columns_are_not_time_columns():
+    # "product_name" chứa "nam" nhưng không phải cột năm.
+    columns = ["product_name", "revenue"]
+    rows = [
+        {"product_name": "A", "revenue": 10.0},
+        {"product_name": "B", "revenue": 20.0},
+    ]
+    spec = build_chart_spec(columns, rows, question="Doanh thu theo sản phẩm")
+    assert spec == {"type": "bar", "x": "product_name", "y": "revenue"}
+
+
+def test_no_chart_when_every_time_column_repeats():
+    columns = ["year", "month", "category", "revenue"]
+    rows = [
+        {"year": 2025, "month": 7, "category": c, "revenue": float(i)}
+        for i, c in enumerate(["Jeans", "Tops", "Jeans", "Tops"])
+    ]
+    assert build_chart_spec(columns, rows) is None

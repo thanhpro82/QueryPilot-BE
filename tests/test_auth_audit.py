@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from querypilot import main as main_module
 from querypilot.config import settings
 from querypilot.main import app
 from querypilot.warehouse import write_audit
@@ -13,7 +16,10 @@ def configured(monkeypatch):
     monkeypatch.setenv("SUPABASE_ANON_KEY", "test-public")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-private")
     settings.cache_clear()
+    monkeypatch.setattr(main_module, "AUTH_RETRY_DELAY", 0)
+    main_module._reset_auth_cache()
     yield
+    main_module._reset_auth_cache()
     settings.cache_clear()
 
 
@@ -28,7 +34,7 @@ def configured(monkeypatch):
     ],
 )
 def test_auth_roles(configured, monkeypatch, role, upstream, expected):
-    def respond(url, headers, timeout):
+    def respond(url, headers):
         assert headers["Authorization"] == "Bearer session-token"
         return httpx.Response(
             upstream,
@@ -41,7 +47,7 @@ def test_auth_roles(configured, monkeypatch, role, upstream, expected):
             },
         )
 
-    monkeypatch.setattr(httpx, "get", respond)
+    monkeypatch.setattr(main_module, "_auth_http", lambda: SimpleNamespace(get=respond))
     response = TestClient(app).get(
         "/api/v1/auth/me", headers={"Authorization": "Bearer session-token"}
     )
@@ -59,3 +65,99 @@ def test_audit_insert(configured, monkeypatch):
 
     monkeypatch.setattr(httpx, "post", respond)
     write_audit({"status": "blocked"})
+
+
+def _user_response(url, status=200, role="analyst"):
+    return httpx.Response(
+        status,
+        request=httpx.Request("GET", url),
+        json={"id": "u1", "email": "a@example.org", "app_metadata": {"role": role}},
+    )
+
+
+def _me(token="session-token"):
+    return TestClient(app).get(
+        "/api/v1/auth/me", headers={"Authorization": "Bearer " + token}
+    )
+
+
+def _fake_client(monkeypatch, outcomes):
+    calls = []
+
+    def get(url, headers):
+        calls.append(headers["Authorization"])
+        outcome = outcomes[min(len(calls), len(outcomes)) - 1]
+        if isinstance(outcome, Exception):
+            raise outcome
+        return _user_response(url, outcome)
+
+    monkeypatch.setattr(main_module, "_auth_http", lambda: SimpleNamespace(get=get))
+    return calls
+
+
+def test_auth_success_is_cached_by_token_hash(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [200])
+    assert _me().status_code == 200
+    assert _me().status_code == 200
+    assert len(calls) == 1
+    assert _me("other-token").status_code == 200
+    assert len(calls) == 2
+    assert all("session-token" not in key for key in main_module._auth_cache)
+
+
+def test_auth_cache_expires(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [200])
+    monkeypatch.setattr(main_module, "AUTH_CACHE_TTL", -1)
+    assert _me().status_code == 200
+    assert _me().status_code == 200
+    assert len(calls) == 2
+
+
+def test_auth_cache_is_bounded(configured, monkeypatch):
+    _fake_client(monkeypatch, [200])
+    monkeypatch.setattr(main_module, "AUTH_CACHE_MAX", 2)
+    for token in ("t1", "t2", "t3"):
+        assert _me(token).status_code == 200
+    assert len(main_module._auth_cache) == 2
+
+
+def test_auth_retries_once_after_transport_error(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [httpx.ConnectError("boom"), 200])
+    assert _me().status_code == 200
+    assert len(calls) == 2
+
+
+def test_auth_retries_once_after_5xx(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [502, 200])
+    assert _me().status_code == 200
+    assert len(calls) == 2
+
+
+def test_auth_5xx_twice_is_503_and_not_cached(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [500, 500])
+    assert _me().status_code == 503
+    assert len(calls) == 2
+    assert not main_module._auth_cache
+
+
+def test_auth_transport_error_twice_is_503(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [httpx.ReadTimeout("slow")])
+    assert _me().status_code == 503
+    assert len(calls) == 2
+
+
+def test_auth_401_is_not_retried_or_cached(configured, monkeypatch):
+    calls = _fake_client(monkeypatch, [401])
+    assert _me().status_code == 401
+    assert _me().status_code == 401
+    assert len(calls) == 2
+    assert not main_module._auth_cache
+
+
+def test_auth_missing_role_is_403_and_not_cached(configured, monkeypatch):
+    def get(url, headers):
+        return _user_response(url, role=None)
+
+    monkeypatch.setattr(main_module, "_auth_http", lambda: SimpleNamespace(get=get))
+    assert _me().status_code == 403
+    assert not main_module._auth_cache

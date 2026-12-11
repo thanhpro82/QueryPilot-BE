@@ -1,3 +1,7 @@
+import hashlib
+import threading
+import time
+from collections import OrderedDict
 from typing import Annotated
 
 import httpx
@@ -55,6 +59,74 @@ async def invalid_request(request: Request, exc: RequestValidationError):
     )
 
 
+AUTH_CACHE_TTL = 60.0
+AUTH_CACHE_MAX = 1024
+AUTH_RETRY_DELAY = 0.25
+_auth_cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
+_auth_cache_lock = threading.Lock()
+_auth_client: httpx.Client | None = None
+_auth_client_lock = threading.Lock()
+
+
+def _auth_http() -> httpx.Client:
+    global _auth_client
+    with _auth_client_lock:
+        if _auth_client is None:
+            _auth_client = httpx.Client(
+                timeout=httpx.Timeout(10.0, connect=5.0),
+                limits=httpx.Limits(max_keepalive_connections=20, max_connections=50),
+            )
+        return _auth_client
+
+
+def _reset_auth_cache() -> None:
+    with _auth_cache_lock:
+        _auth_cache.clear()
+
+
+def _cache_key(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _cache_get(key: str) -> dict | None:
+    now = time.monotonic()
+    with _auth_cache_lock:
+        entry = _auth_cache.get(key)
+        if entry is None:
+            return None
+        if entry[0] <= now:
+            del _auth_cache[key]
+            return None
+        return dict(entry[1])
+
+
+def _cache_put(key: str, user: dict) -> None:
+    now = time.monotonic()
+    with _auth_cache_lock:
+        _auth_cache[key] = (now + AUTH_CACHE_TTL, dict(user))
+        _auth_cache.move_to_end(key)
+        while len(_auth_cache) > AUTH_CACHE_MAX:
+            expired = next(
+                (k for k, (exp_at, _) in _auth_cache.items() if exp_at <= now), None
+            )
+            _auth_cache.pop(expired if expired is not None else next(iter(_auth_cache)))
+
+
+def _fetch_auth_user(url: str, headers: dict[str, str]) -> httpx.Response:
+    """GET Supabase Auth, retrying once on transport errors and 5xx."""
+    for attempt in range(2):
+        try:
+            response = _auth_http().get(url, headers=headers)
+        except httpx.TransportError:
+            if attempt:
+                raise
+        else:
+            if response.status_code < 500 or attempt:
+                return response
+        time.sleep(AUTH_RETRY_DELAY)
+    raise AssertionError("unreachable")
+
+
 def current_user(
     token: Annotated[
         HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
@@ -66,14 +138,14 @@ def current_user(
     key = cfg.supabase_anon_key.get_secret_value()
     if not cfg.supabase_url or not key:
         raise HTTPException(503, "Chưa cấu hình Supabase Auth.")
+    cache_key = _cache_key(token.credentials)
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
     try:
-        response = httpx.get(
+        response = _fetch_auth_user(
             cfg.supabase_url.rstrip("/") + "/auth/v1/user",
-            headers={
-                "apikey": key,
-                "Authorization": "Bearer " + token.credentials,
-            },
-            timeout=5,
+            {"apikey": key, "Authorization": "Bearer " + token.credentials},
         )
         if response.status_code in (401, 403):
             raise HTTPException(401, "Phiên không hợp lệ.")
@@ -82,9 +154,11 @@ def current_user(
         role = user.get("app_metadata", {}).get("role")
         if role not in ("analyst", "admin"):
             raise HTTPException(403, "Tài khoản chưa được cấp quyền.")
-        return {"id": user["id"], "email": user["email"], "role": role}
+        result = {"id": user["id"], "email": user["email"], "role": role}
     except (httpx.HTTPError, ValueError, KeyError, AttributeError) as exc:
         raise HTTPException(503, "Dịch vụ xác thực chưa sẵn sàng.") from exc
+    _cache_put(cache_key, result)
+    return dict(result)
 
 
 @app.get("/api/v1/healthz")

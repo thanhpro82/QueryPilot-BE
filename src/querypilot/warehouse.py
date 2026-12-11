@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import date, time
@@ -11,8 +12,18 @@ import httpx
 from google.cloud import bigquery
 
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
+from .block_reasons import UNSUPPORTED, cost_message, message_for
 from .config import settings
-from .sql_policy import InvalidQuery, PolicyDenied, audit_sql, checked_tree, validate
+from .sql_policy import (
+    InvalidQuery,
+    PolicyDenied,
+    audit_denied_sql,
+    audit_sql,
+    checked_tree,
+    validate,
+)
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "APPROVAL",
@@ -53,6 +64,8 @@ class ScanPreview:
     sql: str | None = None
     estimated_bytes: int | None = None
     error_code: str | None = None
+    message: str | None = None  # Lời báo chặn cho người dùng (block_reasons)
+    kind: str | None = None
 
 
 def write_audit(event: dict) -> None:
@@ -110,9 +123,22 @@ class Warehouse:
         try:
             tree = checked_tree(sql, self.allowed_columns)
         except InvalidQuery:
-            return ScanPreview("blocked", error_code="INVALID_REQUEST")
-        except PolicyDenied:
-            return ScanPreview("blocked", error_code="ACCESS_DENIED")
+            return ScanPreview(
+                "blocked",
+                error_code="INVALID_REQUEST",
+                message=message_for(UNSUPPORTED),
+                kind=UNSUPPORTED,
+            )
+        except PolicyDenied as exc:
+            # Log chỉ ghi lý do của luật; nhật ký ghi SQL đã che literal và tên lạ (#45).
+            event["sql"] = audit_denied_sql(sql)
+            logger.warning("SQL policy denied (%s): %s", exc.kind, exc)
+            return ScanPreview(
+                "blocked",
+                error_code="ACCESS_DENIED",
+                message=message_for(exc.kind),
+                kind=exc.kind,
+            )
         checked = tree.sql(dialect="bigquery", comments=False)
         event["sql"] = audit_sql(tree)
         try:
@@ -127,7 +153,12 @@ class Warehouse:
             raise
         event["estimated_bytes"] = size
         if size > self.limit_bytes:
-            return ScanPreview("blocked", estimated_bytes=size, error_code="COST_LIMIT")
+            return ScanPreview(
+                "blocked",
+                estimated_bytes=size,
+                error_code="COST_LIMIT",
+                message=cost_message(size, self.limit_bytes),
+            )
         status = "awaiting_approval" if size >= self.approval_bytes else "ready"
         return ScanPreview(status, checked, size)
 
@@ -160,12 +191,13 @@ class Warehouse:
         ):
             self._record_decision(event, preview)
             if preview.error_code == "ACCESS_DENIED":
-                raise PolicyDenied("SQL is not authorized")
+                raise PolicyDenied("SQL is not authorized", preview.kind or UNSUPPORTED)
             if preview.error_code == "INVALID_REQUEST":
                 raise InvalidQuery("Invalid GoogleSQL syntax")
             return {
                 "status": preview.status,
                 "estimated_bytes": preview.estimated_bytes,
+                "message": preview.message,
             }
         try:
             job_id = job_id or "qp_" + query_id
