@@ -78,6 +78,7 @@
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
 - `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
+- `2026-12-09 22:57` · `13c3061` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): thêm checklist kiểm thử E2E trước Deploy P0 (#36) · *1 file(s)*
 - `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
 - `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
 - `2026-12-10 08:20` · `65389e8` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(prompt): "kênh" dùng users.traffic_source, không gán cột cho bảng khác (#36) · *2 file(s)*
@@ -89,6 +90,9 @@
 - `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
 - `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
 - `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:19` · `ae0710f` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 1, chốt C-01 đến C-05, thêm case doanh thu theo quốc gia và kế hoạch vòng 2 (#36) · *1 file(s)*
 - `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
 - `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
+- `2026-12-11 22:24` · `e527898` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 2 trên bản deploy, 45/45 case Pass (#36) · *1 file(s)*
+- `2026-12-11 22:32` · `2f27d30` (`test/e2e-p0-checklist`) **maivtn-0764** — docs(worklog): ghi kết quả kiểm thử E2E vòng 2 (#36) · *1 file(s)*
