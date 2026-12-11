@@ -157,11 +157,14 @@
 - **AC4 — Given** trạng thái `awaiting_approval`, **When** yêu cầu thực thi gửi `approved = false`, **Then** hệ thống trả `409 APPROVAL_REQUIRED` và giữ nguyên thẻ duyệt.
 
 #### US-13 — Sửa SQL trước khi duyệt · `P0`
-**Là** chuyên viên phân tích biết SQL cơ bản, **tôi muốn** chỉnh sửa câu SQL trước khi chạy, **để** thu hẹp phạm vi hoặc sửa điều kiện cho đúng ý.
+> **Cập nhật 11/12/2026 (Vũ):** chỉ **Admin** được sửa SQL. Analyst gọi `POST /query/{query_id}/revise` nhận `403 ACCESS_DENIED`, bản xem trước giữ nguyên để duyệt hoặc hủy; FE ẩn nút sửa SQL với Analyst. Lý do: giảm bề mặt tấn công qua SQL tự viết, dù SQL sửa vẫn qua `sql_policy` và dry-run.
+
+**Là** quản trị viên biết SQL cơ bản, **tôi muốn** chỉnh sửa câu SQL trước khi chạy, **để** thu hẹp phạm vi hoặc sửa điều kiện cho đúng ý.
 
 - **AC1 — Given** trạng thái `awaiting_approval` ở `version = 1`, **When** tôi sửa SQL và gửi, **Then** hệ thống **kiểm tra lại và dry-run lại**, tạo `version = 2`, và quyết định lại `ready` / `awaiting_approval` / `blocked` theo dung lượng mới.
 - **AC2 — Given** đã có `version = 2`, **When** có yêu cầu chạy `version = 1`, **Then** hệ thống trả `409 STALE_PLAN` và nhắc xem phiên bản mới nhất.
 - **AC3 — Given** SQL đã sửa chứa lệnh ghi/xóa hoặc truy cập cột bị hạn chế, **When** gửi, **Then** trạng thái là `blocked` (theo US-16, US-17).
+- **AC5 — Given** tôi là Analyst, **When** tôi gửi SQL đã sửa, **Then** hệ thống trả `403 ACCESS_DENIED` với thông báo "Chỉ quản trị viên được sửa câu SQL...", không đổi `version` và không chạy dry-run.
 - **AC4 — Given** tôi đang chờ preview mới sau khi sửa, **When** preview chưa trả về, **Then** nút Xác nhận chạy bị vô hiệu hóa.
 
 #### US-14 — Hủy truy vấn đang chờ duyệt · `P0`

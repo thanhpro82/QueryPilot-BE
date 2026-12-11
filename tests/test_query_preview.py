@@ -81,7 +81,9 @@ def test_denied_before_dry_run(sql):
     outcome = Warehouse(client, audit).preview(sql, "q", "u")
     assert outcome.error_code == "ACCESS_DENIED"
     client.query.assert_not_called()
-    assert "sql" not in audit.call_args.args[0]
+    # #45: nhật ký vẫn ghi SQL bị chặn nhưng đã che literal và tên lạ (safety_and_hitl.md mục 4).
+    logged = audit.call_args.args[0]["sql"]
+    assert logged and "'" not in logged and '"' not in logged
 
 
 def test_cte_and_audit_redaction():

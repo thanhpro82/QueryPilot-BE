@@ -83,3 +83,10 @@
 - `2026-12-10 08:45` · `c169a56` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): bộ 100 câu hỏi test, nới luật hằng số đúng chỗ và siết prompt (#36) · *9 file(s)*
 - `2026-12-10 18:25` · `9001297` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa phần BE của BUG-01..04 trong báo cáo E2E 10/12 (#36) · *9 file(s)*
 - `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
+- `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
+- `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
+- `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
+- `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
+- `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
+- `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
