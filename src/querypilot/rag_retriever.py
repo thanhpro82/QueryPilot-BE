@@ -232,29 +232,45 @@ class OpenAIEmbedder:
         self.timeout = timeout
         self.batch = batch
         self._transport = transport
+        self._client: httpx.AsyncClient | None = None
+        self._client_loop: asyncio.AbstractEventLoop | None = None
+
+    def _http(self) -> httpx.AsyncClient:
+        # Giữ kết nối mở để các câu hỏi sau không phải bắt tay TLS lại với cổng,
+        # bước này tốn khoảng 4 đến 5 giây mỗi lần. Client gắn với vòng lặp sự kiện,
+        # nên tạo mới khi vòng lặp đổi, ví dụ indexer hoặc test gọi asyncio.run nhiều lần.
+        loop = asyncio.get_running_loop()
+        if (
+            self._client is None
+            or self._client.is_closed
+            or self._client_loop is not loop
+        ):
+            self._client = httpx.AsyncClient(
+                timeout=self.timeout, transport=self._transport
+            )
+            self._client_loop = loop
+        return self._client
 
     async def aembed(self, texts: Sequence[str]) -> list[list[float]]:
         out: list[list[float]] = []
         try:
-            async with httpx.AsyncClient(
-                timeout=self.timeout, transport=self._transport
-            ) as client:
-                for start in range(0, len(texts), self.batch):
-                    chunk = list(texts[start : start + self.batch])
-                    response = await client.post(
-                        self.base_url + "/embeddings",
-                        headers={"Authorization": f"Bearer {self._key}"},
-                        # Cố định số chiều để khớp cột vector(1536). Mô hình có thể
-                        # mặc định ra số chiều khác, ví dụ Qwen embedding ra 1024.
-                        json={
-                            "model": self.model,
-                            "input": chunk,
-                            "dimensions": EMBEDDING_DIM,
-                        },
-                    )
-                    response.raise_for_status()
-                    data = sorted(response.json()["data"], key=lambda d: d["index"])
-                    out.extend([list(map(float, d["embedding"])) for d in data])
+            client = self._http()
+            for start in range(0, len(texts), self.batch):
+                chunk = list(texts[start : start + self.batch])
+                response = await client.post(
+                    self.base_url + "/embeddings",
+                    headers={"Authorization": f"Bearer {self._key}"},
+                    # Cố định số chiều để khớp cột vector(1536). Mô hình có thể
+                    # mặc định ra số chiều khác, ví dụ Qwen embedding ra 1024.
+                    json={
+                        "model": self.model,
+                        "input": chunk,
+                        "dimensions": EMBEDDING_DIM,
+                    },
+                )
+                response.raise_for_status()
+                data = sorted(response.json()["data"], key=lambda d: d["index"])
+                out.extend([list(map(float, d["embedding"])) for d in data])
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
             raise RetrievalUnavailableError("Embedding service unavailable") from error
         if len(out) != len(texts) or any(len(v) != EMBEDDING_DIM for v in out):

@@ -377,6 +377,64 @@ def test_openai_embedder_batches_at_most_20_texts_per_request():
     assert len(vectors) == 45
 
 
+def _counting_client(monkeypatch) -> list[httpx.AsyncClient]:
+    created: list[httpx.AsyncClient] = []
+    real = httpx.AsyncClient
+
+    class Counting(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            created.append(self)
+
+    monkeypatch.setattr("querypilot.rag_retriever.httpx.AsyncClient", Counting)
+    return created
+
+
+def _ok_transport() -> httpx.MockTransport:
+    def handler(req: httpx.Request) -> httpx.Response:
+        texts = json.loads(req.content)["input"]
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"index": i, "embedding": [0.1] * 1536} for i in range(len(texts))
+                ]
+            },
+        )
+
+    return httpx.MockTransport(handler)
+
+
+def test_openai_embedder_reuses_one_connection_across_calls(monkeypatch):
+    created = _counting_client(monkeypatch)
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=_ok_transport(),
+    )
+
+    async def two_questions():
+        await embedder.aembed(["Doanh thu tháng 9/2025"])
+        await embedder.aembed(["Số đơn hàng quý 2/2025"])
+
+    run(two_questions())
+    assert len(created) == 1
+
+
+def test_openai_embedder_opens_new_connection_for_new_event_loop(monkeypatch):
+    created = _counting_client(monkeypatch)
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=_ok_transport(),
+    )
+    assert len(run(embedder.aembed(["câu 1"]))) == 1
+    assert len(run(embedder.aembed(["câu 2"]))) == 1
+    assert len(created) == 2
+
+
 def test_openai_embedder_rejects_wrong_dimension():
     embedder = OpenAIEmbedder(
         "https://token-api.fpt.ai/v1",
