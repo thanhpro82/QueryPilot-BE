@@ -14,7 +14,14 @@ from google.cloud import bigquery
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
 from .block_reasons import UNSUPPORTED, cost_message, message_for
 from .config import settings
-from .sql_policy import InvalidQuery, PolicyDenied, audit_sql, checked_tree, validate
+from .sql_policy import (
+    InvalidQuery,
+    PolicyDenied,
+    audit_denied_sql,
+    audit_sql,
+    checked_tree,
+    validate,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +130,8 @@ class Warehouse:
                 kind=UNSUPPORTED,
             )
         except PolicyDenied as exc:
-            # Chỉ ghi lý do của luật, không ghi SQL.
+            # Log chỉ ghi lý do của luật; nhật ký ghi SQL đã che literal và tên lạ (#45).
+            event["sql"] = audit_denied_sql(sql)
             logger.warning("SQL policy denied (%s): %s", exc.kind, exc)
             return ScanPreview(
                 "blocked",

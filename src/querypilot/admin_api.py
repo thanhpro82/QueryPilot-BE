@@ -22,7 +22,15 @@ from pydantic import (
 )
 from starlette.concurrency import run_in_threadpool
 
-from .admin_store import UUID, AdminStore, AdminStoreError, LogFilter, Row
+from .admin_store import (
+    ROLES,
+    UUID,
+    AccountExists,
+    AdminStore,
+    AdminStoreError,
+    LogFilter,
+    Row,
+)
 from .config import settings
 from .sql_policy import is_policy_permitted
 
@@ -134,6 +142,18 @@ class SettingsPatchBody(_Patch):
     hitl_threshold_bytes: Threshold | None = None
     max_bytes_billed: Threshold | None = None
     low_stock_threshold: Threshold | None = None
+
+
+class CreateUserBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: Annotated[StrictStr, StringConstraints(strip_whitespace=True, max_length=254)]
+    password: Annotated[StrictStr, StringConstraints(max_length=72)]
+    role: StrictStr
+
+
+ACCOUNT_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD = 8
 
 
 @dataclass(frozen=True)
@@ -377,6 +397,36 @@ def admin_router(
             store.save_settings, body.changes(), user["id"], now_utc()
         )
         return settings_body(merged)
+
+    @router.get("/admin/users")
+    async def list_users(
+        user: Annotated[dict, admin], svc: Annotated[AdminServices, deps]
+    ):
+        return {"items": await run_in_threadpool(store_of(svc).list_users)}
+
+    @router.post("/admin/users", status_code=201)
+    async def create_user(
+        body: CreateUserBody,
+        user: Annotated[dict, admin],
+        svc: Annotated[AdminServices, deps],
+    ):
+        email = body.email.casefold()
+        if not ACCOUNT_EMAIL.match(email):
+            raise HTTPException(422, "Email không hợp lệ.")
+        if len(body.password) < MIN_PASSWORD:
+            raise HTTPException(422, f"Mật khẩu cần ít nhất {MIN_PASSWORD} ký tự.")
+        if body.role not in ROLES:
+            raise HTTPException(422, "Vai trò chỉ được là analyst hoặc admin.")
+        try:
+            created = await run_in_threadpool(
+                store_of(svc).create_user, email, body.password, body.role
+            )
+        except AccountExists as exc:
+            raise HTTPException(422, "Email này đã có tài khoản.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, "Mật khẩu chưa đủ mạnh theo cấu hình Supabase.") from exc
+        logger.info("Admin %s created account with role %s", user["id"], body.role)
+        return created
 
     @router.get("/logs")
     async def get_logs(

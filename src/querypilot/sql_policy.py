@@ -616,7 +616,21 @@ def validate(sql: str) -> str:
     return checked_tree(sql).sql(dialect="bigquery", comments=False)
 
 
-def audit_sql(tree: exp.Select) -> str:
+def audit_denied_sql(sql: str) -> str | None:
+    """SQL bị luật chặn, đã che như audit_sql, để Admin thấy câu nào bị chặn (#45).
+
+    Lệnh ghi, nhiều câu lệnh vẫn được ghi (đã che literal và tên lạ); không đọc được thì None.
+    """
+    try:
+        statements = [s for s in parse(sql, read="bigquery") if s is not None]
+    except SqlglotError:
+        return None
+    if not statements:
+        return None
+    return ";\n".join(audit_sql(statement) for statement in statements)[:4000]
+
+
+def audit_sql(tree: exp.Expression) -> str:
     # Retain known schema and operations. User-supplied literals and names can contain PII.
     known = set(PUBLIC_COLUMNS).union(
         *PUBLIC_COLUMNS.values(),

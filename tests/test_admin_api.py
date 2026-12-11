@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, Mock
@@ -16,6 +17,7 @@ from querypilot.admin_api import (
 )
 from querypilot.admin_store import (
     NO_FILTER,
+    AccountExists,
     AdminStore,
     AdminStoreError,
     LogFilter,
@@ -84,6 +86,8 @@ class FakeStore(AdminStore):
         self.log_calls: list[tuple[tuple[str, str] | None, int]] = []
         self.filters: list[LogFilter] = []
         self.emails: dict[str, str] = {}
+        self.users: list[dict[str, Any]] = []
+        self.created: list[tuple[str, str, str]] = []
         self.email_calls: list[list[str]] = []
 
     def list_schema(self):
@@ -113,6 +117,19 @@ class FakeStore(AdminStore):
     def save_settings(self, changes, user_id, now):
         self.values.update(changes)
         self.saved.append({"user": user_id, "now": now, **changes})  # type: ignore[dict-item]
+
+    def list_users(self):
+        return [dict(u) for u in self.users]
+
+    def create_user(self, email, password, role):
+        if any(u["email"] == email for u in self.users):
+            raise AccountExists(email)
+        if password == "weakpass":
+            raise ValueError("weak_password")
+        self.created.append((email, password, role))
+        item = {"id": U1, "email": email, "role": role, "created_at": "2026-12-11T00:00:00Z", "last_sign_in_at": None}
+        self.users.append(item)
+        return item
 
     def user_emails(self, ids):
         self.email_calls.append(sorted(ids))
@@ -1011,4 +1028,118 @@ def test_store_user_emails_uses_auth_admin_and_caches():
     assert store.user_emails([U1]) == {U1: "an@cty.vn"}
     assert len(seen) == 2  # lần sau lấy từ cache
     clear_email_cache()
+
+
+# --- #41: Admin tạo người dùng ------------------------------------------------
+
+
+def test_admin_creates_and_lists_users(api):
+    client, store, *_ = api
+    response = client.post(
+        "/api/v1/admin/users",
+        json={"email": " Moi@Cty.VN ", "password": "matkhau123", "role": "analyst"},
+    )
+    assert response.status_code == 201
+    body = response.json()
+    assert body["email"] == "moi@cty.vn" and body["role"] == "analyst"
+    assert "password" not in body and "matkhau123" not in response.text
+    assert store.created == [("moi@cty.vn", "matkhau123", "analyst")]
+    items = client.get("/api/v1/admin/users").json()["items"]
+    assert [i["email"] for i in items] == ["moi@cty.vn"]
+
+
+@pytest.mark.parametrize(
+    ("body", "text"),
+    [
+        ({"email": "khong-phai-email", "password": "matkhau123", "role": "analyst"}, "Email"),
+        ({"email": "a@b.vn", "password": "ngan", "role": "analyst"}, "8 ký tự"),
+        ({"email": "a@b.vn", "password": "matkhau123", "role": "owner"}, "Vai trò"),
+        ({"email": "a@b.vn", "password": "weakpass", "role": "admin"}, "đủ mạnh"),
+        ({"email": "a@b.vn", "password": "matkhau123", "role": "admin", "x": 1}, None),
+        ({"email": "a@b.vn", "role": "admin"}, None),
+    ],
+)
+def test_create_user_rejects_invalid_input(api, body, text):
+    client, store, *_ = api
+    response = client.post("/api/v1/admin/users", json=body)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_REQUEST"
+    if text:
+        assert text in message(response)
+    assert store.created == []
+
+
+def test_create_user_existing_email(api):
+    client, store, *_ = api
+    store.users = [{"id": U2, "email": "a@b.vn", "role": "analyst"}]
+    response = client.post(
+        "/api/v1/admin/users", json={"email": "a@b.vn", "password": "matkhau123", "role": "admin"}
+    )
+    assert response.status_code == 422
+    assert message(response) == "Email này đã có tài khoản."
+
+
+def test_analyst_cannot_manage_users(api):
+    client, store, _, state = api
+    state["user"] = ANALYST
+    assert client.get("/api/v1/admin/users").status_code == 403
+    response = client.post(
+        "/api/v1/admin/users", json={"email": "a@b.vn", "password": "matkhau123", "role": "admin"}
+    )
+    assert response.status_code == 403
+    assert store.created == []
+
+
+def test_store_create_user_sets_role_in_app_metadata():
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        body = json.loads(request.content)
+        if body["email"] == "trung@cty.vn":
+            return httpx.Response(422, json={"code": 422, "error_code": "email_exists", "msg": "x"})
+        return httpx.Response(
+            200,
+            json={
+                "id": U1,
+                "email": body["email"],
+                "app_metadata": {"role": body["app_metadata"]["role"], "provider": "email"},
+                "user_metadata": {},
+                "created_at": "2026-12-11T00:00:00Z",
+                "last_sign_in_at": None,
+            },
+        )
+
+    store = make_store(handler)
+    item = store.create_user("moi@cty.vn", "matkhau123", "admin")
+    assert item == {
+        "id": U1,
+        "email": "moi@cty.vn",
+        "role": "admin",
+        "created_at": "2026-12-11T00:00:00Z",
+        "last_sign_in_at": None,
+    }
+    sent = json.loads(seen[0].content)
+    assert seen[0].url.path == "/auth/v1/admin/users"
+    assert sent == {
+        "email": "moi@cty.vn",
+        "password": "matkhau123",
+        "email_confirm": True,
+        "app_metadata": {"role": "admin"},
+    }
+    with pytest.raises(AccountExists):
+        store.create_user("trung@cty.vn", "matkhau123", "analyst")
+
+
+def test_store_list_users_paginates():
+    pages = {1: [{"id": f"id{i}", "email": f"u{i}@x.vn", "app_metadata": {"role": "analyst"},
+                  "created_at": f"2026-12-{(i % 28) + 1:02d}T00:00:00Z"} for i in range(200)],
+             2: [{"id": "last", "email": "last@x.vn", "app_metadata": {}, "created_at": "2026-12-30T00:00:00Z"}]}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"users": pages[int(request.url.params["page"])]})
+
+    users = make_store(handler).list_users()
+    assert len(users) == 201
+    assert users[0]["email"] == "last@x.vn" and users[0]["role"] is None
 

@@ -43,6 +43,9 @@ from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
 from .warehouse import Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
+# Số lượt gần nhất của cuộc chat gửi cho planner (#42). Gửi toàn bộ lịch sử làm prompt dài dần:
+# tốn token, chậm và model dễ bỏ sót quy tắc. Đếm hỏi lại vẫn dùng toàn bộ lịch sử.
+MAX_HISTORY_TURNS = 8
 REVISE_ADMIN_ONLY = (
     "Chỉ quản trị viên được sửa câu SQL. Bạn có thể duyệt, hủy, hoặc hỏi lại với phạm vi hẹp hơn "
     "(ví dụ rút ngắn khoảng thời gian)."
@@ -469,7 +472,7 @@ async def process_plan(
                 previous.append(item)
         can_clarify = consecutive_clarifications(history) < MAX_CLARIFICATIONS
         decision = await services.model.plan(
-            snapshot["question"], previous, can_clarify
+            snapshot["question"], previous[-MAX_HISTORY_TURNS:], can_clarify
         )
         if decision.get("denied") is True:
             raise PolicyDenied(

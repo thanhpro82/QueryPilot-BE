@@ -94,3 +94,26 @@ def test_result_cell_serializes_complex_bigquery_types():
     assert result_cell(["a", "b"]) == '["a", "b"]'
     assert result_cell({"k": 1}) == '{"k": 1}'
     assert result_cell(True) is True
+
+
+def test_denied_sql_is_logged_redacted():
+    # #45: lượt bị luật chặn trước dry-run vẫn ghi SQL (đã che) vào nhật ký.
+    audit = Mock()
+    sql = (
+        "SELECT u.email FROM `querypilot-data01.thelook_ecommerce_dw.users` u "
+        "WHERE u.email = 'an@cty.vn'"
+    )
+    verdict = Warehouse(Mock(), audit).preview(sql, "q1", "u1")
+    assert verdict.error_code == "ACCESS_DENIED"
+    blocked = audit.call_args_list[-1].args[0]
+    assert blocked["status"] == "blocked"
+    assert "an@cty.vn" not in blocked["sql"] and "email" not in blocked["sql"]
+    assert "users" in blocked["sql"]
+
+    audit.reset_mock()
+    Warehouse(Mock(), audit).preview("DELETE FROM orders WHERE id = 5", "q2", "u1")
+    assert audit.call_args_list[-1].args[0]["sql"].startswith("DELETE FROM")
+
+    audit.reset_mock()
+    Warehouse(Mock(), audit).preview("SELEC nonsense (", "q3", "u1")
+    assert audit.call_args_list[-1].args[0].get("sql") is None

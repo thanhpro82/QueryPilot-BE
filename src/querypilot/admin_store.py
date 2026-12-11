@@ -64,6 +64,24 @@ class AdminStoreError(RuntimeError):
     """Dữ liệu cấu hình lưu trữ sai định dạng."""
 
 
+class AccountExists(ValueError):
+    """Email đã có tài khoản trên Supabase Auth."""
+
+
+ROLES = ("analyst", "admin")
+
+
+def account_item(user: Row) -> Row:
+    """Chỉ các trường Admin cần xem; không trả metadata khác của Supabase Auth."""
+    return {
+        "id": user.get("id"),
+        "email": user.get("email"),
+        "role": (user.get("app_metadata") or {}).get("role"),
+        "created_at": user.get("created_at"),
+        "last_sign_in_at": user.get("last_sign_in_at"),
+    }
+
+
 @dataclass(frozen=True)
 class RuntimePolicy:
     """Giới hạn đang hiệu lực cho một lượt plan hoặc execute."""
@@ -255,6 +273,53 @@ class AdminStore:
             if email:
                 found[user_id] = email
         return found
+
+    def _auth_request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        url = self.base.removesuffix("/rest/v1") + "/auth/v1/admin" + path
+        headers = {"apikey": self._key, "Authorization": "Bearer " + self._key}
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                return client.request(method, url, headers=headers, **kwargs)
+        except httpx.HTTPError as exc:
+            raise HTTPException(500, "Chưa thể truy cập dịch vụ tài khoản.") from exc
+
+    def list_users(self) -> list[Row]:
+        users: list[Row] = []
+        for page in range(1, 51):  # tối đa 10.000 tài khoản
+            response = self._auth_request("GET", "/users", params={"page": page, "per_page": 200})
+            if response.status_code != 200:
+                raise HTTPException(500, "Chưa thể đọc danh sách tài khoản.")
+            batch = response.json().get("users") or []
+            users += [account_item(u) for u in batch]
+            if len(batch) < 200:
+                break
+        return sorted(users, key=lambda u: u.get("created_at") or "", reverse=True)
+
+    def create_user(self, email: str, password: str, role: str) -> Row:
+        """Tạo tài khoản đã xác nhận email, vai trò đặt trong app_metadata (người dùng không tự sửa được)."""
+        response = self._auth_request(
+            "POST",
+            "/users",
+            json={
+                "email": email,
+                "password": password,
+                "email_confirm": True,
+                "app_metadata": {"role": role},
+            },
+        )
+        if response.status_code in (200, 201):
+            return account_item(response.json())
+        try:
+            detail = response.json()
+        except ValueError:
+            detail = {}
+        code = str(detail.get("error_code") or detail.get("code") or "")
+        text = str(detail.get("msg") or detail.get("message") or "").casefold()
+        if code == "email_exists" or "already" in text:
+            raise AccountExists(email)
+        if code == "weak_password" or "password" in text:
+            raise ValueError("weak_password")
+        raise HTTPException(500, "Chưa thể tạo tài khoản.")
 
     def _fetch_email(self, url: str) -> str | None:
         headers = {"apikey": self._key, "Authorization": "Bearer " + self._key}

@@ -66,7 +66,7 @@ GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor 
 
 ## Quản trị schema và ngưỡng P0 (G-01)
 
-Bốn endpoint dưới đây dùng tiền tố /api/v1 và kiểm tra JWT ở backend. Thiếu hoặc sai token trả 401 UNAUTHENTICATED. Analyst nhận 403 ACCESS_DENIED. PATCH nhận application/json, chỉ chấp nhận trường được liệt kê và phải có ít nhất một thay đổi. Lỗi kiểu, trường lạ, body rỗng hoặc ngưỡng sai trả 422 INVALID_REQUEST kèm message tiếng Việt. Cập nhật hợp lệ được lưu nguyên tử; backend ghi người sửa từ JWT và thời gian UTC.
+Các endpoint dưới đây dùng tiền tố /api/v1 và kiểm tra JWT ở backend. Thiếu hoặc sai token trả 401 UNAUTHENTICATED. Analyst nhận 403 ACCESS_DENIED. PATCH nhận application/json, chỉ chấp nhận trường được liệt kê và phải có ít nhất một thay đổi. Lỗi kiểu, trường lạ, body rỗng hoặc ngưỡng sai trả 422 INVALID_REQUEST kèm message tiếng Việt. Cập nhật hợp lệ được lưu nguyên tử; backend ghi người sửa từ JWT và thời gian UTC.
 
 | Endpoint | Request | Response 200 |
 |---|---|---|
@@ -74,7 +74,11 @@ Bốn endpoint dưới đây dùng tiền tố /api/v1 và kiểm tra JWT ở ba
 | PATCH /admin/schema | {"id":"orders.status","description_vi":"Trạng thái của đơn theo TheLook"} | Bản ghi đã lưu, cùng cấu trúc một phần tử items của GET |
 | GET /admin/settings | Không có body | {"hitl_threshold_bytes":52428800,"max_bytes_billed":209715200,"low_stock_threshold":10} |
 | PATCH /admin/settings | {"hitl_threshold_bytes":41943040} | {"hitl_threshold_bytes":41943040,"max_bytes_billed":209715200,"low_stock_threshold":10} |
+| GET /admin/users | Không có body | {"items":[{"id":"uuid","email":"an@cty.vn","role":"analyst","created_at":"2026-12-11T00:00:00Z","last_sign_in_at":null}]} |
+| POST /admin/users | {"email":"an@cty.vn","password":"…","role":"analyst"} | 201, một phần tử items như GET |
 
 Schema có id dạng chuỗi do server cấp. Bản ghi mô tả bảng có column_name=null. PATCH yêu cầu id và một hoặc nhiều trường business_name_vi (string), description_vi (string), sample_values (mảng chuỗi đã lọc dữ liệu nhạy cảm), is_allowed (boolean). id không tồn tại trả 404 NOT_FOUND. updated_by và updated_at là chuỗi hoặc null khi chưa từng sửa. Tắt bảng làm mất quyền dùng các cột của bảng. Lượt plan tiếp theo phải dùng metadata mới; execute kiểm tra lại quyền trước khi chạy. Chính sách bảo vệ PII và giá vốn là giới hạn của server: yêu cầu bật nguồn bị cấm trả 403 ACCESS_DENIED.
 
 Settings nhận một hoặc nhiều trường số nguyên dương như phản hồi GET. Kiểm tra trên toàn bộ cấu hình sau khi ghép phần cập nhật: hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed. low_stock_threshold tính theo đơn vị sản phẩm; 10 là mặc định đề xuất trong BA Q-04. FE đổi MiB sang byte trước khi gửi. Áp dụng cấu hình mới cho lượt plan kế tiếp và kiểm tra lại giới hạn đang hiệu lực trước execute.
+
+Tài khoản (#41): Admin tạo tài khoản đã xác nhận email, đặt mật khẩu ban đầu và vai trò analyst hoặc admin. Vai trò lưu trong app_metadata nên người dùng không tự sửa được. Email chuẩn hóa chữ thường. Email sai định dạng, mật khẩu dưới 8 ký tự, vai trò khác, trường lạ hoặc email đã có tài khoản trả 422 INVALID_REQUEST kèm message tiếng Việt. Phản hồi không bao giờ chứa mật khẩu. Analyst gọi hai endpoint này nhận 403 ACCESS_DENIED.

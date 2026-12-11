@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
-from querypilot.query_plan import Services, dependencies
+from querypilot.query_plan import MAX_HISTORY_TURNS, Services, dependencies
 
 SQL_LARGE = (
     "SELECT traffic_source, COUNT(DISTINCT session_id) AS sessions "
@@ -411,6 +411,32 @@ def test_follow_up_plan_receives_previous_insight():
     assert res.status_code == 202
     assert len(model.seen_turns) == 1
     assert model.seen_turns[0][0]["insight"].startswith("Outerwear & Coats")
+
+
+def test_follow_up_plan_sends_only_recent_turns():
+    # #42: chat dài không gửi toàn bộ lịch sử cho model, chỉ các lượt gần nhất.
+    store = FakeStore()
+    cid = str(uuid4())
+    start = datetime.now(UTC) - timedelta(hours=1)
+    for i in range(20):
+        qid = str(uuid4())
+        store.rows[("u1", qid)] = {
+            "query_id": qid,
+            "conversation_id": cid,
+            "question": f"Câu {i:02d}",
+            "status": "completed",
+            "version": 1,
+            "result": {"columns": [], "rows": [], "chart_spec": None, "insight": f"Kết quả {i:02d}"},
+            "_created_at": (start + timedelta(minutes=i)).isoformat(),
+            "_revision": 2,
+        }
+        store.order.append(("u1", qid))
+    client, _, model = make_client(store)
+    res = client.post("/api/v1/query/plan", json={"question": "Còn quý 4?", "conversation_id": cid})
+    assert res.status_code == 202
+    turns = model.seen_turns[0]
+    assert len(turns) == MAX_HISTORY_TURNS
+    assert [t["question"] for t in turns] == [f"Câu {i:02d}" for i in range(20 - MAX_HISTORY_TURNS, 20)]
 
 
 def test_get_conversation_reloads_snapshot_when_expiry_transition_loses_race():
