@@ -9,7 +9,7 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from google.api_core.exceptions import Conflict
+from google.api_core.exceptions import Conflict, NotFound
 
 from querypilot import query_plan
 from querypilot.main import app, current_user
@@ -767,3 +767,85 @@ def test_current_low_stock_falls_back_on_error(monkeypatch):
 
     monkeypatch.setattr(query_plan, "load_runtime_policy", boom)
     assert query_plan.current_low_stock() == 3
+
+
+# --- Review 11/12 lần 2 -------------------------------------------------------------------
+
+SQL_ORDERS = (
+    "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders` "
+    "WHERE created_ym = 202507"
+)
+
+
+def _done_job(rows):
+    job = Mock()
+    job.result.return_value = rows
+    job.total_bytes_processed = 10
+    return job
+
+
+def test_recovery_reads_finished_job_without_dry_run():
+    client = Mock()
+    client.get_job.return_value = _done_job([{"n": 5}])
+    audit = Mock()
+    out = Warehouse(client, audit).run(SQL_ORDERS, "q", "u", job_id="qp_q_v1", recover=True)
+    assert out["rows"] == [{"n": 5}]
+    client.query.assert_not_called()  # không dry-run, không gửi job mới, không hỏi duyệt lại
+    assert audit.call_args.args[0]["status"] == "completed"
+
+
+def test_recovery_submits_when_job_never_started():
+    client = Mock()
+    client.get_job.side_effect = NotFound("no job")
+    client.query.return_value.total_bytes_processed = 10
+    client.query.return_value.result.return_value = [{"n": 1}]
+    out = Warehouse(client, Mock()).run(SQL_ORDERS, "q", "u", job_id="qp_q_v1", recover=True)
+    assert out["rows"] == [{"n": 1}]
+    assert client.query.call_count == 2  # dry-run rồi chạy thật đúng một lần
+
+
+def test_recovery_still_checks_permissions():
+    client = Mock()
+    client.get_job.return_value = _done_job([{"email": "x"}])
+    sql = "SELECT email FROM `querypilot-data01.thelook_ecommerce_dw.users`"
+    with pytest.raises(PolicyDenied):
+        Warehouse(client, Mock()).run(sql, "q", "u", job_id="qp_q_v1", recover=True)
+
+
+def test_audit_failure_after_success_keeps_result():
+    client = Mock()
+    client.query.return_value.total_bytes_processed = 10
+    client.query.return_value.result.return_value = [{"n": 2}]
+
+    def audit(event):
+        if event["status"] == "completed":
+            raise TimeoutError("supabase timeout")
+
+    out = Warehouse(client, audit).run(SQL_ORDERS, "q", "u", job_id="qp_q_v1")
+    assert out["status"] == "completed" and out["rows"] == [{"n": 2}]
+
+
+def test_transient_error_during_recovery_keeps_executing(api):
+    _, _, warehouse, user = api
+    services = app.dependency_overrides[dependencies]()
+    query_id, _ = start_execution_preview(api)
+    stalled = {
+        **services.store.rows[user["id"], query_id],
+        "status": "executing",
+        "_job_id": f"qp_{query_id}_v1",
+        "_executing_at": (datetime.now(UTC) - EXECUTION_STALE).isoformat(),
+    }
+    services.store.rows[user["id"], query_id] = dict(stalled)
+    warehouse.run.side_effect = TimeoutError("dry-run timeout")
+    asyncio.run(recover_execution(services, user["id"], stalled))
+    row = services.store.rows[user["id"], query_id]
+    assert row["status"] == "executing" and row["_recoveries"] == 1
+    assert warehouse.run.call_args.kwargs["recover"] is True
+
+    # Hết số lần phục hồi thì mới chốt failed.
+    exhausted = {**row, "_recoveries": query_plan.MAX_RECOVERIES,
+                 "_executing_at": (datetime.now(UTC) - EXECUTION_STALE).isoformat()}
+    services.store.rows[user["id"], query_id] = dict(exhausted)
+    asyncio.run(recover_execution(services, user["id"], exhausted))
+    assert services.store.rows[user["id"], query_id]["status"] == "failed"
+

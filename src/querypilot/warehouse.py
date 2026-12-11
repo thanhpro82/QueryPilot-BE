@@ -9,7 +9,7 @@ from math import isfinite
 from typing import Literal
 
 import httpx
-from google.api_core.exceptions import Conflict
+from google.api_core.exceptions import Conflict, NotFound
 from google.cloud import bigquery
 
 from .admin_store import DEFAULT_HITL_BYTES, DEFAULT_MAX_BYTES, load_runtime_policy
@@ -183,9 +183,20 @@ class Warehouse:
         approved: bool = False,
         *,
         job_id: str | None = None,
+        recover: bool = False,
     ) -> dict:
-        """Trusted caller supplies persisted ownership and approval for this exact SQL version."""
+        """Trusted caller supplies persisted ownership and approval for this exact SQL version.
+
+        recover=True (phục hồi lượt kẹt): nếu job đã có trên BigQuery thì chỉ kiểm tra lại quyền
+        bằng luật tĩnh rồi đọc kết quả job cũ, không dry-run và không hỏi duyệt lại (review 11/12).
+        """
         event = {"query_id": query_id, "user_id": user_id}
+        if recover and job_id:
+            existing = self._existing_job(job_id)
+            if existing is not None:
+                tree = checked_tree(sql, self.allowed_columns)  # quyền bị thu hồi thì vẫn chặn
+                event.update(job_id=job_id, sql=audit_sql(tree))
+                return self._collect(existing, event)
         preview = self._assess(sql, event)
         if preview.status == "blocked" or (
             preview.status == "awaiting_approval" and not approved
@@ -220,6 +231,19 @@ class Warehouse:
             except Conflict:
                 # Job đã gửi ở lần trước (worker chết hoặc không lưu được kết quả): đọc lại, không chạy lần hai.
                 job = self.client.get_job(job_id)
+        except Exception:
+            self._audit_after({**event, "status": "failed", "error_code": "QUERY_FAILED"})
+            raise
+        return self._collect(job, event)
+
+    def _existing_job(self, job_id: str):
+        try:
+            return self.client.get_job(job_id, timeout=15)
+        except NotFound:
+            return None
+
+    def _collect(self, job, event: dict) -> dict:
+        try:
             result = job.result(
                 max_results=RESULT_LIMIT + 1, timeout=65, job_retry=None
             )
@@ -227,22 +251,37 @@ class Warehouse:
                 {name: result_cell(value) for name, value in dict(row).items()}
                 for row in islice(result, RESULT_LIMIT + 1)
             ]
-            columns = [field.name for field in getattr(result, "schema", ())]
-            if rows and not columns:
-                columns = list(rows[0])
-            self.audit(
-                {
-                    **event,
-                    "status": "completed",
-                    "processed_bytes": job.total_bytes_processed,
-                }
-            )
-            return {
-                "status": "completed",
-                "columns": columns,
-                "rows": rows[:RESULT_LIMIT],
-                "truncated": len(rows) > RESULT_LIMIT,
-            }
         except Exception:
-            self.audit({**event, "status": "failed", "error_code": "QUERY_FAILED"})
+            self._audit_after({**event, "status": "failed", "error_code": "QUERY_FAILED"})
             raise
+        columns = [field.name for field in getattr(result, "schema", ())]
+        if rows and not columns:
+            columns = list(rows[0])
+        self._audit_after(
+            {**event, "status": "completed", "processed_bytes": job.total_bytes_processed}
+        )
+        return {
+            "status": "completed",
+            "columns": columns,
+            "rows": rows[:RESULT_LIMIT],
+            "truncated": len(rows) > RESULT_LIMIT,
+        }
+
+    def _audit_after(self, event: dict) -> None:
+        """Nhật ký sau khi BigQuery đã chạy không được đổi kết quả đã có (review 11/12 P1).
+
+        Thử ghi 2 lần; vẫn lỗi thì ghi log lỗi kèm sự kiện (không có SQL) để đối soát tay.
+        """
+        for attempt in range(2):
+            try:
+                self.audit(event)
+                return
+            except Exception as exc:  # noqa: BLE001 - kết quả truy vấn quan trọng hơn dòng nhật ký
+                if attempt:
+                    logger.error(
+                        "Audit write failed for %s/%s (%s): %s",
+                        event.get("query_id"),
+                        event.get("job_id"),
+                        event.get("status"),
+                        type(exc).__name__,
+                    )

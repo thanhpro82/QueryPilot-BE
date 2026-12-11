@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from querypilot import warehouse as warehouse_module
@@ -1199,24 +1200,18 @@ def test_store_update_settings_calls_atomic_rpc():
         store.update_settings({"max_bytes_billed": 1}, U1, "2026-12-11T00:00:00Z")
 
 
-def test_store_update_settings_falls_back_before_migration_007():
+def test_store_update_settings_refuses_without_migration_007():
+    # Review 11/12: thiếu RPC thì không ghi theo cách cũ (hai Admin cùng lưu có thể làm hỏng cấu hình).
     calls: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append(f"{request.method} {request.url.path}")
-        if request.url.path.endswith("/rpc/update_system_settings"):
-            return httpx.Response(404, json={"code": "PGRST202", "message": "missing"})
-        if request.method == "POST":
-            return httpx.Response(201)
-        return httpx.Response(200, json=[{"key": "hitl_threshold_bytes", "value": 10}])
+        return httpx.Response(404, json={"code": "PGRST202", "message": "missing"})
 
-    merged = make_store(handler).update_settings({"hitl_threshold_bytes": 10}, U1, "t")
-    assert merged["hitl_threshold_bytes"] == 10
-    assert calls == [
-        "POST /rest/v1/rpc/update_system_settings",
-        "POST /rest/v1/system_settings",
-        "GET /rest/v1/system_settings",
-    ]
+    with pytest.raises(HTTPException) as exc:
+        make_store(handler).update_settings({"hitl_threshold_bytes": 10}, U1, "t")
+    assert exc.value.status_code == 503
+    assert calls == ["POST /rest/v1/rpc/update_system_settings"]
 
 
 def test_runtime_policy_clamps_broken_thresholds():

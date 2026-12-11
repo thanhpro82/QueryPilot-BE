@@ -12,6 +12,12 @@ Review `develop` (`45c2a76`) nêu 2 lỗi P1 và 2 lỗi P2. Cả 4 lỗi đã �
 3. **Cache quyền Admin.** Đường dẫn `/api/v1/admin/*`, `/api/v1/logs` và `/revise` luôn hỏi lại Supabase Auth. Phiên bị thu hồi (401/403) thì xóa luôn cache cho các API khác.
 4. **Ngưỡng tồn kho.** Prompt không còn viết cứng số 3. Bước sinh SQL nhận `low_stock_threshold` hiện hành từ `system_settings`; đọc lỗi thì dùng mặc định 3. Bộ eval vẫn chấm ở mặc định 3, nên khi chạy eval phải giữ cấu hình mặc định.
 
+## Bổ sung sau review lần 2 (cùng ngày)
+5. **Phục hồi không dry-run lại.** `Warehouse.run(recover=True)` tra job cũ bằng `get_job` trước, kiểm tra lại quyền bằng luật tĩnh (`checked_tree`) rồi đọc kết quả, không dry-run và không hỏi duyệt lại. Job chưa từng gửi (`NotFound`) thì chạy như thường. Lỗi tạm thời khi phục hồi giữ lượt ở `executing` (tối đa 3 lần phục hồi), không chốt `failed`.
+6. **Nhật ký không đổi kết quả.** Ghi audit sau khi BigQuery đã chạy (`completed`, `failed`) thử 2 lần; vẫn lỗi thì ghi log lỗi để đối soát, kết quả vẫn trả cho người dùng. Audit `executing` trước khi gửi job vẫn bắt buộc.
+7. **Thiếu RPC 007 thì trả 503**, không ghi theo cách cũ.
+8. **ID SSE** dùng `revision` của `query_previews` (tăng ở mỗi lần lưu), đúng api_spec "id tăng dần theo query".
+9. **View 006** lấy `estimated_bytes` từ sự kiện quyết định gần nhất (bỏ `planning`, `cancelled`), kể cả khi giá trị đó null. Phiên bản mới dry-run lỗi thì trả null, không mượn số của phiên bản cũ. Không cần thêm cột `version`. Migration 006 chưa chạy trên Supabase nên sửa thẳng file 006.
+
 ## Ngoài phạm vi
-- Lỗi thứ tự ID của SSE và lỗi ghi sai phiên bản trong audit mà review nêu: review chưa đưa ra ca tái hiện, nên chưa sửa.
-- Stress test.
+- Stress test toàn luồng.

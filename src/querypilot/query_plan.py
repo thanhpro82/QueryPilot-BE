@@ -65,6 +65,7 @@ APPROVAL_TTL = timedelta(minutes=15)
 EXECUTION_STALE = timedelta(seconds=150)
 SAVE_ATTEMPTS = 3
 SAVE_BACKOFF_SECONDS = 0.5
+MAX_RECOVERIES = 3
 _recovering: set[str] = set()
 _background: set[asyncio.Task] = set()
 MAX_CLARIFICATIONS = 2
@@ -243,7 +244,11 @@ def approval_expired(snapshot: Snapshot) -> bool:
 
 
 async def process_execute(
-    services: Services, running: Snapshot, user_id: str, approved: bool
+    services: Services,
+    running: Snapshot,
+    user_id: str,
+    approved: bool,
+    recover: bool = False,
 ) -> None:
     def run():
         # Cùng job_id: lần phục hồi chỉ đọc lại kết quả job cũ, không chạy truy vấn lần hai.
@@ -253,6 +258,7 @@ async def process_execute(
             user_id,
             approved,
             job_id=running["_job_id"],
+            recover=recover,
         )
 
     try:
@@ -314,6 +320,11 @@ async def process_execute(
         code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
         update = failure("blocked", code, message_for(getattr(exc, "kind", UNSUPPORTED)))
     except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
+        if recover and int(running.get("_recoveries", 0)) < MAX_RECOVERIES:
+            # Lỗi tạm thời (BigQuery/Supabase chập chờn) khi phục hồi: giữ executing để lần sau thử
+            # lại, không chốt failed vĩnh viễn cho một job có thể đã có kết quả.
+            logger.warning("Recovery attempt failed, will retry: %s", type(exc).__name__)
+            return
         logger.warning("Execution failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
         update["error"]["message"] = "Chưa thể thực thi truy vấn."
@@ -348,12 +359,16 @@ async def recover_execution(services: Services, user_id: str, stalled: Snapshot)
 
     transition so khớp cả _executing_at nên chỉ một tiến trình nhận được lượt này.
     """
-    claimed = {**stalled, "_executing_at": datetime.now(UTC).isoformat()}
+    claimed = {
+        **stalled,
+        "_executing_at": datetime.now(UTC).isoformat(),
+        "_recoveries": int(stalled.get("_recoveries", 0)) + 1,
+    }
     if not await services.store.transition(user_id, stalled, claimed):
         return
     logger.warning("Recovering stalled execution %s", stalled["query_id"])
     approved = bool(stalled.get("_approved", stalled.get("requires_approval")))
-    await process_execute(services, claimed, user_id, approved)
+    await process_execute(services, claimed, user_id, approved, recover=True)
 
 
 def schedule_recovery(services: Services, user_id: str, snapshot: Snapshot) -> None:
@@ -859,7 +874,9 @@ def query_router(current_user: Callable) -> APIRouter:
             for attempt in range(180):
                 if current != previous:
                     status = current["status"]
-                    event_id = {
+                    # api_spec: id tăng dần theo query. revision tăng ở mỗi lần lưu trạng thái
+                    # (kể cả ready → awaiting_approval → executing lần hai), nên dùng làm id.
+                    event_id = current.get("_revision") or {
                         "analyzing": 1,
                         "generating_sql": 2,
                         "executing": 4,

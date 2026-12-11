@@ -226,7 +226,7 @@ class AdminStore:
         """Khóa, ghép, kiểm tra và ghi trong một transaction (migration 007, review 11/12).
 
         Hai Admin lưu cùng lúc thì lần sau xếp hàng sau lần trước và được kiểm tra trên kết quả
-        của lần trước. Chưa chạy migration 007 thì dùng cách cũ và ghi cảnh báo.
+        của lần trước. Chưa chạy migration 007 thì từ chối ghi (503).
         """
         headers = {"apikey": self._key, "Authorization": "Bearer " + self._key}
         try:
@@ -251,9 +251,11 @@ class AdminStore:
         if code == "22023":
             raise SettingsConflict("hitl_threshold_bytes > max_bytes_billed")
         if response.status_code == 404 or code == "PGRST202":
-            logger.warning("update_system_settings missing; run migration 007")
-            self.save_settings(changes, user_id, now)
-            return self.read_settings()
+            # Không ghi theo cách cũ: hai Admin lưu cùng lúc có thể để lại cấu hình hỏng (review 11/12).
+            logger.error("update_system_settings missing; run migration 007")
+            raise HTTPException(
+                503, "Chưa thể lưu cấu hình: máy chủ cần cập nhật cơ sở dữ liệu (migration 007)."
+            )
         raise HTTPException(500, "Chưa thể lưu cấu hình quản trị.")
 
     def save_settings(self, changes: Mapping[str, int], user_id: str, now: str) -> None:
