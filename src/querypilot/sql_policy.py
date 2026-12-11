@@ -139,6 +139,43 @@ NODES = {
     exp.Max,
     exp.Round,
     exp.CurrentDate,
+    exp.Cast,
+    exp.DataType,
+    exp.DateAdd,
+    exp.DateSub,
+    exp.TimeToStr,
+    exp.TsOrDsToDate,
+    # Hàm ngày giờ thuần tính toán cho mốc tương đối (tháng này, 30 ngày qua...).
+    exp.LastDay,
+    exp.DateFromParts,
+    exp.StrToDate,
+    exp.CurrentTimestamp,
+    exp.CurrentDatetime,
+    exp.TsOrDsToTimestamp,
+    exp.TimestampTrunc,
+    exp.DatetimeTrunc,
+    exp.TimestampAdd,
+    exp.TimestampSub,
+    exp.DatetimeAdd,
+    exp.DatetimeSub,
+    exp.Coalesce,
+    exp.Format,
+    exp.Datetime,
+    exp.TsOrDsToDatetime,
+    exp.Interval,
+    # Hàm phân tích: so với kỳ trước, top N trong nhóm, gom theo tuần.
+    exp.Lag,
+    exp.Lead,
+    exp.Qualify,
+    exp.WeekStart,
+    exp.Concat,
+    exp.Mod,
+    exp.IntDiv,
+    exp.Ceil,
+    exp.Floor,
+    exp.Abs,
+    exp.DateFromUnixDate,
+    exp.Nullif,
     exp.Date,
     exp.DateDiff,
     exp.DateTrunc,
@@ -164,7 +201,54 @@ COMPARISON_NODES = (
     exp.In,
     exp.Between,
 )
+SAFE_CAST_TYPES = {
+    exp.DataType.Type.BIGINT,
+    exp.DataType.Type.INT,
+    exp.DataType.Type.SMALLINT,
+    exp.DataType.Type.TINYINT,
+    exp.DataType.Type.DECIMAL,
+    exp.DataType.Type.BIGDECIMAL,
+    exp.DataType.Type.DOUBLE,
+    exp.DataType.Type.FLOAT,
+    exp.DataType.Type.DATE,
+    exp.DataType.Type.TIMESTAMP,
+    exp.DataType.Type.TIMESTAMPTZ,
+    exp.DataType.Type.DATETIME,
+    exp.DataType.Type.TIME,
+    exp.DataType.Type.TEXT,
+    exp.DataType.Type.VARCHAR,
+}
 ARITHMETIC_NODES = (exp.Add, exp.Sub, exp.Mul, exp.Div, exp.SafeDivide)
+# Hàm ngày giờ: hằng số làm tham số (định dạng, múi giờ, đơn vị, khoảng) không phải số liệu xuất ra.
+DATE_ARGUMENT_NODES = (
+    exp.TimeToStr,
+    exp.StrToDate,
+    exp.DateTrunc,
+    exp.TimestampTrunc,
+    exp.DatetimeTrunc,
+    exp.CurrentDate,
+    exp.CurrentTimestamp,
+    exp.CurrentDatetime,
+    exp.Date,
+    exp.Datetime,
+    exp.Timestamp,
+    exp.DateAdd,
+    exp.DateSub,
+    exp.TimestampAdd,
+    exp.TimestampSub,
+    exp.DatetimeAdd,
+    exp.DatetimeSub,
+    exp.Interval,
+    exp.LastDay,
+    exp.DateFromParts,
+    exp.Extract,
+    exp.DateDiff,
+    exp.TimestampDiff,
+    exp.TsOrDsToDate,
+    exp.TsOrDsToTimestamp,
+    exp.TsOrDsToDatetime,
+    exp.WeekStart,
+)
 
 
 def is_policy_permitted(table: str, column: str | None = None) -> bool:
@@ -212,6 +296,32 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
             raise PolicyDenied("Event geography requires grouped metrics")
 
 
+def _has_column(node: exp.Expression) -> bool:
+    return node.find(exp.Column) is not None
+
+
+def _is_label(value: exp.Literal, parent: exp.Expression | None) -> bool:
+    """Nhãn chữ chia nhóm theo dữ liệu thật, không phải số liệu tự đặt.
+
+    `CASE WHEN u.age < 25 THEN '18-24' ELSE '25+' END`, `IF(EXTRACT(QUARTER ...) = 1, 'Q1', ...)`,
+    `CASE e.event_type WHEN 'home' THEN ...`, `COALESCE(u.traffic_source, 'Unknown')`.
+    """
+    if isinstance(parent, exp.If):
+        case = parent.parent if isinstance(parent.parent, exp.Case) else None
+        if parent.this is value:  # nhánh WHEN của CASE <cột> WHEN '<chữ>'
+            return case is not None and case.this is not None and _has_column(case.this)
+        return _has_column(parent.this) or (
+            case is not None and case.this is not None and _has_column(case.this)
+        )
+    if isinstance(parent, exp.Case) and parent.args.get("default") is value:
+        return _has_column(parent)
+    if isinstance(parent, exp.Coalesce) and parent.this is not value:
+        return _has_column(parent.this)
+    if isinstance(parent, exp.Concat):  # CONCAT('W', <tuần>)
+        return _has_column(parent)
+    return False
+
+
 def _allowed_projection_literal(
     value: exp.Literal, projection: exp.Expression
 ) -> bool:
@@ -220,11 +330,81 @@ def _allowed_projection_literal(
         return True
     if isinstance(parent, exp.DateTrunc) and parent.args.get("unit") is value:
         return True
+    # COUNT(1) tương đương COUNT(*).
+    if isinstance(parent, exp.Count) and parent.this is value:
+        return True
+    # Hằng số chỉ được phép khi cột kết quả vẫn lấy từ dữ liệu thật.
+    if projection.find(exp.Column) is not None:
+        # Điều kiện so sánh với cột: `u.age BETWEEN 18 AND 24`, `status IN ('Returned')`,
+        # kể cả khi hằng số nằm trong CAST/hàm ngày: `DATE_TRUNC(...) = CAST('2025-07-01' AS DATE)`.
+        holder = parent
+        while isinstance(holder, (exp.Cast, *DATE_ARGUMENT_NODES)):
+            holder = holder.parent
+        if isinstance(holder, COMPARISON_NODES) and _has_column(holder):
+            return True
+        # Tham số của hàm ngày giờ: '%Y-%m', 'UTC', INTERVAL 1 MONTH.
+        if isinstance(parent, DATE_ARGUMENT_NODES):
+            return True
+        # COALESCE(<cột số>, 0) sau LEFT JOIN: chỉ số 0 làm giá trị thay thế.
+        if (
+            isinstance(parent, exp.Coalesce)
+            and parent.this is not value
+            and _has_column(parent.this)
+            and not value.is_string
+            and value.to_py() == 0
+        ):
+            return True
+        # Độ lệch của LAG/LEAD: LAG(x, 1).
+        if isinstance(parent, (exp.Lag, exp.Lead)) and parent.this is not value:
+            return True
+        if value.is_string and _is_label(value, parent):
+            return True
+        # Giá trị so khớp của CASE <cột> WHEN 1 THEN ...: là điều kiện, không phải kết quả.
+        if (
+            isinstance(parent, exp.If)
+            and parent.this is value
+            and isinstance(parent.parent, exp.Case)
+            and parent.parent.this is not None
+            and _has_column(parent.parent.this)
+        ):
+            return True
+        # CASE WHEN <điều kiện trên cột> THEN <cột> ELSE 0: chỉ số 0 làm giá trị thay thế.
+        if (
+            not value.is_string
+            and value.to_py() == 0
+            and (
+                isinstance(parent, exp.Case) and parent.args.get("default") is value
+                or isinstance(parent, exp.If) and parent.args.get("false") is value
+            )
+            and _has_column(parent)
+        ):
+            return True
+    # Mốc lịch tính từ ngày hiện tại (ví dụ tháng hiện tại 202512): không phải số liệu kho.
+    if (
+        isinstance(parent, DATE_ARGUMENT_NODES)
+        and projection.find(exp.CurrentDate, exp.CurrentTimestamp, exp.CurrentDatetime)
+        is not None
+        and all(
+            isinstance(lit.parent, DATE_ARGUMENT_NODES)
+            for lit in projection.find_all(exp.Literal)
+        )
+    ):
+        return True
     if projection.find(exp.AggFunc) is None and projection.find(exp.Window) is None:
         return False
     if (
         isinstance(parent, COMPARISON_NODES)
         and value.find_ancestor(exp.AggFunc) is not None
+    ):
+        return True
+    # COALESCE(SUM(...), 0): chỉ số 0 làm giá trị thay thế khi kỳ báo cáo chưa có dữ liệu,
+    # không cho số tự đặt khác để tránh bịa kết quả.
+    if (
+        isinstance(parent, exp.Coalesce)
+        and parent.this is not value
+        and parent.this.find(exp.AggFunc) is not None
+        and not value.is_string
+        and value.to_py() == 0
     ):
         return True
     return not value.is_string and isinstance(
@@ -278,6 +458,8 @@ def _check_scope(
                 or col.parent is select.args.get("group")
                 or col.find_ancestor(exp.Having) is select.args.get("having")
                 and select.args.get("having") is not None
+                or col.find_ancestor(exp.Qualify) is select.args.get("qualify")
+                and select.args.get("qualify") is not None
             )
         ):
             continue  # The projection defining the alias is checked separately.
@@ -303,6 +485,14 @@ def checked_tree(
         for node in tree.walk():
             if type(node) not in NODES:
                 raise PolicyDenied("Unsupported expression")
+            if isinstance(node, exp.DataType) and not (
+                isinstance(node.parent, exp.Cast)
+                and node.parent.args.get("to") is node
+                and node.this in SAFE_CAST_TYPES
+                and not node.args.get("nested")
+                and not node.expressions
+            ):
+                raise PolicyDenied("Unsupported cast target")
             if isinstance(node, exp.Star) and type(node.parent) is not exp.Count:
                 raise PolicyDenied("Wildcard projection")
             if isinstance(node, exp.TableAlias) and node.args.get("columns"):

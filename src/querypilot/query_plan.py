@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -340,6 +341,92 @@ async def process_revise(
                 logger.error("Could not save revision result: %s", type(exc).__name__)
 
 
+_ADDRESSING_START = re.compile(
+    r"^(?:bạn\s+(?:muốn|có\s+muốn|cần)|anh\s*/\s*chị\s+(?:muốn|có\s+muốn|cần)"
+    r"|vui\s+lòng\s+cho\s+biết)(?!\w)",
+    re.IGNORECASE,
+)
+_ADDRESSING_ANYWHERE = re.compile(
+    r"(?<!\w)(?:bạn|anh\s*/\s*chị|anh\s+chị)(?!\w)|(?<!\w)muốn\s.+\shay(?!\w)",
+    re.IGNORECASE,
+)
+
+
+# Lớp chặn cố định sau planner (#36 BUG-01): model lúc hỏi lúc không, nên hai trường hợp
+# US-05 AC1 (thiếu kỳ báo cáo) và US-06 AC2 ("bán chạy" chưa rõ tiêu chí) luôn hỏi lại.
+_TIME_HINT = re.compile(
+    r"\b(?:19|20)\d{2}\b|\bq[1-4]\b|tháng|quý|tuần|ngày|hôm nay|hôm qua|năm nay|năm ngoái"
+    r"|năm trước|gần nhất|(?:đến|tới) nay|toàn bộ|toàn thời gian|lịch sử|mọi thời|hiện tại"
+    r"|hiện nay|\bytd\b|\bmtd\b|all[- ]time"
+)
+_TRANSACTION_HINT = re.compile(
+    r"doanh thu|doanh số|đơn hàng|số đơn|\bđơn\b|(?<!giá )bán|\bgmv\b|hoàn trả|\bhủy\b"
+)
+_SNAPSHOT_HINT = re.compile(r"tồn kho|hàng tồn|trong kho|sắp hết|còn hàng|hết hàng")
+_BEST_SELLER_HINT = re.compile(r"bán chạy|bán tốt|bán nhiều nhất|top sản phẩm")
+_CRITERION_HINT = re.compile(
+    r"số lượng|doanh thu|doanh số|số đơn|lượt bán|giá trị|số sản phẩm|số món"
+)
+MISSING_PERIOD = (
+    "Bạn muốn xem trong khoảng thời gian nào? Ví dụ: tháng này, quý 3/2025, "
+    "năm 2025 hoặc từ trước đến nay."
+)
+MISSING_CRITERION = (
+    "Bạn muốn xếp hạng bán chạy theo số lượng bán ra hay theo doanh thu thuần?"
+)
+
+
+_DELEGATE_HINT = re.compile(
+    r"tùy|tuỳ|mặc định|gì cũng được|sao cũng được|bạn chọn|bạn quyết|bạn tự"
+)
+
+
+def user_wording(question: str, history: list[Snapshot]) -> str:
+    """Join the user's own words of the current clarification chain."""
+    texts = [question]
+    for turn in reversed(history):
+        if turn.get("status") != "clarification":
+            break
+        asked = turn.get("question")
+        if isinstance(asked, str):
+            texts.append(asked)
+    return " ".join(reversed(texts))
+
+
+def missing_detail(standalone: str, wording: str | None = None) -> str | None:
+    """Return a clarification when a question lacks a required detail.
+
+    Tiêu chí "bán chạy" xét trên lời người dùng (`wording`) vì planner hay tự thêm
+    "theo doanh thu" vào câu viết lại. Kỳ báo cáo xét trên câu viết lại vì câu đó đã
+    gộp ngữ cảnh các lượt trước (ví dụ "còn theo danh mục thì sao?").
+    """
+    said = (wording if wording is not None else standalone).lower()
+    if _DELEGATE_HINT.search(said):
+        return None
+    if _BEST_SELLER_HINT.search(said) and not _CRITERION_HINT.search(said):
+        return MISSING_CRITERION
+    lower = standalone.lower()
+    if (
+        _TRANSACTION_HINT.search(lower)
+        and not _SNAPSHOT_HINT.search(lower)
+        and not _TIME_HINT.search(lower)
+    ):
+        return MISSING_PERIOD
+    return None
+
+
+def is_question_to_user(text: str) -> bool:
+    """Câu hỏi ngược cho người dùng, khác với câu hỏi độc lập để sinh SQL.
+
+    "Doanh thu quý 3/2025 là bao nhiêu?" là câu hỏi độc lập hợp lệ nên chỉ dấu "?"
+    là chưa đủ; cần xưng hô với người dùng hoặc lựa chọn kiểu "muốn ... hay ...".
+    """
+    stripped = text.strip()
+    if _ADDRESSING_START.match(stripped):
+        return True
+    return stripped.endswith("?") and _ADDRESSING_ANYWHERE.search(stripped) is not None
+
+
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
@@ -369,6 +456,10 @@ async def process_plan(
             raise PolicyDenied("Question asks for a restricted action or source")
         summary = decision.get("summary")
         clarification = decision.get("clarification")
+        if not (isinstance(clarification, str) and clarification.strip()):
+            asked = decision.get("question")
+            if isinstance(asked, str) and is_question_to_user(asked):
+                clarification = asked  # Model put its follow-up under the wrong key.
         if isinstance(clarification, str) and clarification.strip():
             if can_clarify:
                 return {
@@ -387,6 +478,15 @@ async def process_plan(
             or len(question) > 4000
         ):
             raise ValueError("Planner response missing standalone question")
+        missing = (
+            missing_detail(question, user_wording(snapshot["question"], history))
+            if can_clarify
+            else None
+        )
+        if missing is not None:
+            return {
+                "outcome": {"status": "clarification", "clarification_question": missing}
+            }
         await publish({"status": "generating_sql"})
         return {"standalone_question": question.strip()}
 

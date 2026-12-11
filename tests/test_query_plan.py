@@ -7,7 +7,14 @@ from fastapi.testclient import TestClient
 
 from querypilot.main import app, current_user
 from querypilot.preview_store import PreviewStore
-from querypilot.query_plan import Services, StaticSchemaRetriever, dependencies
+from querypilot.query_plan import (
+    MISSING_CRITERION,
+    MISSING_PERIOD,
+    Services,
+    StaticSchemaRetriever,
+    dependencies,
+    missing_detail,
+)
 from querypilot.sql_policy import PolicyDenied
 from querypilot.warehouse import ScanPreview, Warehouse
 
@@ -111,7 +118,7 @@ def test_http_preview(api, status, size, error):
 def start_execution_preview(api, status="awaiting_approval"):
     client, model, warehouse, _ = api
     sql = "SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`"
-    model.plan.return_value = {"question": "Đếm đơn"}
+    model.plan.return_value = {"question": "Đếm đơn Q3/2025"}
     model.sql.return_value = sql
     warehouse.preview.return_value = ScanPreview(status, sql, 52428800)
     receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"})
@@ -272,6 +279,69 @@ def test_clarify_then_resume(api):
     assert "Kỳ nào?" in str(model.plan.call_args)
 
 
+def test_question_key_holding_a_question_to_user_is_a_clarification(api):
+    client, model, warehouse, _ = api
+    asked = "Bạn muốn doanh thu quý 3 năm 2025 theo tổng toàn công ty hay tách theo danh mục?"
+    model.plan.return_value = {"question": asked}
+    receipt = client.post("/api/v1/query/plan", json={"question": "Doanh thu Q3"}).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["status"] == "clarification"
+    assert snapshot["clarification_question"] == asked
+    model.sql.assert_not_called()
+    warehouse.preview.assert_not_called()
+
+
+def test_question_key_question_to_user_is_blocked_when_cannot_clarify(api):
+    client, model, _, _ = api
+    model.plan.side_effect = [
+        {"clarification": "Kỳ nào?"},
+        {"clarification": "Tháng nào?"},
+        {"question": "Bạn muốn xem theo tháng hay theo quý?"},
+    ]
+    first = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
+    for text in ("Gần đây", "Không rõ"):
+        last = client.post(
+            "/api/v1/query/plan",
+            json={"question": text, "conversation_id": first["conversation_id"]},
+        ).json()
+    snapshot = client.get("/api/v1/query/" + last["query_id"]).json()
+    assert snapshot["status"] == "blocked"
+    assert snapshot["error"]["code"] == "INVALID_REQUEST"
+    model.sql.assert_not_called()
+
+
+def test_standalone_question_phrased_as_question_still_runs(api):
+    client, model, warehouse, _ = api
+    model.plan.return_value = {"question": "Doanh thu quý 3/2025 là bao nhiêu?"}
+    model.sql.return_value = "SQL"
+    warehouse.preview.return_value = ScanPreview("ready", "SQL", 100)
+    receipt = client.post("/api/v1/query/plan", json={"question": "Doanh thu Q3"}).json()
+    assert client.get("/api/v1/query/" + receipt["query_id"]).json()["status"] == "ready"
+    model.sql.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Bạn muốn doanh thu theo tổng hay theo danh mục?", True),
+        ("bạn có muốn lọc theo quốc gia không", True),
+        ("Anh/chị muốn xem quý nào", True),
+        ("Bạn cần xem kỳ nào?", True),
+        ("Vui lòng cho biết khoảng thời gian", True),
+        ("Doanh thu muốn tính theo tổng hay theo danh mục?", True),
+        ("Doanh thu quý 3/2025 là bao nhiêu?", False),
+        ("Doanh thu tháng 7 hay tháng 8 cao hơn?", False),
+        ("Đếm đơn hàng của bạn bè người dùng", False),
+        ("Đếm đơn Q3/2025", False),
+        ("Có bao nhiêu đơn bị hủy?", False),
+    ],
+)
+def test_is_question_to_user(text, expected):
+    from querypilot.query_plan import is_question_to_user
+
+    assert is_question_to_user(text) is expected
+
+
 def test_plan_uses_only_a_bigquery_dry_run(api):
     client, model, warehouse, _ = api
     model.plan.return_value = {"question": "Đếm đơn trên toàn bộ dữ liệu"}
@@ -405,7 +475,7 @@ def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api):
 )
 def test_dependency_failure_updates_snapshot_and_audits(api, exception, status, code):
     client, model, warehouse, user = api
-    model.plan.return_value = {"question": "Đếm đơn"}
+    model.plan.return_value = {"question": "Đếm đơn Q3/2025"}
     model.sql.side_effect = exception
     receipt = client.post("/api/v1/query/plan", json={"question": "Đếm đơn"}).json()
     snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
@@ -452,3 +522,70 @@ def test_plan_requires_login_and_valid_body(api):
         == 401
     )
     model.plan.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("standalone", "expected"),
+    [
+        # #36 BUG-01: US-05 AC1 thiếu kỳ báo cáo, US-06 AC2 "bán chạy" chưa rõ tiêu chí.
+        ("Doanh thu theo danh mục", MISSING_PERIOD),
+        ("Top 10 sản phẩm bán chạy năm 2025", MISSING_CRITERION),
+    ],
+)
+def test_missing_period_or_criterion_is_clarified(api, standalone, expected):
+    client, model, warehouse, _ = api
+    model.plan.return_value = {"question": standalone}
+    receipt = client.post("/api/v1/query/plan", json={"question": standalone}).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["status"] == "clarification"
+    assert snapshot["clarification_question"] == expected
+    model.sql.assert_not_called()
+    warehouse.preview.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Doanh thu theo danh mục năm 2025",
+        "Doanh thu theo danh mục từ trước đến nay",
+        "Doanh thu quý này",
+        "Top 10 sản phẩm bán chạy theo số lượng bán ra năm 2025",
+        "Sản phẩm sắp hết hàng tại kho Chicago",
+        "Chênh lệch giữa giá niêm yết và giá bán trung bình theo danh mục",
+        "Số đơn đang xử lý tính đến nay",
+        "Số khách hàng theo quốc gia",
+    ],
+)
+def test_complete_questions_pass_the_detail_check(text):
+    assert missing_detail(text) is None
+
+
+def test_best_seller_criterion_is_judged_on_user_words(api):
+    # Planner tự thêm "theo doanh thu" nhưng người dùng chưa nói: vẫn phải hỏi lại.
+    client, model, _warehouse, _ = api
+    model.plan.return_value = {"question": "Top 10 sản phẩm bán chạy theo doanh thu năm 2025"}
+    receipt = client.post(
+        "/api/v1/query/plan", json={"question": "Top 10 sản phẩm bán chạy năm 2025"}
+    ).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["clarification_question"] == MISSING_CRITERION
+    model.sql.assert_not_called()
+
+
+@pytest.mark.parametrize("answer", ["Theo doanh thu", "Tùy bạn"])
+def test_best_seller_answer_or_delegation_resumes(api, answer):
+    client, model, warehouse, _ = api
+    model.plan.side_effect = [
+        {"question": "Top 10 sản phẩm bán chạy năm 2025"},
+        {"question": "Top 10 sản phẩm bán chạy theo doanh thu năm 2025"},
+    ]
+    model.sql.return_value = "SQL"
+    warehouse.preview.return_value = ScanPreview("ready", "SQL", 100)
+    first = client.post(
+        "/api/v1/query/plan", json={"question": "Top 10 sản phẩm bán chạy năm 2025"}
+    ).json()
+    second = client.post(
+        "/api/v1/query/plan",
+        json={"question": answer, "conversation_id": first["conversation_id"]},
+    ).json()
+    assert client.get("/api/v1/query/" + second["query_id"]).json()["status"] == "ready"
