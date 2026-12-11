@@ -93,3 +93,4 @@
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
 - `2026-12-11 09:35` · `cb86883` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — feat(rag): chuyển embedding sang Qwen3.7 qua cổng FPT, cố định 1536 chiều (#48) · *9 file(s)*
 - `2026-12-11 09:47` · `379c8e2` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — docs(rag): bản nháp 13 ví dụ few-shot cho 6 dạng truy vấn còn thiếu (#48) · *3 file(s)*
+- `2026-12-11 10:09` · `997924a` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — feat(rag): thêm 13 ví dụ few-shot FS29 đến FS41 cho 6 dạng truy vấn còn thiếu (#48) · *5 file(s)*
