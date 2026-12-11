@@ -95,3 +95,4 @@
 - `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
 - `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
 - `2026-12-11 22:22` · `d3a0130` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): kỳ không có dữ liệu trả 0 dòng, ghi kết quả E2E vòng 2 · *5 file(s)*
+- `2026-12-11 22:54` · `6b046df` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — perf(be): cache prompt sinh SQL và định nghĩa phễu chuyển đổi · *3 file(s)*
