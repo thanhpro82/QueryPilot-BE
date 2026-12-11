@@ -11,9 +11,9 @@ Thiết kế: `docs/superpowers/specs/2026-12-11-fewshot-expansion-fpt-embedding
 
 ## Phần 2. Soạn ví dụ, chỉ dùng dry-run BigQuery
 
-- [ ] Soạn 10 đến 15 ví dụ cho 6 dạng còn thiếu, câu hỏi do người viết.
-- [ ] Dry-run và chạy thật từng SQL, ghi `dry_run_bytes`, `result_rows`.
-- [ ] Đối chiếu `sql_policy`, kiểm tra trùng tập đánh giá.
+- [ ] Soạn 10 đến 15 ví dụ cho 6 dạng còn thiếu, câu hỏi do người viết. Đã có bản nháp 13 ví dụ ở `docs/reports/issue-48/fewshot-draft.md`, chờ Mai sửa lời.
+- [x] Dry-run và chạy thật từng SQL, ghi `dry_run_bytes`, `result_rows`.
+- [x] Đối chiếu `sql_policy`, kiểm tra trùng tập đánh giá.
 - [ ] Hân rà công thức, chốt định nghĩa GMV.
 - [ ] Cập nhật số lượng ví dụ trong `tests/test_rag_integration.py`.
 
