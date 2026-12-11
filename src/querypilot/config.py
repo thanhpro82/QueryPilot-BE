@@ -24,8 +24,9 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
     allowed_origins: str = "http://localhost:3000,http://localhost:5173"
-    embedding_base_url: str = "https://api.openai.com/v1"
-    embedding_model: str = "text-embedding-3-small"
+    # Embedding qua cổng FPT, dùng chung key LLM khi cùng địa chỉ. Đầu ra cố định 1536 chiều.
+    embedding_base_url: str = "https://token-api.fpt.ai/v1"
+    embedding_model: str = "Alibaba:Qwen3.7-Text-Embedding"
     embedding_api_key: SecretStr = SecretStr("")  # Để trống thì dùng chung llm_api_key
     rag_min_table_score: float = 0.30
     rag_min_example_score: float = 0.50

@@ -62,4 +62,4 @@ Cả luồng Text-to-SQL (`#18`) và RAG (`#21`) dùng chung một **OpenAI API 
 | :--- | :--- | :--- |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint OpenAI-compatible cho `QueryPilot-BE` |
 | `LLM_MODEL` | `gpt-5.4-mini` | Sinh kế hoạch/SQL JSON mode (`POST /v1/chat/completions` → **HTTP 200**, ~2.1s) |
-| Embedding model (`#21`) | `text-embedding-3-small` | `POST /v1/embeddings` → **HTTP 200**, đúng **1536 chiều** (khớp `R-01` & `vector(1536)`) |
+| Embedding model (`#21`, `#48`) | `Alibaba:Qwen3.7-Text-Embedding` qua `https://token-api.fpt.ai/v1` | Gửi kèm `dimensions = 1536`: `POST /v1/embeddings` → **HTTP 200**, đúng **1536 chiều** (khớp `R-01` & `vector(1536)`), kiểm chứng ngày 11/12/2026. Trước đó dùng `text-embedding-3-small` của OpenAI |

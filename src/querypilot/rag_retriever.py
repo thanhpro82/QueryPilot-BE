@@ -223,23 +223,33 @@ class OpenAIEmbedder:
         *,
         timeout: float = 20,
         batch: int = 128,
+        transport: httpx.AsyncBaseTransport | None = None,
     ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self._key = api_key
         self.timeout = timeout
         self.batch = batch
+        self._transport = transport
 
     async def aembed(self, texts: Sequence[str]) -> list[list[float]]:
         out: list[list[float]] = []
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(
+                timeout=self.timeout, transport=self._transport
+            ) as client:
                 for start in range(0, len(texts), self.batch):
                     chunk = list(texts[start : start + self.batch])
                     response = await client.post(
                         self.base_url + "/embeddings",
                         headers={"Authorization": f"Bearer {self._key}"},
-                        json={"model": self.model, "input": chunk},
+                        # Cố định số chiều để khớp cột vector(1536). Mô hình có thể
+                        # mặc định ra số chiều khác, ví dụ Qwen embedding ra 1024.
+                        json={
+                            "model": self.model,
+                            "input": chunk,
+                            "dimensions": EMBEDDING_DIM,
+                        },
                     )
                     response.raise_for_status()
                     data = sorted(response.json()["data"], key=lambda d: d["index"])
