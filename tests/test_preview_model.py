@@ -100,3 +100,28 @@ def test_gateway_content_filter_becomes_policy_block(model, monkeypatch):
     )
     with pytest.raises(httpx.HTTPStatusError):  # 400 khác vẫn là lỗi dịch vụ
         asyncio.run(model.complete("s", {}))
+
+
+def test_sql_payload_puts_shared_context_before_question(model, monkeypatch):
+    # Prompt caching: phần giống nhau giữa các câu (schema) phải đứng trước câu hỏi,
+    # nếu không cache bị cắt ngay sau system prompt.
+    # Gateway FPT chỉ cache phần system, nên schema nằm trong system, payload chỉ có câu hỏi.
+    seen: list[tuple[str, dict]] = []
+
+    async def complete(system, payload):
+        seen.append((system, payload))
+        return {"sql": "SELECT 1"}
+
+    monkeypatch.setattr(model, "complete", complete)
+    asyncio.run(model.sql("Doanh thu quý 3/2025", "SCHEMA-XYZ"))
+    asyncio.run(model.sql("Số đơn tháng 9/2025", "SCHEMA-XYZ"))
+    (system1, payload1), (system2, _) = seen
+    assert "SCHEMA-XYZ" in system1 and system1 == system2
+    assert payload1 == {"question": "Doanh thu quý 3/2025"}
+
+
+def test_glossary_defines_web_funnel():
+    # M28/M27 trong business_glossary.md: câu phễu không phải đoán bước rồi hỏi lại.
+    text = preview_model.GLOSSARY_DEFAULTS
+    assert "home → department → product → cart → purchase" in text
+    assert "tỷ lệ chuyển đổi" in text
