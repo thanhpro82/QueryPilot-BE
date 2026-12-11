@@ -94,3 +94,4 @@
 - `2026-12-11 09:35` · `cb86883` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — feat(rag): chuyển embedding sang Qwen3.7 qua cổng FPT, cố định 1536 chiều (#48) · *9 file(s)*
 - `2026-12-11 09:47` · `379c8e2` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — docs(rag): bản nháp 13 ví dụ few-shot cho 6 dạng truy vấn còn thiếu (#48) · *3 file(s)*
 - `2026-12-11 10:09` · `997924a` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — feat(rag): thêm 13 ví dụ few-shot FS29 đến FS41 cho 6 dạng truy vấn còn thiếu (#48) · *5 file(s)*
+- `2026-12-11 20:14` · `d990bdd` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): gửi tối đa 20 văn bản mỗi lần gọi embedding theo giới hạn của Qwen trên cổng FPT (#48) · *2 file(s)*
