@@ -94,3 +94,4 @@
 - `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
 - `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
 - `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 06:51` · `427b199` (`fix/fs10-rank`) **nghan** — fix(seeds): đưa FS10 về RANK giữ hòa hạng theo D-10 (#48) · *2 file(s)*
