@@ -151,3 +151,10 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | :--- | :--- | :--- | :--- | :--- |
 | Lê Ngọc Hân | [#21](https://github.com/thanhpro82/QueryPilot-BE/issues/21) Đối chiếu 28 ví dụ few-shot với `business_glossary.md` v1.2: 25 mẫu đạt (`is_verified = true`), FS11/FS20/FS22 giữ `false` chờ KT-20 (bảng `users`). Sửa FS10 top 5 dùng `LIMIT 5` theo M11 (trước trả 48 dòng do `RANK` hòa hạng), FS16 thêm kỳ thời gian theo D-07, FS28 bỏ nhãn M11, thêm `ORDER BY thang` cho FS03/06/18/21 | 🔍 Chờ review | `seeds/few_shot_examples.json`, `tests/test_rag_indexer.py`. Chạy thật 7 mẫu đã sửa trên BigQuery, cập nhật `dry_run_bytes`/`result_rows`. `543 passed` pytest | 1h |
+
+## 2026-12-12 (Ngày 10 — Sprint 2: Chốt định nghĩa GMV)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#48](https://github.com/thanhpro82/QueryPilot-BE/issues/48) Rà công thức 13 ví dụ few-shot mới FS29–FS41: 8 mẫu đạt, 5 mẫu cần sửa (FS29/FS30 `RANK` dư dòng khi hòa hạng, FS36/FS37 sắp nhóm tuổi theo chữ, FS30/FS40 nhãn M11), góp ý gửi trên issue | ✅ Done | [Bình luận trên #48](https://github.com/thanhpro82/QueryPilot-BE/issues/48#issuecomment-7638330948) | 1h |
+| Lê Ngọc Hân | [#48](https://github.com/thanhpro82/QueryPilot-BE/issues/48) Chốt định nghĩa GMV ở `business_glossary.md` v1.3 (D-09): chỉ loại `Cancelled`, vẫn tính `Returned`, không đồng nghĩa với doanh thu. Nguyên nhân E02 sai ở mọi lần chạy: mô hình tính GMV giống doanh thu thuần vì prompt thí nghiệm chưa định nghĩa GMV và `data_model.md` §5 ghi khác. Thêm tỷ lệ chuyển bước vào M28 (FS35), nhãn nhóm tuổi dùng gạch ngắn | 🔍 Chờ review | `docs/business_glossary.md` | 0.5h |
