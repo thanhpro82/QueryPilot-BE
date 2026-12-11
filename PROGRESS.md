@@ -102,3 +102,4 @@
 - `2026-12-10 08:42` · `3c28452` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại ý schema đưa nguyên vào prompt ở bước sinh SQL · *1 file(s)*
 - `2026-12-10 08:43` · `0ec1645` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại bước kiểm tra an toàn cho dễ hiểu · *1 file(s)*
 - `2026-12-11 08:00` · `c078667` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng tên chuẩn Schema Linking Recall thay cho Column Recall · *1 file(s)*
+- `2026-12-11 08:01` · `7f5f67f` (`docs/slides-html`) **maivtn-0764** — docs(slides): thay tên tự đặt Silent Error Rate bằng Executable SQL Rate trừ EX · *1 file(s)*
