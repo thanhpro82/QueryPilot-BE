@@ -104,3 +104,4 @@
 - `2026-12-11 08:00` · `c078667` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng tên chuẩn Schema Linking Recall thay cho Column Recall · *1 file(s)*
 - `2026-12-11 08:01` · `7f5f67f` (`docs/slides-html`) **maivtn-0764** — docs(slides): thay tên tự đặt Silent Error Rate bằng Executable SQL Rate trừ EX · *1 file(s)*
 - `2026-12-11 08:06` · `ff99799` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm hàng chi phí tiền và độ trễ vào bảng thực nghiệm · *1 file(s)*
+- `2026-12-11 10:13` · `1d3e97c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm nguồn tham chiếu Spider, BIRD và tiêu chí chia mức cho bộ test ở slide thực nghiệm · *1 file(s)*
