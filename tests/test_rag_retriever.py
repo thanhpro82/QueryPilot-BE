@@ -351,6 +351,32 @@ def test_openai_embedder_requests_fixed_dimensions():
     assert len(vectors) == 1 and len(vectors[0]) == 1536
 
 
+def test_openai_embedder_batches_at_most_20_texts_per_request():
+    sizes: list[int] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        texts = json.loads(req.content)["input"]
+        sizes.append(len(texts))
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"index": i, "embedding": [0.1] * 1536} for i in range(len(texts))
+                ]
+            },
+        )
+
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=httpx.MockTransport(handler),
+    )
+    vectors = run(embedder.aembed([f"câu {i}" for i in range(45)]))
+    assert sizes == [20, 20, 5]
+    assert len(vectors) == 45
+
+
 def test_openai_embedder_rejects_wrong_dimension():
     embedder = OpenAIEmbedder(
         "https://token-api.fpt.ai/v1",

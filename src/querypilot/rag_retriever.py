@@ -222,7 +222,8 @@ class OpenAIEmbedder:
         api_key: str,
         *,
         timeout: float = 20,
-        batch: int = 128,
+        # Qwen embedding trên cổng FPT nhận tối đa 20 văn bản mỗi lần gọi.
+        batch: int = 20,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
         self.base_url = base_url.rstrip("/")
