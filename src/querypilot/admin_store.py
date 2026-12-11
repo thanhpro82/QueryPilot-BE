@@ -6,7 +6,10 @@ Dùng service role phía server, không bao giờ lộ ra client. Cài đặt đ
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+import re
+import threading
+import time
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,6 +37,27 @@ LOG_FIELDS = (
     "processed_bytes,status,approved_by,job_id,error_code,created_at"
 )
 Row = dict[str, Any]
+UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+EMAIL_TTL = 600.0  # giây
+_email_cache: dict[tuple[str, str], tuple[float, str | None]] = {}
+_email_lock = threading.Lock()
+
+
+def clear_email_cache() -> None:
+    with _email_lock:
+        _email_cache.clear()
+
+
+@dataclass(frozen=True)
+class LogFilter:
+    """Bộ lọc nhật ký: start gồm, end không gồm (ISO UTC); user_id là UUID đã kiểm tra."""
+
+    start: str | None = None
+    end: str | None = None
+    user_id: str | None = None
+
+
+NO_FILTER = LogFilter()
 
 
 class AdminStoreError(RuntimeError):
@@ -183,12 +207,23 @@ class AdminStore:
         )
 
     # --- nhật ký ---------------------------------------------------------
-    def list_logs(self, after: tuple[str, str] | None, limit: int) -> list[Row]:
+    def list_logs(
+        self, after: tuple[str, str] | None, limit: int, filters: LogFilter = NO_FILTER
+    ) -> list[Row]:
         params: dict[str, Any] = {
             "select": LOG_FIELDS,
             "order": "created_at.desc,query_id.desc",
             "limit": limit,
         }
+        bounds = []
+        if filters.start is not None:
+            bounds.append(f"created_at.gte.{filters.start}")
+        if filters.end is not None:
+            bounds.append(f"created_at.lt.{filters.end}")
+        if bounds:
+            params["and"] = "(" + ",".join(bounds) + ")"
+        if filters.user_id is not None:
+            params["user_id"] = f"eq.{filters.user_id}"
         if after is not None:
             created_at, query_id = after
             params["or"] = (
@@ -196,6 +231,42 @@ class AdminStore:
                 f"and(created_at.eq.{created_at},query_id.lt.{query_id}))"
             )
         return self._call("GET", "/query_logs", params=params)
+
+    # --- email tài khoản (Supabase Auth) ---------------------------------
+    def user_emails(self, ids: Iterable[str]) -> dict[str, str]:
+        """Email tài khoản theo user_id, tra qua Auth admin bằng service role và cache 10 phút.
+
+        Id không phải UUID thì bỏ qua (không ghép vào URL); tra lỗi hoặc tài khoản đã xóa
+        thì không có trong kết quả, để nhật ký vẫn hiện được.
+        """
+        auth = self.base.removesuffix("/rest/v1") + "/auth/v1/admin/users/"
+        now = time.monotonic()
+        found: dict[str, str] = {}
+        for user_id in {i for i in ids if isinstance(i, str) and UUID.match(i)}:
+            key = (auth, user_id)
+            with _email_lock:
+                cached = _email_cache.get(key)
+            if cached is not None and cached[0] > now:
+                email = cached[1]
+            else:
+                email = self._fetch_email(auth + user_id)
+                with _email_lock:
+                    _email_cache[key] = (now + EMAIL_TTL, email)
+            if email:
+                found[user_id] = email
+        return found
+
+    def _fetch_email(self, url: str) -> str | None:
+        headers = {"apikey": self._key, "Authorization": "Bearer " + self._key}
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                response = client.get(url, headers=headers)
+            if response.status_code != 200:
+                return None
+            email = response.json().get("email")
+        except (httpx.HTTPError, ValueError, AttributeError):
+            return None
+        return email if isinstance(email, str) and email else None
 
     # --- chính sách đang hiệu lực ---------------------------------------
     def runtime_policy(self) -> RuntimePolicy:

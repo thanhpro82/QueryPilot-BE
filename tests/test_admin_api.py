@@ -15,9 +15,12 @@ from querypilot.admin_api import (
     redact,
 )
 from querypilot.admin_store import (
+    NO_FILTER,
     AdminStore,
     AdminStoreError,
+    LogFilter,
     RuntimePolicy,
+    clear_email_cache,
     load_runtime_policy,
 )
 from querypilot.config import settings
@@ -79,6 +82,9 @@ class FakeStore(AdminStore):
         self.saved: list[dict[str, int]] = []
         self.logs: list[dict[str, Any]] = []
         self.log_calls: list[tuple[tuple[str, str] | None, int]] = []
+        self.filters: list[LogFilter] = []
+        self.emails: dict[str, str] = {}
+        self.email_calls: list[list[str]] = []
 
     def list_schema(self):
         return [dict(r) for r in self.schema]
@@ -108,11 +114,25 @@ class FakeStore(AdminStore):
         self.values.update(changes)
         self.saved.append({"user": user_id, "now": now, **changes})  # type: ignore[dict-item]
 
-    def list_logs(self, after, limit):
+    def user_emails(self, ids):
+        self.email_calls.append(sorted(ids))
+        return {i: self.emails[i] for i in ids if i in self.emails}
+
+    def list_logs(self, after, limit, filters=NO_FILTER):
         self.log_calls.append((after, limit))
-        rows = sorted(
-            self.logs, key=lambda r: (r["created_at"], r["query_id"]), reverse=True
-        )
+        self.filters.append(filters)
+
+        def utc(r):
+            return datetime.fromisoformat(r["created_at"]).astimezone(UTC)
+
+        rows = [
+            r
+            for r in self.logs
+            if (filters.start is None or utc(r) >= datetime.fromisoformat(filters.start))
+            and (filters.end is None or utc(r) < datetime.fromisoformat(filters.end))
+            and (filters.user_id is None or r["user_id"] == filters.user_id)
+        ]
+        rows = sorted(rows, key=lambda r: (r["created_at"], r["query_id"]), reverse=True)
         if after is not None:
             rows = [
                 r
@@ -496,6 +516,8 @@ def test_logs_page_shape_and_pagination(api):
         "query_id",
         "conversation_id",
         "user_id",
+        "user_email",
+        "approved_by_email",
         "role",
         "question",
         "sql",
@@ -869,3 +891,124 @@ def test_patch_sample_values_keeps_dates(api):
     assert response.json()["sample_values"] == values
     saved = [v["value"] for v in store.get_schema("orders", "status")["sample_values"]]
     assert saved == values
+
+
+# --- #40: email người hỏi và lọc theo ngày ------------------------------------
+
+U1 = "22222222-2222-2222-2222-222222222222"
+U2 = "33333333-3333-3333-3333-333333333333"
+
+
+def test_logs_include_account_emails_looked_up_once(api):
+    client, store, *_ = api
+    store.emails = {U1: "an@cty.vn", ADMIN["id"]: "a@x.org"}
+    store.logs = [
+        {**log_row(1), "user_id": U1, "approved_by": ADMIN["id"]},
+        {**log_row(2), "user_id": U1},
+        {**log_row(3), "user_id": U2},  # tài khoản đã xóa: không tra được
+    ]
+    items = client.get("/api/v1/logs").json()["items"]
+    by_id = {i["query_id"]: i for i in items}
+    assert by_id["q0001"]["user_email"] == "an@cty.vn"
+    assert by_id["q0001"]["approved_by_email"] == "a@x.org"
+    assert by_id["q0002"]["approved_by_email"] is None
+    assert by_id["q0003"]["user_email"] is None
+    assert store.email_calls == [sorted({U1, U2, ADMIN["id"]})]
+
+
+def test_logs_filter_by_vietnam_dates_and_user(api):
+    client, store, *_ = api
+    stamps = [
+        "2026-12-09T16:59:59+00:00",  # 23:59:59 ngày 9/12 giờ VN
+        "2026-12-09T17:00:00+00:00",  # 00:00 ngày 10/12 giờ VN
+        "2026-12-10T16:59:59+00:00",  # 23:59:59 ngày 10/12 giờ VN
+        "2026-12-10T17:00:00+00:00",  # 00:00 ngày 11/12 giờ VN
+    ]
+    store.logs = [
+        {**log_row(i), "created_at": t, "user_id": U1 if i % 2 else U2}
+        for i, t in enumerate(stamps)
+    ]
+    body = client.get("/api/v1/logs", params={"from": "2026-12-10", "to": "2026-12-10"}).json()
+    assert [i["query_id"] for i in body["items"]] == ["q0002", "q0001"]
+    assert store.filters[-1] == LogFilter(
+        "2026-12-09T17:00:00+00:00", "2026-12-10T17:00:00+00:00", None
+    )
+    body = client.get("/api/v1/logs", params={"from": "2026-12-10", "user_id": U1}).json()
+    assert [i["query_id"] for i in body["items"]] == ["q0003", "q0001"]
+    body = client.get("/api/v1/logs", params={"to": "2026-12-09"}).json()
+    assert [i["query_id"] for i in body["items"]] == ["q0000"]
+
+
+def test_logs_filters_keep_working_with_cursor(api):
+    client, store, *_ = api
+    store.logs = [{**log_row(i), "user_id": U1 if i % 2 else U2} for i in range(130)]
+    seen, cursor = [], None
+    while True:
+        params = {"user_id": U1, **({"cursor": cursor} if cursor else {})}
+        page = client.get("/api/v1/logs", params=params).json()
+        seen += [i["query_id"] for i in page["items"]]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert seen == [f"q{i:04d}" for i in range(129, -1, -1) if i % 2]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"from": "2026-13-01"},
+        {"from": "10/12/2026"},
+        {"to": "2026-12-10T00:00:00"},
+        {"from": "2026-12-11", "to": "2026-12-10"},
+        {"user_id": "u1),or(id.gt.0"},
+        {"user_id": "not-a-uuid"},
+    ],
+)
+def test_logs_invalid_filters(api, params):
+    client, *_ = api
+    response = client.get("/api/v1/logs", params=params)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_REQUEST"
+
+
+def test_store_logs_request_combines_filters_and_cursor():
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=[])
+
+    make_store(handler).list_logs(
+        ("2026-12-10T00:00:00+00:00", "q1"),
+        51,
+        LogFilter("2026-12-09T17:00:00+00:00", "2026-12-10T17:00:00+00:00", U1),
+    )
+    params = seen[0].url.params
+    assert params["and"] == (
+        "(created_at.gte.2026-12-09T17:00:00+00:00,created_at.lt.2026-12-10T17:00:00+00:00)"
+    )
+    assert params["user_id"] == f"eq.{U1}"
+    assert params["or"].startswith("(created_at.lt.2026-12-10T00:00:00+00:00,")
+
+
+def test_store_user_emails_uses_auth_admin_and_caches():
+    clear_email_cache()
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.path.endswith(U1):
+            return httpx.Response(200, json={"id": U1, "email": "an@cty.vn"})
+        return httpx.Response(404, json={"msg": "User not found"})
+
+    store = make_store(handler)
+    assert store.user_emails([U1, U2, "u1"]) == {U1: "an@cty.vn"}
+    assert {r.url.path for r in seen} == {
+        f"/auth/v1/admin/users/{U1}",
+        f"/auth/v1/admin/users/{U2}",
+    }  # "u1" không phải UUID nên không gọi
+    assert seen[0].headers["authorization"] == "Bearer service-key"
+    assert store.user_emails([U1]) == {U1: "an@cty.vn"}
+    assert len(seen) == 2  # lần sau lấy từ cache
+    clear_email_cache()
+
