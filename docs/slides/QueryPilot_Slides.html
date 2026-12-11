@@ -445,7 +445,7 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
 .dd-chips{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;justify-content:center}
 .dd-chips .chip{font-size:20px;padding:8px 20px}
 .dd-grid{display:grid;grid-template-columns:290px repeat(3,1fr);column-gap:18px;margin-top:16px}
-.dd-cfg{background:var(--card);border-radius:16px;padding:12px 10px 4px}.dd-cfg h4,.dd-cfg .dd-term{padding:0 10px}.dd-cfg svg{margin-top:4px}
+.dd-cfg{background:var(--card);border-radius:16px;padding:12px 10px 4px}.dd-cfg h4,.dd-cfg .dd-term{padding:0 10px}.dd-cfg svg{margin-top:2px;height:150px;width:100%}.dd-grid .dd-v{padding:2px 0;font-size:25px}.dd-grid .dd-lb{padding:3px 0}.dd-lb span{line-height:1.15}
 .dd-cfg h4{font-size:23px;color:var(--navy);white-space:nowrap}
 .dd-cfg .dd-term{font-size:18px;color:var(--muted);margin:2px 0 2px}
 
@@ -490,6 +490,14 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
   <div class="dd-v dd-hv rv d5" tabindex="0"><span class="ed">12 832</span><span class="dd-tip">A trả lời đúng khoảng 61% số lần, nên nhiều lượt tốn token mà kết quả sai. Chia tổng token cho số lần đúng: 7 884 ÷ 0.614 ≈ <b>12 832</b>, tốn hơn C khoảng 20%.</span></div>
   <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">10 202</span><span class="dd-tip"><b>Thấp nhất vì mỗi lượt rẻ</b>, nhưng chỉ đúng 15/51 câu. C chỉ tốn hơn B khoảng 5% mà đúng 41 câu, gần gấp 3; so với A, C rẻ hơn 16.7% trên mỗi câu đúng.</span></div>
   <div class="dd-v dd-hv rv d5" tabindex="0"><span class="ed">10 683</span><span class="dd-tip">C đúng khoảng 80% số lần nên ít lượt phí hơn: 8 589 ÷ 0.804 ≈ <b>10 683</b>. Tuy mỗi lần hỏi đắt hơn A, tính trên mỗi câu đúng C lại <b>rẻ hơn A 16.7%</b>.</span></div>
+  <div class="dd-lb rv d5" tabindex="0"><b class="ed">Cost / Query (USD)</b><span class="ed">Chi phí tiền mỗi lần hỏi</span><span class="dd-tip"><b>Chưa có số liệu.</b> Thực nghiệm chạy trên gemini-3.5-flash-lite gói miễn phí, và repo chưa có bảng giá gpt-5.4-mini được PM xác nhận nên báo cáo chưa quy token ra tiền. Có bảng giá thì tính: (token vào × giá vào + token ra × giá ra) ÷ 1 000 000.</span></div>
+  <div class="dd-v rv d5"><span class="ed">-</span></div>
+  <div class="dd-v rv d5"><span class="ed">-</span></div>
+  <div class="dd-v rv d5"><span class="ed">-</span></div>
+  <div class="dd-lb rv d5" tabindex="0"><b class="ed">Latency (median)</b><span class="ed">Thời gian LLM trả lời</span><span class="dd-tip"><b>Cách tính:</b> trung vị thời gian của một lần gọi LLM sinh SQL, trên 153 lần chạy (51 câu × 3 lần). Đây là thời gian gọi LLM, chưa gồm dry-run và chạy SQL trên BigQuery. Trung vị dao động mạnh giữa 3 lần chạy (ví dụ C: 2.9 s, 9.3 s, 9.0 s) do tải của API miễn phí theo giờ, lớn hơn chênh lệch giữa 3 cách, nên chưa dùng để kết luận cách nào nhanh hơn.</span></div>
+  <div class="dd-v dd-hv rv d5" tabindex="0"><span class="ed">6.4 s</span><span class="dd-tip">Trung vị của từng lần chạy: 5.7 s, 8.9 s, 6.4 s. Đây là thời gian gọi LLM, chưa gồm dry-run và chạy SQL trên BigQuery. Trung vị dao động mạnh giữa 3 lần chạy (ví dụ C: 2.9 s, 9.3 s, 9.0 s) do tải của API miễn phí theo giờ, lớn hơn chênh lệch giữa 3 cách, nên chưa dùng để kết luận cách nào nhanh hơn.</span></div>
+  <div class="dd-v dd-hv rv d5" tabindex="0"><span class="ed">5.9 s</span><span class="dd-tip">Trung vị của từng lần chạy: 4.1 s, 7.1 s, 7.4 s. Đây là thời gian gọi LLM, chưa gồm dry-run và chạy SQL trên BigQuery. Trung vị dao động mạnh giữa 3 lần chạy (ví dụ C: 2.9 s, 9.3 s, 9.0 s) do tải của API miễn phí theo giờ, lớn hơn chênh lệch giữa 3 cách, nên chưa dùng để kết luận cách nào nhanh hơn.</span></div>
+  <div class="dd-v dd-hv rv d5" tabindex="0"><span class="ed">7.3 s</span><span class="dd-tip">Trung vị của từng lần chạy: 2.9 s, 9.3 s, 9.0 s. Đây là thời gian gọi LLM, chưa gồm dry-run và chạy SQL trên BigQuery. Trung vị dao động mạnh giữa 3 lần chạy (ví dụ C: 2.9 s, 9.3 s, 9.0 s) do tải của API miễn phí theo giờ, lớn hơn chênh lệch giữa 3 cách, nên chưa dùng để kết luận cách nào nhanh hơn.</span></div>
   <div class="dd-lb rv d5" tabindex="0"><b class="ed">Consistency</b><span class="ed">Ổn định khi hỏi lại</span><span class="dd-tip"><b>Cách tính:</b> số câu cho cùng kết quả ở cả 3 lần chạy, cùng đúng hoặc cùng sai, ÷ 51 câu. Cao nghĩa là hỏi lại cùng một câu thì nhận cùng câu trả lời. Ổn định cao chưa chắc đã đúng: một cách có thể sai giống nhau cả 3 lần.</span></div>
   <div class="dd-v rv d5 ed">90.2%</div>
   <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">98.0%</span><span class="dd-tip"><b>Cao nhất nhưng chủ yếu do sai giống nhau</b> ở cả 3 lần chạy. Ổn định chỉ có giá trị khi đi kèm EX cao: C ổn định 96.1% với EX 80.4%.</span></div>
