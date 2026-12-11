@@ -93,3 +93,4 @@
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
 - `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
 - `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
+- `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
