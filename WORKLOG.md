@@ -150,3 +150,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Từ Hữu Minh Vũ | Sửa 4 lỗi review lần 3 (d669585): timeout lúc gửi job hoặc đọc kết quả lần đầu giữ executing để tra lại đúng job; ID SSE lấy revision vừa lưu; migration 008 ghi bù nhật ký theo job, không ghi trùng, giữ đúng ước tính | 🔍 Chờ review | `567 passed` pytest, `ruff` sạch; stress test API 60 lượt × 5 execute đồng thời có lỗi giả lập: 60/60 đúng kết quả, 60 job BigQuery (không chạy trùng), 30/30 yêu cầu chưa duyệt bị chặn | 1h |
 | Từ Hữu Minh Vũ | E2E vòng 2 (#36) trên dịch vụ thật qua API và giao diện; sửa E2E-38 (kỳ không có dữ liệu trả 0 dòng thay vì 1 dòng null); soạn bộ câu test tay bằng ngôn ngữ tự nhiên | 🔍 Chờ review | 21 case Pass, E2E-38 Pass sau sửa, E2E-27 không ổn định, E2E-32/37 chưa chạy; `568 passed`, `ruff` sạch | 2h |
 | Từ Hữu Minh Vũ | Prompt caching cho bước sinh SQL (schema chuyển vào system vì gateway FPT chỉ cache phần system); thêm định nghĩa phễu M28 và tỷ lệ chuyển đổi M27 vào glossary | 🔍 Chờ review | Cache 17% → 93% token; EX 15 câu golden seed giữ nguyên 12/15; câu phễu demo 5/5 lần không hỏi lại, đủ 5 bước; `570 passed`, `ruff` sạch | 1h |
+
+## 2026-12-11 (Ngày 9 — Sprint 2: BA duyệt few-shot)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Lê Ngọc Hân | [#21](https://github.com/thanhpro82/QueryPilot-BE/issues/21) Đối chiếu 28 ví dụ few-shot với `business_glossary.md` v1.2: 25 mẫu đạt (`is_verified = true`), FS11/FS20/FS22 giữ `false` chờ KT-20 (bảng `users`). Sửa FS10 top 5 dùng `LIMIT 5` theo M11 (trước trả 48 dòng do `RANK` hòa hạng), FS16 thêm kỳ thời gian theo D-07, FS28 bỏ nhãn M11, thêm `ORDER BY thang` cho FS03/06/18/21 | 🔍 Chờ review | `seeds/few_shot_examples.json`, `tests/test_rag_indexer.py`. Chạy thật 7 mẫu đã sửa trên BigQuery, cập nhật `dry_run_bytes`/`result_rows`. `543 passed` pytest | 1h |
