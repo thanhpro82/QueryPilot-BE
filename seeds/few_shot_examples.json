@@ -1,5 +1,5 @@
 {
-  "note": "is_verified = false cho tới khi Hân đối chiếu công thức. Thí nghiệm #21 dùng cờ --include-unverified.",
+  "note": "Hân (BA) đã đối chiếu công thức với business_glossary.md v1.2 ngày 2026-12-11: 25 mẫu is_verified = true; FS11, FS20, FS22 dùng bảng users, giữ false chờ KT-20.",
   "verified_at": "2026-12-08",
   "examples": [
     {
@@ -15,7 +15,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 528734,
       "result_rows": 1
     },
@@ -32,7 +32,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 750008,
       "result_rows": 2
     },
@@ -42,13 +42,13 @@
         "M03"
       ],
       "question_vi": "Doanh thu đã hoàn tất theo từng tháng của năm 2024?",
-      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SUM(sale_price), 2) AS doanh_thu_hoan_tat_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status = 'Complete'\nGROUP BY thang",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SUM(sale_price), 2) AS doanh_thu_hoan_tat_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status = 'Complete'\nGROUP BY thang\nORDER BY thang",
       "tables_used": [
         "order_items"
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 912133,
       "result_rows": 12
     },
@@ -64,7 +64,7 @@
       ],
       "difficulty": "easy",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 629042,
       "result_rows": 1
     },
@@ -81,7 +81,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 725810,
       "result_rows": 26
     },
@@ -91,13 +91,13 @@
         "M07"
       ],
       "question_vi": "Giá trị đơn hàng trung bình theo từng tháng năm 2024?",
-      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202401 AND 202412\n  AND created_at >= TIMESTAMP('2024-01-01')\n  AND created_at < TIMESTAMP('2025-01-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang\nORDER BY thang",
       "tables_used": [
         "order_items"
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 1125197,
       "result_rows": 12
     },
@@ -114,7 +114,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 867914,
       "result_rows": 2
     },
@@ -130,7 +130,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 197693,
       "result_rows": 2
     },
@@ -147,7 +147,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 722218,
       "result_rows": 2
     },
@@ -158,16 +158,16 @@
         "M11"
       ],
       "question_vi": "Top 5 sản phẩm bán được nhiều cái nhất trong quý 2/2025?",
-      "sql_query": "WITH theo_san_pham AS (\n  SELECT p.id AS product_id, p.name AS ten_san_pham, COUNT(oi.id) AS so_san_pham_ban_ra\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202504 AND 202506\n    AND oi.created_at >= TIMESTAMP('2025-04-01')\n    AND oi.created_at < TIMESTAMP('2025-07-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY p.id, p.name\n)\nSELECT product_id, ten_san_pham, so_san_pham_ban_ra\nFROM (\n  SELECT product_id, ten_san_pham, so_san_pham_ban_ra,\n    RANK() OVER (ORDER BY so_san_pham_ban_ra DESC) AS hang\n  FROM theo_san_pham\n)\nWHERE hang <= 5",
+      "sql_query": "SELECT p.id AS product_id, p.name AS ten_san_pham, COUNT(oi.id) AS so_san_pham_ban_ra\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202504 AND 202506\n  AND oi.created_at >= TIMESTAMP('2025-04-01')\n  AND oi.created_at < TIMESTAMP('2025-07-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.id, p.name\nORDER BY so_san_pham_ban_ra DESC, p.id\nLIMIT 5",
       "tables_used": [
         "order_items",
         "products"
       ],
-      "difficulty": "hard",
+      "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 2092985,
-      "result_rows": 48
+      "result_rows": 5
     },
     {
       "id": "FS11",
@@ -198,7 +198,7 @@
       ],
       "difficulty": "easy",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 4378986,
       "result_rows": 2
     },
@@ -215,7 +215,7 @@
       ],
       "difficulty": "hard",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 39937447,
       "result_rows": 7
     },
@@ -232,7 +232,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 9260257,
       "result_rows": 10
     },
@@ -248,7 +248,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 11410336,
       "result_rows": 26
     },
@@ -257,16 +257,16 @@
       "metric_ids": [
         "M19"
       ],
-      "question_vi": "Mỗi kho mất trung bình bao nhiêu ngày để bán được một đơn vị hàng?",
-      "sql_query": "SELECT dc.name, ROUND(AVG(DATE_DIFF(DATE(ii.sold_at), DATE(ii.created_at), DAY)), 1) AS so_ngay_ban_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.sold_at IS NOT NULL\nGROUP BY dc.name",
+      "question_vi": "Mỗi kho mất trung bình bao nhiêu ngày để bán được một đơn vị hàng, tính với hàng bán ra trong năm 2025?",
+      "sql_query": "SELECT dc.name, ROUND(AVG(DATE_DIFF(DATE(ii.sold_at), DATE(ii.created_at), DAY)), 1) AS so_ngay_ban_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii\nJOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n  ON ii.product_distribution_center_id = dc.id\nWHERE ii.created_ym <= 202512\n  AND ii.sold_at >= TIMESTAMP('2025-01-01')\n  AND ii.sold_at < TIMESTAMP('2026-01-01')\nGROUP BY dc.name",
       "tables_used": [
         "inventory_items",
         "distribution_centers"
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
-      "dry_run_bytes": 9260257,
+      "is_verified": true,
+      "dry_run_bytes": 10105841,
       "result_rows": 10
     },
     {
@@ -281,7 +281,7 @@
       ],
       "difficulty": "easy",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 402000,
       "result_rows": 2
     },
@@ -291,13 +291,13 @@
         "M21"
       ],
       "question_vi": "Thời gian chuẩn bị hàng trung bình theo từng tháng trong quý 1/2025?",
-      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE shipped_at IS NOT NULL\n  AND created_ym BETWEEN 202501 AND 202503\n  AND created_at >= TIMESTAMP('2025-01-01')\n  AND created_at < TIMESTAMP('2025-04-01')\nGROUP BY thang",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,\n  ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb\nFROM `querypilot-data01.thelook_ecommerce_dw.orders`\nWHERE shipped_at IS NOT NULL\n  AND created_ym BETWEEN 202501 AND 202503\n  AND created_at >= TIMESTAMP('2025-01-01')\n  AND created_at < TIMESTAMP('2025-04-01')\nGROUP BY thang\nORDER BY thang",
       "tables_used": [
         "orders"
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 116976,
       "result_rows": 3
     },
@@ -313,7 +313,7 @@
       ],
       "difficulty": "easy",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 86652,
       "result_rows": 2
     },
@@ -339,13 +339,13 @@
         "M24"
       ],
       "question_vi": "Mỗi tháng trong quý 3/2025 có bao nhiêu người mua hàng?",
-      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(DISTINCT user_id) AS so_khach_mua\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202507 AND 202509\n  AND created_at >= TIMESTAMP('2025-07-01')\n  AND created_at < TIMESTAMP('2025-10-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang",
+      "sql_query": "SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(DISTINCT user_id) AS so_khach_mua\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items`\nWHERE created_ym BETWEEN 202507 AND 202509\n  AND created_at >= TIMESTAMP('2025-07-01')\n  AND created_at < TIMESTAMP('2025-10-01')\n  AND status NOT IN ('Cancelled', 'Returned')\nGROUP BY thang\nORDER BY thang",
       "tables_used": [
         "order_items"
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 350185,
       "result_rows": 3
     },
@@ -378,7 +378,7 @@
       ],
       "difficulty": "easy",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 2105919,
       "result_rows": 5
     },
@@ -394,7 +394,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 7052762,
       "result_rows": 5
     },
@@ -410,7 +410,7 @@
       ],
       "difficulty": "medium",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 2212385,
       "result_rows": 1
     },
@@ -426,7 +426,7 @@
       ],
       "difficulty": "hard",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 2400314,
       "result_rows": 5
     },
@@ -443,15 +443,14 @@
       ],
       "difficulty": "hard",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 3180852,
       "result_rows": 2
     },
     {
       "id": "FS28",
       "metric_ids": [
-        "M01",
-        "M11"
+        "M01"
       ],
       "question_vi": "Mỗi quý năm 2025, ba kho phụ trách nào có doanh thu cao nhất?",
       "sql_query": "WITH theo_quy AS (\n  SELECT EXTRACT(QUARTER FROM oi.created_at) AS quy, dc.name AS kho, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n    ON p.distribution_center_id = dc.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2026-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY quy, kho\n)\nSELECT quy, kho, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT quy, kho, doanh_thu_thuan, RANK() OVER (PARTITION BY quy ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_quy\n)\nWHERE hang <= 3",
@@ -462,7 +461,7 @@
       ],
       "difficulty": "hard",
       "source": "curated",
-      "is_verified": false,
+      "is_verified": true,
       "dry_run_bytes": 2111286,
       "result_rows": 12
     }

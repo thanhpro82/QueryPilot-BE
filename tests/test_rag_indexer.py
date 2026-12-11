@@ -79,11 +79,13 @@ def test_schema_payload_matches_migration_columns():
     assert blocked, "Dòng bị chặn vẫn được nạp với is_allowed = false"
 
 
-def test_example_payload_keeps_unverified_and_embeds_question():
+def test_example_payload_keeps_verification_flag_and_embeds_question():
     embedder = FakeEmbedder()
     payload = run(example_payload(EXAMPLES, embedder))
     assert len(payload) == len(EXAMPLES)
-    assert all(p["is_verified"] is False for p in payload)
+    assert [p["is_verified"] for p in payload] == [e.is_verified for e in EXAMPLES]
+    assert any(e.is_verified for e in EXAMPLES)
+    assert any(not e.is_verified for e in EXAMPLES)
     assert embedder.texts == [e.question_vi for e in EXAMPLES]
     assert payload[0]["id"] == seed_id("example", EXAMPLES[0].id)
     assert payload[0]["tables_used"] == list(EXAMPLES[0].tables_used)
