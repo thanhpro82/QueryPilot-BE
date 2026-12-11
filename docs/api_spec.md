@@ -14,7 +14,7 @@
 | GET /conversations | — | 200 {"items":[{"id":"c1","title":"Đếm đơn hàng"}]} chỉ phiên của user |
 | GET /conversations/{id} | — | 200 {"id":"c1","turns":[]} với turns là snapshot theo thứ tự thời gian |
 | POST /feedback | {"query_id":"q1","rating":"up"} | 204; up hoặc down, upsert theo user và query đã hoàn thành |
-| GET /logs | cursor? chuỗi opaque | 200 {"items":[],"next_cursor":null}; admin, mới nhất trước |
+| GET /logs | cursor? chuỗi opaque; from?, to? ngày YYYY-MM-DD giờ Việt Nam; user_id? UUID | 200 {"items":[],"next_cursor":null}; admin, mới nhất trước |
 
 ## Snapshot và cách dựng mock
 Mọi snapshot có query_id, conversation_id, question và status. Trạng thái quyết định phần còn lại.
@@ -51,14 +51,14 @@ data: {"query_id":"q1","conversation_id":"c1","question":"Đếm đơn hàng","s
 Execute lặp lại cùng phiên bản trả snapshot hiện hành (200 nếu đã hoàn thành, 202 nếu đang chạy). Phiên bản lỗi thời trả 409. Kiểm tra quyền trước khi trả snapshot. Khi 401, FE làm mới session hoặc yêu cầu đăng nhập. Khi 429, dùng Retry-After nếu có.
 
 ## Audit và lỗi
-Mỗi phần tử items của logs có query_id, conversation_id, user_id, role, question, sql, version, estimated_bytes, processed_bytes, status, approved_by, job_id, error_code và created_at. Giá trị chưa phát sinh trả null. question và sql đã lọc nội dung nhạy cảm. next_cursor là string hoặc null.
+Mỗi phần tử items của logs có query_id, conversation_id, user_id, user_email, role, question, sql, version, estimated_bytes, processed_bytes, status, approved_by, approved_by_email, job_id, error_code và created_at. user_email và approved_by_email là email tài khoản tra từ Supabase Auth phía server (null khi chưa duyệt, tài khoản đã xóa hoặc tra lỗi). Giá trị chưa phát sinh trả null. question và sql đã lọc nội dung nhạy cảm. next_cursor là string hoặc null.
 
 Lỗi HTTP bọc trong {"error":{"code":"ACCESS_DENIED","message":"Quyền truy cập không hợp lệ."}}. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND (gồm tài nguyên người khác), 409 STALE_PLAN, 422 INVALID_REQUEST hoặc COST_LIMIT, 429 RATE_LIMITED, 500 INTERNAL_ERROR. Lỗi sau khi đã trả 202 được chuyển thành blocked (chính sách) hoặc failed (dịch vụ) qua snapshot. UI không bật nút chạy ở các trạng thái này. Với snapshot `blocked`, `error.message` là lời báo tiếng Việt nêu lý do cụ thể kèm gợi ý (lệnh ghi, dữ liệu nhạy cảm, dữ liệu Admin tắt, chi tiết phiên web, vượt trần kèm dung lượng ước tính và trần, câu ngoài phạm vi, câu bị bộ lọc an toàn chặn); FE hiển thị nguyên văn, không thay bằng câu chung.
 
 ## Duyệt, sửa SQL và phân trang
 FE gửi version từ preview cuối cùng. Với trạng thái awaiting_approval, approved=false trả 409 APPROVAL_REQUIRED và giữ nguyên preview. Nếu sửa SQL, FE chờ preview mới từ revise rồi mới cho bấm chạy. Chỉ Admin được gọi revise (US-13 AC5, 11/12/2026): Analyst nhận 403 ACCESS_DENIED với message tiếng Việt, preview và version giữ nguyên để duyệt hoặc hủy; FE ẩn ô sửa SQL với Analyst. Khi chuyển sang executing, backend lưu approved_by từ JWT đối với lượt cần duyệt. Lượt chạy thẳng có approved_by=null. Gửi lại execute cho cùng job luôn dùng job_id đã lưu.
 
-GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor vào lần gọi sau. Khi next_cursor=null thì đã hết dữ liệu. Ví dụ một dòng kết quả của Admin:
+GET /logs trả tối đa 50 dòng mỗi trang. FE truyền nguyên next_cursor vào lần gọi sau, kèm lại đúng các tham số lọc. from và to là ngày YYYY-MM-DD theo giờ Việt Nam (UTC+7), gồm cả hai ngày; user_id lọc theo một tài khoản. Sai định dạng hoặc from sau to trả 422 INVALID_REQUEST (#40). Khi next_cursor=null thì đã hết dữ liệu. Ví dụ một dòng kết quả của Admin:
 
 ```json
 {"items":[{"query_id":"q1","conversation_id":"c1","user_id":"u1","role":"analyst","question":"Đếm đơn hàng","sql":"SELECT COUNT(*) AS n FROM `querypilot-data01.thelook_ecommerce_dw.orders`","version":1,"estimated_bytes":52428800,"processed_bytes":52428800,"status":"completed","approved_by":"u1","job_id":"job1","error_code":null,"created_at":"2026-12-04T00:00:00Z"}],"next_cursor":null}

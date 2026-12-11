@@ -88,3 +88,4 @@
 - `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
 - `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
 - `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
