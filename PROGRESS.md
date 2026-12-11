@@ -12,35 +12,35 @@
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
-- `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
-- `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
-- `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
-- `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
-- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
-- `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
-- `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
 - `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
 - `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
 - `2026-12-03 22:25` · `8119427` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): collect issue 3 diagrams and acceptance results · *2 file(s)*
+- `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
+- `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
+- `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
+- `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
 - `2026-12-04 07:55` · `fcdeba7` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): align API and policy with team warehouse (#3) · *3 file(s)*
+- `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
+- `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
 - `2026-12-04 08:20` · `e562aef` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): explain architecture for PO and export diagrams (#3) · *5 file(s)*
 - `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
 - `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
 - `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
+- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
 - `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
-- `2026-12-05 20:45` · `f45ac8a` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — feat(warehouse): validate TheLook previews and enforce dry-run decisions (#18) · *7 file(s)*
-- `2026-12-05 20:46` · `9f81e00` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — fix(warehouse): respect BigQuery case-insensitive range names · *2 file(s)*
 - `2026-12-05 17:45` · `c6a0d3e` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): viết evaluation_plan và thiết kế RAG schema/few-shot (#4) · *8 file(s)*
 - `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
 - `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*
-- `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
-- `2026-12-06 16:38` · `b73aa78` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — fix(agent): address query plan review feedback · *6 file(s)*
 - `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*- `2026-12-06 11:36` · `2d282ce` (`docs/ba-user-docs`) **nghan** — docs(ba): tách ca COST_LIMIT/ACCESS_DENIED (Case C) và cập nhật trạng thái câu hỏi mở theo review PR #17 · *2 file(s)*
+- `2026-12-05 20:45` · `f45ac8a` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — feat(warehouse): validate TheLook previews and enforce dry-run decisions (#18) · *7 file(s)*
+- `2026-12-05 20:46` · `9f81e00` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — fix(warehouse): respect BigQuery case-insensitive range names · *2 file(s)*
+- `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
 - `2026-12-06 11:41` · `f8149ae` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả xử lý review PR #17 · *1 file(s)*
 - `2026-12-06 12:17` · `e2187c2` (`docs/ba-user-docs`) **nghan** — docs(ba): đủ body execute/feedback và ngưỡng tồn kho mặc định 3 theo O-03 (review PR #17) · *3 file(s)*
 - `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*
 - `2026-12-06 15:39` · `4d803dc` (`docs/project-output`) **Từ Hữu Minh Vũ** — docs(architecture): add Sprint 1 overview diagram · *3 file(s)*
+- `2026-12-06 16:38` · `b73aa78` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — fix(agent): address query plan review feedback · *6 file(s)*
 - `2026-12-07 19:52` · `202b8a9` (`feat/query-execute`) **Từ Hữu Minh Vũ** — feat(agent): execute approved query previews (#18) · *8 file(s)*
 - `2026-12-07 20:23` · `0b74ff2` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): document verified Supabase shared setup for #24 · *2 file(s)*
 - `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*
@@ -66,21 +66,29 @@
 - `2026-12-09 08:19` · `2f918f7` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): đính chính kết quả thí nghiệm RAG sau khi chạy lại 112 lượt lỗi key, thêm phân tích chi phí (#21) · *5 file(s)*
 - `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
 - `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
+- `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
+- `2026-12-09 09:04` · `7c101fc` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — feat(chat): bổ sung conversations, revise, cancel, feedback và ngữ cảnh insight (#18) · *5 file(s)*
+- `2026-12-09 09:09` · `e8be585` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): đồng bộ sơ đồ kiến trúc và tài liệu sang pgvector RAG thay LlamaIndex (#21) · *8 file(s)*
+- `2026-12-09 09:16` · `1eae835` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — fix(chat): phân trang lịch sử không rớt hội thoại mới và đọc lại snapshot khi hết hạn đồng thời (#18) · *3 file(s)*
+- `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
+- `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
+- `2026-12-09 09:37` · `1ee80b4` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — perf(chat): chỉ chọn trường question từ JSON snapshot khi tải danh sách hội thoại (#18) · *2 file(s)*
 - `2026-12-09 18:10` · `a3720f4` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — docs(admin): spec và kế hoạch API quản trị schema, ngưỡng và nhật ký G-01 · *2 file(s)*
 - `2026-12-09 18:10` · `4ae203b` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — feat(admin): API quản trị schema, ngưỡng vận hành và nhật ký truy vấn P0 (G-01) · *9 file(s)*
 - `2026-12-09 18:12` · `0b4ae90` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — fix(admin): redact không còn che ngày giờ ISO và số nguyên hợp lệ · *3 file(s)*
-- `2026-12-09 09:04` · `7c101fc` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — feat(chat): bổ sung conversations, revise, cancel, feedback và ngữ cảnh insight (#18) · *5 file(s)*
-- `2026-12-09 09:16` · `1eae835` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — fix(chat): phân trang lịch sử không rớt hội thoại mới và đọc lại snapshot khi hết hạn đồng thời (#18) · *3 file(s)*
-- `2026-12-09 09:37` · `1ee80b4` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — perf(chat): chỉ chọn trường question từ JSON snapshot khi tải danh sách hội thoại (#18) · *2 file(s)*
-- `2026-12-09 09:09` · `e8be585` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): đồng bộ sơ đồ kiến trúc và tài liệu sang pgvector RAG thay LlamaIndex (#21) · *8 file(s)*
-- `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
-- `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
-- `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
 - `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
 - `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
+- `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
 - `2026-12-10 08:20` · `65389e8` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(prompt): "kênh" dùng users.traffic_source, không gán cột cho bảng khác (#36) · *2 file(s)*
 - `2026-12-10 08:45` · `c169a56` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): bộ 100 câu hỏi test, nới luật hằng số đúng chỗ và siết prompt (#36) · *9 file(s)*
 - `2026-12-10 18:25` · `9001297` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa phần BE của BUG-01..04 trong báo cáo E2E 10/12 (#36) · *9 file(s)*
 - `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
+- `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
+- `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
+- `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
+- `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
+- `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
+- `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
 - `2026-12-11 09:35` · `cb86883` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — feat(rag): chuyển embedding sang Qwen3.7 qua cổng FPT, cố định 1536 chiều (#48) · *9 file(s)*

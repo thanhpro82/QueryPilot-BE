@@ -511,6 +511,29 @@ def test_plan_denies_write_or_pii_before_sql_generation(api):
     )
 
 
+
+@pytest.mark.parametrize(
+    ("decision", "question", "code", "starts"),
+    [
+        ({"denied": True}, "Xóa các đơn bị hủy", "ACCESS_DENIED",
+         "QueryPilot chỉ hỗ trợ đọc và phân tích dữ liệu."),
+        ({"denied": True, "reason": "sensitive"}, "Email 10 khách mua nhiều nhất",
+         "ACCESS_DENIED", "Câu hỏi cần thông tin cá nhân"),
+        ({"out_of_scope": True}, "Thời tiết Hà Nội hôm nay", "INVALID_REQUEST",
+         "Câu hỏi này nằm ngoài phạm vi của QueryPilot."),
+    ],
+)
+def test_plan_block_states_specific_reason(api, decision, question, code, starts):
+    client, model, warehouse, _ = api
+    model.plan.return_value = decision
+    receipt = client.post("/api/v1/query/plan", json={"question": question}).json()
+    snapshot = client.get("/api/v1/query/" + receipt["query_id"]).json()
+    assert snapshot["status"] == "blocked"
+    assert snapshot["error"]["code"] == code
+    assert snapshot["error"]["message"].startswith(starts)
+    model.sql.assert_not_called()
+    warehouse.preview.assert_not_called()
+
 def test_plan_requires_login_and_valid_body(api):
     client, model, _, _ = api
     response = client.post("/api/v1/query/plan", json={"question": "   "})

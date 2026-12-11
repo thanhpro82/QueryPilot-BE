@@ -387,7 +387,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Q-01** | Chỉ số dùng giá vốn (M12–M14) | ✅ P0: chặn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`; P1: chỉ số tổng hợp lấy qua lớp `dbt` `thelook_marts` | Luồng 4 (§6.1, dòng cột bị hạn chế) |
 | **Q-02** | Bảng nguồn Agent truy vấn | ✅ `querypilot-data01.thelook_ecommerce_dw` (theo `safety_and_hitl.md`) | Số đo Case A/B/C trong các luồng |
-| **Q-04** | Nơi lưu ngưỡng "sắp hết hàng" | ✅ Khóa `low_stock_threshold` trong `/admin/settings`, mặc định **3** theo quyết định O-03 của PM (PR #19): cảnh báo khi tồn kho hiện tại < ngưỡng đang cấu hình, tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. `api_spec.md` hiện vẫn ghi 10, Vũ sẽ đồng bộ | Luồng 5, bước 7 |
+| **Q-04** | Nơi lưu ngưỡng "sắp hết hàng" | ✅ Khóa `low_stock_threshold` trong `/admin/settings`, mặc định **3** theo quyết định O-03 của PM (PR #19): cảnh báo khi tồn kho hiện tại < ngưỡng đang cấu hình, tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. `api_spec.md` đã đồng bộ mặc định 3 | Luồng 5, bước 7 |
 | **Q-05** | Số lần tự sửa lỗi SQL tối đa | ✅ Tối đa **2** lần thử lại | Lượt lỗi hết số lần thử → `failed` |
 
 ---
