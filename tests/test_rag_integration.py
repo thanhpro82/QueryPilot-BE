@@ -17,7 +17,7 @@ SOURCE = "querypilot-data01.thelook_ecommerce_dw"
 
 def test_all_curated_few_shot_examples_pass_sql_policy():
     examples = load_examples(ROOT / "seeds/few_shot_examples.json")
-    assert len(examples) == 28
+    assert len(examples) == 41
     for example in examples:
         validated = validate(example.sql_query)
         assert "SELECT" in validated

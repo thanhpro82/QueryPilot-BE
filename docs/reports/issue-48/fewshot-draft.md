@@ -16,16 +16,16 @@ Ngày 11/12/2026. Bản nháp gồm 13 ví dụ cho 6 dạng truy vấn mà cấ
 | FS29 | Top N trong từng nhóm | Ở mỗi quốc gia, danh mục nào bán được nhiều sản phẩm nhất trong quý 1/2025? | M06 M11 | 2791307 | 24 | H07 0.63 |
 | FS30 | Top N trong từng nhóm | Mỗi tháng trong quý 4/2024, hai thương hiệu nào mang về doanh thu cao nhất? | M01 M11 | 906825 | 6 | M10 0.44 |
 | FS31 | So với kỳ trước | Số khách đăng ký mới mỗi quý năm 2024 thay đổi bao nhiêu phần trăm so với quý trước đó? | M23 | 295248 | 4 | H02 0.65 |
-| FS32 | So với kỳ trước | Lượt truy cập web từng tháng trong 6 tháng đầu năm 2025 chênh lệch bao nhiêu so với tháng liền trước? | M26 | 10370268 | 6 | H02 0.61 |
+| FS32 | So với kỳ trước | Nửa đầu năm 2025, lượt truy cập web mỗi tháng tăng hay giảm bao nhiêu so với tháng trước? | M26 | 10370268 | 6 | H02 0.61 |
 | FS33 | Tỷ lệ trên bảng events | Tỷ lệ chuyển đổi phiên của từng tháng trong quý 1/2025? | M27 | 5821343 | 3 | M04 0.77 |
 | FS34 | Tỷ lệ trên bảng events | Tỷ lệ bỏ giỏ hàng của từng trình duyệt trong tháng 5/2025? | M29 | 2403671 | 5 | H04 0.67 |
-| FS35 | Tỷ lệ trên bảng events | Trong quý 2/2025, bao nhiêu phần trăm phiên đã xem sản phẩm có thêm hàng vào giỏ, chia theo nguồn truy cập? | M28 | 7076707 | 5 | E15 0.52 |
+| FS35 | Tỷ lệ trên bảng events | Quý 2/2025 khách xem sản phẩm xong có bao nhiêu % thêm vào giỏ, theo từng nguồn truy cập? | M28 | 7076707 | 5 | E15 0.52 |
 | FS36 | Nhóm tuổi | Doanh thu năm 2024 đến từ mỗi nhóm tuổi khách hàng là bao nhiêu? | M01 | 2725197 | 6 | M13 0.63 |
-| FS37 | Nhóm tuổi | Mỗi khách thuộc từng nhóm tuổi chi tiêu trung bình bao nhiêu trong năm 2024? | M25 | 2725197 | 6 | E03 0.53 |
+| FS37 | Nhóm tuổi | Năm 2024 mỗi khách chi tiêu trung bình bao nhiêu, chia theo nhóm tuổi? | M25 | 2725197 | 6 | E03 0.53 |
 | FS38 | Lọc sau khi gom nhóm | Những danh mục nào đạt doanh thu trên 50 nghìn USD trong năm 2024? | M01 | 1719358 | 10 | H09 0.68 |
 | FS39 | Lọc sau khi gom nhóm | Quốc gia nào có tỷ lệ hủy đơn vượt 15% trong năm 2024? | M09 | 2569414 | 3 | H09 0.64 |
 | FS40 | Xếp hạng theo quốc gia | Năm 2024, năm quốc gia nào có nhiều khách mua hàng nhất? | M24 M11 | 2705561 | 5 | H08 0.69 |
-| FS41 | Xếp hạng theo quốc gia | Xếp hạng các quốc gia theo tỷ lệ trả hàng trong năm 2024, quốc gia trả nhiều nhất đứng đầu? | M10 | 2705561 | 14 | M09 0.47 |
+| FS41 | Xếp hạng theo quốc gia | Xếp hạng các nước theo tỷ lệ trả hàng năm 2024? | M10 | 2705561 | 14 | M09 0.47 |
 
 ## Điểm cần Hân và Mai lưu ý
 
@@ -110,7 +110,7 @@ FROM theo_quy
 ORDER BY quy
 ```
 
-### FS32. Lượt truy cập web từng tháng trong 6 tháng đầu năm 2025 chênh lệch bao nhiêu so với tháng liền trước?
+### FS32. Nửa đầu năm 2025, lượt truy cập web mỗi tháng tăng hay giảm bao nhiêu so với tháng trước?
 
 Dạng: So với kỳ trước. Mức khó: hard. Bảng: events.
 
@@ -162,7 +162,7 @@ WHERE created_ym = 202505
 GROUP BY browser
 ```
 
-### FS35. Trong quý 2/2025, bao nhiêu phần trăm phiên đã xem sản phẩm có thêm hàng vào giỏ, chia theo nguồn truy cập?
+### FS35. Quý 2/2025 khách xem sản phẩm xong có bao nhiêu % thêm vào giỏ, theo từng nguồn truy cập?
 
 Dạng: Tỷ lệ trên bảng events. Mức khó: hard. Bảng: events.
 
@@ -205,7 +205,7 @@ GROUP BY nhom_tuoi
 ORDER BY nhom_tuoi
 ```
 
-### FS37. Mỗi khách thuộc từng nhóm tuổi chi tiêu trung bình bao nhiêu trong năm 2024?
+### FS37. Năm 2024 mỗi khách chi tiêu trung bình bao nhiêu, chia theo nhóm tuổi?
 
 Dạng: Nhóm tuổi. Mức khó: medium. Bảng: order_items, users.
 
@@ -285,7 +285,7 @@ ORDER BY so_khach_mua_hang DESC
 LIMIT 5
 ```
 
-### FS41. Xếp hạng các quốc gia theo tỷ lệ trả hàng trong năm 2024, quốc gia trả nhiều nhất đứng đầu?
+### FS41. Xếp hạng các nước theo tỷ lệ trả hàng năm 2024?
 
 Dạng: Xếp hạng theo quốc gia. Mức khó: hard. Bảng: order_items, users.
 

@@ -60,7 +60,7 @@
    "metric_ids": [
     "M26"
    ],
-   "question_vi": "Lượt truy cập web từng tháng trong 6 tháng đầu năm 2025 chênh lệch bao nhiêu so với tháng liền trước?",
+   "question_vi": "Nửa đầu năm 2025, lượt truy cập web mỗi tháng tăng hay giảm bao nhiêu so với tháng trước?",
    "sql_query": "WITH theo_thang AS (\n  SELECT created_ym AS thang, COUNT(DISTINCT session_id) AS so_phien\n  FROM `querypilot-data01.thelook_ecommerce_dw.events`\n  WHERE created_ym BETWEEN 202501 AND 202506\n    AND created_at >= TIMESTAMP('2025-01-01')\n    AND created_at < TIMESTAMP('2025-07-01')\n  GROUP BY thang\n)\nSELECT thang, so_phien,\n  so_phien - LAG(so_phien) OVER (ORDER BY thang) AS chenh_lech_so_phien,\n  ROUND(SAFE_DIVIDE(so_phien - LAG(so_phien) OVER (ORDER BY thang),\n    LAG(so_phien) OVER (ORDER BY thang)) * 100, 1) AS thay_doi_pct\nFROM theo_thang\nORDER BY thang",
    "tables_used": [
     "events"
@@ -108,7 +108,7 @@
    "metric_ids": [
     "M28"
    ],
-   "question_vi": "Trong quý 2/2025, bao nhiêu phần trăm phiên đã xem sản phẩm có thêm hàng vào giỏ, chia theo nguồn truy cập?",
+   "question_vi": "Quý 2/2025 khách xem sản phẩm xong có bao nhiêu % thêm vào giỏ, theo từng nguồn truy cập?",
    "sql_query": "SELECT traffic_source,\n  COUNT(DISTINCT IF(event_type = 'product', session_id, NULL)) AS phien_xem_san_pham,\n  COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) AS phien_them_gio,\n  ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)),\n    COUNT(DISTINCT IF(event_type = 'product', session_id, NULL))) * 100, 1) AS ty_le_xem_sang_gio_pct\nFROM `querypilot-data01.thelook_ecommerce_dw.events`\nWHERE created_ym BETWEEN 202504 AND 202506\n  AND created_at >= TIMESTAMP('2025-04-01')\n  AND created_at < TIMESTAMP('2025-07-01')\nGROUP BY traffic_source",
    "tables_used": [
     "events"
@@ -141,7 +141,7 @@
    "metric_ids": [
     "M25"
    ],
-   "question_vi": "Mỗi khách thuộc từng nhóm tuổi chi tiêu trung bình bao nhiêu trong năm 2024?",
+   "question_vi": "Năm 2024 mỗi khách chi tiêu trung bình bao nhiêu, chia theo nhóm tuổi?",
    "sql_query": "SELECT\n  CASE\n      WHEN u.age < 18 THEN 'Dưới 18'\n      WHEN u.age BETWEEN 18 AND 24 THEN '18-24'\n      WHEN u.age BETWEEN 25 AND 34 THEN '25-34'\n      WHEN u.age BETWEEN 35 AND 44 THEN '35-44'\n      WHEN u.age BETWEEN 45 AND 54 THEN '45-54'\n      ELSE '55 trở lên'\n    END AS nhom_tuoi,\n  ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.user_id)), 2) AS doanh_thu_moi_khach_usd\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202401 AND 202412\n  AND oi.created_at >= TIMESTAMP('2024-01-01')\n  AND oi.created_at < TIMESTAMP('2025-01-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY nhom_tuoi\nORDER BY nhom_tuoi",
    "tables_used": [
     "order_items",
@@ -210,7 +210,7 @@
    "metric_ids": [
     "M10"
    ],
-   "question_vi": "Xếp hạng các quốc gia theo tỷ lệ trả hàng trong năm 2024, quốc gia trả nhiều nhất đứng đầu?",
+   "question_vi": "Xếp hạng các nước theo tỷ lệ trả hàng năm 2024?",
    "sql_query": "SELECT u.country,\n  ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct,\n  RANK() OVER (ORDER BY SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) DESC) AS hang\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202401 AND 202412\n  AND oi.created_at >= TIMESTAMP('2024-01-01')\n  AND oi.created_at < TIMESTAMP('2025-01-01')\nGROUP BY u.country\nORDER BY hang",
    "tables_used": [
     "order_items",
