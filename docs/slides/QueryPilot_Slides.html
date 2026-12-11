@@ -478,7 +478,7 @@ Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn độ
   <div class="dd-v rv d5 ed">36.6%</div>
   <div class="dd-v rv d5 ed">47.7%</div>
   <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">17.0%</span><span class="dd-tip"><b>Giảm từ 36.6% (A) xuống 17.0%</b>, còn khoảng một nửa. Cho thấy người dùng ít gặp hơn loại lỗi nguy hiểm nhất: con số trông hợp lệ nhưng sai.</span></div>
-  <div class="dd-lb rv d5" tabindex="0"><b class="ed">Column Recall</b><span class="ed">LLM thấy đủ cột cần dùng</span><span class="dd-tip"><b>Cách tính:</b> số cột đáp án chuẩn cần dùng và có trong phần mô tả dữ liệu gửi cho LLM ÷ tổng số cột đáp án chuẩn cần dùng, lấy trung bình trên các câu. Bằng 1 nghĩa là LLM luôn thấy đủ cột. Dưới 1 nghĩa là có câu LLM bị thiếu cột nên dễ viết sai.</span></div>
+  <div class="dd-lb rv d5" tabindex="0"><b class="ed">Schema Linking Recall</b><span class="ed">LLM thấy đủ cột cần dùng</span><span class="dd-tip"><b>Cách tính:</b> số cột đáp án chuẩn cần dùng và có trong phần mô tả dữ liệu gửi cho LLM ÷ tổng số cột đáp án chuẩn cần dùng, lấy trung bình trên các câu. Bằng 1 nghĩa là LLM luôn thấy đủ cột. Dưới 1 nghĩa là có câu LLM bị thiếu cột nên dễ viết sai.</span></div>
   <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">1.0</span><span class="dd-tip"><b>A đưa đủ 68 cột</b> nên không thiếu cột nào. B chỉ đạt 0.695: thiếu khoảng 30% cột cần thiết, thường là created_at và status.</span></div>
   <div class="dd-v rv d5 ed">0.695</div>
   <div class="dd-v dd-best rv d5" tabindex="0"><span class="ed">1.0</span><span class="dd-tip"><b>C giữ nguyên full schema như A</b> nên cũng không thiếu cột. Cho thấy phần tăng EX của C đến từ ví dụ mẫu, không phải từ việc cắt bớt schema.</span></div>
