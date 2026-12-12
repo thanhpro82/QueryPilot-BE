@@ -6,6 +6,7 @@ import httpx
 
 from .block_reasons import UNSAFE_PROMPT
 from .config import settings
+from .ranking import top_n_overflow
 from .sql_policy import PolicyDenied
 
 # Định nghĩa mặc định theo docs/business_glossary.md: planner không hỏi lại các thuật ngữ này,
@@ -36,7 +37,8 @@ GLOSSARY_DEFAULTS = (
     "tỷ lệ chuyển đổi (M27) = SAFE_DIVIDE(số phiên có purchase, COUNT(DISTINCT events.session_id)) * 100; "
     "nhóm tuổi mặc định, nhãn 'Dưới 18' (age < 18), '18-24', '25-34', '35-44', '45-54', "
     "'55 trở lên' (age >= 55), sắp theo tuổi tăng dần bằng ORDER BY MIN(age); "
-    "top N (D-10): cao nhất dùng DESC, thấp nhất dùng ASC. "
+    "Sản phẩm bán chạy (M11): nếu thiếu N thì mặc định N = 10, giữ N người dùng chỉ định. "
+    "Top N (D-10): cao nhất dùng DESC, thấp nhất dùng ASC. "
     "Lọc RANK() OVER (ORDER BY <chỉ số> <hướng>) <= N để giữ các mục "
     "đồng hạng, KHÔNG dùng LIMIT N hay ROW_NUMBER(); top N trong từng nhóm thêm PARTITION BY <nhóm>; "
     "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
@@ -234,14 +236,17 @@ class PreviewModel:
             "của câu hỏi (mặc định tiếng Việt), "
             "dễ hiểu nêu kết quả nổi bật và nói rõ giả định nghiệp vụ đã áp trong SQL (ví dụ: "
             "doanh thu thuần tính bằng USD đã loại đơn hủy và hoàn trả, hoặc đang hiển thị 1.000 "
-            "dòng đầu nếu truncated=true). Nếu câu hỏi xin top N mà row_count lớn hơn N vì có nhiều mục "
-            "đồng hạng ở cuối bảng, nêu rõ điều đó. Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
+            "dòng đầu nếu truncated=true). Chỉ khi top_n_overflow=true, nêu rõ có đồng hạng "
+            "khiến số mục vượt N trong bảng hoặc trong ít nhất một nhóm. Nếu false hoặc null, "
+            "không nhận định về đồng hạng. Không suy ra từ row_count hay sample_rows. "
+            "Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
             "Trả JSON với duy nhất khóa insight là chuỗi văn bản.",
             {
                 "question": question,
                 "sql": sql,
                 "columns": columns,
                 "row_count": len(rows),
+                "top_n_overflow": top_n_overflow(sql, rows, truncated),
                 "truncated": truncated,
                 "sample_rows": rows[:20],
             },
