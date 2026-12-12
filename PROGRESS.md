@@ -91,6 +91,11 @@
 - `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
 - `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
+- `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
+- `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
+- `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
+- `2026-12-11 22:22` · `d3a0130` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): kỳ không có dữ liệu trả 0 dòng, ghi kết quả E2E vòng 2 · *5 file(s)*
+- `2026-12-11 22:54` · `6b046df` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — perf(be): cache prompt sinh SQL và định nghĩa phễu chuyển đổi · *3 file(s)*
 - `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
 - `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
 - `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*

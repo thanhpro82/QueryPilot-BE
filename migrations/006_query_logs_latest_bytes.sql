@@ -9,9 +9,10 @@ with agg as (
     (array_agg(e.status order by e.id desc))[1] as status,
     (array_agg(e.error_code order by e.id desc))[1] as error_code,
     (array_agg(e.sql order by e.id desc) filter (where e.sql is not null))[1] as sql,
-    -- Dung lượng của phiên bản SQL mới nhất, không lấy lớn nhất: sau khi sửa SQL bản mới
-    -- thường quét ít hơn bản cũ (#45).
-    (array_agg(e.estimated_bytes order by e.id desc) filter (where e.estimated_bytes is not null))[1] as estimated_bytes,
+    -- Dung lượng của phiên bản SQL mới nhất (#45): lấy từ sự kiện quyết định gần nhất, kể cả khi
+    -- sự kiện đó không có ước tính (bản mới dry-run lỗi thì trả null, không mượn số của bản cũ).
+    -- Bỏ qua 'planning' và 'cancelled' vì hai sự kiện này không mang ước tính của phiên bản.
+    (array_agg(e.estimated_bytes order by e.id desc) filter (where e.status not in ('planning', 'cancelled')))[1] as estimated_bytes,
     (array_agg(e.processed_bytes order by e.id desc) filter (where e.processed_bytes is not null))[1] as processed_bytes,
     (array_agg(e.approved_by order by e.id desc) filter (where e.approved_by is not null))[1] as approved_by,
     (array_agg(e.job_id order by e.id desc) filter (where e.job_id is not null))[1] as job_id

@@ -19,7 +19,8 @@ GLOSSARY_DEFAULTS = (
     "tỷ lệ hủy đơn = số đơn Cancelled / tổng số đơn trên bảng orders, nhân 100; "
     "tỷ lệ hoàn trả = COUNTIF(order_items.status = 'Returned') / COUNTIF(order_items.status != 'Cancelled'), nhân 100; "
     "kênh / nguồn khách = users.traffic_source (nguồn đăng ký); nguồn truy cập của phiên web = events.traffic_source; "
-    "sắp hết hàng = cặp (sản phẩm, kho) có tồn kho COUNTIF(inventory_items.sold_at IS NULL) dưới 3 đơn vị, "
+    "sắp hết hàng = cặp (sản phẩm, kho) có tồn kho COUNTIF(inventory_items.sold_at IS NULL) dưới "
+    "low_stock_threshold đơn vị (giá trị hiện hành do Admin cấu hình ghi trong schema payload, mặc định 3), "
     "gồm cả tồn bằng 0; kho lọc theo distribution_centers.name (ví dụ 'Chicago IL'); "
     "mức giảm giá = products.retail_price - order_items.sale_price; "
     "cùng kỳ = cùng khoảng thời gian của năm trước; "
@@ -29,6 +30,9 @@ GLOSSARY_DEFAULTS = (
     "gửi hàng = shipped_at, giao hàng = delivered_at, thời gian tính từ created_at; "
     "tỷ lệ giao trong N ngày = đơn có delivered_at - created_at <= N ngày / đơn đã giao, kỳ theo ngày tạo đơn; "
     "số phiên = COUNT(DISTINCT events.session_id), số lượt sự kiện = COUNT(*); "
+    "phễu chuyển đổi (M28) = số phiên đạt tới từng bước home → department → product → cart → purchase, "
+    "mỗi bước COUNT(DISTINCT IF(events.event_type = '<bước>', events.session_id, NULL)), không hỏi lại các bước; "
+    "tỷ lệ chuyển đổi (M27) = SAFE_DIVIDE(số phiên có purchase, COUNT(DISTINCT events.session_id)) * 100; "
     "nhóm tuổi mặc định: 18-24, 25-34, 35-44, 45-54, 55+; "
     "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
 )
@@ -195,12 +199,14 @@ class PreviewModel:
             "khi phân tích phễu/hành vi web thì nhóm theo traffic_source và event_type. "
             "Chỉ trả JSON với denied=true khi câu hỏi thực sự yêu cầu lệnh ghi/sửa/xóa hoặc "
             "dữ liệu nhạy cảm bị cấm (PII như email, địa chỉ, IP, họ tên khách, hoặc giá vốn cost). "
-            "Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất.",
-            {
-                "question": question,
-                "context": context,
-                "current_date_utc": today_utc,
-            },
+            "Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất."
+            # Gateway FPT chỉ cache phần system: schema giống nhau giữa các câu nằm ở đây,
+            # payload người dùng chỉ còn câu hỏi (prompt caching).
+            + "\nPayload chung (context là schema, current_date_utc là ngày tham khảo): "
+            + json.dumps(
+                {"context": context, "current_date_utc": today_utc}, ensure_ascii=False
+            ),
+            {"question": question},
         )
         if result.get("denied") is True:
             raise PolicyDenied("Question asks for a restricted source")
