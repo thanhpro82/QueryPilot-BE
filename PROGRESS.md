@@ -103,3 +103,4 @@
 - `2026-12-12 07:28` · `315e160` (`docs/kt20-users-open`) **nghan** — docs(ba): bỏ ghi chú KT-20 vì bảng users đã mở theo C-05 · *4 file(s)*
 - `2026-12-12 09:20` · `c6be37d` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): đồng bộ prompt với business_glossary v1.3 (#48) · *3 file(s)*
 - `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
+- `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*
