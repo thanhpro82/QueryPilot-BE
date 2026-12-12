@@ -127,6 +127,13 @@ def test_glossary_defines_web_funnel():
     assert "tỷ lệ chuyển đổi" in text
 
 
+def test_ranking_direction_and_ties():
+    text = preview_model.GLOSSARY_DEFAULTS
+    assert "cao nhất dùng DESC" in text
+    assert "thấp nhất dùng ASC" in text
+    assert "PARTITION BY" in text and "RANK()" in text
+
+
 def test_glossary_matches_business_glossary_v13():
     # business_glossary.md v1.3: D-10 (top N giữ hòa hạng), mục 4.6 (nhóm tuổi), M28 (tỷ lệ chuyển bước).
     text = preview_model.GLOSSARY_DEFAULTS

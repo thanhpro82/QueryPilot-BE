@@ -36,7 +36,8 @@ GLOSSARY_DEFAULTS = (
     "tỷ lệ chuyển đổi (M27) = SAFE_DIVIDE(số phiên có purchase, COUNT(DISTINCT events.session_id)) * 100; "
     "nhóm tuổi mặc định, nhãn 'Dưới 18' (age < 18), '18-24', '25-34', '35-44', '45-54', "
     "'55 trở lên' (age >= 55), sắp theo tuổi tăng dần bằng ORDER BY MIN(age); "
-    "top N / N mục cao nhất, thấp nhất (D-10) = lọc RANK() OVER (ORDER BY <chỉ số> DESC) <= N để giữ các mục "
+    "top N (D-10): cao nhất dùng DESC, thấp nhất dùng ASC. "
+    "Lọc RANK() OVER (ORDER BY <chỉ số> <hướng>) <= N để giữ các mục "
     "đồng hạng, KHÔNG dùng LIMIT N hay ROW_NUMBER(); top N trong từng nhóm thêm PARTITION BY <nhóm>; "
     "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
 )
