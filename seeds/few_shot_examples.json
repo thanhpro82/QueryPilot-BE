@@ -158,16 +158,16 @@
         "M11"
       ],
       "question_vi": "Top 5 sản phẩm bán được nhiều cái nhất trong quý 2/2025?",
-      "sql_query": "SELECT p.id AS product_id, p.name AS ten_san_pham, COUNT(oi.id) AS so_san_pham_ban_ra\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n  ON oi.product_id = p.id\nWHERE oi.created_ym BETWEEN 202504 AND 202506\n  AND oi.created_at >= TIMESTAMP('2025-04-01')\n  AND oi.created_at < TIMESTAMP('2025-07-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY p.id, p.name\nORDER BY so_san_pham_ban_ra DESC, p.id\nLIMIT 5",
+      "sql_query": "WITH theo_san_pham AS (\n  SELECT p.id AS product_id, p.name AS ten_san_pham, COUNT(oi.id) AS so_san_pham_ban_ra\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202504 AND 202506\n    AND oi.created_at >= TIMESTAMP('2025-04-01')\n    AND oi.created_at < TIMESTAMP('2025-07-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY p.id, p.name\n)\nSELECT product_id, ten_san_pham, so_san_pham_ban_ra\nFROM (\n  SELECT product_id, ten_san_pham, so_san_pham_ban_ra,\n    RANK() OVER (ORDER BY so_san_pham_ban_ra DESC) AS hang\n  FROM theo_san_pham\n)\nWHERE hang <= 5\nORDER BY so_san_pham_ban_ra DESC, product_id",
       "tables_used": [
         "order_items",
         "products"
       ],
-      "difficulty": "medium",
+      "difficulty": "hard",
       "source": "curated",
       "is_verified": true,
       "dry_run_bytes": 2092985,
-      "result_rows": 5
+      "result_rows": 48
     },
     {
       "id": "FS11",
