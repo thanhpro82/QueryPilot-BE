@@ -92,3 +92,5 @@
 - `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
 - `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
+- `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
+- `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*

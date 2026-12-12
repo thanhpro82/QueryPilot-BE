@@ -1,7 +1,7 @@
 # 📖 Business Glossary — Từ điển Chỉ số Nghiệp vụ QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.2` (`08/12/2026`) — đồng bộ BE #18: QC-10 (lời diễn giải và bản dự phòng), D-07 (hỏi lại tối đa 2 vòng), D-08
-- **Phiên bản trước:** `v1.1` (`06/12/2026`) — ngưỡng sắp hết hàng mặc định 3 theo O-03 (review PR #17 vòng 2)
+- **Phiên bản:** `v1.3` (`12/12/2026`) — chốt định nghĩa GMV (D-09), top N giữ hòa hạng bằng `RANK()` (M11, D-10), thêm tỷ lệ chuyển bước vào M28, nhãn nhóm tuổi dùng gạch ngắn (BE #48)
+- **Phiên bản trước:** `v1.2` (`08/12/2026`) — đồng bộ BE #18: QC-10 (lời diễn giải và bản dự phòng), D-07 (hỏi lại tối đa 2 vòng), D-08 · `v1.1` (`06/12/2026`) — ngưỡng sắp hết hàng mặc định 3 theo O-03 (review PR #17 vòng 2)
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
 - **Căn cứ:** [`PRD.md`](PRD.md) · [`data_model.md`](data_model.md) (Mục 3 & Mục 5) · [`safety_and_hitl.md`](safety_and_hitl.md) · [`api_spec.md`](api_spec.md)
@@ -50,7 +50,7 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 | Mã | Thuật ngữ chuẩn | Người dùng hay gọi là | Định nghĩa nghiệp vụ | Công thức chuẩn (BigQuery) | Bảng / Cột nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **M01** | **Doanh thu thuần** *(MẶC ĐỊNH của "doanh thu")* | doanh thu, doanh số, tiền bán được, revenue | Tổng giá bán thực tế của các sản phẩm **đã bán thành công hoặc đang xử lý/giao**, **loại** sản phẩm bị hủy và bị hoàn trả | `SUM(oi.sale_price)` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `order_items.sale_price`, `order_items.status` | ✅ |
-| M02 | Tổng giá trị đặt hàng (GMV) | GMV, tổng giá trị đơn, giá trị đặt hàng | Tổng giá bán của mọi sản phẩm được đặt, **chỉ loại** sản phẩm bị hủy | `SUM(oi.sale_price)` `WHERE oi.status != 'Cancelled'` | `order_items.sale_price`, `order_items.status` | ✅ |
+| M02 | Tổng giá trị đặt hàng (GMV) | GMV, tổng giá trị đơn, giá trị đặt hàng | Tổng giá bán của mọi sản phẩm được đặt, **chỉ loại** sản phẩm bị hủy, **vẫn tính** sản phẩm bị hoàn trả. **Không đồng nghĩa với "doanh thu"** (xem D-09) | `SUM(oi.sale_price)` `WHERE oi.status != 'Cancelled'` | `order_items.sale_price`, `order_items.status` | ✅ |
 | M03 | Doanh thu đã hoàn tất | doanh thu đã giao xong, doanh thu chốt | Tổng giá bán của sản phẩm **đã giao thành công và không bị trả** | `SUM(oi.sale_price)` `WHERE oi.status = 'Complete'` | `order_items.sale_price`, `order_items.status` | ✅ |
 | M04 | Số đơn hàng | số đơn, bao nhiêu đơn, lượng đơn | Tổng số đơn được tạo trong kỳ, **mọi trạng thái** | `COUNT(DISTINCT o.order_id)` | `orders.order_id`, `orders.created_at` | ✅ |
 | M05 | Số đơn hợp lệ | đơn thành công, đơn không hủy | Số đơn **không** ở trạng thái hủy hoặc hoàn trả | `COUNT(DISTINCT o.order_id)` `WHERE o.status NOT IN ('Cancelled', 'Returned')` | `orders.order_id`, `orders.status` | ✅ |
@@ -59,7 +59,7 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 | M08 | Giá bán trung bình mỗi sản phẩm | giá bán bình quân, đơn giá trung bình | Doanh thu thuần chia cho số sản phẩm bán ra | `SAFE_DIVIDE(SUM(oi.sale_price), COUNT(oi.id))` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `order_items.sale_price` | ✅ |
 | M09 | Tỷ lệ hủy đơn | tỷ lệ hủy, bao nhiêu % đơn bị hủy | Phần trăm số đơn bị hủy trên tổng số đơn | `SAFE_DIVIDE(COUNT(DISTINCT IF(o.status = 'Cancelled', o.order_id, NULL)), COUNT(DISTINCT o.order_id)) * 100` | `orders.status`, `orders.order_id` | ✅ |
 | M10 | Tỷ lệ hoàn trả | tỷ lệ trả hàng, tỷ lệ return | Phần trăm **sản phẩm** bị trả lại trên tổng sản phẩm đã bán (không tính sản phẩm bị hủy) | `SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100` | `order_items.status` | ✅ |
-| M11 | Sản phẩm bán chạy | bán chạy, top sản phẩm, best seller | Xếp hạng sản phẩm theo **một** tiêu chí: số lượng (M06) **hoặc** doanh thu (M01) | `ORDER BY` M06 hoặc M01 `DESC LIMIT N` (mặc định `N = 10`) | `order_items`, `products.name` | ✅ *(Agent hỏi lại tiêu chí — xem D-07)* |
+| M11 | Sản phẩm bán chạy | bán chạy, top sản phẩm, best seller | Xếp hạng sản phẩm theo **một** tiêu chí: số lượng (M06) **hoặc** doanh thu (M01). **Giữ các mục hòa hạng** ở vị trí thứ N nên kết quả có thể nhiều hơn N dòng; khi đó lời diễn giải nêu rõ có hòa hạng (xem D-10) | `RANK() OVER (ORDER BY <M06 hoặc M01> DESC) <= N` (mặc định `N = 10`); top N trong từng nhóm thêm `PARTITION BY <nhóm>`. **Không dùng** `LIMIT N` hay `ROW_NUMBER()` | `order_items`, `products.name` | ✅ *(Agent hỏi lại tiêu chí — xem D-07)* |
 
 ### 2.2. Nhóm Lợi nhuận (phụ thuộc cột giá vốn `cost`)
 
@@ -105,7 +105,7 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | M26 | Số phiên truy cập | lượt truy cập, lượt vào web, traffic, session | Số phiên truy cập web khác nhau | `COUNT(DISTINCT e.session_id)` | `events.session_id` | ✅ |
 | M27 | Tỷ lệ chuyển đổi phiên | tỷ lệ chuyển đổi, conversion rate, tỷ lệ mua hàng | Phần trăm phiên có ít nhất 1 sự kiện mua hàng | `SAFE_DIVIDE(COUNT(DISTINCT IF(e.event_type = 'purchase', e.session_id, NULL)), COUNT(DISTINCT e.session_id)) * 100` | `events.session_id`, `events.event_type` | ✅ |
-| M28 | Phễu chuyển đổi | phễu, funnel, khách rớt ở bước nào | Số phiên đạt tới từng bước: `home` → `department` → `product` → `cart` → `purchase` | `COUNT(DISTINCT IF(e.event_type = '<bước>', e.session_id, NULL))` cho từng bước | `events.event_type`, `events.session_id` | ✅ |
+| M28 | Phễu chuyển đổi | phễu, funnel, khách rớt ở bước nào, xem xong có thêm giỏ không | Số phiên đạt tới từng bước: `home` → `department` → `product` → `cart` → `purchase`. **Tỷ lệ chuyển bước** từ bước A sang bước B = số phiên ở bước B chia cho số phiên ở bước A | `COUNT(DISTINCT IF(e.event_type = '<bước>', e.session_id, NULL))` cho từng bước. Tỷ lệ chuyển bước: `SAFE_DIVIDE(<số phiên bước B>, <số phiên bước A>) * 100` | `events.event_type`, `events.session_id` | ✅ |
 | M29 | Tỷ lệ bỏ giỏ hàng | bỏ giỏ, thêm giỏ mà không mua | Phần trăm phiên có sự kiện `cart` nhưng không có `purchase` | `SAFE_DIVIDE(COUNT(DISTINCT IF(e.event_type = 'cart', e.session_id, NULL)) - COUNT(DISTINCT IF(e.event_type = 'purchase', e.session_id, NULL)), COUNT(DISTINCT IF(e.event_type = 'cart', e.session_id, NULL))) * 100` | `events.event_type`, `events.session_id` | ✅ |
 
 > 💸 **Lưu ý chi phí:** Bảng `events` là bảng lớn nhất (~2,43 triệu dòng). Câu hỏi về M26–M29 **không giới hạn thời gian** quét khoảng 139 MiB (145,52 MB; ước tính theo dry-run) và sẽ kích hoạt bước duyệt HITL (theo kết quả đo trong `data_model.md` §4.2). Agent nên gợi ý người dùng giới hạn kỳ thời gian.
@@ -210,11 +210,13 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 | Nhãn | Điều kiện |
 | :--- | :--- |
 | Dưới 18 | `age < 18` |
-| 18–24 | `age BETWEEN 18 AND 24` |
-| 25–34 | `age BETWEEN 25 AND 34` |
-| 35–44 | `age BETWEEN 35 AND 44` |
-| 45–54 | `age BETWEEN 45 AND 54` |
+| 18-24 | `age BETWEEN 18 AND 24` |
+| 25-34 | `age BETWEEN 25 AND 34` |
+| 35-44 | `age BETWEEN 35 AND 44` |
+| 45-54 | `age BETWEEN 45 AND 54` |
 | 55 trở lên | `age >= 55` |
+
+> Nhãn dùng gạch ngắn (`18-24`). Kết quả theo nhóm tuổi sắp theo tuổi tăng dần (ví dụ `ORDER BY MIN(age)`), không sắp theo chữ của nhãn, để "Dưới 18" đứng đầu. Ghi rõ điều kiện `age >= 55` cho nhóm cuối thay vì dùng `ELSE`.
 
 ---
 
@@ -252,6 +254,8 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 | **D-06** | Quý, tuần, múi giờ | Quý dương lịch; tuần bắt đầu thứ Hai; múi giờ UTC. | Dữ liệu lưu UTC; tránh lệch số giữa các lần hỏi. | Mục 5 |
 | **D-07** | Khi nào Agent hỏi lại, khi nào tự giả định? | **Hỏi lại** khi: thiếu kỳ thời gian; dùng từ đa nghĩa ("khu vực", "bán chạy"). **Tự giả định** khi: từ khớp thuật ngữ có định nghĩa mặc định; câu hỏi nối tiếp kế thừa ngữ cảnh lượt trước. Tối đa **2 vòng hỏi lại** cho một câu hỏi; mỗi vòng 1–2 câu ngắn kèm 2–3 phương án. Hết 2 vòng: nếu đủ căn cứ thì chạy với giả định mặc định và nêu giả định trong lời diễn giải (D-08); nếu không đủ căn cứ thì bị chặn (`INVALID_REQUEST`), thông báo nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi. | Cân bằng giữa chính xác và trải nghiệm; yêu cầu "hỏi lại khi thiếu kỳ thời gian" của Issue #2. Giới hạn 2 vòng theo BE #18 (08/12). | `user_journey.md` §Luồng 2 |
 | **D-08** | Minh bạch giả định | Lời diễn giải luôn nêu định nghĩa và kỳ thời gian đã áp dụng, kể cả khi hết 2 vòng hỏi lại và hệ thống chạy với giả định mặc định (D-07). Lời diễn giải dự phòng (khi mô hình lỗi hoặc quá thời gian chờ) nêu kết quả chính, nêu giả định nếu có (chờ KT-21). | Người dùng kiểm tra được con số; giảm hiểu nhầm. | Lời diễn giải (`insight`) |
+| **D-09** | GMV tính thế nào, có giống "doanh thu" không? | **GMV (M02)** = `SUM(oi.sale_price)` **chỉ loại `Cancelled`**, **vẫn tính `Returned`**. GMV **không** phải doanh thu: "doanh thu" không kèm định nghĩa luôn là Doanh thu thuần (M01, D-01). | Sản phẩm bị hoàn trả vẫn là giao dịch đã phát sinh; sản phẩm bị hủy thì chưa từng bán được. Giữ đúng quan hệ GMV ⊇ Doanh thu thuần ⊇ Doanh thu đã hoàn tất (Mục 2.1). Thí nghiệm #21: câu E02 "GMV tháng 9/2025" sai ở mọi lần chạy vì mô hình tính GMV giống Doanh thu thuần (`NOT IN ('Cancelled', 'Returned')`); prompt thí nghiệm chưa định nghĩa GMV và `data_model.md` §5 ghi GMV tính trên toàn bộ đơn. | M02, prompt, bộ đánh giá E02, `data_model.md` §5 (Mai cập nhật) |
+| **D-10** | Câu hỏi "top N" xử lý hòa hạng thế nào? | Dùng `RANK() ... <= N`, **giữ mọi mục hòa hạng** ở vị trí thứ N; lời diễn giải nêu khi kết quả nhiều hơn N dòng vì hòa hạng. Không dùng `LIMIT N` hay `ROW_NUMBER()`. | Cắt đúng N dòng buộc phải chọn ngẫu nhiên giữa các mục bằng điểm, cùng câu hỏi có thể ra kết quả khác nhau. Khớp quy tắc 5 mục 3.2 của `evaluation_plan.md` (đáp án H01, H07, H10 dùng `RANK()`); ví dụ few-shot dạy `LIMIT` sẽ làm câu trả lời thiếu dòng và bị chấm sai. | M11, ví dụ few-shot FS10, FS28, FS29, FS30, bộ đánh giá |
 
 ### 6.2. Câu hỏi mở cần chốt (ngoài thẩm quyền BA)
 
@@ -281,7 +285,7 @@ FROM (
 | Câu hỏi tiếng Việt | Thuật ngữ / Quy tắc áp dụng | Hành vi kỳ vọng |
 | :--- | :--- | :--- |
 | "Doanh thu quý 3/2025 theo danh mục?" | M01 · `products.category` · Mục 5 (Q3) | Trả bảng + biểu đồ cột; diễn giải nêu "đã loại đơn hủy và hoàn trả" |
-| "GMV tháng 9/2025 là bao nhiêu?" | M02 · Mục 5 | Trả 1 con số |
+| "GMV tháng 9/2025 là bao nhiêu?" | M02 · D-09 · Mục 5 | Trả 1 con số; diễn giải nêu "chỉ loại sản phẩm bị hủy, vẫn tính sản phẩm bị hoàn trả" |
 | "Top 10 sản phẩm bán chạy năm 2025" | M11 · D-07 | **Hỏi lại**: theo số lượng hay theo doanh thu? |
 | "Doanh thu theo khu vực" | D-04 · D-07 | **Hỏi lại** cả kỳ thời gian lẫn nghĩa "khu vực" (gộp trong 1 câu hỏi làm rõ). *Chạy kết quả phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* |
 | "Sản phẩm nào sắp hết hàng ở kho Chicago?" | M16 · `distribution_centers.name = 'Chicago IL'` | Danh sách sản phẩm có tồn < ngưỡng cấu hình (mặc định 3), gồm cả tồn = 0 |
