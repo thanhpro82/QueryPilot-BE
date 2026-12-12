@@ -143,7 +143,7 @@ sequenceDiagram
 | Câu hỏi nối tiếp | "Còn tháng 8?", "Tách theo nam/nữ" | **Không hỏi lại** — kế thừa ngữ cảnh lượt trước | Hội thoại đa lượt (PRD §2 mục 2) |
 | Câu hỏi về **tồn kho hiện tại** | "Sản phẩm nào sắp hết hàng?" | **Không hỏi kỳ thời gian** — tồn kho là trạng thái tại thời điểm hỏi | Bản chất chỉ số không cần kỳ |
 | Người dùng trả lời vẫn mơ hồ | "Tùy bạn" | **Sau vòng 1:** hỏi lại vòng 2 (1–2 câu, 2–3 phương án). **Hết 2 vòng:** nếu đủ căn cứ thì chạy với giả định mặc định (ví dụ kỳ = **năm gần nhất có dữ liệu**) và nêu giả định trong lời diễn giải; nếu không đủ căn cứ thì **bị chặn** (`blocked`, `INVALID_REQUEST`), thông báo nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi | Giới hạn **tối đa 2 vòng hỏi lại** cho một câu hỏi (BE #18) |
-| Câu hỏi ngoài phạm vi dữ liệu | "Doanh thu ở Việt Nam theo miền" | Hỏi lại / giải thích dữ liệu không có miền Bắc–Trung–Nam, gợi ý theo quốc gia hoặc kho (phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo) | Dữ liệu TheLook không có địa lý Việt Nam |
+| Câu hỏi ngoài phạm vi dữ liệu | "Doanh thu ở Việt Nam theo miền" | Hỏi lại / giải thích dữ liệu không có miền Bắc–Trung–Nam, gợi ý theo quốc gia hoặc kho | Dữ liệu TheLook không có địa lý Việt Nam |
 
 ### 4.2. Nguyên tắc viết câu hỏi làm rõ cho tự nhiên
 
