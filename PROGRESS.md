@@ -95,3 +95,4 @@
 - `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
 - `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*
 - `2026-12-12 06:51` · `427b199` (`fix/fs10-rank`) **nghan** — fix(seeds): đưa FS10 về RANK giữ hòa hạng theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 07:28` · `315e160` (`docs/kt20-users-open`) **nghan** — docs(ba): bỏ ghi chú KT-20 vì bảng users đã mở theo C-05 · *4 file(s)*

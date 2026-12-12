@@ -1,6 +1,6 @@
 # 📖 Business Glossary — Từ điển Chỉ số Nghiệp vụ QueryPilot (`DATA-01`)
 
-- **Phiên bản:** `v1.3` (`12/12/2026`) — chốt định nghĩa GMV (D-09), top N giữ hòa hạng bằng `RANK()` (M11, D-10), thêm tỷ lệ chuyển bước vào M28, nhãn nhóm tuổi dùng gạch ngắn (BE #48)
+- **Phiên bản:** `v1.3` (`12/12/2026`) — chốt định nghĩa GMV (D-09), top N giữ hòa hạng bằng `RANK()` (M11, D-10), thêm tỷ lệ chuyển bước vào M28, nhãn nhóm tuổi dùng gạch ngắn (BE #48); bỏ ghi chú KT-20 vì các cột không nhạy cảm của bảng `users` đã mở từ PR #32 (C-05, BE #36)
 - **Phiên bản trước:** `v1.2` (`08/12/2026`) — đồng bộ BE #18: QC-10 (lời diễn giải và bản dự phòng), D-07 (hỏi lại tối đa 2 vòng), D-08 · `v1.1` (`06/12/2026`) — ngưỡng sắp hết hàng mặc định 3 theo O-03 (review PR #17 vòng 2)
 - **Phụ trách:** **Hân** (`@Nghanle05` — Business Analyst + Frontend Dev)
 - **Liên kết Issue:** [`QueryPilot-BE#2`](https://github.com/thanhpro82/QueryPilot-BE/issues/2)
@@ -116,18 +116,18 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 
 | Người dùng nói "theo …" | Cột dữ liệu chuẩn | Ghi chú |
 | :--- | :--- | :--- |
-| quốc gia, nước | `users.country` | Địa lý của **khách hàng**. Giá trị tiếng Anh (xem Mục 4.5). *Truy vấn theo cột này phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* |
+| quốc gia, nước | `users.country` | Địa lý của **khách hàng**. Giá trị tiếng Anh (xem Mục 4.5). |
 | bang, tỉnh, tiểu bang | `users.state` | |
 | thành phố | `users.city` | |
 | kho, trung tâm phân phối, kho hàng | `distribution_centers.name` | 10 kho tại Hoa Kỳ. Với tồn kho dùng `inventory_items.product_distribution_center_id`; với đơn bán dùng `products.distribution_center_id`. |
-| **khu vực, vùng, miền** | — **(mơ hồ)** | **Agent hỏi lại** người dùng muốn theo *quốc gia của khách hàng* hay theo *kho phân phối* (D-04). Dữ liệu **không có** khái niệm Miền Bắc/Trung/Nam. *Các phương án trả lời phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* |
+| **khu vực, vùng, miền** | — **(mơ hồ)** | **Agent hỏi lại** người dùng muốn theo *quốc gia của khách hàng* hay theo *kho phân phối* (D-04). Dữ liệu **không có** khái niệm Miền Bắc/Trung/Nam. |
 | danh mục, loại hàng, nhóm hàng | `products.category` | 26 danh mục (Mục 4.3). Bảng tồn kho dùng `inventory_items.product_category`. |
 | ngành hàng, nam/nữ (về sản phẩm) | `products.department` | `'Men'`, `'Women'` |
 | thương hiệu, hãng | `products.brand` | > 2.700 thương hiệu |
 | sản phẩm, mặt hàng, mã hàng | `products.name` / `products.id` | |
 | giới tính khách hàng | `users.gender` | `'M'`, `'F'` |
 | độ tuổi, nhóm tuổi | `users.age` → nhóm tuổi (Mục 4.6) | |
-| kênh, nguồn khách hàng | `users.traffic_source` | Nguồn khách **đăng ký** tài khoản. *Truy vấn theo cột này phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* |
+| kênh, nguồn khách hàng | `users.traffic_source` | Nguồn khách **đăng ký** tài khoản. |
 | nguồn truy cập (của phiên web) | `events.traffic_source` | Nguồn của **từng phiên** — khác với nguồn đăng ký |
 | trình duyệt | `events.browser` | |
 | trạng thái đơn | `orders.status` / `order_items.status` | Mục 4.1 |
@@ -249,7 +249,7 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 | **D-01** | "Doanh thu" không kèm định nghĩa thì tính thế nào? | **Doanh thu thuần (M01)** = loại `Cancelled` và `Returned`. Định nghĩa thêm GMV (M02) và Doanh thu đã hoàn tất (M03) làm thuật ngữ riêng. | Người dùng chính là nhân viên kinh doanh (PRD §3), cần "doanh số bán ra thực" gồm cả đơn đang xử lý/đang giao; chỉ tính `Complete` sẽ làm các tháng gần nhất thấp bất thường do đơn chưa giao xong. Một định nghĩa mặc định duy nhất giúp số liệu nhất quán giữa các lần hỏi (PRD §1). | Prompt, golden SQL bộ Eval, `dbt fct_order_items.is_net_revenue` |
 | **D-02** | Ngưỡng "sắp hết hàng" | Tồn kho hiện tại **< ngưỡng đang cấu hình** (`low_stock_threshold`, mặc định **3 đơn vị**), tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. Admin cấu hình được. | Dữ liệu không có ngưỡng đặt hàng lại; ban đầu BA đề xuất 10. Số đo O-03 (`evaluation_plan.md`, 05/12/2026, kho Chicago): ngưỡng 10 đánh dấu 1.835/3.927 sản phẩm (47%), mất ý nghĩa cảnh báo; ngưỡng 3 đánh dấu 83 sản phẩm (2%). PM chốt mặc định 3 (PR #19). | M16, trang Admin, `system_settings` |
 | **D-03** | Tồn kho tính theo độ hạt nào? | Theo cặp **(sản phẩm × kho phân phối)**. Có thể cộng gộp lên sản phẩm hoặc kho khi người dùng yêu cầu. | 10 kho ở các bang khác nhau: một kho hết hàng thì kho đó không giao được dù kho khác còn. | M15, M16, `dbt fct_inventory_status` |
-| **D-04** | "Khu vực / vùng / miền" | **Không tự đoán** — Agent hỏi lại: theo quốc gia của khách hàng hay theo kho phân phối. *Truy vấn theo quốc gia của khách hàng phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* | Dữ liệu có 3 loại địa lý khác nhau (khách hàng, phiên web, kho); đoán sai sẽ trả số liệu sai bản chất. | Luồng 2 trong `user_journey.md` |
+| **D-04** | "Khu vực / vùng / miền" | **Không tự đoán** — Agent hỏi lại: theo quốc gia của khách hàng hay theo kho phân phối. | Dữ liệu có 3 loại địa lý khác nhau (khách hàng, phiên web, kho); đoán sai sẽ trả số liệu sai bản chất. | Luồng 2 trong `user_journey.md` |
 | **D-05** | Doanh thu ghi nhận theo ngày nào? | Theo **ngày đặt hàng** (`created_at`). | Có sẵn với mọi dòng (ngày giao bị `NULL` với đơn chưa giao); khớp cột phân vùng `created_ym`. | Mọi chỉ số bán hàng |
 | **D-06** | Quý, tuần, múi giờ | Quý dương lịch; tuần bắt đầu thứ Hai; múi giờ UTC. | Dữ liệu lưu UTC; tránh lệch số giữa các lần hỏi. | Mục 5 |
 | **D-07** | Khi nào Agent hỏi lại, khi nào tự giả định? | **Hỏi lại** khi: thiếu kỳ thời gian; dùng từ đa nghĩa ("khu vực", "bán chạy"). **Tự giả định** khi: từ khớp thuật ngữ có định nghĩa mặc định; câu hỏi nối tiếp kế thừa ngữ cảnh lượt trước. Tối đa **2 vòng hỏi lại** cho một câu hỏi; mỗi vòng 1–2 câu ngắn kèm 2–3 phương án. Hết 2 vòng: nếu đủ căn cứ thì chạy với giả định mặc định và nêu giả định trong lời diễn giải (D-08); nếu không đủ căn cứ thì bị chặn (`INVALID_REQUEST`), thông báo nêu điều hệ thống đã hiểu và gợi ý viết lại câu hỏi. | Cân bằng giữa chính xác và trải nghiệm; yêu cầu "hỏi lại khi thiếu kỳ thời gian" của Issue #2. Giới hạn 2 vòng theo BE #18 (08/12). | `user_journey.md` §Luồng 2 |
@@ -287,7 +287,7 @@ FROM (
 | "Doanh thu quý 3/2025 theo danh mục?" | M01 · `products.category` · Mục 5 (Q3) | Trả bảng + biểu đồ cột; diễn giải nêu "đã loại đơn hủy và hoàn trả" |
 | "GMV tháng 9/2025 là bao nhiêu?" | M02 · D-09 · Mục 5 | Trả 1 con số; diễn giải nêu "chỉ loại sản phẩm bị hủy, vẫn tính sản phẩm bị hoàn trả" |
 | "Top 10 sản phẩm bán chạy năm 2025" | M11 · D-07 | **Hỏi lại**: theo số lượng hay theo doanh thu? |
-| "Doanh thu theo khu vực" | D-04 · D-07 | **Hỏi lại** cả kỳ thời gian lẫn nghĩa "khu vực" (gộp trong 1 câu hỏi làm rõ). *Chạy kết quả phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.* |
+| "Doanh thu theo khu vực" | D-04 · D-07 | **Hỏi lại** cả kỳ thời gian lẫn nghĩa "khu vực" (gộp trong 1 câu hỏi làm rõ). |
 | "Sản phẩm nào sắp hết hàng ở kho Chicago?" | M16 · `distribution_centers.name = 'Chicago IL'` | Danh sách sản phẩm có tồn < ngưỡng cấu hình (mặc định 3), gồm cả tồn = 0 |
 | "Tỷ lệ hoàn trả của đồ nữ năm 2025" | M10 · `products.department = 'Women'` | Trả phần trăm 1 chữ số thập phân |
 | "Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay" | M28 · `events.traffic_source` | Quét ≈ 139 MiB (ước tính) → **duyệt HITL** |
