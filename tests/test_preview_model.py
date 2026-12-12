@@ -125,3 +125,23 @@ def test_glossary_defines_web_funnel():
     text = preview_model.GLOSSARY_DEFAULTS
     assert "home → department → product → cart → purchase" in text
     assert "tỷ lệ chuyển đổi" in text
+
+
+def test_glossary_matches_business_glossary_v13():
+    # business_glossary.md v1.3: D-10 (top N giữ hòa hạng), mục 4.6 (nhóm tuổi), M28 (tỷ lệ chuyển bước).
+    text = preview_model.GLOSSARY_DEFAULTS
+    assert "RANK() OVER" in text and "KHÔNG dùng LIMIT N" in text
+    assert "'Dưới 18'" in text and "'55 trở lên'" in text and "55+" not in text
+    assert "tỷ lệ chuyển bước" in text
+
+
+def test_insight_prompt_mentions_ties(model, monkeypatch):
+    seen: list[str] = []
+
+    async def complete(system, payload):
+        seen.append(system)
+        return {"insight": "ok"}
+
+    monkeypatch.setattr(model, "complete", complete)
+    asyncio.run(model.summarize("Top 5", "SELECT 1", ["a"], [{"a": 1}], False))
+    assert "đồng hạng" in seen[0]

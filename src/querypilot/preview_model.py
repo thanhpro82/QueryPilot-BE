@@ -32,8 +32,12 @@ GLOSSARY_DEFAULTS = (
     "số phiên = COUNT(DISTINCT events.session_id), số lượt sự kiện = COUNT(*); "
     "phễu chuyển đổi (M28) = số phiên đạt tới từng bước home → department → product → cart → purchase, "
     "mỗi bước COUNT(DISTINCT IF(events.event_type = '<bước>', events.session_id, NULL)), không hỏi lại các bước; "
+    "tỷ lệ chuyển bước A sang B = SAFE_DIVIDE(số phiên bước B, số phiên bước A) * 100; "
     "tỷ lệ chuyển đổi (M27) = SAFE_DIVIDE(số phiên có purchase, COUNT(DISTINCT events.session_id)) * 100; "
-    "nhóm tuổi mặc định: 18-24, 25-34, 35-44, 45-54, 55+; "
+    "nhóm tuổi mặc định, nhãn 'Dưới 18' (age < 18), '18-24', '25-34', '35-44', '45-54', "
+    "'55 trở lên' (age >= 55), sắp theo tuổi tăng dần bằng ORDER BY MIN(age); "
+    "top N / N mục cao nhất, thấp nhất (D-10) = lọc RANK() OVER (ORDER BY <chỉ số> DESC) <= N để giữ các mục "
+    "đồng hạng, KHÔNG dùng LIMIT N hay ROW_NUMBER(); top N trong từng nhóm thêm PARTITION BY <nhóm>; "
     "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
 )
 
@@ -229,7 +233,8 @@ class PreviewModel:
             "của câu hỏi (mặc định tiếng Việt), "
             "dễ hiểu nêu kết quả nổi bật và nói rõ giả định nghiệp vụ đã áp trong SQL (ví dụ: "
             "doanh thu thuần tính bằng USD đã loại đơn hủy và hoàn trả, hoặc đang hiển thị 1.000 "
-            "dòng đầu nếu truncated=true). Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
+            "dòng đầu nếu truncated=true). Nếu câu hỏi xin top N mà row_count lớn hơn N vì có nhiều mục "
+            "đồng hạng ở cuối bảng, nêu rõ điều đó. Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
             "Trả JSON với duy nhất khóa insight là chuỗi văn bản.",
             {
                 "question": question,
