@@ -453,7 +453,7 @@
         "M01"
       ],
       "question_vi": "Mỗi quý năm 2025, ba kho phụ trách nào có doanh thu cao nhất?",
-      "sql_query": "WITH theo_quy AS (\n  SELECT EXTRACT(QUARTER FROM oi.created_at) AS quy, dc.name AS kho, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n    ON p.distribution_center_id = dc.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2026-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY quy, kho\n)\nSELECT quy, kho, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT quy, kho, doanh_thu_thuan, RANK() OVER (PARTITION BY quy ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_quy\n)\nWHERE hang <= 3",
+      "sql_query": "WITH theo_quy AS (\n  SELECT EXTRACT(QUARTER FROM oi.created_at) AS quy, dc.name AS kho, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc\n    ON p.distribution_center_id = dc.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202512\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2026-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY quy, kho\n)\nSELECT quy, kho, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT quy, kho, doanh_thu_thuan, RANK() OVER (PARTITION BY quy ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_quy\n)\nWHERE hang <= 3\nORDER BY quy, doanh_thu_thuan_usd DESC, kho",
       "tables_used": [
         "order_items",
         "products",
@@ -472,7 +472,7 @@
         "M11"
       ],
       "question_vi": "Ở mỗi quốc gia, danh mục nào bán được nhiều sản phẩm nhất trong quý 1/2025?",
-      "sql_query": "WITH theo_quoc_gia AS (\n  SELECT u.country, p.category, COUNT(oi.id) AS so_san_pham_ban_ra\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202503\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2025-04-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country, p.category\n)\nSELECT country, category, so_san_pham_ban_ra\nFROM (\n  SELECT country, category, so_san_pham_ban_ra,\n    RANK() OVER (PARTITION BY country ORDER BY so_san_pham_ban_ra DESC) AS hang\n  FROM theo_quoc_gia\n)\nWHERE hang = 1",
+      "sql_query": "WITH theo_quoc_gia AS (\n  SELECT u.country, p.category, COUNT(oi.id) AS so_san_pham_ban_ra\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202501 AND 202503\n    AND oi.created_at >= TIMESTAMP('2025-01-01')\n    AND oi.created_at < TIMESTAMP('2025-04-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country, p.category\n)\nSELECT country, category, so_san_pham_ban_ra\nFROM (\n  SELECT country, category, so_san_pham_ban_ra,\n    RANK() OVER (PARTITION BY country ORDER BY so_san_pham_ban_ra DESC) AS hang\n  FROM theo_quoc_gia\n)\nWHERE hang = 1\nORDER BY country, category",
       "tables_used": [
         "order_items",
         "products",
@@ -490,7 +490,7 @@
         "M01"
       ],
       "question_vi": "Mỗi tháng trong quý 4/2024, hai thương hiệu nào mang về doanh thu cao nhất?",
-      "sql_query": "WITH theo_thang AS (\n  SELECT oi.created_ym AS thang, p.brand, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202410 AND 202412\n    AND oi.created_at >= TIMESTAMP('2024-10-01')\n    AND oi.created_at < TIMESTAMP('2025-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY thang, p.brand\n)\nSELECT thang, brand, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT thang, brand, doanh_thu_thuan,\n    RANK() OVER (PARTITION BY thang ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_thang\n)\nWHERE hang <= 2",
+      "sql_query": "WITH theo_thang AS (\n  SELECT oi.created_ym AS thang, p.brand, SUM(oi.sale_price) AS doanh_thu_thuan\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p\n    ON oi.product_id = p.id\n  WHERE oi.created_ym BETWEEN 202410 AND 202412\n    AND oi.created_at >= TIMESTAMP('2024-10-01')\n    AND oi.created_at < TIMESTAMP('2025-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY thang, p.brand\n)\nSELECT thang, brand, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd\nFROM (\n  SELECT thang, brand, doanh_thu_thuan,\n    RANK() OVER (PARTITION BY thang ORDER BY doanh_thu_thuan DESC) AS hang\n  FROM theo_thang\n)\nWHERE hang <= 2\nORDER BY thang, doanh_thu_thuan_usd DESC, brand",
       "tables_used": [
         "order_items",
         "products"
@@ -655,7 +655,7 @@
         "M24"
       ],
       "question_vi": "Năm 2024, năm quốc gia nào có nhiều khách mua hàng nhất?",
-      "sql_query": "SELECT u.country, COUNT(DISTINCT oi.user_id) AS so_khach_mua_hang\nFROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\nJOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n  ON oi.user_id = u.id\nWHERE oi.created_ym BETWEEN 202401 AND 202412\n  AND oi.created_at >= TIMESTAMP('2024-01-01')\n  AND oi.created_at < TIMESTAMP('2025-01-01')\n  AND oi.status NOT IN ('Cancelled', 'Returned')\nGROUP BY u.country\nORDER BY so_khach_mua_hang DESC\nLIMIT 5",
+      "sql_query": "SELECT country, so_khach_mua_hang\nFROM (\n  SELECT u.country, COUNT(DISTINCT oi.user_id) AS so_khach_mua_hang,\n    RANK() OVER (ORDER BY COUNT(DISTINCT oi.user_id) DESC) AS hang\n  FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi\n  JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u\n    ON oi.user_id = u.id\n  WHERE oi.created_ym BETWEEN 202401 AND 202412\n    AND oi.created_at >= TIMESTAMP('2024-01-01')\n    AND oi.created_at < TIMESTAMP('2025-01-01')\n    AND oi.status NOT IN ('Cancelled', 'Returned')\n  GROUP BY u.country\n)\nWHERE hang <= 5\nORDER BY so_khach_mua_hang DESC, country",
       "tables_used": [
         "order_items",
         "users"
