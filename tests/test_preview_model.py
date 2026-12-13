@@ -13,7 +13,9 @@ REAL_CLIENT = httpx.AsyncClient
 
 def _client_factory(handler):
     def make(*args, **kwargs):
-        return REAL_CLIENT(transport=httpx.MockTransport(handler), timeout=kwargs.get("timeout"))
+        return REAL_CLIENT(
+            transport=httpx.MockTransport(handler), timeout=kwargs.get("timeout")
+        )
 
     return make
 
@@ -125,3 +127,106 @@ def test_glossary_defines_web_funnel():
     text = preview_model.GLOSSARY_DEFAULTS
     assert "home → department → product → cart → purchase" in text
     assert "tỷ lệ chuyển đổi" in text
+
+
+def test_ranking_direction_and_ties():
+    text = preview_model.GLOSSARY_DEFAULTS
+    assert "cao nhất dùng DESC" in text
+    assert "thấp nhất dùng ASC" in text
+    assert "PARTITION BY" in text and "RANK()" in text
+
+
+def test_glossary_matches_business_glossary_v13():
+    # business_glossary.md v1.3: D-10 (top N giữ hòa hạng), mục 4.6 (nhóm tuổi), M28 (tỷ lệ chuyển bước).
+    text = preview_model.GLOSSARY_DEFAULTS
+    assert "RANK() OVER" in text and "KHÔNG dùng LIMIT N" in text
+    assert "'Dưới 18'" in text and "'55 trở lên'" in text and "55+" not in text
+    assert "tỷ lệ chuyển bước" in text
+
+
+def test_insight_prompt_mentions_ties(model, monkeypatch):
+    seen: list[str] = []
+
+    async def complete(system, payload):
+        seen.append(system)
+        return {"insight": "ok"}
+
+    monkeypatch.setattr(model, "complete", complete)
+    asyncio.run(model.summarize("Top 5", "SELECT 1", ["a"], [{"a": 1}], False))
+    assert "đồng hạng" in seen[0]
+
+
+def test_m11_default_top_n():
+    assert "M11" in preview_model.GLOSSARY_DEFAULTS
+    assert "mặc định N = 10" in preview_model.GLOSSARY_DEFAULTS
+
+
+def test_grouped_ties_outside_sample(model, monkeypatch):
+    payloads = []
+
+    async def complete(system, payload):
+        payloads.append(payload)
+        return {"insight": "ok"}
+
+    monkeypatch.setattr(model, "complete", complete)
+    sql = """
+        WITH ranked AS (
+            SELECT category, product, sales,
+                   RANK() OVER (PARTITION BY category ORDER BY sales DESC) AS rnk
+            FROM products
+        )
+        SELECT category AS nhom, product, sales FROM ranked WHERE rnk <= 3
+    """
+    for tail in ([[10, 9, 8], [10, 9, 8]], [[10, 9, 8, 8], [10, 9]]):
+        rows = [
+            {"nhom": c, "product": i, "sales": s}
+            for c, group in enumerate([[10, 9, 8]] * 7 + tail)
+            for i, s in enumerate(group)
+        ]
+        asyncio.run(model.summarize("Top 3 mỗi nhóm", sql, list(rows[0]), rows, False))
+    a, b = payloads
+    assert a["sample_rows"] == b["sample_rows"] == rows[:20]
+    assert a["row_count"] == b["row_count"] == 27
+    assert a["top_n_overflow"] is False
+    assert b["top_n_overflow"] is True
+
+
+@pytest.mark.parametrize(
+    "sql,truncated,expected",
+    [
+        ("SELECT x FROM t QUALIFY RANK() OVER (ORDER BY x ASC) <= 2", False, True),
+        ("SELECT x FROM t QUALIFY RANK() OVER (ORDER BY x ASC) <= 3", False, False),
+        ("SELECT x FROM t QUALIFY RANK() OVER (ORDER BY x ASC) <= 2", True, None),
+        (
+            "SELECT x FROM t QUALIFY RANK() OVER (PARTITION BY y ORDER BY x) <= 2",
+            False,
+            None,
+        ),
+        (
+            "SELECT x FROM (SELECT x,RANK() OVER (ORDER BY x) AS r FROM t) WHERE r<=2",
+            False,
+            True,
+        ),
+        ("SELECT x FROM t QUALIFY DENSE_RANK() OVER (ORDER BY x) <= 2", False, None),
+        (
+            "SELECT * FROM t QUALIFY RANK() OVER (PARTITION BY x ORDER BY y) <= 1",
+            False,
+            True,
+        ),
+        ("SELECT x FROM t QUALIFY RANK() OVER (ORDER BY x) <= 10", False, False),
+        (
+            (
+                "SELECT a.x FROM (SELECT x,RANK() OVER (ORDER BY x) AS r FROM t) a "
+                "JOIN b ON a.x=b.x WHERE r<=2"
+            ),
+            False,
+            None,
+        ),
+        ("SELECT x FROM t WHERE r <= 2", False, None),
+        ("SELECT x FROM t LIMIT 2", False, None),
+        ("SELECT (", False, None),
+    ],
+)
+def test_top_n_evidence(sql, truncated, expected):
+    rows = [{"x": 1}, {"x": 2}, {"x": 2}]
+    assert preview_model.top_n_overflow(sql, rows, truncated) is expected
