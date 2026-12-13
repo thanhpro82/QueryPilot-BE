@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import time
 from collections import OrderedDict, deque
@@ -32,6 +33,8 @@ from .retrieval import (
     RetrievalUnavailableError,
     TableContext,
 )
+
+logger = logging.getLogger(__name__)
 
 SchemaMode = Literal["full_bare", "full", "rag_columns", "rag_tables"]
 EMBEDDING_DIM = 1536
@@ -650,7 +653,17 @@ class RagContextRetriever:
                     "Embedder is required for this retriever mode"
                 )
             t0 = time.perf_counter()
-            vector = (await self.embedder.aembed([request.question]))[0]
+            try:
+                vector = (await self.embedder.aembed([request.question]))[0]
+            except RetrievalUnavailableError:
+                if self.schema_mode not in ("full", "full_bare"):
+                    raise
+                # Chế độ full đã có đủ schema, thiếu ví dụ mẫu vẫn sinh được SQL.
+                logger.warning(
+                    "Cổng embedding không khả dụng, bỏ ví dụ mẫu và dùng schema đầy đủ",
+                    exc_info=True,
+                )
+                vector = None
             embed_ms = int((time.perf_counter() - t0) * 1000)
 
         t1 = time.perf_counter()

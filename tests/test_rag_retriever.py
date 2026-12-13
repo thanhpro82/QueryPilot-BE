@@ -162,6 +162,16 @@ def test_rag_c04_embedding_failure_raises_unavailable():
         run(retriever.aretrieve(request()))
 
 
+def test_rag_c04b_full_mode_survives_embedding_failure_without_examples():
+    retriever, _ = build(
+        mode="full", examples=3, embedder=FakeEmbedder({}, fail=True)
+    )
+    context = run(retriever.aretrieve(request()))
+    assert context.tables
+    assert context.examples == ()
+    assert context.low_confidence is False
+
+
 def test_rag_c05_deterministic_under_row_shuffle():
     assignments = {
         ("order_items", "sale_price"): unit(0),

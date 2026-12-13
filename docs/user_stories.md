@@ -96,7 +96,7 @@
 #### US-06 — Hỏi lại khi thuật ngữ đa nghĩa · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** hệ thống hỏi lại khi từ tôi dùng có nhiều cách hiểu, **để** tránh nhận số liệu sai bản chất.
 
-- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04). *(Chạy được kết quả sau khi trả lời phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.)*
+- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04).
 - **AC2 — Given** tôi hỏi *"Top 10 sản phẩm bán chạy năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại tiêu chí: theo **số lượng bán** (M06) hay theo **doanh thu** (M01).
 - **AC3 — Given** câu hỏi vừa thiếu kỳ thời gian vừa có từ đa nghĩa, **When** hệ thống hỏi lại, **Then** chỉ có **một** câu hỏi làm rõ gộp cả hai ý.
 - **AC4 — Given** tôi trả lời câu hỏi làm rõ nhưng vẫn chưa rõ (ví dụ *"tùy bạn"*), **When** hệ thống xử lý, **Then** hệ thống **hỏi lại vòng 2** (1–2 câu, 2–3 phương án) và **không** hỏi quá 2 vòng cho một câu hỏi (D-07).

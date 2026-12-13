@@ -1,5 +1,6 @@
 import asyncio
 import json
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -79,12 +80,15 @@ def test_schema_payload_matches_migration_columns():
     assert blocked, "Dòng bị chặn vẫn được nạp với is_allowed = false"
 
 
-def test_example_payload_keeps_unverified_and_embeds_question():
+def test_example_payload_keeps_verification_flag_and_embeds_question():
     embedder = FakeEmbedder()
-    payload = run(example_payload(EXAMPLES, embedder))
-    assert len(payload) == len(EXAMPLES)
-    assert all(p["is_verified"] is False for p in payload)
-    assert embedder.texts == [e.question_vi for e in EXAMPLES]
+    examples = [replace(EXAMPLES[0], is_verified=False), *EXAMPLES[1:]]
+    payload = run(example_payload(examples, embedder))
+    assert len(payload) == len(examples)
+    assert [p["is_verified"] for p in payload] == [e.is_verified for e in examples]
+    assert any(e.is_verified for e in examples)
+    assert not payload[0]["is_verified"]
+    assert embedder.texts == [e.question_vi for e in examples]
     assert payload[0]["id"] == seed_id("example", EXAMPLES[0].id)
     assert payload[0]["tables_used"] == list(EXAMPLES[0].tables_used)
     assert payload[0]["source"] == "curated"
