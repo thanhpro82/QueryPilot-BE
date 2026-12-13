@@ -108,3 +108,4 @@
 - `2026-12-12 09:20` · `c6be37d` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): đồng bộ prompt với business_glossary v1.3 (#48) · *3 file(s)*
 - `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
 - `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*
+- `2026-12-13 22:40` · `d8c0742` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): FS40 giữ đồng hạng theo D-10 và cố định thứ tự dòng cho FS28, FS29, FS30 (#48) · *2 file(s)*
