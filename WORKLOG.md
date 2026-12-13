@@ -169,3 +169,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Từ Hữu Minh Vũ | Đồng bộ prompt sản phẩm với `business_glossary.md` v1.3 của Hân (#48): top N giữ đồng hạng bằng RANK (D-10), nhóm tuổi có 'Dưới 18' và '55 trở lên', tỷ lệ chuyển bước phễu (M28), nhận định nêu khi có đồng hạng | 🔍 Chờ review | 19 câu golden trên BigQuery: 13 đúng trước, 16 đúng sau (H01, H08 hết sai); `572 passed`, `ruff` sạch | 0.5h |
 | Từ Hữu Minh Vũ | #48, #58 · Sửa hướng xếp hạng D-10 cho nhóm thấp nhất, giữ đồng hạng. | Chờ review | 573 pytest đạt, Ruff sạch. Model nhận câu hỏi và schema, sinh RANK DESC/ASC đúng cho hai câu doanh thu danh mục 2025, cả hai qua validator. | 0.2h |
 | Từ Hữu Minh Vũ | #48, #58 · M11 mặc định Top 10, D-10 kiểm tra vượt N theo nhóm trên toàn bộ kết quả trước khi diễn giải. | Chờ review | 587 pytest đạt, Ruff sạch. Kiểm tra FS10, FS28 với dữ liệu mô phỏng và hai bảng 27 dòng trùng mẫu đầu. | 0.2h |
+
+## 2026-12-14 (Ngày 12 — Sprint 3: Hoàn tất kho ví dụ few-shot)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | [#48](https://github.com/thanhpro82/QueryPilot-BE/issues/48) Gộp `develop` vào nhánh. Sửa FS30, FS40 bỏ nhãn M11, FS36, FS37 sắp theo `MIN(u.age)` và ghi rõ `WHEN u.age >= 55` theo góp ý rà công thức. Đặt `is_verified = true` cho cả 41 ví dụ. Khi cổng embedding lỗi ở chế độ `full`, bỏ ví dụ mẫu, ghi log và vẫn sinh SQL. Theo review của BA, đổi FS40 sang `RANK() <= 5` theo D-10 và thêm `ORDER BY` cho FS28, FS29, FS30 để thứ tự dòng cố định | 🔍 Chờ review | `seeds/few_shot_examples.json`, `src/querypilot/rag_retriever.py`, `tests/test_rag_retriever.py`, `tests/test_rag_indexer.py`. Chạy lại FS36, FS37 trên BigQuery: 2.725.197 byte, 6 dòng, nhóm Dưới 18 đứng đầu. `620 passed` pytest, `ruff` sạch | 2h |

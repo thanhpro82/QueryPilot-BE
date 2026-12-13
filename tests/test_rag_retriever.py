@@ -12,6 +12,7 @@ from querypilot.rag_retriever import (
     CachedEmbedder,
     ExampleRow,
     InMemoryRagStore,
+    OpenAIEmbedder,
     RagContextRetriever,
     SchemaRow,
     SupabaseRagStore,
@@ -159,6 +160,16 @@ def test_rag_c04_embedding_failure_raises_unavailable():
     retriever, _ = build(embedder=FakeEmbedder({}, fail=True))
     with pytest.raises(RetrievalUnavailableError):
         run(retriever.aretrieve(request()))
+
+
+def test_rag_c04b_full_mode_survives_embedding_failure_without_examples():
+    retriever, _ = build(
+        mode="full", examples=3, embedder=FakeEmbedder({}, fail=True)
+    )
+    context = run(retriever.aretrieve(request()))
+    assert context.tables
+    assert context.examples == ()
+    assert context.low_confidence is False
 
 
 def test_rag_c05_deterministic_under_row_shuffle():
@@ -320,3 +331,130 @@ def test_supabase_store_calls_rpc_and_maps_errors():
         run(failing.match_columns([0.0] * 1536, 15))
     with pytest.raises(RetrievalUnavailableError):
         run(SupabaseRagStore("", "").match_columns([0.0] * 1536, 15))
+
+
+def test_openai_embedder_requests_fixed_dimensions():
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        seen["auth"] = req.headers.get("authorization")
+        seen["body"] = json.loads(req.content)
+        return httpx.Response(
+            200, json={"data": [{"index": 0, "embedding": [0.1] * 1536}]}
+        )
+
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1/",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=httpx.MockTransport(handler),
+    )
+    vectors = run(embedder.aembed(["Doanh thu tháng 9/2025"]))
+    assert seen["url"] == "https://token-api.fpt.ai/v1/embeddings"
+    assert seen["auth"] == "Bearer secret"
+    assert seen["body"] == {
+        "model": "Alibaba:Qwen3.7-Text-Embedding",
+        "input": ["Doanh thu tháng 9/2025"],
+        "dimensions": 1536,
+    }
+    assert len(vectors) == 1 and len(vectors[0]) == 1536
+
+
+def test_openai_embedder_batches_at_most_20_texts_per_request():
+    sizes: list[int] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        texts = json.loads(req.content)["input"]
+        sizes.append(len(texts))
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"index": i, "embedding": [0.1] * 1536} for i in range(len(texts))
+                ]
+            },
+        )
+
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=httpx.MockTransport(handler),
+    )
+    vectors = run(embedder.aembed([f"câu {i}" for i in range(45)]))
+    assert sizes == [20, 20, 5]
+    assert len(vectors) == 45
+
+
+def _counting_client(monkeypatch) -> list[httpx.AsyncClient]:
+    created: list[httpx.AsyncClient] = []
+    real = httpx.AsyncClient
+
+    class Counting(real):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            created.append(self)
+
+    monkeypatch.setattr("querypilot.rag_retriever.httpx.AsyncClient", Counting)
+    return created
+
+
+def _ok_transport() -> httpx.MockTransport:
+    def handler(req: httpx.Request) -> httpx.Response:
+        texts = json.loads(req.content)["input"]
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"index": i, "embedding": [0.1] * 1536} for i in range(len(texts))
+                ]
+            },
+        )
+
+    return httpx.MockTransport(handler)
+
+
+def test_openai_embedder_reuses_one_connection_across_calls(monkeypatch):
+    created = _counting_client(monkeypatch)
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=_ok_transport(),
+    )
+
+    async def two_questions():
+        await embedder.aembed(["Doanh thu tháng 9/2025"])
+        await embedder.aembed(["Số đơn hàng quý 2/2025"])
+
+    run(two_questions())
+    assert len(created) == 1
+
+
+def test_openai_embedder_opens_new_connection_for_new_event_loop(monkeypatch):
+    created = _counting_client(monkeypatch)
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=_ok_transport(),
+    )
+    assert len(run(embedder.aembed(["câu 1"]))) == 1
+    assert len(run(embedder.aembed(["câu 2"]))) == 1
+    assert len(created) == 2
+
+
+def test_openai_embedder_rejects_wrong_dimension():
+    embedder = OpenAIEmbedder(
+        "https://token-api.fpt.ai/v1",
+        "Alibaba:Qwen3.7-Text-Embedding",
+        "secret",
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(
+                200, json={"data": [{"index": 0, "embedding": [0.1] * 1024}]}
+            )
+        ),
+    )
+    with pytest.raises(RetrievalUnavailableError):
+        run(embedder.aembed(["x"]))
