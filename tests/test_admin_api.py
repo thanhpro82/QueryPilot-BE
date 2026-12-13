@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from querypilot import warehouse as warehouse_module
@@ -22,6 +23,7 @@ from querypilot.admin_store import (
     AdminStoreError,
     LogFilter,
     RuntimePolicy,
+    SettingsConflict,
     clear_email_cache,
     load_runtime_policy,
 )
@@ -113,6 +115,13 @@ class FakeStore(AdminStore):
             "low_stock_threshold": 3,
         }
         return {**base, **self.values}
+
+    def update_settings(self, changes, user_id, now):
+        merged = {**self.read_settings(), **changes}
+        if merged["hitl_threshold_bytes"] > merged["max_bytes_billed"]:
+            raise SettingsConflict("conflict")
+        self.save_settings(changes, user_id, now)
+        return self.read_settings()
 
     def save_settings(self, changes, user_id, now):
         self.values.update(changes)
@@ -1143,3 +1152,77 @@ def test_store_list_users_paginates():
     assert len(users) == 201
     assert users[0]["email"] == "last@x.vn" and users[0]["role"] is None
 
+
+
+MIB = 1024 * 1024
+
+
+# --- Review 11/12 P1: hai Admin cùng lưu cấu hình -------------------------------------
+
+
+def test_settings_race_second_admin_gets_422(api):
+    # Hai PATCH cùng qua bước kiểm tra sớm (đọc cùng cấu hình cũ). Bước ghi trong DB kiểm tra lại
+    # trên cấu hình mới nhất nên PATCH thứ hai bị từ chối và cấu hình vẫn hợp lệ.
+    client, store, *_ = api
+    first = client.patch("/api/v1/admin/settings", json={"hitl_threshold_bytes": 150 * MIB})
+    assert first.status_code == 200
+    real_read = store.read_settings
+    stale = iter([{**real_read(), "hitl_threshold_bytes": 50 * MIB}])
+    # Lần đọc đầu (kiểm tra sớm) thấy cấu hình cũ như lúc chưa có PATCH thứ nhất.
+    store.read_settings = lambda: next(stale, None) or real_read()
+    second = client.patch("/api/v1/admin/settings", json={"max_bytes_billed": 100 * MIB})
+    store.read_settings = real_read
+    assert second.status_code == 422
+    final = store.read_settings()
+    assert final["hitl_threshold_bytes"] <= final["max_bytes_billed"]
+
+
+def test_store_update_settings_calls_atomic_rpc():
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        body = json.loads(request.content)
+        if body["p_changes"].get("max_bytes_billed") == 1:
+            return httpx.Response(400, json={"code": "22023", "message": "x"})
+        return httpx.Response(200, json={"hitl_threshold_bytes": 10, "max_bytes_billed": 20})
+
+    store = make_store(handler)
+    merged = store.update_settings({"hitl_threshold_bytes": 10}, U1, "2026-12-11T00:00:00Z")
+    assert merged == {"hitl_threshold_bytes": 10, "max_bytes_billed": 20, "low_stock_threshold": 3}
+    assert seen[0].url.path == "/rest/v1/rpc/update_system_settings"
+    assert json.loads(seen[0].content) == {
+        "p_changes": {"hitl_threshold_bytes": 10},
+        "p_user": U1,
+        "p_now": "2026-12-11T00:00:00Z",
+    }
+    with pytest.raises(SettingsConflict):
+        store.update_settings({"max_bytes_billed": 1}, U1, "2026-12-11T00:00:00Z")
+
+
+def test_store_update_settings_refuses_without_migration_007():
+    # Review 11/12: thiếu RPC thì không ghi theo cách cũ (hai Admin cùng lưu có thể làm hỏng cấu hình).
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(f"{request.method} {request.url.path}")
+        return httpx.Response(404, json={"code": "PGRST202", "message": "missing"})
+
+    with pytest.raises(HTTPException) as exc:
+        make_store(handler).update_settings({"hitl_threshold_bytes": 10}, U1, "t")
+    assert exc.value.status_code == 503
+    assert calls == ["POST /rest/v1/rpc/update_system_settings"]
+
+
+def test_runtime_policy_clamps_broken_thresholds():
+    # Cấu hình đã hỏng không được làm Warehouse từ chối khởi tạo cho mọi lượt hỏi.
+    store = runtime_store(
+        [
+            {"key": "hitl_threshold_bytes", "value": 150},
+            {"key": "max_bytes_billed", "value": 100},
+        ],
+        [],
+    )
+    policy = store.runtime_policy()
+    assert (policy.approval_bytes, policy.limit_bytes) == (100, 100)
+    Warehouse(Mock(), Mock(), approval_bytes=policy.approval_bytes, limit_bytes=policy.limit_bytes)

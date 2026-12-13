@@ -6,6 +6,7 @@ import httpx
 
 from .block_reasons import UNSAFE_PROMPT
 from .config import settings
+from .ranking import top_n_overflow
 from .sql_policy import PolicyDenied
 
 # Định nghĩa mặc định theo docs/business_glossary.md: planner không hỏi lại các thuật ngữ này,
@@ -19,7 +20,8 @@ GLOSSARY_DEFAULTS = (
     "tỷ lệ hủy đơn = số đơn Cancelled / tổng số đơn trên bảng orders, nhân 100; "
     "tỷ lệ hoàn trả = COUNTIF(order_items.status = 'Returned') / COUNTIF(order_items.status != 'Cancelled'), nhân 100; "
     "kênh / nguồn khách = users.traffic_source (nguồn đăng ký); nguồn truy cập của phiên web = events.traffic_source; "
-    "sắp hết hàng = cặp (sản phẩm, kho) có tồn kho COUNTIF(inventory_items.sold_at IS NULL) dưới 3 đơn vị, "
+    "sắp hết hàng = cặp (sản phẩm, kho) có tồn kho COUNTIF(inventory_items.sold_at IS NULL) dưới "
+    "low_stock_threshold đơn vị (giá trị hiện hành do Admin cấu hình ghi trong schema payload, mặc định 3), "
     "gồm cả tồn bằng 0; kho lọc theo distribution_centers.name (ví dụ 'Chicago IL'); "
     "mức giảm giá = products.retail_price - order_items.sale_price; "
     "cùng kỳ = cùng khoảng thời gian của năm trước; "
@@ -29,7 +31,16 @@ GLOSSARY_DEFAULTS = (
     "gửi hàng = shipped_at, giao hàng = delivered_at, thời gian tính từ created_at; "
     "tỷ lệ giao trong N ngày = đơn có delivered_at - created_at <= N ngày / đơn đã giao, kỳ theo ngày tạo đơn; "
     "số phiên = COUNT(DISTINCT events.session_id), số lượt sự kiện = COUNT(*); "
-    "nhóm tuổi mặc định: 18-24, 25-34, 35-44, 45-54, 55+; "
+    "phễu chuyển đổi (M28) = số phiên đạt tới từng bước home → department → product → cart → purchase, "
+    "mỗi bước COUNT(DISTINCT IF(events.event_type = '<bước>', events.session_id, NULL)), không hỏi lại các bước; "
+    "tỷ lệ chuyển bước A sang B = SAFE_DIVIDE(số phiên bước B, số phiên bước A) * 100; "
+    "tỷ lệ chuyển đổi (M27) = SAFE_DIVIDE(số phiên có purchase, COUNT(DISTINCT events.session_id)) * 100; "
+    "nhóm tuổi mặc định, nhãn 'Dưới 18' (age < 18), '18-24', '25-34', '35-44', '45-54', "
+    "'55 trở lên' (age >= 55), sắp theo tuổi tăng dần bằng ORDER BY MIN(age); "
+    "Sản phẩm bán chạy (M11): nếu thiếu N thì mặc định N = 10, giữ N người dùng chỉ định. "
+    "Top N (D-10): cao nhất dùng DESC, thấp nhất dùng ASC. "
+    "Lọc RANK() OVER (ORDER BY <chỉ số> <hướng>) <= N để giữ các mục "
+    "đồng hạng, KHÔNG dùng LIMIT N hay ROW_NUMBER(); top N trong từng nhóm thêm PARTITION BY <nhóm>; "
     "giá niêm yết, mức giảm giá theo danh mục là thuộc tính sản phẩm, không cần kỳ báo cáo (mặc định toàn bộ lịch sử). "
 )
 
@@ -195,12 +206,14 @@ class PreviewModel:
             "khi phân tích phễu/hành vi web thì nhóm theo traffic_source và event_type. "
             "Chỉ trả JSON với denied=true khi câu hỏi thực sự yêu cầu lệnh ghi/sửa/xóa hoặc "
             "dữ liệu nhạy cảm bị cấm (PII như email, địa chỉ, IP, họ tên khách, hoặc giá vốn cost). "
-            "Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất.",
-            {
-                "question": question,
-                "context": context,
-                "current_date_utc": today_utc,
-            },
+            "Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất."
+            # Gateway FPT chỉ cache phần system: schema giống nhau giữa các câu nằm ở đây,
+            # payload người dùng chỉ còn câu hỏi (prompt caching).
+            + "\nPayload chung (context là schema, current_date_utc là ngày tham khảo): "
+            + json.dumps(
+                {"context": context, "current_date_utc": today_utc}, ensure_ascii=False
+            ),
+            {"question": question},
         )
         if result.get("denied") is True:
             raise PolicyDenied("Question asks for a restricted source")
@@ -223,13 +236,17 @@ class PreviewModel:
             "của câu hỏi (mặc định tiếng Việt), "
             "dễ hiểu nêu kết quả nổi bật và nói rõ giả định nghiệp vụ đã áp trong SQL (ví dụ: "
             "doanh thu thuần tính bằng USD đã loại đơn hủy và hoàn trả, hoặc đang hiển thị 1.000 "
-            "dòng đầu nếu truncated=true). Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
+            "dòng đầu nếu truncated=true). Chỉ khi top_n_overflow=true, nêu rõ có đồng hạng "
+            "khiến số mục vượt N trong bảng hoặc trong ít nhất một nhóm. Nếu false hoặc null, "
+            "không nhận định về đồng hạng. Không suy ra từ row_count hay sample_rows. "
+            "Không nhắc tên bảng/cột kỹ thuật hay thông tin cá nhân. "
             "Trả JSON với duy nhất khóa insight là chuỗi văn bản.",
             {
                 "question": question,
                 "sql": sql,
                 "columns": columns,
                 "row_count": len(rows),
+                "top_n_overflow": top_n_overflow(sql, rows, truncated),
                 "truncated": truncated,
                 "sample_rows": rows[:20],
             },

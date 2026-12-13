@@ -93,6 +93,18 @@
 - `2026-12-11 08:19` · `ae0710f` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 1, chốt C-01 đến C-05, thêm case doanh thu theo quốc gia và kế hoạch vòng 2 (#36) · *1 file(s)*
 - `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
 - `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
+- `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
+- `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
+- `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
+- `2026-12-11 22:22` · `d3a0130` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): kỳ không có dữ liệu trả 0 dòng, ghi kết quả E2E vòng 2 · *5 file(s)*
+- `2026-12-11 22:54` · `6b046df` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — perf(be): cache prompt sinh SQL và định nghĩa phễu chuyển đổi · *3 file(s)*
 - `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
 - `2026-12-11 22:24` · `e527898` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 2 trên bản deploy, 45/45 case Pass (#36) · *1 file(s)*
 - `2026-12-11 22:32` · `2f27d30` (`test/e2e-p0-checklist`) **maivtn-0764** — docs(worklog): ghi kết quả kiểm thử E2E vòng 2 (#36) · *1 file(s)*
+- `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
+- `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 06:51` · `427b199` (`fix/fs10-rank`) **nghan** — fix(seeds): đưa FS10 về RANK giữ hòa hạng theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 07:28` · `315e160` (`docs/kt20-users-open`) **nghan** — docs(ba): bỏ ghi chú KT-20 vì bảng users đã mở theo C-05 · *4 file(s)*
+- `2026-12-12 09:20` · `c6be37d` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): đồng bộ prompt với business_glossary v1.3 (#48) · *3 file(s)*
+- `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
+- `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*

@@ -30,6 +30,7 @@ from .admin_store import (
     AdminStoreError,
     LogFilter,
     Row,
+    SettingsConflict,
 )
 from .config import settings
 from .sql_policy import is_policy_permitted
@@ -393,10 +394,17 @@ def admin_router(
                 422,
                 "Ngưỡng duyệt hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed.",
             )
-        await run_in_threadpool(
-            store.save_settings, body.changes(), user["id"], now_utc()
-        )
-        return settings_body(merged)
+        try:
+            saved = await run_in_threadpool(
+                store.update_settings, body.changes(), user["id"], now_utc()
+            )
+        except SettingsConflict as exc:
+            # Một Admin khác vừa lưu: kiểm tra lại trên cấu hình mới nhất thì không hợp lệ.
+            raise HTTPException(
+                422,
+                "Ngưỡng duyệt hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed.",
+            ) from exc
+        return settings_body(saved)
 
     @router.get("/admin/users")
     async def list_users(
