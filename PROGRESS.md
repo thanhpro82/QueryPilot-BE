@@ -111,3 +111,4 @@
 - `2026-12-13 22:40` · `d8c0742` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): FS40 giữ đồng hạng theo D-10 và cố định thứ tự dòng cho FS28, FS29, FS30 (#48) · *2 file(s)*
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
+- `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
