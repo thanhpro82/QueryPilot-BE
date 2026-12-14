@@ -10,9 +10,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, StrictStr, StringConstraints
 from starlette.exceptions import HTTPException
 
 from .admin_api import admin_router
+from .alerts import alerts_router
 from .config import settings
 from .query_plan import chat_router, query_router
 
@@ -144,6 +146,27 @@ def _needs_fresh_auth(request: Request | None) -> bool:
     return path.startswith(ADMIN_PATH_PREFIXES) or path.endswith(ADMIN_PATH_SUFFIXES)
 
 
+def _extract_display_name(user: dict) -> str | None:
+    meta = user.get("user_metadata")
+    if not isinstance(meta, dict):
+        return None
+    for field in ("full_name", "display_name", "name"):
+        raw = meta.get(field)
+        if isinstance(raw, str):
+            cleaned = raw.strip()
+            if cleaned:
+                return cleaned[:80]
+    return None
+
+
+class ProfilePatchBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: Annotated[
+        StrictStr, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    ]
+
+
 def current_user(
     request: Request,
     token: Annotated[
@@ -174,7 +197,12 @@ def current_user(
         if role not in ("analyst", "admin"):
             _cache_drop(cache_key)
             raise HTTPException(403, "Tài khoản chưa được cấp quyền.")
-        result = {"id": user["id"], "email": user["email"], "role": role}
+        result = {
+            "id": user["id"],
+            "email": user["email"],
+            "role": role,
+            "display_name": _extract_display_name(user),
+        }
     except (httpx.HTTPError, ValueError, KeyError, AttributeError) as exc:
         raise HTTPException(503, "Dịch vụ xác thực chưa sẵn sàng.") from exc
     _cache_put(cache_key, result)
@@ -191,6 +219,43 @@ def me(user: Annotated[dict, Depends(current_user)]):
     return user
 
 
+@app.patch("/api/v1/auth/me")
+def update_me(
+    body: ProfilePatchBody,
+    user: Annotated[dict, Depends(current_user)],
+    token: Annotated[
+        HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
+    ],
+):
+    if token is None:
+        raise HTTPException(401, "Cần đăng nhập.")
+    cfg = settings()
+    key = cfg.supabase_anon_key.get_secret_value()
+    if not cfg.supabase_url or not key:
+        raise HTTPException(503, "Chưa cấu hình Supabase Auth.")
+    try:
+        response = _auth_http().put(
+            cfg.supabase_url.rstrip("/") + "/auth/v1/user",
+            headers={"apikey": key, "Authorization": "Bearer " + token.credentials},
+            json={"data": {"full_name": body.display_name}},
+        )
+        if response.status_code in (401, 403):
+            _cache_drop(_cache_key(token.credentials))
+            raise HTTPException(401, "Phiên không hợp lệ.")
+        response.raise_for_status()
+        updated = response.json()
+        display_name = _extract_display_name(updated) or body.display_name
+    except HTTPException:
+        raise
+    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+        raise HTTPException(503, "Chưa thể cập nhật tên hiển thị.") from exc
+
+    result = {**user, "display_name": display_name}
+    _cache_put(_cache_key(token.credentials), result)
+    return result
+
+
 app.include_router(query_router(current_user))
 app.include_router(admin_router(current_user))
 app.include_router(chat_router(current_user))
+app.include_router(alerts_router(current_user))

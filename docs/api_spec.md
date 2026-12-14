@@ -121,3 +121,13 @@ Ví dụ phản hồi GET (dữ liệu minh họa)
 - FE dùng original_question nếu có, hiển thị thêm “Agent hiểu là” khi question_vi khác câu gốc. similar_example có thể null, score là cosine trong [-1, 1], chỉ để tham khảo. Không hiển thị vector. feedback_withdrawn=true báo người gửi đã rút lượt thích, không tự tắt mẫu đã duyệt.
 - POST /api/v1/feedback giữ body và 204 của P0. Chỉ xét lượt thích của chủ truy vấn completed có dữ liệu, quét dưới 50 MiB, còn hợp lệ theo quyền hiện tại và có câu độc lập. SQL trùng sau chuẩn hóa không tạo mẫu mới. Giữ nguyên literal. Nếu hết cache, gọi Qwen một lần để gợi ý. Lỗi gợi ý không chặn tạo pending. Chỉ mẫu đã duyệt và đang bật mới dùng cho RAG.
 - Lỗi dùng error.code và error.message như P0. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND, 409 REVIEW_CONFLICT khi trạng thái không hợp lệ hoặc đã đổi (FE tải lại), 422 INVALID_REQUEST khi đầu vào không hợp lệ, 503 SERVICE_UNAVAILABLE khi dịch vụ duyệt chưa sẵn sàng. Duyệt lỗi không kích hoạt mẫu.
+
+
+### Hồ sơ hiển thị & Cảnh báo tồn kho thấp
+
+| Endpoint | Quyền | Đầu vào / Trả về |
+| :--- | :--- | :--- |
+| `GET /api/v1/auth/me` | Đã đăng nhập | Bổ sung trường `display_name` (chuỗi tối đa 80 ký tự từ `user_metadata.full_name`, hoặc `null` nếu chưa đặt). |
+| `PATCH /api/v1/auth/me` | Đã đăng nhập | Body `{"display_name": "Nguyễn Thành"}` (1–80 ký tự, không rỗng). Cập nhật `user_metadata.full_name` trên Supabase Auth và trả về object `/auth/me` mới. |
+| `POST /api/v1/admin/users` | Admin | Hỗ trợ thêm trường tùy chọn `display_name` (1–80 ký tự); danh sách `GET /api/v1/admin/users` trả thêm `display_name`. |
+| `GET /api/v1/alerts/low-stock` | Đã đăng nhập | Tham số tùy chọn `?refresh=true` (cooldown 30s). Trả về tổng số sản phẩm tồn kho thấp (`< low_stock_threshold`), số sản phẩm hết hàng (`= 0`), `top_categories` (tối đa 5) và `sample_items` (tối đa 8) kèm `checked_at`. Có bộ nhớ đệm 15 phút trên BE, tự làm mới khi Admin đổi `low_stock_threshold`. |
