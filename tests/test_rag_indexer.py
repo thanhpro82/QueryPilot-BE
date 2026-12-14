@@ -98,6 +98,8 @@ def test_seed_upserts_both_tables_idempotently():
     calls = []
 
     def handler(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET":
+            return httpx.Response(200, json=[])
         calls.append(req)
         return httpx.Response(201, json=[])
 
@@ -112,6 +114,24 @@ def test_seed_upserts_both_tables_idempotently():
         assert parse_qs(urlparse(str(c.url)).query)["on_conflict"] == ["id"]
         assert "resolution=merge-duplicates" in c.headers["prefer"]
         assert c.headers["apikey"] == "service"
+
+
+def test_seed_skips_sql_already_owned_by_feedback(capsys):
+    """Mẫu mới trùng SQL với mẫu từ phản hồi không được làm hỏng cả lượt nạp."""
+    taken = run(example_payload(EXAMPLES[:1], FakeEmbedder()))[0]["sql_hash"]
+    sent = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET":
+            return httpx.Response(200, json=[{"id": "feedback-1", "sql_hash": taken}])
+        if req.url.path.endswith("few_shot_examples"):
+            sent.extend(json.loads(req.content))
+        return httpx.Response(201, json=[])
+
+    counts = run(seed(writer(handler), ROWS, EXAMPLES, FakeEmbedder()))
+    assert counts["few_shot_examples"] == len(EXAMPLES) - 1 == len(sent)
+    assert taken not in {row["sql_hash"] for row in sent}
+    assert EXAMPLES[0].question_vi in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("api_style", [False, True])

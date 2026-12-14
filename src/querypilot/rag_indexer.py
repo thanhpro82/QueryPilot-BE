@@ -167,6 +167,24 @@ async def seed(
     schema = await schema_payload(rows, embedder)
     shots = await example_payload(examples, embedder)
     await writer.upsert("schema_metadata", schema)
+    # sql_hash là duy nhất: SQL đã có ở mẫu khác (ví dụ từ phản hồi 👍) thì giữ quyết định
+    # của Admin và bỏ qua dòng này, không để cả lượt nạp thất bại.
+    owners = {
+        r["sql_hash"]: str(r["id"])
+        for r in await writer.select(
+            "few_shot_examples",
+            {
+                "select": "id,sql_hash",
+                "sql_hash": f"in.({','.join(s['sql_hash'] for s in shots)})",
+            },
+        )
+    }
+    for shot in shots:
+        if owners.get(shot["sql_hash"], shot["id"]) != shot["id"]:
+            print(
+                f"Bỏ qua mẫu trùng SQL với {owners[shot['sql_hash']]}: {shot['question_vi']}"
+            )
+    shots = [s for s in shots if owners.get(s["sql_hash"], s["id"]) == s["id"]]
     await writer.upsert("few_shot_examples", shots)
     return {"schema_metadata": len(schema), "few_shot_examples": len(shots)}
 

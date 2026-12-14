@@ -41,6 +41,29 @@ PRIVATE_COLUMN = re.compile(
     re.IGNORECASE,
 )
 
+# Catalogue keys describe goods and warehouses, never a customer or an order.
+CATALOGUE_TABLES = {"products", "distribution_centers"}
+CATALOGUE_KEYS = {"product_id", "distribution_center_id"}
+
+
+def private_column(col: exp.Column) -> bool:
+    if not PRIVATE_COLUMN.search(col.name) or col.name in CATALOGUE_KEYS:
+        return False
+    if col.name != "id":
+        return True
+    select = col.find_ancestor(exp.Select)
+    tables = [
+        t for t in select.find_all(exp.Table) if t.find_ancestor(exp.Select) is select
+    ]
+    if col.table:
+        tables = [t for t in tables if t.alias_or_name == col.table]
+    elif select.args.get("joins"):
+        return True
+    # t.db is empty for a CTE, whose id may come from any table.
+    return not (
+        len(tables) == 1 and tables[0].db and tables[0].name in CATALOGUE_TABLES
+    )
+
 
 def safe_sample(rows: list[dict], tree: exp.Select) -> list[dict]:
     # A raw identifier can pass through a renamed CTE column. Omit the
@@ -48,7 +71,7 @@ def safe_sample(rows: list[dict], tree: exp.Select) -> list[dict]:
     for select in tree.find_all(exp.Select):
         for projection in select.expressions:
             if any(
-                PRIVATE_COLUMN.search(col.name) and not col.find_ancestor(exp.Count)
+                private_column(col) and not col.find_ancestor(exp.Count)
                 for col in projection.find_all(exp.Column)
             ):
                 return []
@@ -56,7 +79,9 @@ def safe_sample(rows: list[dict], tree: exp.Select) -> list[dict]:
         {
             key: redact(value)[:200] if isinstance(value, str) else value
             for key, value in row.items()
-            if not PRIVATE_COLUMN.search(key) and not isinstance(value, (list, dict))
+            # Every projected id was proven to be a catalogue key above.
+            if (key == "id" or key in CATALOGUE_KEYS or not PRIVATE_COLUMN.search(key))
+            and not isinstance(value, (list, dict))
         }
         for row in rows[:3]
     ]

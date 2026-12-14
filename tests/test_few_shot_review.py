@@ -280,3 +280,39 @@ def test_seed_fingerprints_are_unique_and_match_execution_sql():
     assert len(hashes) == len(seeds)
     for e in seeds:
         assert fs.fingerprint(validate(e.sql_query)) in hashes
+
+
+DW = "querypilot-data01.thelook_ecommerce_dw"
+TOP = (
+    "WITH s AS (SELECT p.id AS product_id, p.name AS product_name, COUNT(*) AS sold "
+    f"FROM `{DW}.order_items` AS oi JOIN `{DW}.products` AS p ON oi.product_id = p.id "
+    "GROUP BY p.id, p.name) SELECT product_id, product_name, sold FROM s"
+)
+
+
+def test_product_ranking_keeps_its_sample():
+    snap = {**snapshot(), "sql": TOP}
+    snap["result"] = {"rows": [{"product_id": 7, "product_name": "Áo", "sold": 3}]}
+    item = fs.candidate(snap, USER, PUBLIC_COLUMNS)
+    assert item["sample_rows"] == snap["result"]["rows"]
+    snap["sql"] = f"SELECT id, name FROM `{DW}.products`"
+    snap["result"] = {"rows": [{"id": 7, "name": "Áo"}]}
+    assert fs.candidate(snap, USER, PUBLIC_COLUMNS)["sample_rows"] == [
+        {"id": 7, "name": "Áo"}
+    ]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        f"SELECT u.id AS product_id FROM `{DW}.users` AS u",
+        f"SELECT id FROM `{DW}.users`",
+        f"SELECT o.user_id AS product_id FROM `{DW}.orders` AS o",
+        f"WITH s AS (SELECT id FROM `{DW}.users`) SELECT id AS product_id FROM s",
+        f"WITH p AS (SELECT id AS product_id FROM `{DW}.users`) SELECT p.product_id FROM p",
+    ],
+)
+def test_customer_identifier_never_passes_as_product(sql):
+    snap = {**snapshot(), "sql": sql, "result": {"rows": [{"product_id": 7, "id": 7}]}}
+    item = fs.candidate(snap, USER, PUBLIC_COLUMNS)
+    assert item is None or item["sample_rows"] == []
