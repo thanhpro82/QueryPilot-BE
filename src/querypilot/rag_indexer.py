@@ -24,6 +24,7 @@ from .rag_retriever import (
     load_examples,
     load_schema_rows,
 )
+from .sql_fingerprint import fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED_NAMESPACE = uuid.UUID("6f1c2a4e-9d3b-5e7a-8c21-0b4d5e6f7a81")
@@ -67,6 +68,7 @@ async def example_payload(
             "id": seed_id("example", e.id),
             "question_vi": e.question_vi,
             "sql_query": e.sql_query,
+            "sql_hash": fingerprint(e.sql_query),
             "tables_used": list(e.tables_used),
             "difficulty": e.difficulty,
             "source": "curated",

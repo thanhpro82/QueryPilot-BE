@@ -24,6 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from .admin_store import DEFAULT_LOW_STOCK, load_runtime_policy
 from .block_reasons import OUT_OF_SCOPE, SENSITIVE, UNSUPPORTED, WRITE, message_for
 from .config import settings
+from .few_shot import propose
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
 from .rag_retriever import (
@@ -633,6 +634,7 @@ async def process_plan(
         if verdict.error_code:
             return {"outcome": failure("blocked", verdict.error_code, verdict.message)}
         preview = {
+            "_standalone_question": state["standalone_question"],
             "status": verdict.status,
             "sql": verdict.sql,
             "version": 1,
@@ -953,6 +955,7 @@ def chat_router(current_user: Callable) -> APIRouter:
     @router.post("/feedback", status_code=204)
     async def feedback(
         body: FeedbackBody,
+        tasks: BackgroundTasks,
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
@@ -976,7 +979,10 @@ def chat_router(current_user: Callable) -> APIRouter:
                 "updated_at": datetime.now(UTC).isoformat(),
             },
         }
-        await services.store.transition(user["id"], current, updated)
+        if not await services.store.transition(user["id"], current, updated):
+            raise HTTPException(409, "Phản hồi vừa thay đổi. Vui lòng tải lại.")
+        if body.rating == "up" and updated.get("_standalone_question"):
+            tasks.add_task(propose, updated, user["id"], services.retriever)
         return Response(status_code=204)
 
     return router

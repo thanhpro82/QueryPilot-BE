@@ -31,6 +31,7 @@ async def error(request: Request, exc: HTTPException):
         401: "UNAUTHENTICATED",
         403: "ACCESS_DENIED",
         404: "NOT_FOUND",
+        409: "REVIEW_CONFLICT",
         422: "INVALID_REQUEST",
         500: "INTERNAL_ERROR",
         503: "SERVICE_UNAVAILABLE",

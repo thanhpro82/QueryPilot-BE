@@ -458,4 +458,7 @@ def admin_router(
         emails = await run_in_threadpool(store.user_emails, ids) if ids else {}
         return {"items": [log_item(r, emails) for r in page], "next_cursor": next_cursor}
 
+    from .few_shot import review_router
+
+    router.include_router(review_router(admin_user))
     return router

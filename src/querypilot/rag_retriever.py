@@ -238,6 +238,10 @@ class OpenAIEmbedder:
         self._client: httpx.AsyncClient | None = None
         self._client_loop: asyncio.AbstractEventLoop | None = None
 
+    async def aclose(self) -> None:
+        if self._client:
+            await self._client.aclose()
+
     def _http(self) -> httpx.AsyncClient:
         # Giữ kết nối mở để các câu hỏi sau không phải bắt tay TLS lại với cổng,
         # bước này tốn khoảng 4 đến 5 giây mỗi lần. Client gắn với vòng lặp sự kiện,
