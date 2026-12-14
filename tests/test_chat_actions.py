@@ -104,7 +104,7 @@ def make_client(
     audits: list[dict] = []
 
     class FakeWarehouse:
-        def preview(self, sql: str, query_id: str, uid: str):
+        def preview(self, sql: str, query_id: str, uid: str, *, generated=False):
             if callable(preview_outcome):
                 return preview_outcome(sql, query_id, uid)
             return preview_outcome or SimpleNamespace(
@@ -536,7 +536,7 @@ def test_sse_ids_increase_through_reapproval():
     )
 
     class Gate:
-        def preview(self, sql, query_id, uid):
+        def preview(self, sql, query_id, uid, *, generated=False):
             return SimpleNamespace(status="ready", sql=SQL_SMALL, estimated_bytes=1024, error_code=None)
 
         def run(self, *args, **kwargs):

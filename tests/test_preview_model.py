@@ -230,3 +230,19 @@ def test_grouped_ties_outside_sample(model, monkeypatch):
 def test_top_n_evidence(sql, truncated, expected):
     rows = [{"x": 1}, {"x": 2}, {"x": 2}]
     assert preview_model.top_n_overflow(sql, rows, truncated) is expected
+
+
+def test_repair_does_not_retry_transport_or_rate_limit(model, monkeypatch):
+    for error in (httpx.ReadTimeout("timeout"), httpx.Response(429)):
+        calls = []
+
+        def handler(request, error=error, calls=calls):
+            calls.append(request)
+            if isinstance(error, Exception):
+                raise error
+            return error
+
+        monkeypatch.setattr(preview_model.httpx, "AsyncClient", _client_factory(handler))
+        with pytest.raises(httpx.HTTPError):
+            asyncio.run(model.repair_sql("question", "schema", "SELECT", "syntax", set()))
+        assert len(calls) == 1

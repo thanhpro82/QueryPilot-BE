@@ -9,7 +9,13 @@ from math import isfinite
 from typing import Literal
 
 import httpx
-from google.api_core.exceptions import Conflict, NotFound, RetryError, ServerError
+from google.api_core.exceptions import (
+    BadRequest,
+    Conflict,
+    NotFound,
+    RetryError,
+    ServerError,
+)
 from google.api_core.retry import if_transient_error
 from google.cloud import bigquery
 from requests.exceptions import Timeout
@@ -25,6 +31,7 @@ from .sql_policy import (
     checked_tree,
     validate,
 )
+from .sql_repair import STRUCTURE, SYNTAX, dry_run_hint
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +86,7 @@ class ScanPreview:
     error_code: str | None = None
     message: str | None = None  # Lời báo chặn cho người dùng (block_reasons)
     kind: str | None = None
+    repair_hint: str | None = None
 
 
 def write_audit(event: dict) -> None:
@@ -131,7 +139,7 @@ class Warehouse:
             allowed_columns=policy.columns,
         )
 
-    def _assess(self, sql: str, event: dict) -> ScanPreview:
+    def _assess(self, sql: str, event: dict, *, generated: bool = False) -> ScanPreview:
         self.audit({**event, "status": "planning"})
         try:
             tree = checked_tree(sql, self.allowed_columns)
@@ -141,6 +149,7 @@ class Warehouse:
                 error_code="INVALID_REQUEST",
                 message=message_for(UNSUPPORTED),
                 kind=UNSUPPORTED,
+                repair_hint=SYNTAX if generated else None,
             )
         except PolicyDenied as exc:
             # Log chỉ ghi lý do của luật; nhật ký ghi SQL đã che literal và tên lạ (#45).
@@ -151,6 +160,7 @@ class Warehouse:
                 error_code="ACCESS_DENIED",
                 message=message_for(exc.kind),
                 kind=exc.kind,
+                repair_hint=STRUCTURE if generated and exc.kind == UNSUPPORTED else None,
             )
         checked = tree.sql(dialect="bigquery", comments=False)
         event["sql"] = audit_sql(tree)
@@ -161,6 +171,14 @@ class Warehouse:
             ).total_bytes_processed
             if type(size) is not int or size < 0:
                 raise RuntimeError("Missing scan estimate")
+        except BadRequest as exc:
+            if generated and (hint := dry_run_hint(exc)):
+                return ScanPreview(
+                    "blocked", error_code="INVALID_REQUEST",
+                    message=message_for(UNSUPPORTED), kind=UNSUPPORTED, repair_hint=hint,
+                )
+            self.audit({**event, "status": "failed", "error_code": "INTERNAL_ERROR"})
+            raise
         except Exception:
             self.audit({**event, "status": "failed", "error_code": "INTERNAL_ERROR"})
             raise
@@ -180,11 +198,15 @@ class Warehouse:
             {**event, "status": preview.status, "error_code": preview.error_code}
         )
 
-    def preview(self, sql: str, query_id: str, user_id: str) -> ScanPreview:
+    def preview(
+        self, sql: str, query_id: str, user_id: str, *, generated: bool = False
+    ) -> ScanPreview:
         """Validate and estimate. This entry point never submits an execution job."""
         event = {"query_id": query_id, "user_id": user_id}
-        preview = self._assess(sql, event)
-        self._record_decision(event, preview)
+        preview = self._assess(sql, event, generated=generated)
+        # LangGraph owns the final decision while this draft is repairable.
+        if not preview.repair_hint:
+            self._record_decision(event, preview)
         return preview
 
     def run(
