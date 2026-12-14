@@ -24,6 +24,7 @@ from .rag_retriever import (
     load_examples,
     load_schema_rows,
 )
+from .sql_fingerprint import fingerprint
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED_NAMESPACE = uuid.UUID("6f1c2a4e-9d3b-5e7a-8c21-0b4d5e6f7a81")
@@ -67,6 +68,7 @@ async def example_payload(
             "id": seed_id("example", e.id),
             "question_vi": e.question_vi,
             "sql_query": e.sql_query,
+            "sql_hash": fingerprint(e.sql_query),
             "tables_used": list(e.tables_used),
             "difficulty": e.difficulty,
             "source": "curated",
@@ -165,6 +167,24 @@ async def seed(
     schema = await schema_payload(rows, embedder)
     shots = await example_payload(examples, embedder)
     await writer.upsert("schema_metadata", schema)
+    # sql_hash là duy nhất: SQL đã có ở mẫu khác (ví dụ từ phản hồi 👍) thì giữ quyết định
+    # của Admin và bỏ qua dòng này, không để cả lượt nạp thất bại.
+    owners = {
+        r["sql_hash"]: str(r["id"])
+        for r in await writer.select(
+            "few_shot_examples",
+            {
+                "select": "id,sql_hash",
+                "sql_hash": f"in.({','.join(s['sql_hash'] for s in shots)})",
+            },
+        )
+    }
+    for shot in shots:
+        if owners.get(shot["sql_hash"], shot["id"]) != shot["id"]:
+            print(
+                f"Bỏ qua mẫu trùng SQL với {owners[shot['sql_hash']]}: {shot['question_vi']}"
+            )
+    shots = [s for s in shots if owners.get(s["sql_hash"], s["id"]) == s["id"]]
     await writer.upsert("few_shot_examples", shots)
     return {"schema_metadata": len(schema), "few_shot_examples": len(shots)}
 
