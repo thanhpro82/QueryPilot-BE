@@ -82,3 +82,42 @@ Schema có id dạng chuỗi do server cấp. Bản ghi mô tả bảng có colu
 Settings nhận một hoặc nhiều trường số nguyên dương như phản hồi GET. Kiểm tra trên toàn bộ cấu hình sau khi ghép phần cập nhật: hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed. low_stock_threshold tính theo đơn vị sản phẩm; 3 là mặc định theo quyết định O-03 của PM trong PR #19. FE đổi MiB sang byte trước khi gửi. Áp dụng cấu hình mới cho lượt plan kế tiếp và kiểm tra lại giới hạn đang hiệu lực trước execute.
 
 Tài khoản (#41): Admin tạo tài khoản đã xác nhận email, đặt mật khẩu ban đầu và vai trò analyst hoặc admin. Vai trò lưu trong app_metadata nên người dùng không tự sửa được. Email chuẩn hóa chữ thường. Email sai định dạng, mật khẩu dưới 8 ký tự, vai trò khác, trường lạ hoặc email đã có tài khoản trả 422 INVALID_REQUEST kèm message tiếng Việt. Phản hồi không bao giờ chứa mật khẩu. Analyst gọi hai endpoint này nhận 403 ACCESS_DENIED.
+
+## Duyệt ví dụ SQL từ phản hồi (BE #60, FE #16)
+
+Tiền tố `/api/v1/admin/few-shot`. Bearer JWT bắt buộc. Chỉ Admin được dùng cả bốn API. Đề nghị FE dùng JSON dưới để mock trong khi chờ triển khai migration và backend.
+
+| Phương thức | Đầu vào | Thành công |
+| --- | --- | --- |
+| GET /admin/few-shot | status = pending (mặc định), approved hoặc disabled. cursor tùy chọn. | 200, tối đa 50 phần tử, mới nhất theo thời điểm tạo và id. Gửi lại next_cursor nguyên văn cùng status. null khi hết. |
+| POST /admin/few-shot/{id}/approve | UUID, không body. Chỉ pending. | 200, một item approved, is_verified=true sau khi tạo vector Qwen 1536 chiều. |
+| POST /admin/few-shot/{id}/reject | UUID, không body. Chỉ pending. | 200, một item rejected, is_verified=false. Loại khỏi hàng chờ. |
+| PATCH /admin/few-shot/{id} | Chỉ nhận {"is_verified":false} để tắt approved hoặc {"is_verified":true} để bật lại disabled. | 200, một item đã cập nhật. Không dùng PATCH để duyệt nháp hoặc khôi phục rejected. |
+
+Ví dụ phản hồi GET (dữ liệu minh họa)
+
+```json
+{
+  "items": [{
+    "id": "00000000-0000-4000-8000-000000000060",
+    "original_question": "Thế còn tháng 9 thì sao?",
+    "question_vi": "Tháng 9 năm 2025 có bao nhiêu đơn?",
+    "sql_query": "SELECT COUNT(DISTINCT order_id) AS so_don FROM `querypilot-data01.thelook_ecommerce_dw.orders` WHERE created_ym = 202509",
+    "source": "feedback",
+    "status": "pending",
+    "is_verified": false,
+    "created_by_email": "analyst@example.invalid",
+    "feedback_withdrawn": false,
+    "similar_example": {"question_vi": "Tháng 8 năm 2025 có bao nhiêu đơn?", "score": 0.89},
+    "sample_rows": [{"so_don": 42}],
+    "approved_by": null,
+    "updated_at": "2026-12-14T00:00:00Z"
+  }],
+  "next_cursor": null
+}
+```
+
+- Các API ghi trả trực tiếp một phần tử cùng cấu trúc như items[0]. source là curated, feedback hoặc admin (dữ liệu cũ). approved_by là UUID người duyệt hoặc null, updated_at là thời điểm ISO 8601. created_by_email và original_question có thể null. sample_rows là mảng tối đa 3 dòng đã lọc, có thể rỗng.
+- FE dùng original_question nếu có, hiển thị thêm “Agent hiểu là” khi question_vi khác câu gốc. similar_example có thể null, score là cosine trong [-1, 1], chỉ để tham khảo. Không hiển thị vector. feedback_withdrawn=true báo người gửi đã rút lượt thích, không tự tắt mẫu đã duyệt.
+- POST /api/v1/feedback giữ body và 204 của P0. Chỉ xét lượt thích của chủ truy vấn completed có dữ liệu, quét dưới 50 MiB, còn hợp lệ theo quyền hiện tại và có câu độc lập. SQL trùng sau chuẩn hóa không tạo mẫu mới. Giữ nguyên literal. Nếu hết cache, gọi Qwen một lần để gợi ý. Lỗi gợi ý không chặn tạo pending. Chỉ mẫu đã duyệt và đang bật mới dùng cho RAG.
+- Lỗi dùng error.code và error.message như P0. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND, 409 REVIEW_CONFLICT khi trạng thái không hợp lệ hoặc đã đổi (FE tải lại), 422 INVALID_REQUEST khi đầu vào không hợp lệ, 503 SERVICE_UNAVAILABLE khi dịch vụ duyệt chưa sẵn sàng. Duyệt lỗi không kích hoạt mẫu.
