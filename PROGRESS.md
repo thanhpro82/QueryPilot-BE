@@ -109,6 +109,7 @@
 - `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
 - `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*
 - `2026-12-13 22:40` · `d8c0742` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): FS40 giữ đồng hạng theo D-10 và cố định thứ tự dòng cho FS28, FS29, FS30 (#48) · *2 file(s)*
+- `2026-12-14 18:37` · `ef9588d` (`feat/sql-repair-61`) **Từ Hữu Minh Vũ** — feat(agent): bound SQL repair before approval and revalidate every draft (#61) · *12 file(s)*
 - `2026-12-14 09:32` · `c30195f` (`test/sql-repair-fixtures-61`) **maivtn-0764** — test(eval): thêm bộ 22 SQL hỏng cố ý để kiểm thử và đo Recovery Rate của tự sửa SQL (#61) · *5 file(s)*
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*

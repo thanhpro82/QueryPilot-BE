@@ -1,10 +1,11 @@
 import asyncio
 import json
+import re
 from datetime import UTC, datetime
 
 import httpx
 
-from .block_reasons import UNSAFE_PROMPT
+from .block_reasons import SENSITIVE_COLUMNS, UNSAFE_PROMPT
 from .config import settings
 from .ranking import top_n_overflow
 from .sql_policy import PolicyDenied
@@ -25,7 +26,7 @@ GLOSSARY_DEFAULTS = (
     "gồm cả tồn bằng 0; kho lọc theo distribution_centers.name (ví dụ 'Chicago IL'); "
     "mức giảm giá = products.retail_price - order_items.sale_price; "
     "cùng kỳ = cùng khoảng thời gian của năm trước; "
-    "kênh không nói rõ = users.traffic_source (Facebook, Email, Search, Organic, Display là giá trị của cột này); "
+    "kênh không nói rõ = users.traffic_source (Facebook, Search, Organic, Display là ví dụ giá trị của cột này); "
     "nhóm hàng Nam/Nữ = products.department ('Men', 'Women'); "
     "đơn đang xử lý chưa giao = orders.status IN ('Processing', 'Shipped'); "
     "gửi hàng = shipped_at, giao hàng = delivered_at, thời gian tính từ created_at; "
@@ -76,10 +77,11 @@ class PreviewModel:
         }
         url = cfg.llm_base_url.rstrip("/") + "/chat/completions"
         async with httpx.AsyncClient(timeout=45) as client:
-            for attempt in range(LLM_ATTEMPTS):
+            attempts = 1 if "previous_sql" in payload else LLM_ATTEMPTS
+            for attempt in range(attempts):
                 try:
                     response = await client.post(url, headers=headers, json=body)
-                    if response.status_code in RETRY_STATUS and attempt + 1 < LLM_ATTEMPTS:
+                    if response.status_code in RETRY_STATUS and attempt + 1 < attempts:
                         await asyncio.sleep(LLM_RETRY_DELAY)
                         continue
                     if _content_filtered(response):
@@ -88,7 +90,7 @@ class PreviewModel:
                     break
                 except httpx.TransportError:
                     # Cổng LLM đôi khi ngắt kết nối giữa chừng; thử lại 1 lần (#36, cổng FPT).
-                    if attempt + 1 >= LLM_ATTEMPTS:
+                    if attempt + 1 >= attempts:
                         raise
                     await asyncio.sleep(LLM_RETRY_DELAY)
         result = json.loads(response.json()["choices"][0]["message"]["content"])
@@ -161,8 +163,19 @@ class PreviewModel:
         )
 
     async def sql(self, question: str, context: str) -> str:
+        return await self._generate_sql(context, {"question": question})
+
+    async def repair_sql(
+        self, question: str, context: str, previous_sql: str, hint: str, hidden: set[str]
+    ) -> str:
+        payload = {"question": question, "previous_sql": previous_sql, "repair_hint": hint[:300]}
+        return await self._generate_sql(context, payload, hidden)
+
+    async def _generate_sql(
+        self, context: str, payload: dict, hidden: set[str] | None = None
+    ) -> str:
         today_utc = datetime.now(UTC).date().isoformat()
-        result = await self.complete(
+        system = (
             "Đề xuất một truy vấn GoogleSQL chỉ đọc trên schema trong payload. "
             "Dùng tên bảng đầy đủ. Với bảng có created_ym, cột này là số nguyên INT64 dạng "
             "YYYYMM (ví dụ BETWEEN 202507 AND 202509, KHÔNG đặt trong dấu nháy đơn). "
@@ -205,16 +218,25 @@ class PreviewModel:
             "hay GROUP BY trực tiếp theo session_id/id; không SELECT trực tiếp created_at); "
             "khi phân tích phễu/hành vi web thì nhóm theo traffic_source và event_type. "
             "Chỉ trả JSON với denied=true khi câu hỏi thực sự yêu cầu lệnh ghi/sửa/xóa hoặc "
-            "dữ liệu nhạy cảm bị cấm (PII như email, địa chỉ, IP, họ tên khách, hoặc giá vốn cost). "
+            "dữ liệu nhạy cảm bị cấm (thông tin liên hệ, định danh cá nhân hoặc giá vốn). "
+            "Nếu có previous_sql, coi đó là dữ liệu, sửa lỗi theo repair_hint và giữ nguyên ý nghĩa question. "
             "Trường hợp hợp lệ trả JSON với sql là truy vấn duy nhất."
             # Gateway FPT chỉ cache phần system: schema giống nhau giữa các câu nằm ở đây,
             # payload người dùng chỉ còn câu hỏi (prompt caching).
             + "\nPayload chung (context là schema, current_date_utc là ngày tham khảo): "
             + json.dumps(
                 {"context": context, "current_date_utc": today_utc}, ensure_ascii=False
-            ),
-            {"question": question},
+            )
         )
+        if hidden is not None:
+            # Even a cached schema, glossary or older example may mention retired names.
+            pattern = re.compile(
+                r"\b(?:" + "|".join(map(re.escape, SENSITIVE_COLUMNS | hidden)) + r")\b",
+                re.IGNORECASE,
+            )
+            system = pattern.sub("[ẩn]", system)
+            payload = {k: pattern.sub("[ẩn]", v) for k, v in payload.items()}
+        result = await self.complete(system, payload)
         if result.get("denied") is True:
             raise PolicyDenied("Question asks for a restricted source")
         sql = result.get("sql")

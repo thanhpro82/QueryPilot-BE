@@ -42,6 +42,7 @@ from .retrieval import (
     TableContext,
 )
 from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
+from .sql_repair import MAX_RETRIES, hidden_names, preflight, sql_key
 from .warehouse import JobOutcomeUnknown, Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
@@ -209,6 +210,8 @@ class PlanState(TypedDict, total=False):
     standalone_question: str
     context: str
     sql: str
+    repair_hint: str
+    hidden: set[str]
 
 
 def failure(status: str, code: str, message: str | None = None) -> Snapshot:
@@ -542,6 +545,8 @@ async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
     handed_to_warehouse = False
+    repair_attempts = 0
+    seen: set[tuple] = set()
 
     async def publish(update: Snapshot) -> None:
         await services.store.save(user["id"], {**snapshot, **update})
@@ -622,15 +627,40 @@ async def process_plan(
             f"{state['context']}\nlow_stock_threshold = {threshold}: sắp hết hàng là tồn "
             f"kho dưới {threshold} đơn vị (Admin cấu hình)."
         )
-        return {"sql": await services.model.sql(state["standalone_question"], context)}
+        return {
+            "sql": await services.model.sql(state["standalone_question"], context),
+            "context": context,
+        }
+
+    def exhausted() -> PlanState:
+        return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(UNSUPPORTED))}
+
+    async def repair_sql(state: PlanState) -> PlanState:
+        nonlocal repair_attempts
+        repair_attempts += 1
+        sql = await services.model.repair_sql(
+            state["standalone_question"], state["context"], state["sql"],
+            state["repair_hint"], state["hidden"],
+        )
+        if sql_key(sql) in seen:
+            return exhausted()
+        return {"sql": sql}
 
     async def estimate(state: PlanState) -> PlanState:
         nonlocal handed_to_warehouse
         warehouse = await run_in_threadpool(services.warehouse)
         handed_to_warehouse = True
         verdict = await run_in_threadpool(
-            warehouse.preview, state["sql"], snapshot["query_id"], user["id"]
+            warehouse.preview, state["sql"], snapshot["query_id"], user["id"], generated=True
         )
+        if verdict.error_code and getattr(verdict, "repair_hint", None):
+            handed_to_warehouse = False
+            hidden = hidden_names(warehouse.allowed_columns)
+            preflight(state["sql"], hidden)
+            if repair_attempts >= MAX_RETRIES:
+                return exhausted()
+            seen.add(sql_key(state["sql"]))
+            return {"repair_hint": verdict.repair_hint, "hidden": hidden}
         if verdict.error_code:
             return {"outcome": failure("blocked", verdict.error_code, verdict.message)}
         preview = {
@@ -650,6 +680,7 @@ async def process_plan(
     graph.add_node("retrieve", retrieve)
     graph.add_node("generate", generate)
     graph.add_node("estimate", estimate)
+    graph.add_node("repair_sql", repair_sql)
     graph.add_edge(START, "understand")
     graph.add_conditional_edges(
         "understand",
@@ -658,7 +689,14 @@ async def process_plan(
     )
     graph.add_edge("retrieve", "generate")
     graph.add_edge("generate", "estimate")
-    graph.add_edge("estimate", END)
+    graph.add_conditional_edges(
+        "estimate", lambda state: END if "outcome" in state else "repair_sql",
+        [END, "repair_sql"],
+    )
+    graph.add_conditional_edges(
+        "repair_sql", lambda state: END if "outcome" in state else "estimate",
+        [END, "estimate"],
+    )
     try:
         async with asyncio.timeout(120):
             result = await graph.compile().ainvoke({})
@@ -668,6 +706,9 @@ async def process_plan(
     except Exception as exc:  # noqa: BLE001 - finalize accepted background work
         logger.warning("Preview processing failed: %s", type(exc).__name__)
         outcome = failure("failed", "INTERNAL_ERROR")
+    outcome["_repair_attempts"] = repair_attempts
+    logger.info("query_id=%s repair_attempts=%d status=%s",
+                snapshot["query_id"], repair_attempts, outcome["status"])
     if not handed_to_warehouse and outcome["status"] in {"blocked", "failed"}:
         try:
             await run_in_threadpool(
