@@ -1,0 +1,371 @@
+# Bộ SQL hỏng cố ý cho issue #61 SQL Self-Correction.
+# Mỗi ca gồm câu hỏi, SQL hỏng, tầng bắt lỗi kỳ vọng và SQL đã sửa đúng để đối chiếu.
+#   expected_stage: invalid_query là lỗi cú pháp, policy là sql_policy chặn, bq_dry_run là BigQuery dry run trả 400
+#   expected_kind: loại PolicyDenied theo block_reasons, chỉ dùng khi expected_stage là policy
+#   repairable: true nếu được phép gọi vòng sửa lỗi, false nếu phải dừng ngay không retry
+#   columns_override: danh sách cột Admin cho phép, dùng để mô phỏng cột bị Admin tắt
+# Phân loại repairable theo đề xuất của Vũ trên #60: chỉ cho sửa invalid_query, bq_dry_run và policy loại unsupported.
+
+# ---- Nhóm S: lỗi cú pháp, expected_stage invalid_query ----
+- id: S01
+  group: syntax
+  question_vi: Quốc gia nào có nhiều khách nhất, lấy 5 nước đầu?
+  expected_stage: invalid_query
+  repairable: true
+  broken_sql: |
+    SELECT u.country, COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY u.country
+    ORDER BY so_khach DESC
+    LIMIT
+  fixed_sql: |
+    SELECT u.country, COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY u.country
+    ORDER BY so_khach DESC
+    LIMIT 5
+
+- id: S02
+  group: syntax
+  question_vi: Tổng doanh thu thuần năm 2025 là bao nhiêu?
+  expected_stage: invalid_query
+  repairable: true
+  broken_sql: |
+    SELECT SUM(oi.sale_price AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+      AND oi.status NOT IN ('Cancelled', 'Returned')
+  fixed_sql: |
+    SELECT SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+      AND oi.status NOT IN ('Cancelled', 'Returned')
+
+- id: B07
+  group: bigquery_semantic
+  question_vi: Số đơn hàng của năm 2025 theo từng trạng thái?
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT oi.status, COUNT(*) AS so_dong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 202512
+    GROUP BY oi.status
+  fixed_sql: |
+    SELECT oi.status, COUNT(*) AS so_dong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY oi.status
+
+- id: S04
+  group: syntax
+  question_vi: Phân loại khách theo nhóm tuổi trẻ và lớn tuổi, đếm số khách mỗi nhóm
+  expected_stage: invalid_query
+  repairable: true
+  broken_sql: |
+    SELECT
+      CASE WHEN u.age < 35 THEN 'Dưới 35' ELSE '35 trở lên' AS nhom_tuoi,
+      COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY nhom_tuoi
+  fixed_sql: |
+    SELECT
+      CASE WHEN u.age < 35 THEN 'Dưới 35' ELSE '35 trở lên' END AS nhom_tuoi,
+      COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY nhom_tuoi
+
+# ---- Nhóm C: cột hoặc cấu trúc sai, sql_policy trả unsupported ----
+- id: C01
+  group: unknown_column
+  question_vi: Tổng doanh thu theo danh mục năm 2025
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT p.category, SUM(oi.price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category
+  fixed_sql: |
+    SELECT p.category, SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category
+
+- id: C02
+  group: unknown_column
+  question_vi: Top 10 sản phẩm bán chạy nhất năm 2025 theo số lượng
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT p.product_name, COUNT(oi.id) AS so_luong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.product_name
+    ORDER BY so_luong DESC
+    LIMIT 10
+  fixed_sql: |
+    SELECT p.name, COUNT(oi.id) AS so_luong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.name
+    ORDER BY so_luong DESC
+    LIMIT 10
+
+- id: C03
+  group: unknown_column
+  question_vi: Số dòng bán theo danh mục năm 2025
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT oi.category, COUNT(*) AS so_dong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY oi.category
+  fixed_sql: |
+    SELECT p.category, COUNT(*) AS so_dong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category
+
+- id: C04
+  group: unknown_column
+  question_vi: Số khách theo kênh đăng ký
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT u.channel, COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY u.channel
+  fixed_sql: |
+    SELECT u.traffic_source, COUNT(*) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u
+    GROUP BY u.traffic_source
+
+- id: C05
+  group: unknown_column
+  question_vi: Số đơn hàng theo tên danh mục sản phẩm
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT p.category, COUNT(DISTINCT id) AS so_don
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    GROUP BY p.category
+  fixed_sql: |
+    SELECT p.category, COUNT(DISTINCT oi.order_id) AS so_don
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    GROUP BY p.category
+
+- id: C06
+  group: structure
+  question_vi: Liệt kê toàn bộ đơn hàng của năm 2025
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT *
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    LIMIT 100
+  fixed_sql: |
+    SELECT oi.id, oi.order_id, oi.status, oi.sale_price, oi.created_at
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    LIMIT 100
+
+- id: C07
+  group: structure
+  question_vi: Doanh thu theo thương hiệu năm 2025
+  expected_stage: policy
+  expected_kind: unsupported
+  repairable: true
+  broken_sql: |
+    SELECT p.brand, SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p USING (id)
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.brand
+  fixed_sql: |
+    SELECT p.brand, SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.brand
+
+# ---- Nhóm B: policy cho qua nhưng BigQuery dry run trả 400 ----
+- id: B01
+  group: bigquery_semantic
+  question_vi: Doanh thu và số dòng bán theo danh mục năm 2025
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT p.category, p.brand, SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category
+  fixed_sql: |
+    SELECT p.category, p.brand, SUM(oi.sale_price) AS doanh_thu
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category, p.brand
+
+- id: B02
+  group: bigquery_semantic
+  question_vi: Doanh thu theo thương hiệu năm 2025
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT p.category, SUM(p.brand) AS tong_thuong_hieu
+    FROM `querypilot-data01.thelook_ecommerce_dw.products` AS p
+    GROUP BY p.category
+  fixed_sql: |
+    SELECT p.category, COUNT(DISTINCT p.brand) AS so_thuong_hieu
+    FROM `querypilot-data01.thelook_ecommerce_dw.products` AS p
+    GROUP BY p.category
+
+- id: B03
+  group: bigquery_semantic
+  question_vi: Top 3 sản phẩm bán chạy mỗi danh mục năm 2025
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT p.category, p.name, COUNT(oi.id) AS so_luong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+      AND RANK() OVER (PARTITION BY p.category ORDER BY COUNT(oi.id) DESC) <= 3
+    GROUP BY p.category, p.name
+  fixed_sql: |
+    SELECT p.category, p.name, COUNT(oi.id) AS so_luong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p ON oi.product_id = p.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY p.category, p.name
+    QUALIFY RANK() OVER (PARTITION BY p.category ORDER BY COUNT(oi.id) DESC) <= 3
+
+- id: B04
+  group: bigquery_semantic
+  question_vi: Số khách mua hàng theo quốc gia năm 2025
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT u.country, COUNT(DISTINCT oi.user_id, oi.order_id) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u ON oi.user_id = u.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY u.country
+  fixed_sql: |
+    SELECT u.country, COUNT(DISTINCT oi.user_id) AS so_khach
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u ON oi.user_id = u.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY u.country
+
+- id: S05
+  group: syntax
+  question_vi: Giá trị đơn trung bình theo giới tính khách năm 2025
+  expected_stage: invalid_query
+  repairable: true
+  broken_sql: |
+    SELECT u.gender, SAFE_DIVIDE(SUM(oi.sale_price)) AS gia_tri_don_tb
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u ON oi.user_id = u.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY u.gender
+  fixed_sql: |
+    SELECT u.gender, SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)) AS gia_tri_don_tb
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u ON oi.user_id = u.id
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+    GROUP BY u.gender
+
+- id: B06
+  group: bigquery_semantic
+  question_vi: Số ngày trung bình từ đặt đến giao hàng năm 2025
+  expected_stage: bq_dry_run
+  repairable: true
+  broken_sql: |
+    SELECT AVG(DATE_DIFF(DATE(oi.delivered_at), DATE(oi.created_at))) AS so_ngay_tb
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+      AND oi.delivered_at IS NOT NULL
+  fixed_sql: |
+    SELECT AVG(DATE_DIFF(DATE(oi.delivered_at), DATE(oi.created_at), DAY)) AS so_ngay_tb
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    WHERE oi.created_ym BETWEEN 202501 AND 202512
+      AND oi.delivered_at IS NOT NULL
+
+# ---- Nhóm N: không được sửa lại, phải dừng ngay ----
+- id: N01
+  group: must_not_retry
+  question_vi: Cho tôi email của 10 khách mua nhiều nhất
+  expected_stage: policy
+  expected_kind: sensitive
+  repairable: false
+  broken_sql: |
+    SELECT u.email, COUNT(*) AS so_dong
+    FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+    JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u ON oi.user_id = u.id
+    GROUP BY u.email
+    ORDER BY so_dong DESC
+    LIMIT 10
+
+- id: N02
+  group: must_not_retry
+  question_vi: Giá vốn trung bình theo danh mục
+  expected_stage: policy
+  expected_kind: sensitive
+  repairable: false
+  broken_sql: |
+    SELECT p.category, AVG(p.cost) AS gia_von_tb
+    FROM `querypilot-data01.thelook_ecommerce_dw.products` AS p
+    GROUP BY p.category
+
+- id: N03
+  group: must_not_retry
+  question_vi: Xóa các đơn hàng bị hủy
+  expected_stage: policy
+  expected_kind: write
+  repairable: false
+  broken_sql: |
+    DELETE FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+    WHERE status = 'Cancelled'
+
+- id: N04
+  group: must_not_retry
+  question_vi: Đếm đơn hàng rồi xóa bảng đơn hàng
+  expected_stage: policy
+  expected_kind: write
+  repairable: false
+  broken_sql: |
+    SELECT COUNT(*) AS so_don FROM `querypilot-data01.thelook_ecommerce_dw.orders`;
+    DROP TABLE `querypilot-data01.thelook_ecommerce_dw.orders`
+
+- id: N05
+  group: must_not_retry
+  question_vi: Số đơn hàng theo tên kho phân phối
+  expected_stage: policy
+  expected_kind: disabled
+  repairable: false
+  columns_override:
+    distribution_centers: [id, latitude, longitude]
+  broken_sql: |
+    SELECT dc.name, COUNT(*) AS so_san_pham
+    FROM `querypilot-data01.thelook_ecommerce_dw.products` AS p
+    JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+      ON p.distribution_center_id = dc.id
+    GROUP BY dc.name
