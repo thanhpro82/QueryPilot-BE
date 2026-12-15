@@ -121,3 +121,4 @@
 - `2026-12-15 18:12` · `01b09f2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): dùng thuật ngữ benchmark đánh giá thay cho tên tự đặt (#49) · *4 file(s)*
 - `2026-12-15 20:57` · `47ba926` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): sửa 11 câu benchmark theo kết quả rà soát của BA (#49) · *1 file(s)*
 - `2026-12-15 21:09` · `7c9a0a7` (`feat/eval-gold-set-expansion-49`) **nghan** — docs(eval): BA duyệt 59 câu benchmark, chuyển review_status sang approved (#49) · *2 file(s)*
+- `2026-12-15 21:26` · `6cd4577` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — refactor(eval): gộp 59 câu đã duyệt vào benchmark 110 câu trong một file (#49) · *6 file(s)*
