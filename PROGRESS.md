@@ -115,3 +115,4 @@
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
 - `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
+- `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
