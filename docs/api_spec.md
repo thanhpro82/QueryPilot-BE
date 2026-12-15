@@ -130,4 +130,8 @@ Ví dụ phản hồi GET (dữ liệu minh họa)
 | `GET /api/v1/auth/me` | Đã đăng nhập | Bổ sung trường `display_name` (chuỗi tối đa 80 ký tự từ `user_metadata.full_name`, hoặc `null` nếu chưa đặt). |
 | `PATCH /api/v1/auth/me` | Đã đăng nhập | Body `{"display_name": "Nguyễn Thành"}` (1–80 ký tự, không rỗng). Cập nhật `user_metadata.full_name` trên Supabase Auth và trả về object `/auth/me` mới. |
 | `POST /api/v1/admin/users` | Admin | Hỗ trợ thêm trường tùy chọn `display_name` (1–80 ký tự); danh sách `GET /api/v1/admin/users` trả thêm `display_name`. |
-| `GET /api/v1/alerts/low-stock` | Đã đăng nhập | Tham số tùy chọn `?refresh=true` (cooldown 30s). Trả về tổng số sản phẩm tồn kho thấp (`< low_stock_threshold`), số sản phẩm hết hàng (`= 0`), `top_categories` (tối đa 5) và `sample_items` (tối đa 8) kèm `checked_at`. Có bộ nhớ đệm 15 phút trên BE, tự làm mới khi Admin đổi `low_stock_threshold`. |
+| `GET /api/v1/alerts/low-stock` | Đã đăng nhập | Tham số tùy chọn `?refresh=true` (cooldown 30s). Theo M16, `total_low_stock_products` đếm **cặp sản phẩm × kho** có tồn dưới `threshold`, gồm cả cặp hết hàng. `out_of_stock_products` đếm cặp có tồn bằng 0. Trả `top_categories` (tối đa 5), `sample_items` (tối đa 8) và `checked_at`. Cache 15 phút, đổi ngưỡng sẽ tính lại. |
+
+- Cảnh báo dùng một truy vấn sau dry-run. Ngân sách là giá trị nhỏ nhất trong 50 MiB, trần quét và ngưỡng HITL trừ 1 byte. Không có bước duyệt riêng. Lượt cảnh báo chưa ghi vào nhật ký truy vấn chat nên số byte trong nhật ký này không bao gồm cảnh báo.
+- Cả hai endpoint hồ sơ và cảnh báo yêu cầu phiên hợp lệ (401), quyền truy cập (403) và dịch vụ khả dụng (503). PATCH hồ sơ trả 422 khi tên không hợp lệ.
+- GET cảnh báo trả 403 nếu cột cần thiết bị tắt, 422 `COST_LIMIT` nếu vượt ngân sách, 503 nếu không xác minh được chính sách hoặc kho lỗi và không có cache phù hợp. Khi kho lỗi, có thể nhận lại bản cũ cùng ngưỡng và ngân sách. Dùng `checked_at` để nhận biết thời điểm tính.

@@ -1,4 +1,4 @@
-"""Cảnh báo tồn kho thấp (M03) có bộ nhớ đệm trên máy chủ, ăn theo ngưỡng low_stock_threshold."""
+"""Cảnh báo tồn kho thấp (M16) có bộ nhớ đệm trên máy chủ, ăn theo ngưỡng low_stock_threshold."""
 
 import logging
 import threading
@@ -35,7 +35,7 @@ REQUIRED_COLUMNS = {
 
 
 class AlertCostLimit(RuntimeError):
-    """The alert batch cannot run within its combined scan budget."""
+    """The alert query exceeds its non-approval budget."""
 
 _cache_lock = threading.Lock()
 _cache_entry: tuple[tuple[str, str, int, int], float, float, dict[str, Any]] | None = None
@@ -77,132 +77,60 @@ def _fetch_low_stock_from_bigquery(
     dc = f"`{project}.{dataset}.distribution_centers`"
     parameters = [bigquery.ScalarQueryParameter("threshold", "INT64", threshold)]
 
-    summary_sql = f"""
-    WITH stock AS (
+    # M16: keep sold rows until after grouping so zero-stock pairs survive.
+    sql = f"""
+    WITH low_stock AS (
       SELECT
         ii.product_id,
-        ii.product_distribution_center_id,
-        ANY_VALUE(ii.product_category) AS category,
+        ii.product_distribution_center_id AS warehouse_id,
+        COALESCE(ANY_VALUE(ii.product_name), 'Sản phẩm chưa rõ tên') AS product_name,
+        COALESCE(ANY_VALUE(ii.product_category), 'Khác') AS category,
+        COALESCE(ANY_VALUE(d.name), 'Không rõ kho') AS warehouse_name,
         COUNTIF(ii.sold_at IS NULL) AS stock_qty
       FROM {inv} AS ii
+      LEFT JOIN {dc} AS d ON ii.product_distribution_center_id = d.id
       GROUP BY ii.product_id, ii.product_distribution_center_id
+      HAVING stock_qty < @threshold
     )
     SELECT
-      COUNTIF(stock_qty < @threshold) AS total_low_stock_products,
-      COUNTIF(stock_qty = 0) AS out_of_stock_products
-    FROM stock
+      COUNT(*) AS total_low_stock_products,
+      COUNTIF(stock_qty = 0) AS out_of_stock_products,
+      ARRAY(
+        SELECT AS STRUCT category, COUNT(*) AS low_stock_count,
+          COUNTIF(stock_qty = 0) AS out_of_stock_count
+        FROM low_stock
+        GROUP BY category
+        ORDER BY low_stock_count DESC, out_of_stock_count DESC, category
+        LIMIT 5
+      ) AS top_categories,
+      ARRAY(
+        SELECT AS STRUCT product_id, product_name, category, warehouse_name, stock_qty
+        FROM low_stock
+        ORDER BY stock_qty, product_id, warehouse_name, warehouse_id
+        LIMIT 8
+      ) AS sample_items
+    FROM low_stock
     """
-
-    categories_sql = f"""
-    WITH stock AS (
-      SELECT
-        ii.product_id,
-        ii.product_distribution_center_id,
-        ANY_VALUE(ii.product_category) AS category,
-        COUNTIF(ii.sold_at IS NULL) AS stock_qty
-      FROM {inv} AS ii
-      GROUP BY ii.product_id, ii.product_distribution_center_id
+    dry_run = bigquery.QueryJobConfig(
+        dry_run=True, use_query_cache=False, query_parameters=parameters
     )
-    SELECT
-      COALESCE(category, 'Khác') AS category,
-      COUNTIF(stock_qty < @threshold) AS low_stock_count,
-      COUNTIF(stock_qty = 0) AS out_of_stock_count
-    FROM stock
-    GROUP BY category
-    HAVING low_stock_count > 0
-    ORDER BY low_stock_count DESC, out_of_stock_count DESC, category ASC
-    LIMIT 5
-    """
+    size = client.query(
+        sql, job_config=dry_run, timeout=15, job_retry=None
+    ).total_bytes_processed
+    if type(size) is not int or size < 0:
+        raise RuntimeError("Missing alert scan estimate")
+    if max(size, 1) > budget:
+        raise AlertCostLimit(cost_message(size, budget))
 
-    items_sql = f"""
-    WITH stock AS (
-      SELECT
-        ii.product_id,
-        ii.product_distribution_center_id,
-        ANY_VALUE(ii.product_name) AS product_name,
-        ANY_VALUE(ii.product_category) AS category,
-        ANY_VALUE(d.name) AS warehouse_name,
-        COUNTIF(ii.sold_at IS NULL) AS stock_qty
-      FROM {inv} AS ii
-      LEFT JOIN {dc} AS d
-        ON ii.product_distribution_center_id = d.id
-      GROUP BY ii.product_id, ii.product_distribution_center_id
-    )
-    SELECT
-      product_id,
-      COALESCE(product_name, 'Sản phẩm chưa rõ tên') AS product_name,
-      COALESCE(category, 'Khác') AS category,
-      COALESCE(warehouse_name, 'Không rõ kho') AS warehouse_name,
-      stock_qty
-    FROM stock
-    WHERE stock_qty < @threshold
-    ORDER BY stock_qty ASC, product_id ASC, warehouse_name ASC
-    LIMIT 8
-    """
-
-    queries = (summary_sql, categories_sql, items_sql)
-    estimates: list[int] = []
-    for sql in queries:
-        dry_run = bigquery.QueryJobConfig(
-            dry_run=True, use_query_cache=False, query_parameters=parameters
-        )
-        size = client.query(
-            sql, job_config=dry_run, timeout=15, job_retry=None
-        ).total_bytes_processed
-        if type(size) is not int or size < 0:
-            raise RuntimeError("Missing alert scan estimate")
-        # A zero job cap could fall back to service defaults instead of failing closed.
-        estimates.append(max(size, 1))
-    total = sum(estimates)
-    if total > budget:
-        raise AlertCostLimit(cost_message(total, budget))
-
-    # Reserve a cap for each query before sending any job. The sum of the caps
-    # cannot exceed the non-approval budget even if actual bytes differ.
-    extra, remainder = divmod(budget - total, len(queries))
-
-    def run_query(sql: str, index: int) -> list[bigquery.Row]:
-        job_config = bigquery.QueryJobConfig(
-            query_parameters=parameters,
-            maximum_bytes_billed=estimates[index] + extra + int(index < remainder),
-        )
-        # Retry transport for the same job normally, but never create a replacement
-        # job that would consume the batch's reserved scan budget a second time.
-        job = client.query(sql, job_config=job_config, timeout=15, job_retry=None)
-        return list(job.result(timeout=20, job_retry=None))
-
-    summary_rows = run_query(summary_sql, 0)
-    total_low = int(summary_rows[0]["total_low_stock_products"]) if summary_rows else 0
-    out_of_stock = int(summary_rows[0]["out_of_stock_products"]) if summary_rows else 0
-
-    cat_rows = run_query(categories_sql, 1)
-    top_categories = [
-        {
-            "category": str(r["category"]),
-            "low_stock_count": int(r["low_stock_count"]),
-            "out_of_stock_count": int(r["out_of_stock_count"]),
-        }
-        for r in cat_rows
-    ]
-
-    item_rows = run_query(items_sql, 2)
-    sample_items = [
-        {
-            "product_id": int(r["product_id"]),
-            "product_name": str(r["product_name"]),
-            "category": str(r["category"]),
-            "warehouse_name": str(r["warehouse_name"]),
-            "stock_qty": int(r["stock_qty"]),
-        }
-        for r in item_rows
-    ]
-
+    config = bigquery.QueryJobConfig(query_parameters=parameters, maximum_bytes_billed=budget)
+    job = client.query(sql, job_config=config, timeout=15, job_retry=None)
+    [row] = job.result(timeout=20, job_retry=None)
     return {
         "threshold": threshold,
-        "total_low_stock_products": total_low,
-        "out_of_stock_products": out_of_stock,
-        "top_categories": top_categories,
-        "sample_items": sample_items,
+        "total_low_stock_products": row["total_low_stock_products"],
+        "out_of_stock_products": row["out_of_stock_products"],
+        "top_categories": [dict(category) for category in row["top_categories"]],
+        "sample_items": [dict(item) for item in row["sample_items"]],
         "checked_at": _utc_now(),
     }
 

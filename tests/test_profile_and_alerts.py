@@ -281,56 +281,50 @@ def test_low_stock_checks_current_policy_before_using_cache(
         alerts.clear_low_stock_cache()
 
 
-def test_low_stock_dry_runs_entire_batch_before_execution(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.parametrize("total", [0, 12])
+def test_low_stock_one_dry_run_and_one_capped_job(monkeypatch, total):
     client = Mock()
-    seen = []
-    job_results = []
-    estimates = iter((2, 3, 4))
-    summary = {"total_low_stock_products": 1, "out_of_stock_products": 0}
-    results = iter(([summary], [], []))
-
-    def query(sql: str, *, job_config: alerts.bigquery.QueryJobConfig, **kwargs: object) -> object:
-        assert sql.lstrip().startswith("WITH")
-        assert kwargs.get("job_retry", False) is None
-        assert job_config.query_parameters[0].value == 3
-        seen.append((bool(job_config.dry_run), job_config.maximum_bytes_billed))
-        if job_config.dry_run:
-            return SimpleNamespace(total_bytes_processed=next(estimates))
-        result_method = Mock(return_value=next(results))
-        job_results.append(result_method)
-        return Mock(result=result_method)
-
-    client.query.side_effect = query
-    monkeypatch.setattr(alerts.bigquery, "Client", lambda **_: client)
-    monkeypatch.setattr(alerts, "settings", lambda: SimpleNamespace(google_application_credentials=""))
-    result = alerts._fetch_low_stock_from_bigquery("test-project", "test_data", 3, budget=15)
-
-    assert result["total_low_stock_products"] == 1
-    assert seen[:3] == [(True, None)] * 3
-    assert seen[3:] == [(False, 4), (False, 5), (False, 6)]
-    for get_result in job_results:
-        get_result.assert_called_once_with(timeout=20, job_retry=None)
-
-
-@pytest.mark.parametrize(
-    ("estimates", "error"), [((10, 20, 30), "cost"), ((10, None, 30), "missing")]
-)
-def test_low_stock_stops_before_execution_if_scan_unverified(
-    monkeypatch: pytest.MonkeyPatch, estimates: tuple[int | None, ...], error: str
-) -> None:
-    client = Mock()
-    client.query.side_effect = [
-        SimpleNamespace(total_bytes_processed=estimate) for estimate in estimates
+    items = [
+        {"product_id": i, "product_name": "A", "category": "B", "warehouse_name": "C", "stock_qty": 0}
+        for i in range(min(total, 8))
     ]
+    categories = [
+        {"category": "B", "low_stock_count": total, "out_of_stock_count": total}
+    ] if total else []
+    summary = {
+        "total_low_stock_products": total, "out_of_stock_products": total,
+        "top_categories": categories, "sample_items": items,
+    }
+    job = Mock()
+    job.result.return_value = [summary]
+    client.query.side_effect = [SimpleNamespace(total_bytes_processed=39_937_447), job]
     monkeypatch.setattr(alerts.bigquery, "Client", lambda **_: client)
     monkeypatch.setattr(alerts, "settings", lambda: SimpleNamespace(google_application_credentials=""))
-    expected = alerts.AlertCostLimit if error == "cost" else RuntimeError
+    budget = 50 * 1024**2 - 1
+    result = alerts._fetch_low_stock_from_bigquery("test-project", "test_data", 3, budget=budget)
+    assert result == {**summary, "threshold": 3, "checked_at": result["checked_at"]}
+    dry, run = client.query.call_args_list
+    assert dry.args == run.args
+    assert dry.kwargs["job_config"].dry_run
+    assert not run.kwargs["job_config"].dry_run
+    assert run.kwargs["job_config"].maximum_bytes_billed == budget
+    for call in (dry, run):
+        assert call.kwargs["job_retry"] is None
+        assert call.kwargs["job_config"].query_parameters[0].value == 3
+    job.result.assert_called_once_with(timeout=20, job_retry=None)
+
+
+@pytest.mark.parametrize("estimate", [64_514_175, None, -1, True])
+def test_low_stock_stops_before_execution_if_scan_unverified(monkeypatch, estimate):
+    client = Mock()
+    client.query.return_value = SimpleNamespace(total_bytes_processed=estimate)
+    monkeypatch.setattr(alerts.bigquery, "Client", lambda **_: client)
+    monkeypatch.setattr(alerts, "settings", lambda: SimpleNamespace(google_application_credentials=""))
+    expected = alerts.AlertCostLimit if estimate == 64_514_175 else RuntimeError
     with pytest.raises(expected):
-        alerts._fetch_low_stock_from_bigquery("test-project", "test_data", 3, budget=50)
-    assert client.query.call_count == (3 if error == "cost" else 2)
-    assert all(call.kwargs["job_config"].dry_run for call in client.query.call_args_list)
+        alerts._fetch_low_stock_from_bigquery("test-project", "test_data", 3, budget=50 * 1024**2 - 1)
+    client.query.assert_called_once()
+    assert client.query.call_args.kwargs["job_config"].dry_run
 
 
 def test_delayed_auth_read_does_not_replace_profile_cache(
