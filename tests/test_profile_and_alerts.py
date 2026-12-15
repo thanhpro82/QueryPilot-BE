@@ -407,3 +407,52 @@ def test_auth_cache_invalidation_fences_inflight_response(profile_write: bool) -
         main._cache_put(key, {"display_name": "Tên trước đó"}, generation, profile_write=profile_write)
         assert main._cache_get(key) is None
     assert key not in main._auth_inflight
+
+
+def test_low_stock_alerts_coalesces_concurrent_requests():
+    import concurrent.futures
+    import threading
+
+    alerts.clear_low_stock_cache()
+    started = threading.Event()
+    release = threading.Event()
+    calls = 0
+
+    def slow_fetcher(project: str, dataset: str, threshold: int, *, budget: int):
+        nonlocal calls
+        calls += 1
+        started.set()
+        release.wait(timeout=5)
+        return {
+            "threshold": threshold,
+            "total_low_stock_products": 42,
+            "out_of_stock_products": 5,
+            "top_categories": [],
+            "sample_items": [],
+            "checked_at": "2026-12-15T00:00:00Z",
+        }
+
+    app = FastAPI()
+    app.include_router(
+        alerts.alerts_router(
+            lambda: {"id": "u-1", "email": "a@b.c", "role": "analyst"},
+            fetcher=slow_fetcher,
+            policy_provider=lambda: alerts.RuntimePolicy(
+                50 * alerts.MIB, 200 * alerts.MIB, alerts.REQUIRED_COLUMNS, 3
+            ),
+        )
+    )
+    client = TestClient(app)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(client.get, "/api/v1/alerts/low-stock")
+        assert started.wait(timeout=5)
+        f2 = pool.submit(client.get, "/api/v1/alerts/low-stock")
+        release.set()
+        r1, r2 = f1.result(timeout=5), f2.result(timeout=5)
+
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    assert r1.json()["total_low_stock_products"] == 42
+    assert r2.json()["total_low_stock_products"] == 42
+    assert calls == 1

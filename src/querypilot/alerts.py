@@ -41,6 +41,16 @@ _cache_lock = threading.Lock()
 _cache_entry: tuple[tuple[str, str, int, int], float, float, dict[str, Any]] | None = None
 
 
+class _InFlight:
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.result: dict[str, Any] | None = None
+        self.error: Exception | None = None
+
+
+_inflight: dict[tuple[str, str, int, int], _InFlight] = {}
+
+
 def clear_low_stock_cache() -> None:
     """Xóa bộ nhớ đệm cảnh báo (ví dụ khi Admin đổi ngưỡng low_stock_threshold)."""
     global _cache_entry
@@ -71,10 +81,11 @@ def _fetch_low_stock_from_bigquery(
     WITH stock AS (
       SELECT
         ii.product_id,
+        ii.product_distribution_center_id,
         ANY_VALUE(ii.product_category) AS category,
         COUNTIF(ii.sold_at IS NULL) AS stock_qty
       FROM {inv} AS ii
-      GROUP BY ii.product_id
+      GROUP BY ii.product_id, ii.product_distribution_center_id
     )
     SELECT
       COUNTIF(stock_qty < @threshold) AS total_low_stock_products,
@@ -86,10 +97,11 @@ def _fetch_low_stock_from_bigquery(
     WITH stock AS (
       SELECT
         ii.product_id,
+        ii.product_distribution_center_id,
         ANY_VALUE(ii.product_category) AS category,
         COUNTIF(ii.sold_at IS NULL) AS stock_qty
       FROM {inv} AS ii
-      GROUP BY ii.product_id
+      GROUP BY ii.product_id, ii.product_distribution_center_id
     )
     SELECT
       COALESCE(category, 'Khác') AS category,
@@ -106,6 +118,7 @@ def _fetch_low_stock_from_bigquery(
     WITH stock AS (
       SELECT
         ii.product_id,
+        ii.product_distribution_center_id,
         ANY_VALUE(ii.product_name) AS product_name,
         ANY_VALUE(ii.product_category) AS category,
         ANY_VALUE(d.name) AS warehouse_name,
@@ -113,7 +126,7 @@ def _fetch_low_stock_from_bigquery(
       FROM {inv} AS ii
       LEFT JOIN {dc} AS d
         ON ii.product_distribution_center_id = d.id
-      GROUP BY ii.product_id
+      GROUP BY ii.product_id, ii.product_distribution_center_id
     )
     SELECT
       product_id,
@@ -123,7 +136,7 @@ def _fetch_low_stock_from_bigquery(
       stock_qty
     FROM stock
     WHERE stock_qty < @threshold
-    ORDER BY stock_qty ASC, product_id ASC
+    ORDER BY stock_qty ASC, product_id ASC, warehouse_name ASC
     LIMIT 8
     """
 
@@ -233,31 +246,61 @@ def alerts_router(
 
         with _cache_lock:
             entry = _cache_entry
-        if entry is not None and entry[0] == key:
-            _, created_at, expires_at, payload = entry
-            if not refresh and expires_at > now:
-                return dict(payload)
-            if refresh and (now - created_at) < REFRESH_COOLDOWN:
-                return dict(payload)
+            if entry is not None and entry[0] == key:
+                _, created_at, expires_at, payload = entry
+                if not refresh and expires_at > now:
+                    return dict(payload)
+                if refresh and (now - created_at) < REFRESH_COOLDOWN:
+                    return dict(payload)
+            flight = _inflight.get(key)
+            leader = flight is None
+            if leader:
+                flight = _InFlight()
+                _inflight[key] = flight
+
+        if not leader:
+            await run_in_threadpool(flight.event.wait)
+            if flight.error is not None:
+                if isinstance(flight.error, AlertCostLimit):
+                    return JSONResponse(
+                        {"error": {"code": "COST_LIMIT", "message": str(flight.error)}},
+                        status_code=422,
+                    )
+                if entry is not None and entry[0] == key:
+                    return dict(entry[3])
+                raise HTTPException(
+                    503, "Chưa thể tải cảnh báo tồn kho thấp từ kho dữ liệu."
+                )
+            assert flight.result is not None
+            return dict(flight.result)
 
         try:
             payload = await run_in_threadpool(
                 fetcher, cfg.bigquery_project, cfg.bigquery_dataset, threshold, budget=budget
             )
         except AlertCostLimit as exc:
+            flight.error = exc
             return JSONResponse(
                 {"error": {"code": "COST_LIMIT", "message": str(exc)}}, status_code=422
             )
         except Exception as exc:
+            flight.error = exc
             logger.warning("Low-stock alerts fetch failed: %s", type(exc).__name__)
             if entry is not None and entry[0] == key:
                 return dict(entry[3])
             raise HTTPException(
                 503, "Chưa thể tải cảnh báo tồn kho thấp từ kho dữ liệu."
             ) from exc
-
-        with _cache_lock:
-            _cache_entry = (key, now, now + ALERTS_CACHE_TTL, dict(payload))
-        return dict(payload)
+        else:
+            finished = time.monotonic()
+            flight.result = dict(payload)
+            with _cache_lock:
+                _cache_entry = (key, finished, finished + ALERTS_CACHE_TTL, dict(payload))
+            return dict(payload)
+        finally:
+            with _cache_lock:
+                if _inflight.get(key) is flight:
+                    del _inflight[key]
+            flight.event.set()
 
     return router
