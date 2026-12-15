@@ -1,11 +1,11 @@
-# Bộ câu hỏi bổ sung cho Gold Set, issue #49. Nâng tổng từ 51 lên 110 câu.
-# Trạng thái toàn bộ là draft. Câu hỏi và đáp án chuẩn được AI hỗ trợ soạn nháp ngày 15/12/2026, người phụ trách rà soát và chỉnh sửa,
+# Bộ câu hỏi bổ sung cho benchmark đánh giá, issue #49. Nâng tổng từ 51 lên 110 câu.
+# Trạng thái: approved, BA (Hân) đã đối chiếu công thức và chạy lại toàn bộ gold_sql ngày 15/12/2026. Câu hỏi và đáp án chuẩn được AI hỗ trợ soạn nháp ngày 15/12/2026, người phụ trách rà soát và chỉnh sửa,
 # sau đó Hân đối chiếu công thức theo docs/business_glossary.md. Mỗi gold_sql đã chạy thử trên BigQuery và trả kết quả không rỗng.
 # Câu mơ hồ và câu nối tiếp theo cùng quy ước với golden_vi.yaml. Top N dùng RANK() theo D-10.
 
 - id: E16
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M03]
   tables_used: [order_items]
   order_sensitive: false
@@ -22,7 +22,7 @@
 
 - id: E17
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M05]
   tables_used: [orders]
   order_sensitive: false
@@ -39,7 +39,7 @@
 
 - id: E18
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M06]
   tables_used: [order_items]
   order_sensitive: false
@@ -56,7 +56,7 @@
 
 - id: E19
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M08]
   tables_used: [order_items]
   order_sensitive: false
@@ -73,7 +73,7 @@
 
 - id: E20
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M07]
   tables_used: [order_items]
   order_sensitive: false
@@ -90,7 +90,7 @@
 
 - id: E21
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M09]
   tables_used: [orders]
   order_sensitive: false
@@ -106,7 +106,7 @@
 
 - id: E22
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M22]
   tables_used: [orders]
   order_sensitive: false
@@ -120,7 +120,7 @@
 
 - id: E23
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M26]
   tables_used: [events]
   order_sensitive: false
@@ -136,7 +136,7 @@
 
 - id: E24
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M23]
   tables_used: [users]
   order_sensitive: false
@@ -152,7 +152,7 @@
 
 - id: E25
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: [order_items]
   order_sensitive: false
@@ -169,7 +169,7 @@
 
 - id: E26
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -183,7 +183,7 @@
 
 - id: E27
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M17]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -197,7 +197,7 @@
 
 - id: E28
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M18]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -211,7 +211,7 @@
 
 - id: E29
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M19]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -225,7 +225,7 @@
 
 - id: E30
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M20]
   tables_used: [orders]
   order_sensitive: false
@@ -242,7 +242,7 @@
 
 - id: E31
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M10]
   tables_used: [order_items]
   order_sensitive: false
@@ -258,7 +258,7 @@
 
 - id: E32
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M02]
   tables_used: [order_items]
   order_sensitive: false
@@ -275,7 +275,7 @@
 
 - id: E33
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M04]
   tables_used: [orders]
   order_sensitive: false
@@ -291,7 +291,7 @@
 
 - id: M17
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M03]
   tables_used: [order_items, products]
   order_sensitive: true
@@ -317,7 +317,7 @@
 
 - id: M18
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M05]
   tables_used: [orders]
   order_sensitive: false
@@ -335,7 +335,7 @@
 
 - id: M19
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M08]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -355,7 +355,7 @@
 
 - id: M20
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M16]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -373,7 +373,7 @@
 
 - id: M21
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M17]
   tables_used: [inventory_items]
   order_sensitive: true
@@ -394,7 +394,7 @@
 
 - id: M22
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M18]
   tables_used: [inventory_items]
   order_sensitive: true
@@ -415,7 +415,7 @@
 
 - id: M23
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M19]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -430,7 +430,7 @@
 
 - id: M24
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M21]
   tables_used: [orders]
   order_sensitive: false
@@ -449,7 +449,7 @@
 
 - id: M25
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M22]
   tables_used: [orders]
   order_sensitive: false
@@ -464,7 +464,7 @@
 
 - id: M26
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M25]
   tables_used: [order_items]
   order_sensitive: false
@@ -481,7 +481,7 @@
 
 - id: M27
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M26]
   tables_used: [events]
   order_sensitive: false
@@ -498,7 +498,7 @@
 
 - id: M28
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M29]
   tables_used: [events]
   order_sensitive: false
@@ -514,7 +514,7 @@
 
 - id: M29
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M23]
   tables_used: [users]
   order_sensitive: false
@@ -531,7 +531,7 @@
 
 - id: M30
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M09]
   tables_used: [orders]
   order_sensitive: false
@@ -548,7 +548,7 @@
 
 - id: M31
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M20]
   tables_used: [orders, users]
   order_sensitive: true
@@ -574,7 +574,7 @@
 
 - id: M32
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M06]
   tables_used: [order_items, products]
   order_sensitive: true
@@ -600,7 +600,7 @@
 
 - id: M33
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M27]
   tables_used: [events]
   order_sensitive: false
@@ -617,7 +617,7 @@
 
 - id: H11
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M16]
   tables_used: [inventory_items, products, distribution_centers]
   order_sensitive: false
@@ -637,7 +637,7 @@
 
 - id: H12
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: [order_items]
   order_sensitive: false
@@ -659,7 +659,7 @@
 
 - id: H13
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M07]
   tables_used: [order_items, users]
   order_sensitive: true
@@ -680,7 +680,7 @@
 
 - id: H14
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M01, M11]
   tables_used: [order_items, products]
   order_sensitive: true
@@ -706,7 +706,7 @@
 
 - id: H15
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items]
   order_sensitive: true
@@ -728,7 +728,7 @@
 
 - id: H16
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M10]
   tables_used: [order_items, products]
   order_sensitive: true
@@ -755,7 +755,7 @@
 
 - id: H17
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M15, M06]
   tables_used: [inventory_items, order_items]
   order_sensitive: false
@@ -783,7 +783,7 @@
 
 - id: H18
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: [order_items]
   order_sensitive: false
@@ -805,7 +805,7 @@
 
 - id: H19
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M28]
   tables_used: [events]
   order_sensitive: false
@@ -823,7 +823,7 @@
 
 - id: H20
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items]
   order_sensitive: false
@@ -849,7 +849,7 @@
 
 - id: H21
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: []
   tables_used: [inventory_items, distribution_centers]
   order_sensitive: false
@@ -870,7 +870,7 @@
 
 - id: H22
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M25]
   tables_used: [order_items, users]
   order_sensitive: true
@@ -897,7 +897,7 @@
 
 - id: A06
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: []
   order_sensitive: false
@@ -907,7 +907,7 @@
 
 - id: A07
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M11]
   tables_used: []
   order_sensitive: false
@@ -917,7 +917,7 @@
 
 - id: A08
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: []
   order_sensitive: false
@@ -927,7 +927,7 @@
 
 - id: A09
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M27]
   tables_used: []
   order_sensitive: false
@@ -937,7 +937,7 @@
 
 - id: A10
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: []
   order_sensitive: false
@@ -947,7 +947,7 @@
 
 - id: A11
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M07]
   tables_used: []
   order_sensitive: false
@@ -957,7 +957,7 @@
 
 - id: F06
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M03]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -990,7 +990,7 @@
 
 - id: F07
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M26]
   tables_used: [events]
   order_sensitive: false
@@ -1017,7 +1017,7 @@
 
 - id: F08
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M07]
   tables_used: [order_items]
   order_sensitive: false
@@ -1044,7 +1044,7 @@
 
 - id: F09
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M16]
   tables_used: [inventory_items, distribution_centers]
   order_sensitive: false
@@ -1079,7 +1079,7 @@
 
 - id: F10
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M09]
   tables_used: [orders]
   order_sensitive: false
@@ -1107,7 +1107,7 @@
 
 - id: F11
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items, users]
   order_sensitive: false
