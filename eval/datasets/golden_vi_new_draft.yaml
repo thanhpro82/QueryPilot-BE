@@ -324,7 +324,7 @@
     - question_vi: "Số đơn hợp lệ từng tháng của năm 2025?"
       expected_status: completed
       gold_sql: |
-        SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, COUNT(DISTINCT order_id) AS so_don_hop_le
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(DISTINCT order_id) AS so_don_hop_le
         FROM `querypilot-data01.thelook_ecommerce_dw.orders`
         WHERE created_ym BETWEEN 202501 AND 202512
           AND created_at >= TIMESTAMP('2025-01-01')
@@ -435,7 +435,7 @@
     - question_vi: "Năm 2025 từng tháng mất trung bình bao nhiêu ngày để chuẩn bị xong và giao cho vận chuyển?"
       expected_status: completed
       gold_sql: |
-        SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang,
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,
           ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb
         FROM `querypilot-data01.thelook_ecommerce_dw.orders`
         WHERE created_ym BETWEEN 202501 AND 202512
@@ -519,7 +519,7 @@
     - question_vi: "Mỗi tháng của quý 2/2025 có bao nhiêu người mới đăng ký?"
       expected_status: completed
       gold_sql: |
-        SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, COUNT(id) AS so_khach_moi
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(id) AS so_khach_moi
         FROM `querypilot-data01.thelook_ecommerce_dw.users`
         WHERE created_ym BETWEEN 202504 AND 202506
           AND created_at >= TIMESTAMP('2025-04-01')
@@ -710,7 +710,7 @@
       gold_sql: |
         SELECT thang, ROUND(SUM(doanh_thu) OVER (ORDER BY thang), 2) AS doanh_thu_luy_ke_usd
         FROM (
-          SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, SUM(sale_price) AS doanh_thu
+          SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, SUM(sale_price) AS doanh_thu
           FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
           WHERE created_ym BETWEEN 202501 AND 202512
           AND created_at >= TIMESTAMP('2025-01-01')
@@ -828,7 +828,7 @@
         FROM (
           SELECT thang, ROUND(SAFE_DIVIDE(doanh_thu - LAG(doanh_thu) OVER (ORDER BY thang), LAG(doanh_thu) OVER (ORDER BY thang)) * 100, 1) AS tang_truong_pct
           FROM (
-            SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, SUM(sale_price) AS doanh_thu
+            SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, SUM(sale_price) AS doanh_thu
             FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
             WHERE created_ym BETWEEN 202412 AND 202512
           AND created_at >= TIMESTAMP('2024-12-01')
@@ -837,7 +837,7 @@
             GROUP BY thang
           )
         )
-        WHERE thang >= '2025-01'
+        WHERE thang >= DATE '2025-01-01'
         QUALIFY RANK() OVER (ORDER BY tang_truong_pct DESC) = 1
 
 - id: H21
@@ -944,7 +944,7 @@
   tables_used: []
   order_sensitive: false
   turns:
-    - question_vi: "Giá trị đơn trung bình của miền Nam?"
+    - question_vi: "Giá trị đơn trung bình của khu vực châu Âu?"
       expected_status: clarification
 
 - id: F06
@@ -1079,7 +1079,7 @@
     - question_vi: "Tỷ lệ hủy đơn từng tháng quý 3/2025?"
       expected_status: completed
       gold_sql: |
-        SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
         FROM `querypilot-data01.thelook_ecommerce_dw.orders`
         WHERE created_ym BETWEEN 202507 AND 202509
           AND created_at >= TIMESTAMP('2025-07-01')
@@ -1089,7 +1089,7 @@
       standalone_vi: "Tỷ lệ hủy đơn từng tháng quý 3/2025 của đơn do nữ đặt?"
       expected_status: completed
       gold_sql: |
-        SELECT FORMAT_TIMESTAMP('%Y-%m', created_at) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
         FROM `querypilot-data01.thelook_ecommerce_dw.orders`
         WHERE created_ym BETWEEN 202507 AND 202509
           AND created_at >= TIMESTAMP('2025-07-01')

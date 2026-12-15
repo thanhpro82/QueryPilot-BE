@@ -297,7 +297,7 @@ Mỗi lượt gọi tốn khoảng 7,4 đến 8 nghìn token vào, thấp hơn �
 
 Ba câu sai và nguyên nhân:
 - E32 sai ở cả hai cấu hình. Mô hình hiểu GMV thành doanh thu thuần, loại cả đơn trả. Đây là lỗi thật của bước sinh SQL.
-- M18 sai ở cả hai cấu hình. SQL trả tháng kiểu ngày còn đáp án chuẩn trả chuỗi `YYYY-MM`. Cần quyết định bộ chấm có chuẩn hóa kiểu cột hay không.
-- E28 sai ở `full`. Đáp án phụ thuộc `CURRENT_DATE` nên giá trị đổi theo ngày chạy. Cần thay bằng mốc ngày cố định hoặc làm tròn lỏng.
+- M18 sai ở cả hai cấu hình. Đáp án chuẩn khi đó trả tháng dạng chuỗi `YYYY-MM`, còn SQL của mô hình trả kiểu ngày. Đã đổi đáp án chuẩn của các câu theo tháng sang `DATE_TRUNC(DATE(created_at), MONTH)` cho thống nhất với bộ 51 câu cũ. Câu này cần chạy lại.
+- E28 sai ở `full`. Mô hình tính số ngày lẻ bằng chênh lệch giây, còn đáp án chuẩn theo M18 dùng `DATE_DIFF` làm tròn theo ngày. Đây là sai lệch cách tính của mô hình so với glossary.
 
 Chưa kết luận về chênh lệch giữa hai cấu hình vì 20 câu chưa đủ cỡ mẫu cho McNemar.
