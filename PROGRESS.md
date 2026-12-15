@@ -119,3 +119,4 @@
 - `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
 - `2026-12-15 09:33` · `db7f495` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): thống nhất kiểu tháng và sửa câu A11 trong Gold Set mới (#49) · *2 file(s)*
 - `2026-12-15 18:12` · `01b09f2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): dùng thuật ngữ benchmark đánh giá thay cho tên tự đặt (#49) · *4 file(s)*
+- `2026-12-15 20:57` · `47ba926` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): sửa 11 câu benchmark theo kết quả rà soát của BA (#49) · *1 file(s)*
