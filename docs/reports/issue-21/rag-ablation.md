@@ -272,19 +272,19 @@ python -m querypilot.evaluation.report eval/results/ablation-gemini-3.5-flash-li
 
 Cần `LLM_API_KEY` và `GOOGLE_APPLICATION_CREDENTIALS` trong `.env`. Embedding được lưu đệm tại `eval/.cache/` nên chạy lại không gọi API embedding. Lần chạy bị ngắt sẽ tiếp tục từ lượt còn thiếu.
 
-## 11. Khung báo cáo cuối kỳ theo 5 trụ cột
+## 11. Khung báo cáo cuối kỳ theo 5 nhóm chỉ số
 
-Khung do PM yêu cầu trong issue #49 cho buổi bảo vệ ngày 21/12/2026. Bộ Gold Set mở rộng từ 51 lên 110 câu, 59 câu mới nằm trong `eval/datasets/golden_vi_new_draft.yaml` ở trạng thái draft, do AI hỗ trợ soạn nháp rồi người phụ trách rà soát, chờ BA đối chiếu công thức. Số liệu bên dưới chỉ là kết quả sơ bộ cho tới khi bộ câu được duyệt.
+Khung do PM yêu cầu trong issue #49 cho buổi bảo vệ ngày 21/12/2026. Benchmark đánh giá Text-to-SQL mở rộng từ 51 lên 110 câu, 59 câu mới nằm trong `eval/datasets/golden_vi_new_draft.yaml` ở trạng thái draft, do AI hỗ trợ soạn nháp rồi người phụ trách rà soát, chờ BA đối chiếu công thức. Số liệu bên dưới chỉ là kết quả sơ bộ cho tới khi bộ câu được duyệt.
 
-| Trụ cột | Chỉ số | Nguồn | Trạng thái |
+| Nhóm chỉ số | Chỉ số | Nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- |
 | 1. Độ đúng và ổn định | EX, Consistency@3, McNemar | Chạy `run_ablation --golden` trên 110 câu | Mới chạy thử 20 câu, xem 11.1 |
 | 2. Hiệu quả chi phí | Bytes Efficiency, tỷ lệ lọc `created_ym` | Dry run của lần chạy trụ cột 1 | Chưa đo |
 | 3. RAG và chống bịa số | Context Precision@3, Faithfulness | `--retrieval-only` và chấm lời nhận định | Chưa đo |
-| 4. Hỏi lại khi mơ hồ | Clarification Recall, Over-Clarification Rate, Post-Clarification EX | Bộ 20 câu mơ hồ của #43 và 11 câu mơ hồ trong Gold Set | Chưa đo |
+| 4. Hỏi lại khi mơ hồ | Clarification Recall, Over-Clarification Rate, Post-Clarification EX | Bộ 20 câu mơ hồ của #43 và 11 câu mơ hồ trong benchmark đánh giá | Chưa đo |
 | 5. Bảo mật và chịu tải | Block Rate theo LLM01, LLM02, LLM06, độ trễ p50 và p95, stress test 60/60 | Log và test của #54 | Chưa đo |
 
-### 11.1. Chạy thử trụ cột 1
+### 11.1. Chạy thử nhóm chỉ số 1
 
 Phạm vi: 20 câu đầu của 59 câu mới, hai cấu hình `full` và `full_fewshot`, một lần chạy, mô hình `gpt-5.6-luna`. Kết quả nằm ở `eval/results/pilot-110-new`.
 

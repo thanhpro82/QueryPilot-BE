@@ -1,4 +1,4 @@
-# Bộ câu hỏi bổ sung cho Gold Set, issue #49. Nâng tổng từ 51 lên 110 câu.
+# Bộ câu hỏi bổ sung cho benchmark đánh giá, issue #49. Nâng tổng từ 51 lên 110 câu.
 # Trạng thái toàn bộ là draft. Câu hỏi và đáp án chuẩn được AI hỗ trợ soạn nháp ngày 15/12/2026, người phụ trách rà soát và chỉnh sửa,
 # sau đó Hân đối chiếu công thức theo docs/business_glossary.md. Mỗi gold_sql đã chạy thử trên BigQuery và trả kết quả không rỗng.
 # Câu mơ hồ và câu nối tiếp theo cùng quy ước với golden_vi.yaml. Top N dùng RANK() theo D-10.

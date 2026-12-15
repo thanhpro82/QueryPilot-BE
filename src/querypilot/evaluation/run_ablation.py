@@ -462,7 +462,7 @@ async def main(argv: list[str] | None = None) -> None:
         "--golden",
         nargs="+",
         default=["eval/datasets/golden_vi.yaml"],
-        help="Một hoặc nhiều file Gold Set, ví dụ thêm eval/datasets/golden_vi_new_draft.yaml",
+        help="Một hoặc nhiều file benchmark đánh giá, ví dụ thêm eval/datasets/golden_vi_new_draft.yaml",
     )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)
