@@ -115,3 +115,4 @@
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
 - `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
+- `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
