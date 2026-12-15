@@ -1,4 +1,5 @@
 import asyncio
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -475,7 +476,8 @@ def test_execute_generates_chart_spec_and_llm_insight(api):
     model.summarize.assert_called_once()
 
 
-def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api):
+def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api, caplog):
+    caplog.set_level("INFO", logger="uvicorn.error.querypilot")
     client, model, warehouse, _ = api
     query_id, _ = start_execution_preview(api, status="ready")
     warehouse.run.return_value = {
@@ -500,6 +502,11 @@ def test_execute_falls_back_to_deterministic_insight_when_llm_fails(api):
         "y": "net_revenue_usd",
     }
     assert "Tops" in snap["result"]["insight"]
+    steps = [json.loads(r.message) for r in caplog.records if r.name == "uvicorn.error.querypilot"]
+    assert [event["step"] for event in steps[-2:]] == ["execute", "insight"]
+    assert steps[-1]["query_id"] == query_id
+    assert steps[-1]["error_type"] == "TimeoutError"
+    assert "LLM timeout" not in caplog.text
 
 
 @pytest.mark.parametrize(

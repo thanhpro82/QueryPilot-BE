@@ -194,3 +194,16 @@ def test_manual_preview_has_no_repair():
     events = []
     result = Warehouse(Mock(), events.append).preview(UNKNOWN, "q", "u")
     assert not result.repair_hint and events[-1]["status"] == "blocked"
+
+
+def test_step_log_tracks_each_repair_and_estimate(caplog):
+    import json
+
+    caplog.set_level("INFO", logger="uvicorn.error.querypilot")
+    run(BAD, [UNKNOWN, GOOD])
+    events = [json.loads(r.message) for r in caplog.records if r.name == "uvicorn.error.querypilot"]
+    assert [event["step"] for event in events] == [
+        "planner", "rag", "sql_generation", "estimate", "sql_repair",
+        "estimate", "sql_repair", "estimate",
+    ]
+    assert all(event["query_id"] == "q" for event in events)

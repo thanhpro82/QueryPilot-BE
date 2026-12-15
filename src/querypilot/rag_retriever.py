@@ -33,6 +33,7 @@ from .retrieval import (
     RetrievalUnavailableError,
     TableContext,
 )
+from .step_metrics import gateway_attempt, record_usage
 
 logger = logging.getLogger(__name__)
 
@@ -264,6 +265,7 @@ class OpenAIEmbedder:
             client = self._http()
             for start in range(0, len(texts), self.batch):
                 chunk = list(texts[start : start + self.batch])
+                gateway_attempt()
                 response = await client.post(
                     self.base_url + "/embeddings",
                     headers={"Authorization": f"Bearer {self._key}"},
@@ -276,7 +278,10 @@ class OpenAIEmbedder:
                     },
                 )
                 response.raise_for_status()
-                data = sorted(response.json()["data"], key=lambda d: d["index"])
+                body = response.json()
+                if isinstance(body, dict):
+                    record_usage(body.get("usage"))
+                data = sorted(body["data"], key=lambda d: d["index"])
                 out.extend([list(map(float, d["embedding"])) for d in data])
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
             raise RetrievalUnavailableError("Embedding service unavailable") from error
