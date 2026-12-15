@@ -115,3 +115,4 @@
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
 - `2026-12-15 22:11` · `752c9ff` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — feat(agent): log per-query step latency and gateway usage (#47) · *12 file(s)*
+- `2026-12-15 22:11` · `c2aad61` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — test(agent): group usage assertions with retry coverage (#47) · *1 file(s)*
