@@ -274,7 +274,7 @@ Cần `LLM_API_KEY` và `GOOGLE_APPLICATION_CREDENTIALS` trong `.env`. Embedding
 
 ## 11. Khung báo cáo cuối kỳ theo 5 nhóm chỉ số
 
-Khung do PM yêu cầu trong issue #49 cho buổi bảo vệ ngày 21/12/2026. Benchmark đánh giá Text-to-SQL mở rộng từ 51 lên 110 câu, 59 câu mới nằm trong `eval/datasets/golden_vi_new_draft.yaml` ở trạng thái draft, do AI hỗ trợ soạn nháp rồi người phụ trách rà soát, chờ BA đối chiếu công thức. Số liệu bên dưới chỉ là kết quả sơ bộ cho tới khi bộ câu được duyệt.
+Khung do PM yêu cầu trong issue #49 cho buổi bảo vệ ngày 21/12/2026. Benchmark đánh giá Text-to-SQL mở rộng từ 51 lên 110 câu, 59 câu mới nằm trong `eval/datasets/golden_vi.yaml` ở trạng thái draft, do AI hỗ trợ soạn nháp rồi người phụ trách rà soát, chờ BA đối chiếu công thức. Số liệu bên dưới chỉ là kết quả sơ bộ cho tới khi bộ câu được duyệt.
 
 | Nhóm chỉ số | Chỉ số | Nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- |

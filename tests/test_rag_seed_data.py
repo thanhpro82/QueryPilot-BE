@@ -107,13 +107,13 @@ def test_golden_set_shape():
     for item in {t.question_id: t for t in GOLDEN}.values():
         tiers[item.tier] = tiers.get(item.tier, 0) + 1
     assert tiers == {
-        "easy": 15,
-        "medium": 16,
-        "hard": 10,
-        "ambiguous": 5,
-        "followup": 5,
+        "easy": 33,
+        "medium": 33,
+        "hard": 22,
+        "ambiguous": 11,
+        "followup": 11,
     }
-    assert len(answerable(GOLDEN)) == 51
+    assert len(answerable(GOLDEN)) == 110
 
 
 def test_few_shot_metadata_records_verification():
@@ -124,34 +124,3 @@ def test_few_shot_metadata_records_verification():
         assert example["dry_run_bytes"] < 52_428_800
         assert example["result_rows"] > 0
 
-
-GOLDEN_NEW = load_golden(ROOT / "eval/datasets/golden_vi_new_draft.yaml")
-
-
-def test_golden_new_draft_shape_and_disjoint():
-    tiers = {}
-    for item in {t.question_id: t for t in GOLDEN_NEW}.values():
-        tiers[item.tier] = tiers.get(item.tier, 0) + 1
-    assert tiers == {
-        "easy": 18,
-        "medium": 17,
-        "hard": 12,
-        "ambiguous": 6,
-        "followup": 6,
-    }
-    old_ids = {t.question_id for t in GOLDEN}
-    assert not old_ids & {t.question_id for t in GOLDEN_NEW}
-    assert len(answerable(GOLDEN)) + len(answerable(GOLDEN_NEW)) == 110
-    questions = {t.question_vi for t in GOLDEN} | {e.question_vi for e in EXAMPLES}
-    assert not questions & {t.question_vi for t in GOLDEN_NEW}
-    sqls = {" ".join(t.gold_sql.split()) for t in answerable(GOLDEN)} | {
-        " ".join(e.sql_query.split()) for e in EXAMPLES
-    }
-    assert not sqls & {" ".join(t.gold_sql.split()) for t in answerable(GOLDEN_NEW)}
-
-
-@pytest.mark.parametrize("turn", answerable(GOLDEN_NEW), ids=lambda t: t.item_id)
-def test_new_gold_sql_is_safe_and_lists_its_tables(turn):
-    check_readonly(turn.gold_sql, project=PROJECT, dataset=DATASET, schema=schema())
-    tables, _ = sql_references(turn.gold_sql, schema())
-    assert tables == set(turn.tables_used)
