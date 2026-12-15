@@ -117,3 +117,4 @@
 - `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
 - `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
 - `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
+- `2026-12-15 09:33` · `db7f495` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): thống nhất kiểu tháng và sửa câu A11 trong Gold Set mới (#49) · *2 file(s)*
