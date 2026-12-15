@@ -114,3 +114,4 @@
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 08:20` · `f96c681` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): cập nhật README, JOURNAL, PRD và mục lục docs theo Sprint 3 (#63) · *5 file(s)*
