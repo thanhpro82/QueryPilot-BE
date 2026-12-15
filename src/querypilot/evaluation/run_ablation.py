@@ -200,7 +200,11 @@ async def prepare(args: argparse.Namespace):
         raise SystemExit("Thiếu LLM_API_KEY hoặc EMBEDDING_API_KEY trong .env")
     rows = load_schema_rows(ROOT / "seeds/schema_metadata.json")
     examples = load_examples(ROOT / "seeds/few_shot_examples.json")
-    turns = answerable(load_golden(ROOT / "eval/datasets/golden_vi.yaml"))
+    golden = []
+    for name in args.golden:
+        path = Path(name)
+        golden += load_golden(path if path.is_absolute() else ROOT / path)
+    turns = answerable(golden)
     if args.limit:
         turns = turns[: args.limit]
     embedder = CachedEmbedder(
@@ -453,6 +457,12 @@ async def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--configs", nargs="+", default=list(CONFIGS), choices=list(CONFIGS)
+    )
+    parser.add_argument(
+        "--golden",
+        nargs="+",
+        default=["eval/datasets/golden_vi.yaml"],
+        help="Một hoặc nhiều file Gold Set, ví dụ thêm eval/datasets/golden_vi_new_draft.yaml",
     )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)
