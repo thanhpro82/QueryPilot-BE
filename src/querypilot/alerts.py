@@ -5,13 +5,15 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse
 from google.cloud import bigquery
 from starlette.concurrency import run_in_threadpool
 
-from .admin_store import DEFAULT_LOW_STOCK, MIB, load_runtime_policy
+from .admin_store import MIB, RuntimePolicy, load_runtime_policy
+from .block_reasons import cost_message
 from .config import settings
 
 logger = logging.getLogger(__name__)
@@ -19,9 +21,24 @@ logger = logging.getLogger(__name__)
 ALERTS_CACHE_TTL = 900.0  # 15 phút
 REFRESH_COOLDOWN = 30.0  # tránh bấm Làm mới liên tục làm tốn BigQuery
 MAX_ALERT_BYTES = 50 * MIB
+# All physical columns used by the fixed SQL below, including filters and joins.
+REQUIRED_COLUMNS = {
+    "inventory_items": {
+        "product_id",
+        "product_category",
+        "product_name",
+        "sold_at",
+        "product_distribution_center_id",
+    },
+    "distribution_centers": {"id", "name"},
+}
+
+
+class AlertCostLimit(RuntimeError):
+    """The alert batch cannot run within its combined scan budget."""
 
 _cache_lock = threading.Lock()
-_cache_entry: tuple[tuple[str, str, int], float, float, dict[str, Any]] | None = None
+_cache_entry: tuple[tuple[str, str, int, int], float, float, dict[str, Any]] | None = None
 
 
 def clear_low_stock_cache() -> None:
@@ -35,7 +52,9 @@ def _utc_now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
-def _fetch_low_stock_from_bigquery(project: str, dataset: str, threshold: int) -> dict[str, Any]:
+def _fetch_low_stock_from_bigquery(
+    project: str, dataset: str, threshold: int, *, budget: int
+) -> dict[str, Any]:
     cfg = settings()
     if cfg.google_application_credentials:
         client = bigquery.Client.from_service_account_json(
@@ -46,10 +65,7 @@ def _fetch_low_stock_from_bigquery(project: str, dataset: str, threshold: int) -
 
     inv = f"`{project}.{dataset}.inventory_items`"
     dc = f"`{project}.{dataset}.distribution_centers`"
-    job_config = bigquery.QueryJobConfig(
-        query_parameters=[bigquery.ScalarQueryParameter("threshold", "INT64", threshold)],
-        maximum_bytes_billed=MAX_ALERT_BYTES,
-    )
+    parameters = [bigquery.ScalarQueryParameter("threshold", "INT64", threshold)]
 
     summary_sql = f"""
     WITH stock AS (
@@ -111,11 +127,42 @@ def _fetch_low_stock_from_bigquery(project: str, dataset: str, threshold: int) -
     LIMIT 8
     """
 
-    summary_rows = list(client.query(summary_sql, job_config=job_config).result(timeout=20))
+    queries = (summary_sql, categories_sql, items_sql)
+    estimates: list[int] = []
+    for sql in queries:
+        dry_run = bigquery.QueryJobConfig(
+            dry_run=True, use_query_cache=False, query_parameters=parameters
+        )
+        size = client.query(
+            sql, job_config=dry_run, timeout=15, job_retry=None
+        ).total_bytes_processed
+        if type(size) is not int or size < 0:
+            raise RuntimeError("Missing alert scan estimate")
+        # A zero job cap could fall back to service defaults instead of failing closed.
+        estimates.append(max(size, 1))
+    total = sum(estimates)
+    if total > budget:
+        raise AlertCostLimit(cost_message(total, budget))
+
+    # Reserve a cap for each query before sending any job. The sum of the caps
+    # cannot exceed the non-approval budget even if actual bytes differ.
+    extra, remainder = divmod(budget - total, len(queries))
+
+    def run_query(sql: str, index: int) -> list[bigquery.Row]:
+        job_config = bigquery.QueryJobConfig(
+            query_parameters=parameters,
+            maximum_bytes_billed=estimates[index] + extra + int(index < remainder),
+        )
+        # Retry transport for the same job normally, but never create a replacement
+        # job that would consume the batch's reserved scan budget a second time.
+        job = client.query(sql, job_config=job_config, timeout=15, job_retry=None)
+        return list(job.result(timeout=20, job_retry=None))
+
+    summary_rows = run_query(summary_sql, 0)
     total_low = int(summary_rows[0]["total_low_stock_products"]) if summary_rows else 0
     out_of_stock = int(summary_rows[0]["out_of_stock_products"]) if summary_rows else 0
 
-    cat_rows = list(client.query(categories_sql, job_config=job_config).result(timeout=20))
+    cat_rows = run_query(categories_sql, 1)
     top_categories = [
         {
             "category": str(r["category"]),
@@ -125,7 +172,7 @@ def _fetch_low_stock_from_bigquery(project: str, dataset: str, threshold: int) -
         for r in cat_rows
     ]
 
-    item_rows = list(client.query(items_sql, job_config=job_config).result(timeout=20))
+    item_rows = run_query(items_sql, 2)
     sample_items = [
         {
             "product_id": int(r["product_id"]),
@@ -147,21 +194,17 @@ def _fetch_low_stock_from_bigquery(project: str, dataset: str, threshold: int) -
     }
 
 
-def _current_threshold() -> int:
-    try:
-        return load_runtime_policy().low_stock_threshold
-    except Exception:  # noqa: BLE001
-        return DEFAULT_LOW_STOCK
-
-
-AlertFetcher = Callable[[str, str, int], dict[str, Any]]
+class AlertFetcher(Protocol):
+    def __call__(
+        self, project: str, dataset: str, threshold: int, *, budget: int
+    ) -> dict[str, Any]: ...
 
 
 def alerts_router(
     current_user: Callable[..., Any],
     *,
     fetcher: AlertFetcher = _fetch_low_stock_from_bigquery,
-    threshold_provider: Callable[[], int] = _current_threshold,
+    policy_provider: Callable[[], RuntimePolicy] = load_runtime_policy,
 ) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
 
@@ -173,8 +216,19 @@ def alerts_router(
         global _cache_entry
         del user  # cả Analyst và Admin đều được xem cảnh báo tồn kho thấp
         cfg = settings()
-        threshold = await run_in_threadpool(threshold_provider)
-        key = (cfg.bigquery_project, cfg.bigquery_dataset, threshold)
+        try:
+            policy = await run_in_threadpool(policy_provider)
+        except Exception as exc:
+            raise HTTPException(503, "Chưa thể xác minh chính sách kho dữ liệu.") from exc
+        if policy.columns is None:
+            raise HTTPException(503, "Chưa thể xác minh chính sách kho dữ liệu.")
+        if any(not required.issubset(policy.columns.get(table, ()))
+               for table, required in REQUIRED_COLUMNS.items()):
+            raise HTTPException(403, "Cảnh báo sử dụng dữ liệu đã bị tắt trong cấu hình.")
+        threshold = policy.low_stock_threshold
+        # Unlike chat, fetching an alert has no approval step.
+        budget = min(MAX_ALERT_BYTES, policy.limit_bytes, policy.approval_bytes - 1)
+        key = (cfg.bigquery_project, cfg.bigquery_dataset, threshold, budget)
         now = time.monotonic()
 
         with _cache_lock:
@@ -188,7 +242,11 @@ def alerts_router(
 
         try:
             payload = await run_in_threadpool(
-                fetcher, cfg.bigquery_project, cfg.bigquery_dataset, threshold
+                fetcher, cfg.bigquery_project, cfg.bigquery_dataset, threshold, budget=budget
+            )
+        except AlertCostLimit as exc:
+            return JSONResponse(
+                {"error": {"code": "COST_LIMIT", "message": str(exc)}}, status_code=422
             )
         except Exception as exc:
             logger.warning("Low-stock alerts fetch failed: %s", type(exc).__name__)
