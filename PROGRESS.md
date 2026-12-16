@@ -109,3 +109,4 @@
 - `2026-12-17 05:18` · `40a9182` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật kho ví dụ ở slide 8 thành 41 cặp · *1 file(s)*
 - `2026-12-17 05:19` · `84052fd` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật 41 ví dụ ở slide 6 và model embedding trong notes slide 8 · *1 file(s)*
 - `2026-12-17 05:21` · `db95bc0` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật model và nơi triển khai ở slide 5 và 6 · *1 file(s)*
+- `2026-12-17 05:52` · `f038059` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide kết quả benchmark 110 lượt và UAT (#49, #62) · *1 file(s)*
