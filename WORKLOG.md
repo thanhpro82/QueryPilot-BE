@@ -220,3 +220,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa bộ chấm theo góp ý review: Consistency@3 so bảng kết quả, kiểm tra đủ lượt trước khi xuất báo cáo, chặn trộn kết quả giữa các lần chạy. Chạy chính thức `full` và `full_fewshot` trên 110 lượt, 3 lần, đủ 660/660. | Chờ review | [Báo cáo](eval/results/report.md). EX 60,9% lên 80,0%, McNemar p = 0,00002. 819 test đạt, Ruff sạch | — |
+
+## 2026-12-17 · Sprint 3 · Rà soát benchmark
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Rà 36 lượt hỏi còn ở trạng thái draft theo glossary. Bổ sung tỷ lệ chặn theo OWASP và độ trễ toàn luồng vào báo cáo. | Chờ BA xác nhận M03 | [Biên bản rà soát](docs/reports/issue-49/ra-soat-luot-draft.md), [báo cáo](eval/results/report.md). 35/36 lượt khớp, độ trễ p50 18,4 giây | — |

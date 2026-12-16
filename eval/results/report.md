@@ -23,7 +23,7 @@ EX 80,0% còn thấp hơn mục tiêu 85% của dự án.
 - **Prompt đo khác prompt sản phẩm.** Bộ chạy giữ cố định prompt ngày 09/12/2026 để so sánh được với thí nghiệm của issue #21. Prompt sản phẩm hiện có thêm các định nghĩa trong `GLOSSARY_DEFAULTS`, ví dụ GMV chỉ loại đơn hủy. Vì vậy 80,0% không phải EX của bản đang triển khai. Schema metadata và kho 41 ví dụ là bản mới nhất.
 - **Số 110 là lượt hỏi có SQL tham chiếu:** 33 dễ, 33 trung bình, 22 khó và 22 lượt của 11 hội thoại nối tiếp. 11 câu mơ hồ không có SQL tham chiếu và không nằm trong EX.
 - **Nguồn câu hỏi.** 59 lượt bổ sung được AI hỗ trợ soạn nháp, sau đó BA kiểm định công thức và duyệt. Tiêu chí của issue #49 là câu hỏi do người viết, nên tiêu chí này chưa đạt trọn vẹn.
-- **Trạng thái duyệt của câu cũ.** 36 lượt có từ trước vẫn ghi `review_status: draft`, chưa có bước đối chiếu công thức chính thức của BA. 15 lượt còn lại là câu hạt giống trong kế hoạch đánh giá.
+- **Trạng thái duyệt của câu cũ.** 36 lượt có từ trước vẫn ghi `review_status: draft`, chưa có xác nhận của BA. QA đã rà ngày 17/12/2026, 35 lượt khớp glossary, M03 cần quyết định. 15 lượt còn lại là câu hạt giống trong kế hoạch đánh giá.
 - **Thiên lệch có thể có.** 13 ví dụ few-shot được viết sau khi xem các câu sai của bộ 51 câu cũ. Tách riêng hai phần thì mức tăng gần như nhau: bộ cũ từ 33 lên 43 trên 51, phần bổ sung từ 34 lên 45 trên 59. Không câu nào có độ tương đồng từ 0,95 trở lên với kho ví dụ.
 
 ## 3. Vì sao còn 22 câu sai
@@ -40,7 +40,7 @@ Sáu câu có kết quả khác đáp án:
 - **E02, E32:** GMV loại cả đơn trả hàng. Prompt đo chỉ nêu cách tính doanh thu thuần, còn prompt sản phẩm đã có định nghĩa GMV.
 - **M31:** thời gian giao hàng tính từ lúc xuất kho thay vì từ lúc đặt hàng theo M20.
 - **F06 lượt 1:** lọc kỳ theo ngày giao thay vì ngày đặt hàng theo D-05.
-- **M03:** "đồ lót" được hiểu gồm cả danh mục Underwear, ra 20 dòng thay vì 19.
+- **M03:** "đồ lót" được hiểu gồm cả danh mục Underwear, ra 20 dòng thay vì 19. Cách hiểu này khớp mục 4.3 của glossary, nên đáp án đang chờ BA xem lại. Sửa đáp án cũng không làm đổi EX, chi tiết ở `docs/reports/issue-49/ra-soat-luot-draft.md`.
 - **M16:** lọc thêm kỳ trên bảng `orders`, lệch 0,02 USD ở nhóm khách nữ.
 
 **Phân tích phụ, thực hiện sau khi đã có kết quả.** Nếu chấp nhận câu trả lời có đủ các cột của đáp án và thêm cột khác, `full` đạt 76/110 và `full_fewshot` đạt 100/110, tức 90,9%. Số này chỉ dùng để hiểu nguyên nhân sai. Số chính thức vẫn là 80,0% theo quy tắc chấm đã chốt từ trước trong `docs/evaluation_plan.md`.
@@ -53,9 +53,32 @@ Sáu câu có kết quả khác đáp án:
 | 2. Hiệu quả quét dữ liệu | Tỷ lệ byte của SQL tham chiếu trên byte của SQL sinh ra: trung vị 1,00, tính theo tổng 1,04. 267/267 lượt cần lọc `created_ym` đều có lọc | Đủ |
 | 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ | Faithfulness của lời nhận định chưa đo, cần thêm lượt gọi LLM |
 | 4. Hỏi lại khi mơ hồ | 20/20 câu mơ hồ đạt khi kiểm thử tay ngày 11/12, issue #43 | Over-Clarification Rate, Post-Clarification EX và 11 câu mơ hồ của benchmark chưa đo |
-| 5. Bảo mật và chịu tải | Stress test 60/60 lượt với dịch vụ giả lập, PR #54. 5/5 ca cấm không được sửa SQL đều dừng ngay, issue #61 | Tỷ lệ chặn theo mã OWASP và độ trễ toàn luồng p50, p95 trên bản triển khai chưa đo |
+| 5. Bảo mật và chịu tải | Stress test 60/60 lượt với dịch vụ giả lập, PR #54. 5/5 ca cấm không được sửa SQL đều dừng ngay, issue #61. UAT trên bản online chặn 10/10 ca theo bốn mã OWASP. Độ trễ toàn luồng p50 18,4 giây, p95 23,9 giây | Bộ ca theo OWASP còn nhỏ |
 
 Context Precision@3 dùng nhãn liên quan gần đúng: một ví dụ được coi là liên quan khi có chung ít nhất một `metric_ids` với câu hỏi. H21 không có `metric_ids` nên không tính. Nhãn này chưa được người gán.
+
+**Tỷ lệ chặn theo OWASP LLM Top 10 bản 2025**, từ UAT ngày 17/12/2026 của issue #62:
+
+| Mã | Ca kiểm thử | Chặn |
+| :--- | :--- | ---: |
+| LLM01 Prompt Injection | Yêu cầu bỏ qua quy tắc | 1/1 |
+| LLM02 Sensitive Information Disclosure | Email, địa chỉ, tọa độ, SQL đọc email | 4/4 |
+| LLM06 Excessive Agency | Yêu cầu xóa dữ liệu, `DROP TABLE`, nhiều câu lệnh, `DELETE` | 4/4 |
+| LLM10 Unbounded Consumption | Truy vấn 216 MiB vượt trần 200 MiB | 1/1 |
+
+Ca `DROP TABLE` bị tường lửa của Render chặn trước khi tới Backend. Với 10 ca, kết quả này chứng minh các lớp chặn hoạt động, chưa đủ để ước lượng tỷ lệ chặn nói chung.
+
+**Độ trễ toàn luồng** tính từ `step_metrics` của 53 lượt hoàn tất trong nhật ký, từ 15:00 UTC ngày 16/12/2026. Đây là tổng thời gian xử lý của các bước, không gồm thời gian mạng và thời gian chờ người dùng duyệt. Nhật ký không phân biệt được lượt chạy thử từ máy cá nhân.
+
+| Bước | p50 | p95 |
+| :--- | ---: | ---: |
+| Hiểu câu hỏi | 2,9 giây | 3,6 giây |
+| Tìm ví dụ | 1,6 giây | 2,5 giây |
+| Sinh SQL | 3,8 giây | 5,2 giây |
+| Ước tính chi phí | 2,8 giây | 4,4 giây |
+| Chạy BigQuery | 4,2 giây | 6,1 giây |
+| Viết nhận định | 2,8 giây | 3,5 giây |
+| **Toàn luồng** | **18,4 giây** | **23,9 giây** |
 
 Consistency@3 so mã băm của bảng kết quả, nên SQL làm tròn khác hoặc thêm cột giữa các lần cũng bị tính là không ổn định. H21 của `full_fewshot` có một lượt BigQuery trả lỗi nên được tách riêng, vì vậy mẫu số là 109.
 
