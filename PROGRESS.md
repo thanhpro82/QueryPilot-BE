@@ -123,3 +123,4 @@
 - `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
 - `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
+- `2026-12-17 05:33` · `318aec6` (`docs/uat-report-62`) **nghan** — docs(uat): thêm biên bản UAT P0 + P1 phía BA và đối chiếu biên bản QA (#62) · *1 file(s)*
