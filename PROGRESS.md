@@ -105,3 +105,4 @@
 - `2026-12-11 08:01` · `7f5f67f` (`docs/slides-html`) **maivtn-0764** — docs(slides): thay tên tự đặt Silent Error Rate bằng Executable SQL Rate trừ EX · *1 file(s)*
 - `2026-12-11 08:06` · `ff99799` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm hàng chi phí tiền và độ trễ vào bảng thực nghiệm · *1 file(s)*
 - `2026-12-11 10:13` · `1d3e97c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm nguồn tham chiếu Spider, BIRD và tiêu chí chia mức cho bộ test ở slide thực nghiệm · *1 file(s)*
+- `2026-12-17 04:50` · `081b6e5` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm kết quả đo lại trên gpt-5.6-luna và 110 lượt hỏi (#49) · *1 file(s)*
