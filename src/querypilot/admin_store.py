@@ -79,15 +79,30 @@ class AccountExists(ValueError):
 ROLES = ("analyst", "admin")
 
 
+def _display_name_of(user: Row) -> str | None:
+    meta = user.get("user_metadata")
+    if not isinstance(meta, dict):
+        return None
+    for field in ("full_name", "display_name", "name"):
+        raw = meta.get(field)
+        if isinstance(raw, str) and raw.strip():
+            return raw.strip()[:80]
+    return None
+
+
 def account_item(user: Row) -> Row:
     """Chỉ các trường Admin cần xem; không trả metadata khác của Supabase Auth."""
-    return {
+    item: Row = {
         "id": user.get("id"),
         "email": user.get("email"),
         "role": (user.get("app_metadata") or {}).get("role"),
         "created_at": user.get("created_at"),
         "last_sign_in_at": user.get("last_sign_in_at"),
     }
+    display_name = _display_name_of(user)
+    if display_name is not None:
+        item["display_name"] = display_name
+    return item
 
 
 @dataclass(frozen=True)
@@ -342,18 +357,19 @@ class AdminStore:
                 break
         return sorted(users, key=lambda u: u.get("created_at") or "", reverse=True)
 
-    def create_user(self, email: str, password: str, role: str) -> Row:
+    def create_user(
+        self, email: str, password: str, role: str, display_name: str | None = None
+    ) -> Row:
         """Tạo tài khoản đã xác nhận email, vai trò đặt trong app_metadata (người dùng không tự sửa được)."""
-        response = self._auth_request(
-            "POST",
-            "/users",
-            json={
-                "email": email,
-                "password": password,
-                "email_confirm": True,
-                "app_metadata": {"role": role},
-            },
-        )
+        payload: dict[str, Any] = {
+            "email": email,
+            "password": password,
+            "email_confirm": True,
+            "app_metadata": {"role": role},
+        }
+        if display_name:
+            payload["user_metadata"] = {"full_name": display_name}
+        response = self._auth_request("POST", "/users", json=payload)
         if response.status_code in (200, 201):
             return account_item(response.json())
         try:
