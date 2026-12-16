@@ -125,3 +125,4 @@
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
 - `2026-12-17 05:33` · `318aec6` (`docs/uat-report-62`) **nghan** — docs(uat): thêm biên bản UAT P0 + P1 phía BA và đối chiếu biên bản QA (#62) · *1 file(s)*
 - `2026-12-17 05:46` · `df1ff87` (`docs/uat-report-62`) **nghan** — docs(uat): rút gọn biên bản UAT #62, cập nhật kết quả P0-02, P1-05, P1-08, P1-09 · *1 file(s)*
+- `2026-12-17 05:47` · `ea13def` (`docs/uat-report-62`) **nghan** — docs(worklog): ghi kết quả UAT online cho #62 · *1 file(s)*
