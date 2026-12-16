@@ -310,7 +310,28 @@ class AdminStore:
                 f"(created_at.lt.{created_at},"
                 f"and(created_at.eq.{created_at},query_id.lt.{query_id}))"
             )
-        return self._call("GET", "/query_logs", params=params)
+        rows = self._call("GET", "/query_logs", params=params)
+        ids = [r["query_id"] for r in rows if UUID.fullmatch(str(r.get("query_id")))]
+        if not ids:
+            return rows
+        try:
+            previews = self._call(
+                "GET", "/query_previews",
+                params={
+                    "select": "query_id,user_id,step_metrics:snapshot->_step_metrics",
+                    "query_id": "in.(" + ",".join(ids) + ")",
+                },
+            )
+        except HTTPException:
+            # The audit trail remains available when telemetry is unavailable.
+            return rows
+        by_owner = {
+            (p["query_id"], p["user_id"]): p.get("step_metrics")
+            for p in previews if p.get("query_id") and p.get("user_id")
+        }
+        for row in rows:
+            row["step_metrics"] = by_owner.get((row.get("query_id"), row.get("user_id")))
+        return rows
 
     # --- email tài khoản (Supabase Auth) ---------------------------------
     def user_emails(self, ids: Iterable[str]) -> dict[str, str]:

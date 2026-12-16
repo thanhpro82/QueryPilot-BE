@@ -35,6 +35,7 @@ from .admin_store import (
 from .alerts import clear_low_stock_cache
 from .config import settings
 from .sql_policy import is_policy_permitted
+from .step_metrics import admin_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -280,6 +281,8 @@ def log_filter(start: str | None, end: str | None, user_id: str | None) -> LogFi
 def log_item(row: Row, emails: dict[str, str] | None = None) -> dict[str, Any]:
     emails = emails or {}
     item = {key: row.get(key) for key in LOG_KEYS}
+    if metrics := admin_metrics(row.get("step_metrics")):
+        item["step_metrics"] = metrics
     item["user_email"] = emails.get(row.get("user_id"))  # type: ignore[arg-type]
     item["approved_by_email"] = emails.get(row.get("approved_by"))  # type: ignore[arg-type]
     # sql đã được sql_policy.audit_sql thay literal bằng placeholder và che tên lạ trước khi
