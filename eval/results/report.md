@@ -23,7 +23,7 @@ EX 80,0% còn thấp hơn mục tiêu 85% của dự án.
 - **Prompt đo khác prompt sản phẩm.** Bộ chạy giữ cố định prompt ngày 09/12/2026 để so sánh được với thí nghiệm của issue #21. Prompt sản phẩm hiện có thêm các định nghĩa trong `GLOSSARY_DEFAULTS`, ví dụ GMV chỉ loại đơn hủy. Vì vậy 80,0% không phải EX của bản đang triển khai. Schema metadata và kho 41 ví dụ là bản mới nhất.
 - **Số 110 là lượt hỏi có SQL tham chiếu:** 33 dễ, 33 trung bình, 22 khó và 22 lượt của 11 hội thoại nối tiếp. 11 câu mơ hồ không có SQL tham chiếu và không nằm trong EX.
 - **Nguồn câu hỏi.** 59 lượt bổ sung được AI hỗ trợ soạn nháp, sau đó BA kiểm định công thức và duyệt. Tiêu chí của issue #49 là câu hỏi do người viết, nên tiêu chí này chưa đạt trọn vẹn.
-- **Trạng thái duyệt của câu cũ.** 35 lượt có từ trước vẫn ghi `review_status: draft`, chưa có bước đối chiếu công thức chính thức của BA. 16 lượt còn lại là câu hạt giống trong kế hoạch đánh giá.
+- **Trạng thái duyệt của câu cũ.** 36 lượt có từ trước vẫn ghi `review_status: draft`, chưa có bước đối chiếu công thức chính thức của BA. 15 lượt còn lại là câu hạt giống trong kế hoạch đánh giá.
 - **Thiên lệch có thể có.** 13 ví dụ few-shot được viết sau khi xem các câu sai của bộ 51 câu cũ. Tách riêng hai phần thì mức tăng gần như nhau: bộ cũ từ 33 lên 43 trên 51, phần bổ sung từ 34 lên 45 trên 59. Không câu nào có độ tương đồng từ 0,95 trở lên với kho ví dụ.
 
 ## 3. Vì sao còn 22 câu sai
