@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import random
+import subprocess
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -37,6 +40,7 @@ from .guard import GuardError, check_readonly
 from .scoring import (
     context_precision,
     precision_recall_f1,
+    result_hash,
     results_match,
     sql_references,
 )
@@ -194,13 +198,50 @@ class Executor:
         return size, rows
 
 
+def unique_item_ids(item_ids: list[str]) -> None:
+    repeated = sorted(i for i, n in Counter(item_ids).items() if n > 1)
+    if repeated:
+        raise SystemExit(f"Trùng item_id giữa các file --golden: {', '.join(repeated)}")
+
+
+def file_hash(path: Path) -> str:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def ensure_same_run(old: dict | None, new: dict, *, has_records: bool) -> None:
+    """Chỉ chạy tiếp vào thư mục đã có kết quả khi mọi thông tin của lần chạy khớp."""
+    if not has_records:
+        return
+    changed = sorted(k for k, v in new.items() if (old or {}).get(k) != v)
+    if changed:
+        raise SystemExit(
+            f"Thư mục --out có kết quả của lần chạy khác ({', '.join(changed)}). Dùng thư mục mới."
+        )
+
+
+def git_commit() -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
 async def prepare(args: argparse.Namespace):
     cfg = settings()
     if not cfg.embedding_key():
         raise SystemExit("Thiếu LLM_API_KEY hoặc EMBEDDING_API_KEY trong .env")
     rows = load_schema_rows(ROOT / "seeds/schema_metadata.json")
     examples = load_examples(ROOT / "seeds/few_shot_examples.json")
-    turns = answerable(load_golden(ROOT / "eval/datasets/golden_vi.yaml"))
+    golden = []
+    for name in args.golden:
+        path = Path(name)
+        golden += load_golden(path if path.is_absolute() else ROOT / path)
+    unique_item_ids([t.item_id for t in answerable(golden)])
+    turns = answerable(golden)
     if args.limit:
         turns = turns[: args.limit]
     embedder = CachedEmbedder(
@@ -386,6 +427,9 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                     status="executed",
                     bytes=size,
                     n_rows=len(rows_out),
+                    result_hash=result_hash(
+                        rows_out, order_sensitive=turn.order_sensitive
+                    ),
                     correct=results_match(
                         rows_out, gold[item_id], order_sensitive=turn.order_sensitive
                     ),
@@ -454,6 +498,12 @@ async def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--configs", nargs="+", default=list(CONFIGS), choices=list(CONFIGS)
     )
+    parser.add_argument(
+        "--golden",
+        nargs="+",
+        default=["eval/datasets/golden_vi.yaml"],
+        help="Một hoặc nhiều file benchmark đánh giá",
+    )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--limit", type=int, default=0)
@@ -474,6 +524,30 @@ async def main(argv: list[str] | None = None) -> None:
         example_vectors,
         question_vectors,
     ) = await prepare(args)
+    manifest = {
+        "commit": git_commit(),
+        "llm_model": cfg.llm_model,
+        "embedding_model": cfg.embedding_model,
+        "configs": [asdict(CONFIGS[c]) for c in args.configs],
+        "runs": args.runs,
+        "item_ids": [t.item_id for t in turns],
+        "include_unverified": args.include_unverified,
+        "min_table_score": cfg.rag_min_table_score,
+        "min_example_score": cfg.rag_min_example_score,
+        "gold_sha256": {Path(n).name: file_hash(ROOT / n) for n in args.golden},
+        "prompt_sha256": hashlib.sha256(SQL_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+        "schema_sha256": file_hash(ROOT / "seeds/schema_metadata.json"),
+        "few_shot_sha256": file_hash(ROOT / "seeds/few_shot_examples.json"),
+    }
+    meta_path = out_dir / "meta.json"
+    records_path = out_dir / "records.jsonl"
+    ensure_same_run(
+        json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta_path.exists()
+        else None,
+        manifest,
+        has_records=records_path.exists() and records_path.stat().st_size > 0,
+    )
     leaks = leakage(turns, example_vectors, question_vectors)
     (out_dir / "leakage.json").write_text(
         json.dumps(leaks, ensure_ascii=False, indent=1), encoding="utf-8"
@@ -493,15 +567,8 @@ async def main(argv: list[str] | None = None) -> None:
                 )
                 + "\n"
             )
-    meta = {
-        "configs": [asdict(CONFIGS[c]) for c in args.configs],
-        "runs": args.runs,
-        "llm_model": cfg.llm_model,
-        "embedding_model": cfg.embedding_model,
+    meta = manifest | {
         "n_turns": len(turns),
-        "include_unverified": args.include_unverified,
-        "min_table_score": cfg.rag_min_table_score,
-        "min_example_score": cfg.rag_min_example_score,
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     (out_dir / "meta.json").write_text(
