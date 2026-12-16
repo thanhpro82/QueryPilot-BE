@@ -205,3 +205,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ | Mở rộng số đo từng bước từ PR #71, lưu theo lượt hỏi và bổ sung GET /logs cho Admin | Đã kiểm tra local | Ruff đạt, 752 test qua. Thử một câu thật trên local, 26 dòng, 6 bước khớp Supabase và GET /logs, 10.694 token, 29,05 giây. Không cần migration. | — |
+
+## 2026-12-17 · Sprint 3 · UAT trên bản online
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) · Nghiệm thu UAT P0 + P1 trên bản online (Vercel ↔ Render) với hai vai trò Analyst và Admin, đối chiếu với biên bản QA | 🟡 In Progress | [Biên bản UAT](docs/reports/issue-62/uat-p0-p1.md). P0: 14/15 Đạt, P0-15 đạt một phần (`COST_LIMIT` mới đạt qua API). P1: 8/13 Đạt, P1-07 chưa đạt, P1-12 đạt một phần, P1-13 chờ kiểm UI, P1-01 và P1-02 dùng kết quả #61. Không có lỗi Blocker hoặc High. Ghi 4 lỗi mức thấp đến trung bình (BUG-01, 03, 04, 05) | 4h |
