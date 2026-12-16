@@ -114,6 +114,15 @@
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
+- `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
+- `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
+- `2026-12-15 09:33` · `db7f495` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): thống nhất kiểu tháng và sửa câu A11 trong Gold Set mới (#49) · *2 file(s)*
+- `2026-12-15 18:12` · `01b09f2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): dùng thuật ngữ benchmark đánh giá thay cho tên tự đặt (#49) · *4 file(s)*
+- `2026-12-15 20:57` · `47ba926` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): sửa 11 câu benchmark theo kết quả rà soát của BA (#49) · *1 file(s)*
+- `2026-12-15 21:09` · `7c9a0a7` (`feat/eval-gold-set-expansion-49`) **nghan** — docs(eval): BA duyệt 59 câu benchmark, chuyển review_status sang approved (#49) · *2 file(s)*
+- `2026-12-15 21:26` · `6cd4577` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — refactor(eval): gộp 59 câu đã duyệt vào benchmark 110 câu trong một file (#49) · *6 file(s)*
+- `2026-12-16 18:32` · `e55dc18` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): đo lại và chốt kết luận cho E28 và M18 (#49) · *5 file(s)*
 - `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
 - `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
 - `2026-12-16 08:21` · `34d0284` (`fix/compact-prompts-47`) **Từ Hữu Minh Vũ** — fix(agent): compact planner, SQL instructions and schema metadata (#47) · *9 file(s)*
@@ -122,4 +131,9 @@
 - `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*
 - `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
 - `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
+- `2026-12-16 21:18` · `eacd7e3` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): Consistency@3 theo kết quả, kiểm tra đủ lượt và chặn trộn lần chạy (#49) · *4 file(s)*
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
+- `2026-12-17 04:48` · `bb54531` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): báo cáo chính thức trên benchmark 110 lượt (#49) · *8 file(s)*
+- `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
+- `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
+- `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*

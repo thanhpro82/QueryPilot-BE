@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import math
 import random
@@ -64,6 +65,18 @@ def _column(rows: Sequence[Row], index: int, decimals: int) -> list[object]:
 def _key(value: object) -> tuple[int, str]:
     # Sắp xếp được cả None, số và chuỗi trong cùng một cột.
     return (0, "") if value is None else (1, repr(value))
+
+
+def result_hash(rows: Sequence[Row], *, order_sensitive: bool = False) -> str:
+    """Mã băm của tập kết quả đã chuẩn hóa, không phụ thuộc đáp án, dùng đo Consistency@3."""
+    width = len(rows[0]) if rows else 0
+    columns = [_column(rows, j, MAX_DECIMALS) for j in range(width)]
+    # Xếp cột theo đa tập giá trị để SQL đổi thứ tự cột không làm đổi mã băm.
+    columns.sort(key=lambda col: repr(sorted(col, key=_key)))
+    lines = [repr(row) for row in zip(*columns, strict=True)]
+    if not order_sensitive:
+        lines.sort()
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 def results_match(

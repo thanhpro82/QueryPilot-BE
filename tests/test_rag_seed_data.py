@@ -107,13 +107,13 @@ def test_golden_set_shape():
     for item in {t.question_id: t for t in GOLDEN}.values():
         tiers[item.tier] = tiers.get(item.tier, 0) + 1
     assert tiers == {
-        "easy": 15,
-        "medium": 16,
-        "hard": 10,
-        "ambiguous": 5,
-        "followup": 5,
+        "easy": 33,
+        "medium": 33,
+        "hard": 22,
+        "ambiguous": 11,
+        "followup": 11,
     }
-    assert len(answerable(GOLDEN)) == 51
+    assert len(answerable(GOLDEN)) == 110
 
 
 def test_few_shot_metadata_records_verification():
@@ -123,3 +123,4 @@ def test_few_shot_metadata_records_verification():
     for example in data["examples"]:
         assert example["dry_run_bytes"] < 52_428_800
         assert example["result_rows"] > 0
+

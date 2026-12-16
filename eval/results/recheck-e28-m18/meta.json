@@ -1,0 +1,22 @@
+{
+ "configs": [
+  {
+   "name": "full",
+   "schema_mode": "full",
+   "examples": 0
+  },
+  {
+   "name": "full_fewshot",
+   "schema_mode": "full",
+   "examples": 3
+  }
+ ],
+ "runs": 3,
+ "llm_model": "Azure:gpt-5.6-luna",
+ "embedding_model": "Alibaba:Qwen3.7-Text-Embedding",
+ "n_turns": 2,
+ "include_unverified": false,
+ "min_table_score": 0.3,
+ "min_example_score": 0.5,
+ "started_at": "2026-12-16T20:31:24"
+}
