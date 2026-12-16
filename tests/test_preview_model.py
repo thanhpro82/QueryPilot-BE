@@ -122,10 +122,31 @@ def test_sql_payload_puts_shared_context_before_question(model, monkeypatch):
     assert payload1 == {"question": "Doanh thu quý 3/2025"}
 
 
+def test_compact_prompts_keep_shared_rules_and_followup_context(model, monkeypatch):
+    calls = []
+
+    async def capture(system, payload):
+        calls.append((system, payload))
+        return {"sql": "SELECT 1"}
+
+    monkeypatch.setattr(model, "complete", capture)
+    history = [{"question": "Doanh thu quý 3/2025?"}]
+    asyncio.run(model.plan("Còn tháng 8?", history, False))
+    asyncio.run(model.sql("Doanh thu tháng 8/2025", "schema"))
+    (planner, payload), (sql, _) = calls
+    assert payload["turns"] == history and payload["can_clarify"] is False
+    for prompt in (planner, sql):
+        assert prompt.count(preview_model.GLOSSARY_DEFAULTS) == 1
+        assert prompt.count("users.traffic_source") == 1
+    assert all(key in planner for key in ("denied", "out_of_scope", "clarification", "summary"))
+    assert all(key in sql for key in ("column_fields", "previous_sql", "repair_hint"))
+
+
 def test_glossary_defines_web_funnel():
     # M28/M27 trong business_glossary.md: câu phễu không phải đoán bước rồi hỏi lại.
     text = preview_model.GLOSSARY_DEFAULTS
     assert "home → department → product → cart → purchase" in text
+    assert "phễu mặc định chỉ đếm phiên từng bước" in text
     assert "tỷ lệ chuyển đổi" in text
 
 
