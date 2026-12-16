@@ -36,6 +36,36 @@ def _ok(payload: dict) -> httpx.Response:
     )
 
 
+def test_retry_reports_attempts_and_usage_without_content(model, monkeypatch, caplog):
+    from querypilot.step_metrics import query_step
+
+    statuses = iter([503, 200])
+
+    def handler(request):
+        if next(statuses) == 503:
+            return httpx.Response(503)
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": '{"sql":"PRIVATE"}'}}],
+            "usage": {
+                "prompt_tokens": 100,
+                "completion_tokens": 15,
+                "prompt_tokens_details": {"cached_tokens": 80},
+            },
+        })
+
+    async def run():
+        async with query_step("q", "sql_generation"):
+            return await model.complete("PRIVATE", {})
+
+    monkeypatch.setattr(preview_model.httpx, "AsyncClient", _client_factory(handler))
+    caplog.set_level("INFO", logger="uvicorn.error.querypilot")
+    assert asyncio.run(run()) == {"sql": "PRIVATE"}
+    [event] = [json.loads(r.message) for r in caplog.records if r.name == "uvicorn.error.querypilot"]
+    assert event["gateway_calls"] == 2 and event["usage_calls"] == 1
+    assert (event["prompt_tokens"], event["completion_tokens"], event["cached_tokens"]) == (100, 15, 80)
+    assert "PRIVATE" not in caplog.text
+
+
 def test_transport_error_is_retried_once(model, monkeypatch):
     calls = []
 
@@ -267,3 +297,28 @@ def test_repair_does_not_retry_transport_or_rate_limit(model, monkeypatch):
         with pytest.raises(httpx.HTTPError):
             asyncio.run(model.repair_sql("question", "schema", "SELECT", "syntax", set()))
         assert len(calls) == 1
+
+
+def test_examples_follow_turn_and_repair_policy(model, monkeypatch):
+    from querypilot.retrieval import FewShotExample
+
+    seen = []
+
+    async def capture(system, payload):
+        seen.append((system, payload))
+        return {"sql": "SELECT 1"}
+
+    monkeypatch.setattr(model, "complete", capture)
+    safe = FewShotExample("FS1", "Đếm đơn", "SELECT COUNT(*) FROM orders", ("orders",), "easy", 1)
+    old = FewShotExample("FS2", "old_col", "SELECT OLD_COL FROM orders", ("orders",), "easy", 1)
+    asyncio.run(model.sql("Q", "schema", examples=(safe,)))
+    asyncio.run(model.sql("Q", "schema", examples=(old,)))
+    assert seen[0][0] == seen[1][0]
+    assert safe.sql_query not in seen[0][0]
+    assert seen[0][1]["examples"][0]["sql_query"] == safe.sql_query
+    assert seen[1][1]["examples"][0]["id"] == old.id
+    asyncio.run(model.repair_sql(
+        "Q", "schema", "SELECT old_col", "old_col", {"old_col"}, examples=(safe, old)
+    ))
+    assert "old_col" not in str(seen[2]).lower()
+    assert [e["id"] for e in seen[2][1]["examples"]] == ["FS1"]

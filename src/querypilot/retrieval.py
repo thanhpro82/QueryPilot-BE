@@ -65,7 +65,7 @@ class RetrievalContext:
     retriever_version: str
     latency_ms: int
 
-    def to_prompt_block(self) -> str:
+    def to_prompt_block(self, *, include_examples: bool = True) -> str:
         """Dựng khối ngữ cảnh ổn định để chèn vào prompt của SQL Generator."""
         # Send column labels once. Keep the same field order for every row.
         labels = [field.name for field in fields(ColumnContext)]
@@ -77,7 +77,7 @@ class RetrievalContext:
                 "column_fields": labels,
                 "tables": tables,
                 "joins": [asdict(join) for join in self.join_hints],
-                "examples": [asdict(example) for example in self.examples],
+                **({"examples": [asdict(e) for e in self.examples]} if include_examples else {}),
                 "low_confidence": self.low_confidence,
             },
             ensure_ascii=False,

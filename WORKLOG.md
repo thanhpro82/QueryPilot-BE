@@ -179,6 +179,19 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Vũ Thị Ngọc Mai | [#61](https://github.com/thanhpro82/QueryPilot-BE/issues/61) Soạn bộ 22 ca SQL hỏng cố ý để kiểm thử và đo Recovery Rate của SQL Self-Correction: 4 lỗi cú pháp, 7 cột hoặc cấu trúc sai, 6 lỗi BigQuery dry run và 5 ca không được sửa lại gồm dữ liệu nhạy cảm, lệnh ghi và cột bị Admin tắt. Mỗi ca có SQL đã sửa đúng để đối chiếu | 🟡 In Progress | `eval/datasets/sql_repair_cases.yaml`, `tests/test_sql_repair_fixtures.py`, `scripts/check_repair_fixtures.py`. Dry run trên BigQuery: 6 ca hỏng bị từ chối đúng lý do, 17 SQL sửa đều qua `sql_policy` và dry run. `663 passed` pytest, `ruff` sạch. Phân loại ca được sửa lại phụ thuộc quyết định của PM trên #60 | 2h |
 | Từ Hữu Minh Vũ | [#60](https://github.com/thanhpro82/QueryPilot-BE/issues/60) Chốt hợp đồng FE #16 trước, triển khai lọc mẫu từ phản hồi, duyệt, từ chối, tắt và bật lại mẫu. | Chờ review và nghiệm thu tích hợp | Migration 009 chạy hai lần trên PostgreSQL riêng. Ruff sạch, 650 pytest đạt. Mẫu xếp hạng sản phẩm giữ kết quả mẫu cho Admin, vẫn ẩn mã khách. Script nạp bỏ qua mẫu trùng SQL với mẫu từ phản hồi. Với vector Qwen trong cache, 40/40 câu giữ đúng mẫu đứng đầu sau khi duyệt mẫu thứ 41, tổng 41/41. Chưa đo độ đúng SQL trên bộ câu hỏi thật. | — |
 
+## 2026-12-15 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 Tách ví dụ khỏi system prompt, kiểm tra vòng phản hồi #60 và sửa SQL #61 | Chờ review | [Báo cáo](docs/reports/issue-47/ket-qua.md). 724 test đạt, Ruff sạch. 6 câu giảm 44.916 token chưa cache. FE #23 duyệt, tắt và bật mẫu trên pgvector riêng. | — |
+| Từ Hữu Minh Vũ | #47 · Bổ sung [sơ đồ luồng P1](docs/reports/p1-low-level/so-do.md) cho PR #70 | Chờ review | 7 sơ đồ Mermaid, 9 trang HTML. Tách số đo khảo sát và số đo sau triển khai. | — |
+
+## 2026-12-16 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Ghi token và thời gian từng bước theo query_id | Chờ review | [Đo runtime](docs/reports/issue-47/runtime.md). E01 completed với 6 bước, 11.880 input chat, 289 output, 32 input embedding. Ruff sạch, 728 test đạt. | — |
+
 ## 2026-12-16 · Sprint 3 · Rút gọn prompt
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
