@@ -214,3 +214,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ | Mở rộng số đo từng bước từ PR #71, lưu theo lượt hỏi và bổ sung GET /logs cho Admin | Đã kiểm tra local | Ruff đạt, 752 test qua. Thử một câu thật trên local, 26 dòng, 6 bước khớp Supabase và GET /logs, 10.694 token, 29,05 giây. Không cần migration. | — |
+
+## 2026-12-16 · Sprint 3 · Đánh giá trên 110 lượt
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa bộ chấm theo góp ý review: Consistency@3 so bảng kết quả, kiểm tra đủ lượt trước khi xuất báo cáo, chặn trộn kết quả giữa các lần chạy. Chạy chính thức `full` và `full_fewshot` trên 110 lượt, 3 lần, đủ 660/660. | Chờ review | [Báo cáo](eval/results/report.md). EX 60,9% lên 80,0%, McNemar p = 0,00002. 819 test đạt, Ruff sạch | — |

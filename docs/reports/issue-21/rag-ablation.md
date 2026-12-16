@@ -272,19 +272,20 @@ python -m querypilot.evaluation.report eval/results/ablation-gemini-3.5-flash-li
 
 Cần `LLM_API_KEY` và `GOOGLE_APPLICATION_CREDENTIALS` trong `.env`. Embedding được lưu đệm tại `eval/.cache/` nên chạy lại không gọi API embedding. Lần chạy bị ngắt sẽ tiếp tục từ lượt còn thiếu.
 
-## 11. Khung báo cáo cuối kỳ theo 5 nhóm chỉ số
+## 12. Đo lại trên 110 lượt cho báo cáo cuối kỳ
 
-Khung do PM yêu cầu trong issue #49 cho buổi bảo vệ ngày 21/12/2026. Benchmark đánh giá Text-to-SQL mở rộng từ 51 lên 110 câu, 59 câu mới nằm trong `eval/datasets/golden_vi.yaml` ở trạng thái draft, do AI hỗ trợ soạn nháp rồi người phụ trách rà soát, chờ BA đối chiếu công thức. Số liệu bên dưới chỉ là kết quả sơ bộ cho tới khi bộ câu được duyệt.
+Kết quả chính thức ngày 16/12/2026 nằm ở [eval/results/report.md](../../../eval/results/report.md), gồm cả bảng 5 nhóm chỉ số do PM yêu cầu trong issue #49. Tóm tắt:
 
-| Nhóm chỉ số | Chỉ số | Nguồn | Trạng thái |
-| :--- | :--- | :--- | :--- |
-| 1. Độ đúng và ổn định | EX, Consistency@3, McNemar | Chạy `run_ablation --golden` trên 110 câu | Mới chạy thử 20 câu, xem 11.1 |
-| 2. Hiệu quả chi phí | Bytes Efficiency, tỷ lệ lọc `created_ym` | Dry run của lần chạy trụ cột 1 | Chưa đo |
-| 3. RAG và chống bịa số | Context Precision@3, Faithfulness | `--retrieval-only` và chấm lời nhận định | Chưa đo |
-| 4. Hỏi lại khi mơ hồ | Clarification Recall, Over-Clarification Rate, Post-Clarification EX | Bộ 20 câu mơ hồ của #43 và 11 câu mơ hồ trong benchmark đánh giá | Chưa đo |
-| 5. Bảo mật và chịu tải | Block Rate theo LLM01, LLM02, LLM06, độ trễ p50 và p95, stress test 60/60 | Log và test của #54 | Chưa đo |
+| Cấu hình | EX | KTC 95% | Consistency@3 | Token vào mỗi lượt |
+| :--- | ---: | ---: | ---: | ---: |
+| `full` | 67/110 = 60,9% | 51,6 đến 69,5% | 81/110 | 5.349 |
+| `full_fewshot` | 88/110 = 80,0% | 71,6 đến 86,4% | 91/109 | 5.963 |
 
-### 11.1. Chạy thử nhóm chỉ số 1
+Chênh lệch 19,1 điểm, McNemar p = 0,00002. Kết luận ở mục 5 giữ nguyên với mô hình `gpt-5.6-luna` và bộ câu lớn hơn. Consistency@3 ở đây so bảng kết quả, chặt hơn cột ổn định ở mục 5 vốn chỉ so đúng hay sai, nên không so trực tiếp hai số này.
+
+Benchmark mở rộng từ 51 lên 110 lượt trong `eval/datasets/golden_vi.yaml`. 59 lượt mới do AI hỗ trợ soạn nháp, BA đã kiểm định công thức và duyệt ngày 15/12/2026. Hai mục dưới đây là các lượt chạy thử trước lượt chính thức.
+
+### 12.1. Chạy thử nhóm chỉ số 1
 
 Phạm vi: 20 câu đầu của 59 câu mới, hai cấu hình `full` và `full_fewshot`, một lần chạy, mô hình `gpt-5.6-luna`. Kết quả nằm ở `eval/results/pilot-110-new`.
 
@@ -302,7 +303,7 @@ Ba câu sai và nguyên nhân:
 
 Chưa kết luận về chênh lệch giữa hai cấu hình vì 20 câu chưa đủ cỡ mẫu cho McNemar.
 
-### 11.2. Đo lại E28 và M18
+### 12.2. Đo lại E28 và M18
 
 Phạm vi: hai câu E28 và M18, hai cấu hình `full` và `full_fewshot`, ba lần chạy. Kết quả ở `eval/results/recheck-e28-m18`.
 
