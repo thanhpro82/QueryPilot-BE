@@ -9,7 +9,7 @@ import json
 import math
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from .scoring import bootstrap_diff_ci, majority, mcnemar_exact, wilson_ci
@@ -62,6 +62,40 @@ def paired_sample_size(
     return math.ceil(n)
 
 
+def stability(
+    records: list[dict], item_ids: list[str], runs: int
+) -> tuple[int, int, list[str]]:
+    """Trả về số câu ổn định, số câu được đo và các câu có lượt không cho kết quả."""
+    by_item: dict[str, list[str | None]] = defaultdict(list)
+    for r in records:
+        by_item[r["item_id"]].append(r.get("result_hash"))
+    measured = stable = 0
+    no_result: list[str] = []
+    for item in item_ids:
+        digests = by_item[item]
+        if len(digests) != runs or any(d is None for d in digests):
+            no_result.append(item)
+            continue
+        measured += 1
+        stable += len(set(digests)) == 1
+    return stable, measured, no_result
+
+
+def coverage(
+    records: list[dict], configs: list[str], item_ids: list[str], runs: int
+) -> dict[str, list[tuple[str, str, int]]]:
+    """Đối chiếu khóa (config, item_id, run) đã ghi với danh sách dự kiến."""
+    seen = Counter((r["config"], r["item_id"], r["run"]) for r in records)
+    expected = {
+        (c, i, n) for c in configs for i in item_ids for n in range(1, runs + 1)
+    }
+    return {
+        "missing": sorted(expected - set(seen)),
+        "duplicate": sorted(k for k, n in seen.items() if n > 1),
+        "extra": sorted(set(seen) - expected),
+    }
+
+
 def build(out_dir: Path, runs: int | None = None) -> str:
     """Tổng hợp. runs giới hạn số lần chạy được tính, dùng khi hạn mức chưa đủ cho mọi lần."""
     records = load(out_dir / "records.jsonl")
@@ -87,21 +121,38 @@ def build(out_dir: Path, runs: int | None = None) -> str:
         }
 
     lines: list[str] = []
+    expected_items = meta.get("item_ids") or sorted({r["item_id"] for r in retrieval})
+    expected_configs = [c["name"] for c in meta.get("configs", [])] or configs
+    gaps = coverage(records, expected_configs, expected_items, meta["runs"])
+    if any(gaps.values()):
+        lines.append(
+            "> **BẢN TẠM, không dùng làm số liệu chính thức.** Tập lượt chạy chưa khớp dự kiến."
+        )
+        for label, key in (
+            ("Thiếu", "missing"),
+            ("Trùng", "duplicate"),
+            ("Thừa", "extra"),
+        ):
+            if gaps[key]:
+                names = ", ".join(f"{c}/{i}/{n}" for c, i, n in gaps[key])
+                lines.append(f"> {label} {len(gaps[key])}: {names}")
+        lines.append("")
     lines.append(
         f"Mô hình sinh SQL `{meta['llm_model']}`, embedding `{meta['embedding_model']}`. "
-        f"{len(complete)} lượt có đáp án, {meta['runs']} lần chạy mỗi cấu hình."
+        f"{len(complete)} lượt có đáp án, {meta['runs']} lần chạy mỗi cấu hình. EX đo tầng sinh SQL với câu hỏi đã viết lại độc lập, câu mơ hồ đánh giá riêng."
     )
     lines.append("")
     lines.append("### Kết quả cuối")
     lines.append("")
     lines.append(
         "| Cấu hình | EX đa số 3 lần | KTC 95% | EX trung bình 3 lần | SQL chạy được | Qua bộ kiểm tra Backend "
-        "| Ổn định | Token vào TB | Token ra TB | Độ trễ LLM p50 | Độ trễ LLM p95 |"
+        "| Consistency@3 | Token vào TB | Token ra TB | Độ trễ LLM p50 | Độ trễ LLM p95 |"
     )
     lines.append(
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     )
     summary: dict[str, dict] = {}
+    unstable_notes: list[str] = []
     for c in configs:
         major = correct_major(c)
         rs = [r for i in complete for r in by_item[c][i]]
@@ -110,9 +161,11 @@ def build(out_dir: Path, runs: int | None = None) -> str:
         mean_ex = statistics.mean(r["correct"] for r in rs)
         executed = statistics.mean(r.get("status") == "executed" for r in rs)
         product = statistics.mean(bool(r.get("product_validator_pass")) for r in rs)
-        stable = statistics.mean(
-            len({r["correct"] for r in by_item[c][i]}) == 1 for i in complete
-        )
+        stable, measured, no_result = stability(rs, complete, meta["runs"])
+        if no_result:
+            unstable_notes.append(
+                f"- `{c}` có {len(no_result)} câu có lượt không trả kết quả: {', '.join(no_result)}."
+            )
         prompt = [r["prompt_tokens"] for r in rs if r.get("prompt_tokens") is not None]
         completion = [
             r["completion_tokens"] for r in rs if r.get("completion_tokens") is not None
@@ -124,11 +177,14 @@ def build(out_dir: Path, runs: int | None = None) -> str:
         }
         lines.append(
             f"| `{c}` | {k}/{len(complete)} = {pct(k / len(complete))} | {lo:.1f}–{hi:.1f}% | {pct(mean_ex)} "
-            f"| {pct(executed)} | {pct(product)} | {pct(stable)} | {statistics.mean(prompt):,.0f} "
+            f"| {pct(executed)} | {pct(product)} | {f'{stable}/{measured}' if measured else '—'} | {statistics.mean(prompt):,.0f} "
             f"| {statistics.mean(completion):,.0f} | {percentile(latency, 0.5) / 1000:.1f} s "
             f"| {percentile(latency, 0.95) / 1000:.1f} s |"
         )
     lines.append("")
+
+    if unstable_notes:
+        lines += [*unstable_notes, ""]
 
     if BASELINE in configs:
         lines.append(f"### So từng câu với baseline `{BASELINE}`")
