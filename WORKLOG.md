@@ -205,3 +205,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ | Mở rộng số đo từng bước từ PR #71, lưu theo lượt hỏi và bổ sung GET /logs cho Admin | Đã kiểm tra local | Ruff đạt, 752 test qua. Thử một câu thật trên local, 26 dòng, 6 bước khớp Supabase và GET /logs, 10.694 token, 29,05 giây. Không cần migration. | — |
+
+## 2026-12-17 · Sprint 3 · UAT trên bản online
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA xác nhận | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 4 điểm mức thấp | — |
