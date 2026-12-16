@@ -111,3 +111,64 @@
 - `2026-12-17 05:21` · `db95bc0` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật model và nơi triển khai ở slide 5 và 6 · *1 file(s)*
 - `2026-12-17 05:52` · `f038059` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide kết quả benchmark 110 lượt và UAT (#49, #62) · *1 file(s)*
 - `2026-12-17 06:25` · `9e4f64c` (`docs/slides-html`) **nghan** — docs(slides): thay slide ROI giả lập bằng chi phí đo thật và đơn giá chính thức, cập nhật độ chính xác 80,0% trên 110 câu · *1 file(s)*
+- `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
+- `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
+- `2026-12-09 22:57` · `13c3061` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): thêm checklist kiểm thử E2E trước Deploy P0 (#36) · *1 file(s)*
+- `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
+- `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
+- `2026-12-10 08:20` · `65389e8` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(prompt): "kênh" dùng users.traffic_source, không gán cột cho bảng khác (#36) · *2 file(s)*
+- `2026-12-10 08:45` · `c169a56` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): bộ 100 câu hỏi test, nới luật hằng số đúng chỗ và siết prompt (#36) · *9 file(s)*
+- `2026-12-10 18:25` · `9001297` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa phần BE của BUG-01..04 trong báo cáo E2E 10/12 (#36) · *9 file(s)*
+- `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
+- `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
+- `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
+- `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
+- `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
+- `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:19` · `ae0710f` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 1, chốt C-01 đến C-05, thêm case doanh thu theo quốc gia và kế hoạch vòng 2 (#36) · *1 file(s)*
+- `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
+- `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
+- `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
+- `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
+- `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
+- `2026-12-11 22:22` · `d3a0130` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): kỳ không có dữ liệu trả 0 dòng, ghi kết quả E2E vòng 2 · *5 file(s)*
+- `2026-12-11 22:54` · `6b046df` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — perf(be): cache prompt sinh SQL và định nghĩa phễu chuyển đổi · *3 file(s)*
+- `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
+- `2026-12-11 22:24` · `e527898` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 2 trên bản deploy, 45/45 case Pass (#36) · *1 file(s)*
+- `2026-12-11 22:32` · `2f27d30` (`test/e2e-p0-checklist`) **maivtn-0764** — docs(worklog): ghi kết quả kiểm thử E2E vòng 2 (#36) · *1 file(s)*
+- `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
+- `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 06:51` · `427b199` (`fix/fs10-rank`) **nghan** — fix(seeds): đưa FS10 về RANK giữ hòa hạng theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 07:28` · `315e160` (`docs/kt20-users-open`) **nghan** — docs(ba): bỏ ghi chú KT-20 vì bảng users đã mở theo C-05 · *4 file(s)*
+- `2026-12-12 09:20` · `c6be37d` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): đồng bộ prompt với business_glossary v1.3 (#48) · *3 file(s)*
+- `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
+- `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*
+- `2026-12-13 22:40` · `d8c0742` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): FS40 giữ đồng hạng theo D-10 và cố định thứ tự dòng cho FS28, FS29, FS30 (#48) · *2 file(s)*
+- `2026-12-14 18:37` · `ef9588d` (`feat/sql-repair-61`) **Từ Hữu Minh Vũ** — feat(agent): bound SQL repair before approval and revalidate every draft (#61) · *12 file(s)*
+- `2026-12-14 09:32` · `c30195f` (`test/sql-repair-fixtures-61`) **maivtn-0764** — test(eval): thêm bộ 22 SQL hỏng cố ý để kiểm thử và đo Recovery Rate của tự sửa SQL (#61) · *5 file(s)*
+- `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
+- `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
+- `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
+- `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
+- `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
+- `2026-12-15 09:33` · `db7f495` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): thống nhất kiểu tháng và sửa câu A11 trong Gold Set mới (#49) · *2 file(s)*
+- `2026-12-15 18:12` · `01b09f2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): dùng thuật ngữ benchmark đánh giá thay cho tên tự đặt (#49) · *4 file(s)*
+- `2026-12-15 20:57` · `47ba926` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): sửa 11 câu benchmark theo kết quả rà soát của BA (#49) · *1 file(s)*
+- `2026-12-15 21:09` · `7c9a0a7` (`feat/eval-gold-set-expansion-49`) **nghan** — docs(eval): BA duyệt 59 câu benchmark, chuyển review_status sang approved (#49) · *2 file(s)*
+- `2026-12-15 21:26` · `6cd4577` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — refactor(eval): gộp 59 câu đã duyệt vào benchmark 110 câu trong một file (#49) · *6 file(s)*
+- `2026-12-16 18:32` · `e55dc18` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): đo lại và chốt kết luận cho E28 và M18 (#49) · *5 file(s)*
+- `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
+- `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
+- `2026-12-16 08:21` · `34d0284` (`fix/compact-prompts-47`) **Từ Hữu Minh Vũ** — fix(agent): compact planner, SQL instructions and schema metadata (#47) · *9 file(s)*
+- `2026-12-15 22:11` · `752c9ff` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — feat(agent): log per-query step latency and gateway usage (#47) · *12 file(s)*
+- `2026-12-15 22:11` · `c2aad61` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — test(agent): group usage assertions with retry coverage (#47) · *1 file(s)*
+- `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*
+- `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
+- `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
+- `2026-12-16 21:18` · `eacd7e3` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): Consistency@3 theo kết quả, kiểm tra đủ lượt và chặn trộn lần chạy (#49) · *4 file(s)*
+- `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
+- `2026-12-17 04:48` · `bb54531` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): báo cáo chính thức trên benchmark 110 lượt (#49) · *8 file(s)*
+- `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
+- `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
+- `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*

@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import time
 from collections import OrderedDict, deque
@@ -32,6 +33,9 @@ from .retrieval import (
     RetrievalUnavailableError,
     TableContext,
 )
+from .step_metrics import gateway_attempt, record_usage
+
+logger = logging.getLogger(__name__)
 
 SchemaMode = Literal["full_bare", "full", "rag_columns", "rag_tables"]
 EMBEDDING_DIM = 1536
@@ -222,28 +226,63 @@ class OpenAIEmbedder:
         api_key: str,
         *,
         timeout: float = 20,
-        batch: int = 128,
+        # Qwen embedding trên cổng FPT nhận tối đa 20 văn bản mỗi lần gọi.
+        batch: int = 20,
+        transport: httpx.AsyncBaseTransport | None = None,
     ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self._key = api_key
         self.timeout = timeout
         self.batch = batch
+        self._transport = transport
+        self._client: httpx.AsyncClient | None = None
+        self._client_loop: asyncio.AbstractEventLoop | None = None
+
+    async def aclose(self) -> None:
+        if self._client:
+            await self._client.aclose()
+
+    def _http(self) -> httpx.AsyncClient:
+        # Giữ kết nối mở để các câu hỏi sau không phải bắt tay TLS lại với cổng,
+        # bước này tốn khoảng 4 đến 5 giây mỗi lần. Client gắn với vòng lặp sự kiện,
+        # nên tạo mới khi vòng lặp đổi, ví dụ indexer hoặc test gọi asyncio.run nhiều lần.
+        loop = asyncio.get_running_loop()
+        if (
+            self._client is None
+            or self._client.is_closed
+            or self._client_loop is not loop
+        ):
+            self._client = httpx.AsyncClient(
+                timeout=self.timeout, transport=self._transport
+            )
+            self._client_loop = loop
+        return self._client
 
     async def aembed(self, texts: Sequence[str]) -> list[list[float]]:
         out: list[list[float]] = []
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                for start in range(0, len(texts), self.batch):
-                    chunk = list(texts[start : start + self.batch])
-                    response = await client.post(
-                        self.base_url + "/embeddings",
-                        headers={"Authorization": f"Bearer {self._key}"},
-                        json={"model": self.model, "input": chunk},
-                    )
-                    response.raise_for_status()
-                    data = sorted(response.json()["data"], key=lambda d: d["index"])
-                    out.extend([list(map(float, d["embedding"])) for d in data])
+            client = self._http()
+            for start in range(0, len(texts), self.batch):
+                chunk = list(texts[start : start + self.batch])
+                gateway_attempt()
+                response = await client.post(
+                    self.base_url + "/embeddings",
+                    headers={"Authorization": f"Bearer {self._key}"},
+                    # Cố định số chiều để khớp cột vector(1536). Mô hình có thể
+                    # mặc định ra số chiều khác, ví dụ Qwen embedding ra 1024.
+                    json={
+                        "model": self.model,
+                        "input": chunk,
+                        "dimensions": EMBEDDING_DIM,
+                    },
+                )
+                response.raise_for_status()
+                body = response.json()
+                if isinstance(body, dict):
+                    record_usage(body.get("usage"))
+                data = sorted(body["data"], key=lambda d: d["index"])
+                out.extend([list(map(float, d["embedding"])) for d in data])
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
             raise RetrievalUnavailableError("Embedding service unavailable") from error
         if len(out) != len(texts) or any(len(v) != EMBEDDING_DIM for v in out):
@@ -623,7 +662,17 @@ class RagContextRetriever:
                     "Embedder is required for this retriever mode"
                 )
             t0 = time.perf_counter()
-            vector = (await self.embedder.aembed([request.question]))[0]
+            try:
+                vector = (await self.embedder.aembed([request.question]))[0]
+            except RetrievalUnavailableError:
+                if self.schema_mode not in ("full", "full_bare"):
+                    raise
+                # Chế độ full đã có đủ schema, thiếu ví dụ mẫu vẫn sinh được SQL.
+                logger.warning(
+                    "Cổng embedding không khả dụng, bỏ ví dụ mẫu và dùng schema đầy đủ",
+                    exc_info=True,
+                )
+                vector = None
             embed_ms = int((time.perf_counter() - t0) * 1000)
 
         t1 = time.perf_counter()

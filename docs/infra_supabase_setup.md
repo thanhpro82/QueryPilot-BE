@@ -15,6 +15,12 @@
 - **Migrations đã áp dụng:**
   - `migrations/001_query_audit_events.sql` — bảng `public.query_audit_events` (RLS bật, chỉ `service_role` có quyền `SELECT, INSERT`).
   - `migrations/002_query_previews.sql` — bảng `public.query_previews` + index `query_previews_conversation` (RLS bật, chỉ `service_role` có quyền `SELECT, INSERT, UPDATE`).
+- **Migrations chờ áp dụng (chạy tay trong SQL Editor, theo thứ tự):**
+  - `migrations/006_query_logs_latest_bytes.sql` — view `query_logs` lấy dung lượng của phiên bản SQL mới nhất (#45).
+  - `migrations/007_update_settings_atomic.sql` — hàm `update_system_settings` khóa, kiểm tra và ghi cấu hình trong một transaction (review 11/12). **Bắt buộc trước deploy:** chưa chạy thì `PATCH /admin/settings` trả 503.
+  - `migrations/008_reconcile_job_audit.sql` — **chạy trước khi triển khai worker mới**. Hai trigger giữ đúng dung lượng theo job, tránh ghi trùng và ghi bù nhật ký khi lưu kết quả. Nếu bảng audit tạm thời không ghi được, snapshot vẫn giữ kết quả và đánh dấu `_audit_pending`. Lần đọc chi tiết tiếp theo thử ghi bù, không tăng revision hay gửi lại BigQuery. Migration áp dụng cho các lần ghi mới, không tự sửa dữ liệu lịch sử.
+
+Kiểm tra trên PostgreSQL thử nghiệm bằng `tests/sql/audit_recovery.sql` sau các migration. Script dùng dữ liệu tổng hợp trong transaction và kết thúc bằng `rollback`.
 
 ---
 
@@ -62,4 +68,4 @@ Cả luồng Text-to-SQL (`#18`) và RAG (`#21`) dùng chung một **OpenAI API 
 | :--- | :--- | :--- |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint OpenAI-compatible cho `QueryPilot-BE` |
 | `LLM_MODEL` | `gpt-5.4-mini` | Sinh kế hoạch/SQL JSON mode (`POST /v1/chat/completions` → **HTTP 200**, ~2.1s) |
-| Embedding model (`#21`) | `text-embedding-3-small` | `POST /v1/embeddings` → **HTTP 200**, đúng **1536 chiều** (khớp `R-01` & `vector(1536)`) |
+| Embedding model (`#21`, `#48`) | `Alibaba:Qwen3.7-Text-Embedding` qua `https://token-api.fpt.ai/v1` | Gửi kèm `dimensions = 1536`: `POST /v1/embeddings` → **HTTP 200**, đúng **1536 chiều** (khớp `R-01` & `vector(1536)`), kiểm chứng ngày 11/12/2026. Trước đó dùng `text-embedding-3-small` của OpenAI |

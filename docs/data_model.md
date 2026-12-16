@@ -500,14 +500,23 @@ erDiagram
 
     few_shot_examples {
         UUID id PK
+        UUID origin_query_id UK
+        TEXT original_question
         TEXT question_vi
         TEXT sql_query
+        TEXT sql_hash UK
+        TEXT status
+        JSONB sample_rows
+        JSONB similar_example
+        BOOLEAN feedback_withdrawn
+        UUID approved_by
+        UUID reviewed_by
         TEXT_ARRAY tables_used
         TEXT difficulty
         TEXT source
         BOOLEAN is_verified
         VECTOR embedding
-        UUID created_by FK
+        UUID created_by
         TIMESTAMPTZ created_at
         TIMESTAMPTZ updated_at
     }
@@ -615,10 +624,14 @@ Lưu trữ các cặp câu hỏi tiếng Việt và câu lệnh BigQuery chuẩn
 - `sql_query`: Kiểu `TEXT`, câu lệnh SQL chuẩn tương thích với kho `thelook_ecommerce_dw`.
 - `tables_used`: Kiểu `TEXT[]`, danh sách các bảng tham gia trong câu truy vấn.
 - `difficulty`: Kiểu `TEXT`, phân loại độ khó `'easy'`, `'medium'` hoặc `'hard'`.
-- `source`: Kiểu `TEXT`, nguồn khởi tạo gồm `'curated'`, `'user_feedback'` hoặc `'admin'`.
+- `source` nhận `curated`, `feedback` hoặc `admin`. Migration 009 đổi `user_feedback` thành `feedback`. Bản cũ chưa xác thực từ phản hồi chuyển sang `rejected` vì thiếu bằng chứng duyệt.
+- `origin_query_id` liên kết lượt gốc. `original_question` lưu nguyên câu người dùng gõ, `question_vi` lưu câu đã làm rõ. Mẫu gốc có thể thiếu hai trường liên quan đến lượt hỏi.
+- `sql_hash` là SHA-256 trên SQL chuẩn hóa giữ nguyên literal. Mỗi hash và mỗi lượt gốc chỉ được xuất hiện một lần. Dòng cũ thiếu hash được đối chiếu bằng SQL cho đến khi nạp lại.
+- `status` chuyển từ `pending` sang `approved` hoặc `rejected`. Chỉ `approved` có thể chuyển sang `disabled` và ngược lại. Nạp lại seed giữ trạng thái cũ.
+- `sample_rows` chứa tối đa 3 dòng kết quả đã lọc. `similar_example` là gợi ý tùy chọn. `feedback_withdrawn` đánh dấu lượt thích đã rút khi mẫu đang chờ.
 - `is_verified`: Kiểu `BOOLEAN`, chỉ những bản ghi đã được xác thực `true` mới được đưa vào luồng truy xuất ngữ cảnh.
 - `embedding`: Kiểu `vector(1536)`, vector biểu diễn của câu hỏi tiếng Việt đánh chỉ mục `HNSW`.
-- `created_by`: Kiểu `UUID`, người tạo hoặc phê duyệt mẫu câu hỏi.
+- `created_by`, `approved_by`, `reviewed_by` lần lượt là UUID của người gửi, người duyệt gần nhất và người thực hiện quyết định gần nhất. Email được tra khi hiển thị.
 - `created_at`, `updated_at`: Kiểu `TIMESTAMPTZ`.
 
 #### 8. Bảng `system_settings` — Tham số cấu hình vận hành

@@ -65,7 +65,7 @@ Văn bản giữ tên bảng và tên cột tiếng Anh để câu hỏi pha tr�
 
 ### 2.3. Mô hình embedding và chỉ mục
 
-Vector có kích thước `1536` theo `data_model.md`. Mô hình mặc định đề xuất là `text-embedding-3-small` vì hỗ trợ tiếng Việt, cấu hình qua biến môi trường phía server. Chỉ mục:
+Vector có kích thước `1536` theo `data_model.md`. Từ ngày 11/12/2026, mô hình mặc định là `Alibaba:Qwen3.7-Text-Embedding` qua cổng FPT, hỗ trợ tiếng Việt và dùng chung key với mô hình ngôn ngữ. Mô hình này mặc định trả 1024 chiều, nên mọi lời gọi `/embeddings` gửi kèm `dimensions = 1536`. Trước đó hệ thống dùng `text-embedding-3-small` của OpenAI, đổi vì key OpenAI của dự án không còn hạn mức. Cấu hình qua biến môi trường phía server. Chỉ mục:
 
 ```sql
 CREATE INDEX IF NOT EXISTS schema_metadata_embedding_hnsw
@@ -265,6 +265,6 @@ Giao diện `ContextRetriever` và `SchemaIndexer` tại `src/querypilot/retriev
 
 | Mã | Nội dung | Người chốt |
 | :--- | :--- | :--- |
-| R-01 | Nhà cung cấp embedding được chốt cùng quyết định mô hình ngôn ngữ trong ADR 001. Mô hình thay thế phải hỗ trợ tiếng Việt và có đầu ra 1536 chiều, nếu không cần migration cột `embedding` | Vũ, Thành |
+| R-01 | Nhà cung cấp embedding được chốt cùng quyết định mô hình ngôn ngữ trong ADR 001. Mô hình thay thế phải hỗ trợ tiếng Việt và có đầu ra 1536 chiều, nếu không cần migration cột `embedding`. Đã chốt ngày 11/12/2026: `Alibaba:Qwen3.7-Text-Embedding` với `dimensions = 1536` qua cổng FPT, đổi mô hình phải nhúng lại toàn bộ dữ liệu và đo lại ngưỡng điểm, theo #48 | Mai |
 | R-02 | Cách nhận biết dòng cần nhúng lại khi bước nhúng sau `PATCH /admin/schema` thất bại. Đề xuất so `updated_at` với thời điểm nhúng gần nhất | Mai, Vũ |
 | R-03 | Nếu baseline cho thấy truy xuất bỏ sót tên riêng như tên kho, thương hiệu, bổ sung tìm kiếm theo từ khóa kết hợp với tìm kiếm vector | Mai |

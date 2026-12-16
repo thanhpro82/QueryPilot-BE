@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -20,7 +21,10 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
+from .admin_store import DEFAULT_LOW_STOCK, load_runtime_policy
+from .block_reasons import OUT_OF_SCOPE, SENSITIVE, UNSUPPORTED, WRITE, message_for
 from .config import settings
+from .few_shot import propose
 from .preview_model import PreviewModel
 from .preview_store import PreviewStore, Snapshot
 from .rag_retriever import (
@@ -33,14 +37,24 @@ from .result_presentation import build_chart_spec, fallback_insight
 from .retrieval import (
     ColumnContext,
     ContextRetriever,
+    FewShotExample,
     RetrievalContext,
     RetrievalRequest,
     TableContext,
 )
 from .sql_policy import PUBLIC_COLUMNS, InvalidQuery, PolicyDenied
-from .warehouse import Warehouse, write_audit
+from .sql_repair import MAX_RETRIES, hidden_names, preflight, sql_key
+from .step_metrics import query_step
+from .warehouse import JobOutcomeUnknown, Warehouse, write_audit
 
 logger = logging.getLogger(__name__)
+# Số lượt gần nhất của cuộc chat gửi cho planner (#42). Gửi toàn bộ lịch sử làm prompt dài dần:
+# tốn token, chậm và model dễ bỏ sót quy tắc. Đếm hỏi lại vẫn dùng toàn bộ lịch sử.
+MAX_HISTORY_TURNS = 8
+REVISE_ADMIN_ONLY = (
+    "Chỉ quản trị viên được sửa câu SQL. Bạn có thể duyệt, hủy, hoặc hỏi lại với phạm vi hẹp hơn "
+    "(ví dụ rút ngắn khoảng thời gian)."
+)
 ERROR_MESSAGE = {
     "ACCESS_DENIED": "Truy vấn yêu cầu dữ liệu hoặc thao tác không được phép.",
     "COST_LIMIT": "Truy vấn vượt giới hạn dung lượng quét.",
@@ -50,6 +64,14 @@ ERROR_MESSAGE = {
     "APPROVAL_REQUIRED": "Bạn cần xác nhận chạy phiên bản SQL này.",
 }
 APPROVAL_TTL = timedelta(minutes=15)
+# Worker chạy lâu nhất khoảng 95 giây (gửi job 15 + chờ kết quả 65 + insight 15). Quá mốc này mà
+# lượt vẫn "executing" thì coi như worker đã chết hoặc không lưu được kết quả và cho phục hồi.
+EXECUTION_STALE = timedelta(seconds=150)
+SAVE_ATTEMPTS = 3
+SAVE_BACKOFF_SECONDS = 0.5
+MAX_RECOVERIES = 3
+_recovering: set[str] = set()
+_background: set[asyncio.Task] = set()
 MAX_CLARIFICATIONS = 2
 
 
@@ -89,6 +111,17 @@ class Services:
     retriever: ContextRetriever
     warehouse: Callable[[], Warehouse]
     audit: Callable[[dict], None]
+    # Mặc định không gọi mạng (test dựng Services 5 tham số); dependencies() truyền current_low_stock.
+    low_stock: Callable[[], int] = lambda: DEFAULT_LOW_STOCK
+
+
+def current_low_stock() -> int:
+    """Ngưỡng "sắp hết hàng" Admin đang cấu hình; lỗi đọc thì dùng mặc định O-03 (review 11/12 P2)."""
+    try:
+        return load_runtime_policy().low_stock_threshold
+    except Exception as exc:  # noqa: BLE001 - không để lỗi cấu hình chặn lượt hỏi
+        logger.warning("Could not read low_stock_threshold: %s", type(exc).__name__)
+        return DEFAULT_LOW_STOCK
 
 
 _EMBEDDER_CACHE: dict[tuple[str, str, str], CachedEmbedder] = {}
@@ -136,6 +169,7 @@ def dependencies() -> Services:
         build_retriever(),
         Warehouse.configured,
         write_audit,
+        current_low_stock,
     )
 
 
@@ -177,7 +211,10 @@ class PlanState(TypedDict, total=False):
     outcome: Snapshot
     standalone_question: str
     context: str
+    examples: tuple[FewShotExample, ...]
     sql: str
+    repair_hint: str
+    hidden: set[str]
 
 
 def failure(status: str, code: str, message: str | None = None) -> Snapshot:
@@ -213,23 +250,38 @@ def approval_expired(snapshot: Snapshot) -> bool:
     return datetime.now(UTC) >= expiry
 
 
+def drop_empty_rows(rows: list[dict]) -> list[dict]:
+    """Dòng toàn null (SUM/MAX trên kỳ không có dữ liệu) nghĩa là không có dữ liệu (E2E-38)."""
+    return [row for row in rows if any(value is not None for value in row.values())]
+
+
 async def process_execute(
-    services: Services, running: Snapshot, user_id: str, approved: bool
+    services: Services,
+    running: Snapshot,
+    user_id: str,
+    approved: bool,
+    recover: bool = False,
 ) -> None:
+    metrics = list(running.get("_step_metrics") or [])
+
     def run():
+        # Cùng job_id: lần phục hồi chỉ đọc lại kết quả job cũ, không chạy truy vấn lần hai.
         return services.warehouse().run(
             running["sql"],
             running["query_id"],
             user_id,
             approved,
             job_id=running["_job_id"],
+            recover=recover,
+            estimated_bytes=running.get("estimated_bytes"),
         )
 
     try:
-        result = await run_in_threadpool(run)
+        async with query_step(running["query_id"], "recover" if recover else "execute", metrics):
+            result = await run_in_threadpool(run)
         match result["status"]:
             case "completed":
-                rows = result["rows"]
+                rows = drop_empty_rows(result["rows"])
                 columns = result["columns"]
                 truncated = result["truncated"]
                 chart_spec = build_chart_spec(
@@ -246,22 +298,24 @@ async def process_execute(
                 )
                 if rows:
                     try:
-                        candidate = await asyncio.wait_for(
-                            services.model.summarize(
-                                running["question"],
-                                running["sql"],
-                                columns,
-                                rows,
-                                truncated,
-                            ),
-                            timeout=15,
-                        )
+                        async with query_step(running["query_id"], "insight", metrics):
+                            candidate = await asyncio.wait_for(
+                                services.model.summarize(
+                                    running["question"],
+                                    running["sql"],
+                                    columns,
+                                    rows,
+                                    truncated,
+                                ),
+                                timeout=15,
+                            )
                         if isinstance(candidate, str) and candidate.strip():
                             insight = candidate.strip()[:1000]
                     except Exception as exc:  # noqa: BLE001 - keep query result if insight fails
                         logger.warning("Insight synthesis failed: %s", type(exc).__name__)
                 update = {
                     "status": "completed",
+                    "_processed_bytes": result.get("processed_bytes"),
                     "result": {
                         "columns": columns,
                         "rows": rows,
@@ -277,40 +331,96 @@ async def process_execute(
                     "_approval_expires_at": approval_expires_at(),
                 }
             case "blocked":
-                update = failure("blocked", "COST_LIMIT")
+                update = failure("blocked", "COST_LIMIT", result.get("message"))
             case _:
                 raise ValueError("Unexpected execution outcome")
     except (PolicyDenied, InvalidQuery) as exc:
         code = "ACCESS_DENIED" if isinstance(exc, PolicyDenied) else "INVALID_REQUEST"
-        update = failure("blocked", code)
+        update = failure("blocked", code, message_for(getattr(exc, "kind", UNSUPPORTED)))
     except Exception as exc:  # noqa: BLE001 - publish failure for accepted background work
+        if (recover or isinstance(exc, JobOutcomeUnknown)) and int(
+            running.get("_recoveries", 0)
+        ) < MAX_RECOVERIES:
+            # Kể cả lần gửi đầu tiên: giữ SQL và quyết định duyệt để tra lại đúng job.
+            logger.warning("Execution pending recovery: %s", type(exc).__name__)
+            return
         logger.warning("Execution failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
         update["error"]["message"] = "Chưa thể thực thi truy vấn."
 
-    final = {**running, **update}
+    final = {**running, **update, "_step_metrics": metrics}
     if final["status"] in {"blocked", "failed"}:
         final.pop("sql", None)
         final.pop("requires_approval", None)
-    for attempt in range(2):
+    for attempt in range(SAVE_ATTEMPTS):
         try:
             await services.store.transition(user_id, running, final)
             return
         except HTTPException as exc:
-            if attempt:
+            if attempt == SAVE_ATTEMPTS - 1:
+                # Lượt còn "executing"; lần đọc sau quá EXECUTION_STALE sẽ phục hồi theo job_id.
                 logger.error("Could not save execution result: %s", type(exc).__name__)
+            else:
+                await asyncio.sleep(SAVE_BACKOFF_SECONDS * 2**attempt)
+
+
+def execution_stalled(snapshot: Snapshot, now: datetime | None = None) -> bool:
+    if snapshot.get("status") != "executing" or not snapshot.get("_job_id"):
+        return False
+    started = snapshot.get("_executing_at") or snapshot.get("_created_at")
+    if not started:
+        return False
+    return (now or datetime.now(UTC)) - datetime.fromisoformat(started) >= EXECUTION_STALE
+
+
+async def recover_execution(services: Services, user_id: str, stalled: Snapshot) -> None:
+    """Nhận lại lượt kẹt "executing" rồi chạy lại worker với cùng job_id (P1 review 11/12).
+
+    transition so khớp cả _executing_at nên chỉ một tiến trình nhận được lượt này.
+    """
+    claimed = {
+        **stalled,
+        "_executing_at": datetime.now(UTC).isoformat(),
+        "_recoveries": int(stalled.get("_recoveries", 0)) + 1,
+    }
+    if not await services.store.transition(user_id, stalled, claimed):
+        return
+    logger.warning("Recovering stalled execution %s", stalled["query_id"])
+    approved = bool(stalled.get("_approved", stalled.get("requires_approval")))
+    await process_execute(services, claimed, user_id, approved, recover=True)
+
+
+def schedule_recovery(services: Services, user_id: str, snapshot: Snapshot) -> None:
+    query_id = snapshot.get("query_id")
+    if not query_id or query_id in _recovering or not execution_stalled(snapshot):
+        return
+    _recovering.add(query_id)
+
+    async def runner() -> None:
+        try:
+            await recover_execution(services, user_id, snapshot)
+        except Exception as exc:  # noqa: BLE001 - lần đọc sau thử lại
+            logger.error("Execution recovery failed: %s", type(exc).__name__)
+        finally:
+            _recovering.discard(query_id)
+
+    task = asyncio.create_task(runner())
+    _background.add(task)
+    task.add_done_callback(_background.discard)
 
 
 async def process_revise(
     services: Services, revising: Snapshot, user: dict, sql: str
 ) -> None:
+    metrics = list(revising.get("_step_metrics") or [])
     try:
-        warehouse = await run_in_threadpool(services.warehouse)
-        verdict = await run_in_threadpool(
-            warehouse.preview, sql, revising["query_id"], user["id"]
-        )
+        async with query_step(revising["query_id"], "revise", metrics):
+            warehouse = await run_in_threadpool(services.warehouse)
+            verdict = await run_in_threadpool(
+                warehouse.preview, sql, revising["query_id"], user["id"]
+            )
         if verdict.error_code:
-            update = failure("blocked", verdict.error_code)
+            update = failure("blocked", verdict.error_code, verdict.message)
         else:
             update = {
                 "status": verdict.status,
@@ -325,7 +435,7 @@ async def process_revise(
         logger.warning("SQL revision failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
 
-    final = {**revising, **update}
+    final = {**revising, **update, "_step_metrics": metrics}
     if final["status"] in {"blocked", "failed"}:
         final.pop("sql", None)
         final.pop("estimated_bytes", None)
@@ -340,14 +450,120 @@ async def process_revise(
                 logger.error("Could not save revision result: %s", type(exc).__name__)
 
 
+_ADDRESSING_START = re.compile(
+    r"^(?:bạn\s+(?:muốn|có\s+muốn|cần)|anh\s*/\s*chị\s+(?:muốn|có\s+muốn|cần)"
+    r"|vui\s+lòng\s+cho\s+biết)(?!\w)",
+    re.IGNORECASE,
+)
+_ADDRESSING_ANYWHERE = re.compile(
+    r"(?<!\w)(?:bạn|anh\s*/\s*chị|anh\s+chị)(?!\w)|(?<!\w)muốn\s.+\shay(?!\w)",
+    re.IGNORECASE,
+)
+
+
+# Lớp chặn cố định sau planner (#36 BUG-01): model lúc hỏi lúc không, nên hai trường hợp
+# US-05 AC1 (thiếu kỳ báo cáo) và US-06 AC2 ("bán chạy" chưa rõ tiêu chí) luôn hỏi lại.
+_TIME_HINT = re.compile(
+    r"\b(?:19|20)\d{2}\b|\bq[1-4]\b|tháng|quý|tuần|ngày|hôm nay|hôm qua|năm nay|năm ngoái"
+    r"|năm trước|gần nhất|(?:đến|tới) nay|toàn bộ|toàn thời gian|lịch sử|mọi thời|hiện tại"
+    r"|hiện nay|\bytd\b|\bmtd\b|all[- ]time"
+)
+_TRANSACTION_HINT = re.compile(
+    r"doanh thu|doanh số|đơn hàng|số đơn|\bđơn\b|(?<!giá )bán|\bgmv\b|hoàn trả|\bhủy\b"
+)
+_SNAPSHOT_HINT = re.compile(r"tồn kho|hàng tồn|trong kho|sắp hết|còn hàng|hết hàng")
+_BEST_SELLER_HINT = re.compile(r"bán chạy|bán tốt|bán nhiều nhất|top sản phẩm")
+_CRITERION_HINT = re.compile(
+    r"số lượng|doanh thu|doanh số|số đơn|lượt bán|giá trị|số sản phẩm|số món"
+)
+MISSING_PERIOD = (
+    "Bạn muốn xem trong khoảng thời gian nào? Ví dụ: tháng này, quý 3/2025, "
+    "năm 2025 hoặc từ trước đến nay."
+)
+MISSING_CRITERION = (
+    "Bạn muốn xếp hạng bán chạy theo số lượng bán ra hay theo doanh thu thuần?"
+)
+
+
+_DELEGATE_HINT = re.compile(
+    r"tùy|tuỳ|mặc định|gì cũng được|sao cũng được|bạn chọn|bạn quyết|bạn tự"
+)
+
+
+def user_wording(question: str, history: list[Snapshot]) -> str:
+    """Join the user's own words of the current clarification chain."""
+    texts = [question]
+    for turn in reversed(history):
+        if turn.get("status") != "clarification":
+            break
+        asked = turn.get("question")
+        if isinstance(asked, str):
+            texts.append(asked)
+    return " ".join(reversed(texts))
+
+
+_WRITE_HINT = re.compile(
+    r"\b(xóa|xoá|sửa|cập nhật|chèn|thêm mới|insert|update|delete|drop|truncate|alter|"
+    r"create|merge|grant)\b",
+    re.IGNORECASE,
+)
+
+
+def denied_kind(reason: object, question: str) -> str:
+    """Loại từ chối của planner; thiếu `reason` thì đoán theo lời người dùng."""
+    if reason in (WRITE, SENSITIVE):
+        return str(reason)
+    return WRITE if _WRITE_HINT.search(question) else SENSITIVE
+
+
+def missing_detail(standalone: str, wording: str | None = None) -> str | None:
+    """Return a clarification when a question lacks a required detail.
+
+    Tiêu chí "bán chạy" xét trên lời người dùng (`wording`) vì planner hay tự thêm
+    "theo doanh thu" vào câu viết lại. Kỳ báo cáo xét trên câu viết lại vì câu đó đã
+    gộp ngữ cảnh các lượt trước (ví dụ "còn theo danh mục thì sao?").
+    """
+    said = (wording if wording is not None else standalone).lower()
+    if _DELEGATE_HINT.search(said):
+        return None
+    if _BEST_SELLER_HINT.search(said) and not _CRITERION_HINT.search(said):
+        return MISSING_CRITERION
+    lower = standalone.lower()
+    if (
+        _TRANSACTION_HINT.search(lower)
+        and not _SNAPSHOT_HINT.search(lower)
+        and not _TIME_HINT.search(lower)
+    ):
+        return MISSING_PERIOD
+    return None
+
+
+def is_question_to_user(text: str) -> bool:
+    """Câu hỏi ngược cho người dùng, khác với câu hỏi độc lập để sinh SQL.
+
+    "Doanh thu quý 3/2025 là bao nhiêu?" là câu hỏi độc lập hợp lệ nên chỉ dấu "?"
+    là chưa đủ; cần xưng hô với người dùng hoặc lựa chọn kiểu "muốn ... hay ...".
+    """
+    stripped = text.strip()
+    if _ADDRESSING_START.match(stripped):
+        return True
+    return stripped.endswith("?") and _ADDRESSING_ANYWHERE.search(stripped) is not None
+
+
 async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
     handed_to_warehouse = False
+    metrics: list[dict] = []
+    repair_attempts = 0
+    seen: set[tuple] = set()
 
     async def publish(update: Snapshot) -> None:
-        await services.store.save(user["id"], {**snapshot, **update})
+        await services.store.save(
+            user["id"], {**snapshot, **update, "_step_metrics": metrics.copy()}
+        )
 
+    @query_step(snapshot["query_id"], "planner", metrics)
     async def understand(state: PlanState) -> PlanState:
         previous = []
         for turn in history:
@@ -363,12 +579,21 @@ async def process_plan(
                 previous.append(item)
         can_clarify = consecutive_clarifications(history) < MAX_CLARIFICATIONS
         decision = await services.model.plan(
-            snapshot["question"], previous, can_clarify
+            snapshot["question"], previous[-MAX_HISTORY_TURNS:], can_clarify
         )
         if decision.get("denied") is True:
-            raise PolicyDenied("Question asks for a restricted action or source")
+            raise PolicyDenied(
+                "Question asks for a restricted action or source",
+                denied_kind(decision.get("reason"), snapshot["question"]),
+            )
+        if decision.get("out_of_scope") is True:
+            return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(OUT_OF_SCOPE))}
         summary = decision.get("summary")
         clarification = decision.get("clarification")
+        if not (isinstance(clarification, str) and clarification.strip()):
+            asked = decision.get("question")
+            if isinstance(asked, str) and is_question_to_user(asked):
+                clarification = asked  # Model put its follow-up under the wrong key.
         if isinstance(clarification, str) and clarification.strip():
             if can_clarify:
                 return {
@@ -387,9 +612,19 @@ async def process_plan(
             or len(question) > 4000
         ):
             raise ValueError("Planner response missing standalone question")
+        missing = (
+            missing_detail(question, user_wording(snapshot["question"], history))
+            if can_clarify
+            else None
+        )
+        if missing is not None:
+            return {
+                "outcome": {"status": "clarification", "clarification_question": missing}
+            }
         await publish({"status": "generating_sql"})
         return {"standalone_question": question.strip()}
 
+    @query_step(snapshot["query_id"], "rag", metrics)
     async def retrieve(state: PlanState) -> PlanState:
         context = await services.retriever.aretrieve(
             RetrievalRequest(
@@ -398,25 +633,60 @@ async def process_plan(
                 snapshot["conversation_id"],
             )
         )
-        return {"context": context.to_prompt_block()}
-
-    async def generate(state: PlanState) -> PlanState:
         return {
-            "sql": await services.model.sql(
-                state["standalone_question"], state["context"]
-            )
+            "context": context.to_prompt_block(include_examples=False),
+            "examples": context.examples,
         }
 
+    @query_step(snapshot["query_id"], "sql_generation", metrics)
+    async def generate(state: PlanState) -> PlanState:
+        threshold = await run_in_threadpool(services.low_stock)
+        context = (
+            f"{state['context']}\nlow_stock_threshold = {threshold}: sắp hết hàng là tồn "
+            f"kho dưới {threshold} đơn vị (Admin cấu hình)."
+        )
+        return {
+            "sql": await services.model.sql(
+                state["standalone_question"], context, examples=state["examples"]
+            ),
+            "context": context,
+        }
+
+    def exhausted() -> PlanState:
+        return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(UNSUPPORTED))}
+
+    @query_step(snapshot["query_id"], "sql_repair", metrics)
+    async def repair_sql(state: PlanState) -> PlanState:
+        nonlocal repair_attempts
+        repair_attempts += 1
+        sql = await services.model.repair_sql(
+            state["standalone_question"], state["context"], state["sql"],
+            state["repair_hint"], state["hidden"], examples=state["examples"],
+        )
+        if sql_key(sql) in seen:
+            return exhausted()
+        return {"sql": sql}
+
+    @query_step(snapshot["query_id"], "estimate", metrics)
     async def estimate(state: PlanState) -> PlanState:
         nonlocal handed_to_warehouse
         warehouse = await run_in_threadpool(services.warehouse)
         handed_to_warehouse = True
         verdict = await run_in_threadpool(
-            warehouse.preview, state["sql"], snapshot["query_id"], user["id"]
+            warehouse.preview, state["sql"], snapshot["query_id"], user["id"], generated=True
         )
+        if verdict.error_code and getattr(verdict, "repair_hint", None):
+            handed_to_warehouse = False
+            hidden = hidden_names(warehouse.allowed_columns)
+            preflight(state["sql"], hidden)
+            if repair_attempts >= MAX_RETRIES:
+                return exhausted()
+            seen.add(sql_key(state["sql"]))
+            return {"repair_hint": verdict.repair_hint, "hidden": hidden}
         if verdict.error_code:
-            return {"outcome": failure("blocked", verdict.error_code)}
+            return {"outcome": failure("blocked", verdict.error_code, verdict.message)}
         preview = {
+            "_standalone_question": state["standalone_question"],
             "status": verdict.status,
             "sql": verdict.sql,
             "version": 1,
@@ -432,6 +702,7 @@ async def process_plan(
     graph.add_node("retrieve", retrieve)
     graph.add_node("generate", generate)
     graph.add_node("estimate", estimate)
+    graph.add_node("repair_sql", repair_sql)
     graph.add_edge(START, "understand")
     graph.add_conditional_edges(
         "understand",
@@ -440,16 +711,26 @@ async def process_plan(
     )
     graph.add_edge("retrieve", "generate")
     graph.add_edge("generate", "estimate")
-    graph.add_edge("estimate", END)
+    graph.add_conditional_edges(
+        "estimate", lambda state: END if "outcome" in state else "repair_sql",
+        [END, "repair_sql"],
+    )
+    graph.add_conditional_edges(
+        "repair_sql", lambda state: END if "outcome" in state else "estimate",
+        [END, "estimate"],
+    )
     try:
         async with asyncio.timeout(120):
             result = await graph.compile().ainvoke({})
         outcome = result["outcome"]
-    except PolicyDenied:
-        outcome = failure("blocked", "ACCESS_DENIED")
+    except PolicyDenied as exc:
+        outcome = failure("blocked", "ACCESS_DENIED", message_for(exc.kind))
     except Exception as exc:  # noqa: BLE001 - finalize accepted background work
         logger.warning("Preview processing failed: %s", type(exc).__name__)
         outcome = failure("failed", "INTERNAL_ERROR")
+    outcome["_repair_attempts"] = repair_attempts
+    logger.info("query_id=%s repair_attempts=%d status=%s",
+                snapshot["query_id"], repair_attempts, outcome["status"])
     if not handed_to_warehouse and outcome["status"] in {"blocked", "failed"}:
         try:
             await run_in_threadpool(
@@ -528,6 +809,7 @@ def query_router(current_user: Callable) -> APIRouter:
                 break
             status = current["status"]
             if status == "executing":
+                schedule_recovery(services, user["id"], current)
                 return JSONResponse(public_snapshot(current), status_code=202)
             if status == "completed" or (
                 status in {"blocked", "failed"} and current.get("_job_id")
@@ -544,6 +826,8 @@ def query_router(current_user: Callable) -> APIRouter:
                 **current,
                 "status": "executing",
                 "_job_id": f"qp_{body.query_id}_v{body.version}",
+                "_executing_at": datetime.now(UTC).isoformat(),
+                "_approved": status == "awaiting_approval",
             }
             if await services.store.transition(user["id"], current, running):
                 tasks.add_task(
@@ -603,6 +887,10 @@ def query_router(current_user: Callable) -> APIRouter:
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
+        # Chỉ Admin được sửa SQL (quyết định 11/12/2026). SQL sửa vẫn qua sql_policy và dry-run,
+        # nhưng Analyst chỉ duyệt hoặc hủy đúng câu do hệ thống sinh.
+        if user.get("role") != "admin":
+            raise HTTPException(403, REVISE_ADMIN_ONLY)
         for _ in range(2):
             current = await get_owned(services, user, query_id)
             if (
@@ -639,7 +927,9 @@ def query_router(current_user: Callable) -> APIRouter:
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
-        return public_snapshot(await get_owned(services, user, query_id))
+        current = await get_owned(services, user, query_id)
+        schedule_recovery(services, user["id"], current)
+        return public_snapshot(current)
 
     @router.get("/{query_id}/events")
     async def stream(
@@ -649,6 +939,7 @@ def query_router(current_user: Callable) -> APIRouter:
         services: Annotated[Services, Depends(dependencies)],
     ):
         initial = await get_owned(services, user, query_id)
+        schedule_recovery(services, user["id"], initial)
 
         async def events() -> AsyncIterator[str]:
             current = initial
@@ -656,7 +947,9 @@ def query_router(current_user: Callable) -> APIRouter:
             for attempt in range(180):
                 if current != previous:
                     status = current["status"]
-                    event_id = {
+                    # api_spec: id tăng dần theo query. revision tăng ở mỗi lần lưu trạng thái
+                    # (kể cả ready → awaiting_approval → executing lần hai), nên dùng làm id.
+                    event_id = current.get("_revision") or {
                         "analyzing": 1,
                         "generating_sql": 2,
                         "executing": 4,
@@ -725,6 +1018,7 @@ def chat_router(current_user: Callable) -> APIRouter:
     @router.post("/feedback", status_code=204)
     async def feedback(
         body: FeedbackBody,
+        tasks: BackgroundTasks,
         user: Annotated[dict, user_dependency],
         services: Annotated[Services, Depends(dependencies)],
     ):
@@ -748,7 +1042,10 @@ def chat_router(current_user: Callable) -> APIRouter:
                 "updated_at": datetime.now(UTC).isoformat(),
             },
         }
-        await services.store.transition(user["id"], current, updated)
+        if not await services.store.transition(user["id"], current, updated):
+            raise HTTPException(409, "Phản hồi vừa thay đổi. Vui lòng tải lại.")
+        if body.rating == "up" and updated.get("_standalone_question"):
+            tasks.add_task(propose, updated, user["id"], services.retriever)
         return Response(status_code=204)
 
     return router

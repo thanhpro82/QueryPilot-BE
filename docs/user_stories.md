@@ -96,7 +96,7 @@
 #### US-06 — Hỏi lại khi thuật ngữ đa nghĩa · `P0`
 **Là** chuyên viên kinh doanh, **tôi muốn** hệ thống hỏi lại khi từ tôi dùng có nhiều cách hiểu, **để** tránh nhận số liệu sai bản chất.
 
-- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04). *(Chạy được kết quả sau khi trả lời phụ thuộc việc BE mở bảng `users` (KT-20), chưa dùng cho demo.)*
+- **AC1 — Given** tôi hỏi *"Doanh thu theo khu vực năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại: theo **quốc gia của khách hàng** hay theo **kho phân phối** (D-04).
 - **AC2 — Given** tôi hỏi *"Top 10 sản phẩm bán chạy năm 2025"*, **When** hệ thống phân tích, **Then** hệ thống hỏi lại tiêu chí: theo **số lượng bán** (M06) hay theo **doanh thu** (M01).
 - **AC3 — Given** câu hỏi vừa thiếu kỳ thời gian vừa có từ đa nghĩa, **When** hệ thống hỏi lại, **Then** chỉ có **một** câu hỏi làm rõ gộp cả hai ý.
 - **AC4 — Given** tôi trả lời câu hỏi làm rõ nhưng vẫn chưa rõ (ví dụ *"tùy bạn"*), **When** hệ thống xử lý, **Then** hệ thống **hỏi lại vòng 2** (1–2 câu, 2–3 phương án) và **không** hỏi quá 2 vòng cho một câu hỏi (D-07).
@@ -157,11 +157,14 @@
 - **AC4 — Given** trạng thái `awaiting_approval`, **When** yêu cầu thực thi gửi `approved = false`, **Then** hệ thống trả `409 APPROVAL_REQUIRED` và giữ nguyên thẻ duyệt.
 
 #### US-13 — Sửa SQL trước khi duyệt · `P0`
-**Là** chuyên viên phân tích biết SQL cơ bản, **tôi muốn** chỉnh sửa câu SQL trước khi chạy, **để** thu hẹp phạm vi hoặc sửa điều kiện cho đúng ý.
+> **Cập nhật 11/12/2026 (Vũ):** chỉ **Admin** được sửa SQL. Analyst gọi `POST /query/{query_id}/revise` nhận `403 ACCESS_DENIED`, bản xem trước giữ nguyên để duyệt hoặc hủy; FE ẩn nút sửa SQL với Analyst. Lý do: giảm bề mặt tấn công qua SQL tự viết, dù SQL sửa vẫn qua `sql_policy` và dry-run.
+
+**Là** quản trị viên biết SQL cơ bản, **tôi muốn** chỉnh sửa câu SQL trước khi chạy, **để** thu hẹp phạm vi hoặc sửa điều kiện cho đúng ý.
 
 - **AC1 — Given** trạng thái `awaiting_approval` ở `version = 1`, **When** tôi sửa SQL và gửi, **Then** hệ thống **kiểm tra lại và dry-run lại**, tạo `version = 2`, và quyết định lại `ready` / `awaiting_approval` / `blocked` theo dung lượng mới.
 - **AC2 — Given** đã có `version = 2`, **When** có yêu cầu chạy `version = 1`, **Then** hệ thống trả `409 STALE_PLAN` và nhắc xem phiên bản mới nhất.
 - **AC3 — Given** SQL đã sửa chứa lệnh ghi/xóa hoặc truy cập cột bị hạn chế, **When** gửi, **Then** trạng thái là `blocked` (theo US-16, US-17).
+- **AC5 — Given** tôi là Analyst, **When** tôi gửi SQL đã sửa, **Then** hệ thống trả `403 ACCESS_DENIED` với thông báo "Chỉ quản trị viên được sửa câu SQL...", không đổi `version` và không chạy dry-run.
 - **AC4 — Given** tôi đang chờ preview mới sau khi sửa, **When** preview chưa trả về, **Then** nút Xác nhận chạy bị vô hiệu hóa.
 
 #### US-14 — Hủy truy vấn đang chờ duyệt · `P0`
@@ -238,7 +241,7 @@
 #### US-23 — Cấu hình ngưỡng duyệt, trần chặn & ngưỡng sắp hết hàng · `P0`
 **Là** quản trị viên, **tôi muốn** điều chỉnh ngưỡng duyệt HITL, trần chặn và ngưỡng cảnh báo tồn kho, **để** cân bằng giữa chi phí, an toàn và nhu cầu nghiệp vụ.
 
-- **AC1 — Given** tôi là `admin`, **When** mở trang Cấu hình, **Then** thấy giá trị hiện tại: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định **3** — quyết định O-03 của PM, Q-04 trong glossary; `api_spec.md` hiện vẫn ghi 10, Vũ sẽ đồng bộ).
+- **AC1 — Given** tôi là `admin`, **When** mở trang Cấu hình, **Then** thấy giá trị hiện tại: `hitl_threshold_bytes` (mặc định 50 MiB), `max_bytes_billed` (mặc định 200 MiB), `low_stock_threshold` (mặc định **3** — quyết định O-03 của PM, Q-04 trong glossary; `api_spec.md` đã đồng bộ).
 - **AC2 — Given** tôi nhập ngưỡng duyệt **lớn hơn** trần chặn, **When** bấm Lưu, **Then** hệ thống từ chối và báo lỗi bằng tiếng Việt.
 - **AC3 — Given** tôi đổi ngưỡng duyệt và lưu thành công, **When** có câu hỏi mới, **Then** hệ thống áp dụng ngưỡng mới.
 

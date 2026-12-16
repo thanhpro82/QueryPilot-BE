@@ -1,5 +1,6 @@
 import asyncio
 import json
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -79,12 +80,15 @@ def test_schema_payload_matches_migration_columns():
     assert blocked, "Dòng bị chặn vẫn được nạp với is_allowed = false"
 
 
-def test_example_payload_keeps_unverified_and_embeds_question():
+def test_example_payload_keeps_verification_flag_and_embeds_question():
     embedder = FakeEmbedder()
-    payload = run(example_payload(EXAMPLES, embedder))
-    assert len(payload) == len(EXAMPLES)
-    assert all(p["is_verified"] is False for p in payload)
-    assert embedder.texts == [e.question_vi for e in EXAMPLES]
+    examples = [replace(EXAMPLES[0], is_verified=False), *EXAMPLES[1:]]
+    payload = run(example_payload(examples, embedder))
+    assert len(payload) == len(examples)
+    assert [p["is_verified"] for p in payload] == [e.is_verified for e in examples]
+    assert any(e.is_verified for e in examples)
+    assert not payload[0]["is_verified"]
+    assert embedder.texts == [e.question_vi for e in examples]
     assert payload[0]["id"] == seed_id("example", EXAMPLES[0].id)
     assert payload[0]["tables_used"] == list(EXAMPLES[0].tables_used)
     assert payload[0]["source"] == "curated"
@@ -94,6 +98,8 @@ def test_seed_upserts_both_tables_idempotently():
     calls = []
 
     def handler(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET":
+            return httpx.Response(200, json=[])
         calls.append(req)
         return httpx.Response(201, json=[])
 
@@ -108,6 +114,24 @@ def test_seed_upserts_both_tables_idempotently():
         assert parse_qs(urlparse(str(c.url)).query)["on_conflict"] == ["id"]
         assert "resolution=merge-duplicates" in c.headers["prefer"]
         assert c.headers["apikey"] == "service"
+
+
+def test_seed_skips_sql_already_owned_by_feedback(capsys):
+    """Mẫu mới trùng SQL với mẫu từ phản hồi không được làm hỏng cả lượt nạp."""
+    taken = run(example_payload(EXAMPLES[:1], FakeEmbedder()))[0]["sql_hash"]
+    sent = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET":
+            return httpx.Response(200, json=[{"id": "feedback-1", "sql_hash": taken}])
+        if req.url.path.endswith("few_shot_examples"):
+            sent.extend(json.loads(req.content))
+        return httpx.Response(201, json=[])
+
+    counts = run(seed(writer(handler), ROWS, EXAMPLES, FakeEmbedder()))
+    assert counts["few_shot_examples"] == len(EXAMPLES) - 1 == len(sent)
+    assert taken not in {row["sql_hash"] for row in sent}
+    assert EXAMPLES[0].question_vi in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("api_style", [False, True])

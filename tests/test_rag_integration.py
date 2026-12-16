@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from querypilot.config import settings
+from querypilot.config import Settings, settings
 from querypilot.query_plan import StaticSchemaRetriever, build_retriever
 from querypilot.rag_retriever import (
     BLOCKED_COLUMNS,
@@ -17,7 +17,7 @@ SOURCE = "querypilot-data01.thelook_ecommerce_dw"
 
 def test_all_curated_few_shot_examples_pass_sql_policy():
     examples = load_examples(ROOT / "seeds/few_shot_examples.json")
-    assert len(examples) == 28
+    assert len(examples) == 41
     for example in examples:
         validated = validate(example.sql_query)
         assert "SELECT" in validated
@@ -133,3 +133,16 @@ def test_build_retriever_falls_back_to_static_without_supabase(monkeypatch):
         assert isinstance(retriever, StaticSchemaRetriever)
     finally:
         settings.cache_clear()
+
+
+def test_default_embedding_shares_fpt_gateway_key(monkeypatch):
+    for name in ("EMBEDDING_BASE_URL", "EMBEDDING_MODEL", "EMBEDDING_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    cfg = Settings(
+        _env_file=None,
+        llm_base_url="https://token-api.fpt.ai/v1",
+        llm_api_key="sk-fpt-secret",
+    )
+    assert cfg.embedding_base_url == "https://token-api.fpt.ai/v1"
+    assert cfg.embedding_model == "Alibaba:Qwen3.7-Text-Embedding"
+    assert cfg.embedding_key() == "sk-fpt-secret"
