@@ -187,3 +187,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Từ Hữu Minh Vũ | #47 Tách ví dụ khỏi system prompt, kiểm tra vòng phản hồi #60 và sửa SQL #61 | Chờ review | [Báo cáo](docs/reports/issue-47/ket-qua.md). 724 test đạt, Ruff sạch. 6 câu giảm 44.916 token chưa cache. FE #23 duyệt, tắt và bật mẫu trên pgvector riêng. | — |
 | Từ Hữu Minh Vũ | #47 · Bổ sung [sơ đồ luồng P1](docs/reports/p1-low-level/so-do.md) cho PR #70 | Chờ review | 7 sơ đồ Mermaid, 9 trang HTML. Tách số đo khảo sát và số đo sau triển khai. | — |
 | Từ Hữu Minh Vũ | PR #67 · Gộp ba truy vấn cảnh báo, giữ ngưỡng tự chạy và sửa đặc tả M16 | Chờ review lại | Dry-run giảm từ 64.514.175 xuống 39.937.447 byte. FastAPI với danh tính thử và kho thật trả 200, 620 cặp dưới ngưỡng 3, 0 hết hàng, 5 danh mục và 8 mẫu. Lượt thứ hai dùng cache. SQL dữ liệu giả kiểm tra tồn 0, cùng sản phẩm khác kho và đồng hạng ở ngưỡng 3 và 1. Ruff sạch, 741 test đạt. | — |
+
+## 2026-12-16 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Ghi token và thời gian từng bước theo query_id | Chờ review | [Đo runtime](docs/reports/issue-47/runtime.md). E01 completed với 6 bước, 11.880 input chat, 289 output, 32 input embedding. Ruff sạch, 728 test đạt. | — |
