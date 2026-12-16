@@ -187,3 +187,24 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Thêm tùy chọn `--golden` cho bộ chạy ablation. Chạy thử nhóm chỉ số 1 trên 20 câu mới với hai cấu hình `full` và `full_fewshot`, đo token thật. Thêm khung 5 nhóm chỉ số vào báo cáo issue 21. | Hoàn thành phần chạy thử | `docs/reports/issue-21/rag-ablation.md` mục 11. Phát hiện 3 câu sai: E32 lỗi thật, M18 và E28 do đáp án chuẩn | 2h |
 | Lê Thị Ngọc Hân | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) BA duyệt 59 câu bổ sung theo `business_glossary`: 44 câu đạt ngay; góp ý 11 điểm (9 câu thiếu `ORDER BY` ngoài cùng dù `order_sensitive: true`, M20 câu hỏi lệch SQL, A09 không cần hỏi lại theo D-07, H17 gom theo sản phẩm × kho theo D-03, H21 bỏ M15). Mai sửa xong, rà lại và chuyển `review_status` của cả 59 câu sang `approved`. E28, M22 dùng `CURRENT_DATE()` theo M18: chấp nhận vì đáp án được chạy lại trong cùng lượt đánh giá | ✅ Done | `eval/datasets/golden_vi.yaml`. Chạy lại 59 `gold_sql` trên BigQuery (59/59 có dữ liệu, 75 MiB) và 12 lượt sau sửa (46 MiB): H22 Japan đứng đầu, H17 = 43, M20 = 620. `tests/test_rag_seed_data.py` 199 passed | 2h |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa 11 câu theo kết quả rà soát của BA. Gộp 59 câu đã duyệt vào `eval/datasets/golden_vi.yaml`, thành benchmark 110 câu trong một file, xóa file nháp riêng, cập nhật test về phân bố 33 dễ, 33 vừa, 22 khó, 11 mơ hồ, 11 nối tiếp. | Hoàn thành | Ruff sạch, 781 pytest | 1h |
+| Nguyễn Tuấn Thành | Bổ sung `display_name` cho `/auth/me` + `PATCH /auth/me` (tự đổi tên hiển thị) + tùy chọn `display_name` ở `/admin/users`, và endpoint cảnh báo tồn kho thấp `GET /api/v1/alerts/low-stock` (cache 15 phút theo `low_stock_threshold`, giới hạn 50 MiB/lần quét, tự xóa cache khi Admin đổi ngưỡng). | 🔍 Chờ review | `src/querypilot/main.py`, `src/querypilot/alerts.py`, `src/querypilot/admin_api.py`, `src/querypilot/admin_store.py`, `docs/api_spec.md`, `tests/test_profile_and_alerts.py` | 1h |
+
+## 2026-12-15 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 Tách ví dụ khỏi system prompt, kiểm tra vòng phản hồi #60 và sửa SQL #61 | Chờ review | [Báo cáo](docs/reports/issue-47/ket-qua.md). 724 test đạt, Ruff sạch. 6 câu giảm 44.916 token chưa cache. FE #23 duyệt, tắt và bật mẫu trên pgvector riêng. | — |
+| Từ Hữu Minh Vũ | #47 · Bổ sung [sơ đồ luồng P1](docs/reports/p1-low-level/so-do.md) cho PR #70 | Chờ review | 7 sơ đồ Mermaid, 9 trang HTML. Tách số đo khảo sát và số đo sau triển khai. | — |
+| Từ Hữu Minh Vũ | PR #67 · Gộp ba truy vấn cảnh báo, giữ ngưỡng tự chạy và sửa đặc tả M16 | Chờ review lại | Dry-run giảm từ 64.514.175 xuống 39.937.447 byte. FastAPI với danh tính thử và kho thật trả 200, 620 cặp dưới ngưỡng 3, 0 hết hàng, 5 danh mục và 8 mẫu. Lượt thứ hai dùng cache. SQL dữ liệu giả kiểm tra tồn 0, cùng sản phẩm khác kho và đồng hạng ở ngưỡng 3 và 1. Ruff sạch, 741 test đạt. | — |
+
+## 2026-12-16 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Ghi token và thời gian từng bước theo query_id | Chờ review | [Đo runtime](docs/reports/issue-47/runtime.md). E01 completed với 6 bước, 11.880 input chat, 289 output, 32 input embedding. Ruff sạch, 728 test đạt. | — |
+
+## 2026-12-16 · Sprint 3 · Rút gọn prompt
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Gộp hướng dẫn lặp và rút gọn metadata cột | Chờ review | [Đo trên 17 lượt](docs/reports/issue-47/compact.md). Input giảm 22,91%, output tăng 18,55%. EX 12/14 → 13/14. H02 vẫn lệch. Ruff sạch, 724 test đạt. | — |

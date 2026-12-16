@@ -32,6 +32,7 @@ from .admin_store import (
     Row,
     SettingsConflict,
 )
+from .alerts import clear_low_stock_cache
 from .config import settings
 from .sql_policy import is_policy_permitted
 
@@ -151,6 +152,9 @@ class CreateUserBody(BaseModel):
     email: Annotated[StrictStr, StringConstraints(strip_whitespace=True, max_length=254)]
     password: Annotated[StrictStr, StringConstraints(max_length=72)]
     role: StrictStr
+    display_name: Annotated[
+        StrictStr, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    ] | None = None
 
 
 ACCOUNT_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -404,6 +408,8 @@ def admin_router(
                 422,
                 "Ngưỡng duyệt hitl_threshold_bytes phải nhỏ hơn hoặc bằng max_bytes_billed.",
             ) from exc
+        if "low_stock_threshold" in body.changes():
+            clear_low_stock_cache()
         return settings_body(saved)
 
     @router.get("/admin/users")
@@ -426,8 +432,9 @@ def admin_router(
         if body.role not in ROLES:
             raise HTTPException(422, "Vai trò chỉ được là analyst hoặc admin.")
         try:
+            extra = (body.display_name,) if body.display_name is not None else ()
             created = await run_in_threadpool(
-                store_of(svc).create_user, email, body.password, body.role
+                store_of(svc).create_user, email, body.password, body.role, *extra
             )
         except AccountExists as exc:
             raise HTTPException(422, "Email này đã có tài khoản.") from exc

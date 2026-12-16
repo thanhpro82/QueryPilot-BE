@@ -123,3 +123,11 @@
 - `2026-12-15 21:09` · `7c9a0a7` (`feat/eval-gold-set-expansion-49`) **nghan** — docs(eval): BA duyệt 59 câu benchmark, chuyển review_status sang approved (#49) · *2 file(s)*
 - `2026-12-15 21:26` · `6cd4577` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — refactor(eval): gộp 59 câu đã duyệt vào benchmark 110 câu trong một file (#49) · *6 file(s)*
 - `2026-12-16 18:32` · `e55dc18` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): đo lại và chốt kết luận cho E28 và M18 (#49) · *5 file(s)*
+- `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
+- `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
+- `2026-12-16 08:21` · `34d0284` (`fix/compact-prompts-47`) **Từ Hữu Minh Vũ** — fix(agent): compact planner, SQL instructions and schema metadata (#47) · *9 file(s)*
+- `2026-12-15 22:11` · `752c9ff` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — feat(agent): log per-query step latency and gateway usage (#47) · *12 file(s)*
+- `2026-12-15 22:11` · `c2aad61` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — test(agent): group usage assertions with retry coverage (#47) · *1 file(s)*
+- `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*
+- `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
+- `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*

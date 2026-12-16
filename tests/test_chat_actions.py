@@ -119,7 +119,7 @@ def make_client(
             self.seen_turns.append(turns)
             return {"question": question}
 
-        async def sql(self, question: str, context: str):
+        async def sql(self, question: str, context: str, *, examples):
             return SQL_SMALL
 
     used_model = model or FakeModel()
@@ -142,7 +142,7 @@ def make_client(
 
 
 async def _async_ctx():
-    return SimpleNamespace(to_prompt_block=lambda: "{}")
+    return SimpleNamespace(to_prompt_block=lambda **kwargs: "{}", examples=())
 
 
 def teardown_function():
