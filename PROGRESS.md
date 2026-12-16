@@ -106,3 +106,4 @@
 - `2026-12-11 08:06` · `ff99799` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm hàng chi phí tiền và độ trễ vào bảng thực nghiệm · *1 file(s)*
 - `2026-12-11 10:13` · `1d3e97c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm nguồn tham chiếu Spider, BIRD và tiêu chí chia mức cho bộ test ở slide thực nghiệm · *1 file(s)*
 - `2026-12-17 04:50` · `081b6e5` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm kết quả đo lại trên gpt-5.6-luna và 110 lượt hỏi (#49) · *1 file(s)*
+- `2026-12-17 05:18` · `40a9182` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật kho ví dụ ở slide 8 thành 41 cặp · *1 file(s)*
