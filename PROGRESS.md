@@ -110,3 +110,4 @@
 - `2026-12-17 05:19` · `84052fd` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật 41 ví dụ ở slide 6 và model embedding trong notes slide 8 · *1 file(s)*
 - `2026-12-17 05:21` · `db95bc0` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật model và nơi triển khai ở slide 5 và 6 · *1 file(s)*
 - `2026-12-17 05:52` · `f038059` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide kết quả benchmark 110 lượt và UAT (#49, #62) · *1 file(s)*
+- `2026-12-17 06:25` · `9e4f64c` (`docs/slides-html`) **nghan** — docs(slides): thay slide ROI giả lập bằng chi phí đo thật và đơn giá chính thức, cập nhật độ chính xác 80,0% trên 110 câu · *1 file(s)*
