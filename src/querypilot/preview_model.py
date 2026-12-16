@@ -11,6 +11,7 @@ from .config import settings
 from .ranking import top_n_overflow
 from .retrieval import FewShotExample
 from .sql_policy import PolicyDenied
+from .step_metrics import gateway_attempt, record_usage
 
 # Định nghĩa mặc định theo docs/business_glossary.md: planner không hỏi lại các thuật ngữ này,
 # bước sinh SQL dùng đúng công thức (#36, chỉnh cho Azure:gpt-5.6-luna hay hỏi lại thừa).
@@ -82,6 +83,7 @@ class PreviewModel:
             attempts = 1 if "previous_sql" in payload else LLM_ATTEMPTS
             for attempt in range(attempts):
                 try:
+                    gateway_attempt()
                     response = await client.post(url, headers=headers, json=body)
                     if response.status_code in RETRY_STATUS and attempt + 1 < attempts:
                         await asyncio.sleep(LLM_RETRY_DELAY)
@@ -95,7 +97,10 @@ class PreviewModel:
                     if attempt + 1 >= attempts:
                         raise
                     await asyncio.sleep(LLM_RETRY_DELAY)
-        result = json.loads(response.json()["choices"][0]["message"]["content"])
+        body_json = response.json()
+        if isinstance(body_json, dict):
+            record_usage(body_json.get("usage"))
+        result = json.loads(body_json["choices"][0]["message"]["content"])
         if not isinstance(result, dict):
             raise TypeError("Model response must be a JSON object")
         return result
