@@ -1226,3 +1226,34 @@ def test_runtime_policy_clamps_broken_thresholds():
     policy = store.runtime_policy()
     assert (policy.approval_bytes, policy.limit_bytes) == (100, 100)
     Warehouse(Mock(), Mock(), approval_bytes=policy.approval_bytes, limit_bytes=policy.limit_bytes)
+
+
+def test_admin_metrics_by_owner_and_query():
+    from querypilot.admin_api import log_item
+
+    qid = "12222222-2222-2222-2222-222222222222"
+    row = {"query_id": qid, "user_id": "u", "created_at": "2026-12-16T00:00:00Z"}
+    step = {"step": "planner", "elapsed_ms": 4.25, "gateway_calls": 1, "usage_calls": 1,
+            "prompt_tokens": 18, "completion_tokens": 0, "cached_tokens": 3}
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if request.url.path.endswith("/query_logs"):
+            return httpx.Response(200, json=[row])
+        assert request.url.params["select"] == "query_id,user_id,step_metrics:snapshot->_step_metrics"
+        return httpx.Response(200, json=[
+            {**row, "step_metrics": [{**step, "prompt": "hidden"}, {**step, "step": "hidden"}]},
+            {**row, "user_id": "other", "step_metrics": []},
+        ])
+
+    result = make_store(handler).list_logs(None, 51)
+    assert log_item(result[0])["step_metrics"] == [step]
+    assert len(seen) == 2
+
+    def offline(request):
+        if request.url.path.endswith("/query_logs"):
+            return httpx.Response(200, json=[row])
+        return httpx.Response(503)
+
+    assert make_store(offline).list_logs(None, 51) == [row]

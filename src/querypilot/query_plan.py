@@ -262,6 +262,8 @@ async def process_execute(
     approved: bool,
     recover: bool = False,
 ) -> None:
+    metrics = list(running.get("_step_metrics") or [])
+
     def run():
         # Cùng job_id: lần phục hồi chỉ đọc lại kết quả job cũ, không chạy truy vấn lần hai.
         return services.warehouse().run(
@@ -275,7 +277,7 @@ async def process_execute(
         )
 
     try:
-        async with query_step(running["query_id"], "recover" if recover else "execute"):
+        async with query_step(running["query_id"], "recover" if recover else "execute", metrics):
             result = await run_in_threadpool(run)
         match result["status"]:
             case "completed":
@@ -296,7 +298,7 @@ async def process_execute(
                 )
                 if rows:
                     try:
-                        async with query_step(running["query_id"], "insight"):
+                        async with query_step(running["query_id"], "insight", metrics):
                             candidate = await asyncio.wait_for(
                                 services.model.summarize(
                                     running["question"],
@@ -346,7 +348,7 @@ async def process_execute(
         update = failure("failed", "INTERNAL_ERROR")
         update["error"]["message"] = "Chưa thể thực thi truy vấn."
 
-    final = {**running, **update}
+    final = {**running, **update, "_step_metrics": metrics}
     if final["status"] in {"blocked", "failed"}:
         final.pop("sql", None)
         final.pop("requires_approval", None)
@@ -410,8 +412,9 @@ def schedule_recovery(services: Services, user_id: str, snapshot: Snapshot) -> N
 async def process_revise(
     services: Services, revising: Snapshot, user: dict, sql: str
 ) -> None:
+    metrics = list(revising.get("_step_metrics") or [])
     try:
-        async with query_step(revising["query_id"], "revise"):
+        async with query_step(revising["query_id"], "revise", metrics):
             warehouse = await run_in_threadpool(services.warehouse)
             verdict = await run_in_threadpool(
                 warehouse.preview, sql, revising["query_id"], user["id"]
@@ -432,7 +435,7 @@ async def process_revise(
         logger.warning("SQL revision failed: %s", type(exc).__name__)
         update = failure("failed", "INTERNAL_ERROR")
 
-    final = {**revising, **update}
+    final = {**revising, **update, "_step_metrics": metrics}
     if final["status"] in {"blocked", "failed"}:
         final.pop("sql", None)
         final.pop("estimated_bytes", None)
@@ -551,13 +554,16 @@ async def process_plan(
     services: Services, snapshot: Snapshot, user: dict, history: list[Snapshot]
 ) -> None:
     handed_to_warehouse = False
+    metrics: list[dict] = []
     repair_attempts = 0
     seen: set[tuple] = set()
 
     async def publish(update: Snapshot) -> None:
-        await services.store.save(user["id"], {**snapshot, **update})
+        await services.store.save(
+            user["id"], {**snapshot, **update, "_step_metrics": metrics.copy()}
+        )
 
-    @query_step(snapshot["query_id"], "planner")
+    @query_step(snapshot["query_id"], "planner", metrics)
     async def understand(state: PlanState) -> PlanState:
         previous = []
         for turn in history:
@@ -618,7 +624,7 @@ async def process_plan(
         await publish({"status": "generating_sql"})
         return {"standalone_question": question.strip()}
 
-    @query_step(snapshot["query_id"], "rag")
+    @query_step(snapshot["query_id"], "rag", metrics)
     async def retrieve(state: PlanState) -> PlanState:
         context = await services.retriever.aretrieve(
             RetrievalRequest(
@@ -632,7 +638,7 @@ async def process_plan(
             "examples": context.examples,
         }
 
-    @query_step(snapshot["query_id"], "sql_generation")
+    @query_step(snapshot["query_id"], "sql_generation", metrics)
     async def generate(state: PlanState) -> PlanState:
         threshold = await run_in_threadpool(services.low_stock)
         context = (
@@ -649,7 +655,7 @@ async def process_plan(
     def exhausted() -> PlanState:
         return {"outcome": failure("blocked", "INVALID_REQUEST", message_for(UNSUPPORTED))}
 
-    @query_step(snapshot["query_id"], "sql_repair")
+    @query_step(snapshot["query_id"], "sql_repair", metrics)
     async def repair_sql(state: PlanState) -> PlanState:
         nonlocal repair_attempts
         repair_attempts += 1
@@ -661,7 +667,7 @@ async def process_plan(
             return exhausted()
         return {"sql": sql}
 
-    @query_step(snapshot["query_id"], "estimate")
+    @query_step(snapshot["query_id"], "estimate", metrics)
     async def estimate(state: PlanState) -> PlanState:
         nonlocal handed_to_warehouse
         warehouse = await run_in_threadpool(services.warehouse)

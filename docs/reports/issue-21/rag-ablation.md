@@ -271,3 +271,45 @@ python -m querypilot.evaluation.report eval/results/ablation-gemini-3.5-flash-li
 ```
 
 Cần `LLM_API_KEY` và `GOOGLE_APPLICATION_CREDENTIALS` trong `.env`. Embedding được lưu đệm tại `eval/.cache/` nên chạy lại không gọi API embedding. Lần chạy bị ngắt sẽ tiếp tục từ lượt còn thiếu.
+
+## 12. Đo lại trên 110 lượt cho báo cáo cuối kỳ
+
+Kết quả chính thức ngày 16/12/2026 nằm ở [eval/results/report.md](../../../eval/results/report.md), gồm cả bảng 5 nhóm chỉ số do PM yêu cầu trong issue #49. Tóm tắt:
+
+| Cấu hình | EX | KTC 95% | Consistency@3 | Token vào mỗi lượt |
+| :--- | ---: | ---: | ---: | ---: |
+| `full` | 67/110 = 60,9% | 51,6 đến 69,5% | 81/110 | 5.349 |
+| `full_fewshot` | 88/110 = 80,0% | 71,6 đến 86,4% | 91/109 | 5.963 |
+
+Chênh lệch 19,1 điểm, McNemar p = 0,00002. Kết luận ở mục 5 giữ nguyên với mô hình `gpt-5.6-luna` và bộ câu lớn hơn. Consistency@3 ở đây so bảng kết quả, chặt hơn cột ổn định ở mục 5 vốn chỉ so đúng hay sai, nên không so trực tiếp hai số này.
+
+Benchmark mở rộng từ 51 lên 110 lượt trong `eval/datasets/golden_vi.yaml`. 59 lượt mới do AI hỗ trợ soạn nháp, BA đã kiểm định công thức và duyệt ngày 15/12/2026. Hai mục dưới đây là các lượt chạy thử trước lượt chính thức.
+
+### 12.1. Chạy thử nhóm chỉ số 1
+
+Phạm vi: 20 câu đầu của 59 câu mới, hai cấu hình `full` và `full_fewshot`, một lần chạy, mô hình `gpt-5.6-luna`. Kết quả nằm ở `eval/results/pilot-110-new`.
+
+| Cấu hình | Đúng | Token vào | Token ra |
+| :--- | :---: | :---: | :---: |
+| `full` | 17 trên 20 | 147.053 | 3.839 |
+| `full_fewshot` | 18 trên 20 | 159.156 | 3.701 |
+
+Mỗi lượt gọi tốn khoảng 7,4 đến 8 nghìn token vào, thấp hơn ước tính ban đầu 10 đến 14 nghìn. Chạy đủ sáu cấu hình trên 110 câu ba lần ước khoảng 15 triệu token vào.
+
+Ba câu sai và nguyên nhân:
+- E32 sai ở cả hai cấu hình. Mô hình hiểu GMV thành doanh thu thuần, loại cả đơn trả. Đây là lỗi thật của bước sinh SQL.
+- M18 sai ở cả hai cấu hình. Đáp án chuẩn khi đó trả tháng dạng chuỗi `YYYY-MM`, còn SQL của mô hình trả kiểu ngày. Đã đổi đáp án chuẩn của các câu theo tháng sang `DATE_TRUNC(DATE(created_at), MONTH)` cho thống nhất với bộ 51 câu cũ. Câu này cần chạy lại.
+- E28 sai ở `full`. Mô hình tính số ngày lẻ bằng chênh lệch giây, còn đáp án chuẩn theo M18 dùng `DATE_DIFF` làm tròn theo ngày. Đây là sai lệch cách tính của mô hình so với glossary.
+
+Chưa kết luận về chênh lệch giữa hai cấu hình vì 20 câu chưa đủ cỡ mẫu cho McNemar.
+
+### 12.2. Đo lại E28 và M18
+
+Phạm vi: hai câu E28 và M18, hai cấu hình `full` và `full_fewshot`, ba lần chạy. Kết quả ở `eval/results/recheck-e28-m18`.
+
+| Câu | `full` | `full_fewshot` | Kết luận |
+| :--- | :---: | :---: | :--- |
+| E28 | 0 trên 3 | 3 trên 3 | Lỗi của bước sinh SQL. `full` tính tuổi tồn kho bằng chênh lệch thời gian, khác `DATE_DIFF` theo ngày của M18. Giữ nguyên đáp án chuẩn. |
+| M18 | 0 trên 3 | 2 trên 3 | Lượt sai trả tháng bằng `created_ym` dạng số `YYYYMM`, số đơn theo tháng đúng ý câu hỏi nhưng khác biểu diễn với đáp án chuẩn. |
+
+Quyết định: giữ nguyên đáp án chuẩn và quy tắc chấm ở `evaluation_plan.md`, không sửa thước đo sau khi đã thấy kết quả. M18 được ghi là giới hạn đã biết: EX có thể thấp hơn thực tế ở câu có cột thời gian. Nếu nhóm muốn coi `YYYYMM` và ngày đầu tháng là tương đương thì cần sửa quy tắc chấm trước lượt chạy đầy đủ và áp dụng cho mọi cấu hình.
