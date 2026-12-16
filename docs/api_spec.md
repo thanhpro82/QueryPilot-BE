@@ -135,3 +135,7 @@ Ví dụ phản hồi GET (dữ liệu minh họa)
 - Cảnh báo dùng một truy vấn sau dry-run. Ngân sách là giá trị nhỏ nhất trong 50 MiB, trần quét và ngưỡng HITL trừ 1 byte. Không có bước duyệt riêng. Lượt cảnh báo chưa ghi vào nhật ký truy vấn chat nên số byte trong nhật ký này không bao gồm cảnh báo.
 - Cả hai endpoint hồ sơ và cảnh báo yêu cầu phiên hợp lệ (401), quyền truy cập (403) và dịch vụ khả dụng (503). PATCH hồ sơ trả 422 khi tên không hợp lệ.
 - GET cảnh báo trả 403 nếu cột cần thiết bị tắt, 422 `COST_LIMIT` nếu vượt ngân sách, 503 nếu không xác minh được chính sách hoặc kho lỗi và không có cache phù hợp. Khi kho lỗi, có thể nhận lại bản cũ cùng ngưỡng và ngân sách. Dùng `checked_at` để nhận biết thời điểm tính.
+
+### Số đo trong GET /logs · 16/12/2026
+
+Mỗi item có thể kèm step_metrics dạng mảng theo thứ tự thực hiện. Mỗi phần tử gồm step (planner, rag, sql_generation, sql_repair, estimate, revise, execute, recover hoặc insight), elapsed_ms (số không âm), gateway_calls và usage_calls (số lượt gọi và số lượt có thống kê), prompt_tokens, completion_tokens và cached_tokens (số nguyên không âm hoặc null). Tính token do gateway báo, gồm cả token embedding của bước rag nếu có. Embedding có thể chỉ có đầu vào. Cache đã nằm trong prompt_tokens. Nếu thiếu thống kê phải ghi rõ tổng chỉ là phần ghi nhận. Không có trường này hoặc mảng rỗng nghĩa là chưa có số đo. Các lần sửa cùng query_id được giữ riêng. Tổng elapsed_ms không bao gồm chờ HITL.

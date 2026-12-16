@@ -7,6 +7,43 @@ from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from time import perf_counter
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+
+class StepMetric(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+    step: Literal[
+        "planner",
+        "rag",
+        "sql_generation",
+        "sql_repair",
+        "estimate",
+        "execute",
+        "recover",
+        "insight",
+        "revise",
+    ]
+    elapsed_ms: float = Field(ge=0)
+    gateway_calls: int = Field(ge=0)
+    usage_calls: int = Field(ge=0)
+    prompt_tokens: int | None = Field(ge=0)
+    completion_tokens: int | None = Field(ge=0)
+    cached_tokens: int | None = Field(ge=0)
+
+
+def admin_metrics(raw: object) -> list[dict]:
+    """Expose only known counters, even for older or malformed snapshots."""
+    result = []
+    if isinstance(raw, list):
+        for row in raw:
+            try:
+                result.append(StepMetric.model_validate(row).model_dump())
+            except ValidationError:
+                continue
+    return result
+
 
 # Inherit Uvicorn's INFO handler without enabling verbose third-party loggers.
 logger = logging.getLogger("uvicorn.error.querypilot")
@@ -56,7 +93,9 @@ def record_usage(data: object) -> None:
 
 
 @asynccontextmanager
-async def query_step(query_id: str, step: str) -> AsyncIterator[None]:
+async def query_step(
+    query_id: str, step: str, metrics: list[dict] | None = None
+) -> AsyncIterator[None]:
     usage = _Usage()
     token = _current.set(usage)
     start = perf_counter()
@@ -68,15 +107,20 @@ async def query_step(query_id: str, step: str) -> AsyncIterator[None]:
         raise
     finally:
         _current.reset(token)
+        metric = {
+            "step": step,
+            "elapsed_ms": round((perf_counter() - start) * 1000, 2),
+            **asdict(usage),
+        }
+        if metrics is not None:
+            metrics.append(metric)
         logger.info(
             json.dumps(
                 {
                     "event": "query_step",
                     "query_id": query_id,
-                    "step": step,
-                    "elapsed_ms": round((perf_counter() - start) * 1000, 2),
                     "error_type": error_type,
-                    **asdict(usage),
+                    **metric,
                 }
             )
         )
