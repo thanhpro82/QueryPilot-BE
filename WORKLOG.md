@@ -226,3 +226,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Rà 36 lượt hỏi còn ở trạng thái draft theo glossary. Bổ sung tỷ lệ chặn theo OWASP và độ trễ toàn luồng vào báo cáo. | Chờ BA xác nhận M03 | [Biên bản rà soát](docs/reports/issue-49/ra-soat-luot-draft.md), [báo cáo](eval/results/report.md). 35/36 lượt khớp, độ trễ p50 18,4 giây | — |
+
+## 2026-12-17 · Slide báo cáo cuối kỳ · Phần chi phí
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | Thay các slide ROI giả lập (ROI 97,6%, hoàn vốn 4,6 tháng, kịch bản 300 yêu cầu/tháng) bằng 5 slide dùng số đo thật và đơn giá chính thức: đơn giá mô hình và dịch vụ, chi phí từng bước, chi phí một câu hỏi (khoảng 52–63 đ), tổng hợp chi phí, so sánh có và không có QueryPilot. Cập nhật độ chính xác thành 80,0% trên 110 câu theo benchmark #49 | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`. Token đo trên 17 câu mẫu, giá lấy từ trang giá chính thức ngày 16/12/2026. Ghi rõ chưa tính được ROI vì thiếu số đo lợi ích | — |
