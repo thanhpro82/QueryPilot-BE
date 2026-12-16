@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from typing import Literal, Protocol
 
 Role = Literal["analyst", "admin"]
@@ -67,14 +67,21 @@ class RetrievalContext:
 
     def to_prompt_block(self, *, include_examples: bool = True) -> str:
         """Dựng khối ngữ cảnh ổn định để chèn vào prompt của SQL Generator."""
+        # Send column labels once. Keep the same field order for every row.
+        labels = [field.name for field in fields(ColumnContext)]
+        tables = [asdict(table) for table in self.tables]
+        for table in tables:
+            table["columns"] = [[column[name] for name in labels] for column in table["columns"]]
         return json.dumps(
             {
-                "tables": [asdict(table) for table in self.tables],
+                "column_fields": labels,
+                "tables": tables,
                 "joins": [asdict(join) for join in self.join_hints],
                 **({"examples": [asdict(e) for e in self.examples]} if include_examples else {}),
                 "low_confidence": self.low_confidence,
             },
             ensure_ascii=False,
+            separators=(",", ":"),
         )
 
 

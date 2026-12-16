@@ -2,6 +2,7 @@ import asyncio
 import json
 import random
 import re
+from dataclasses import asdict
 from pathlib import Path
 
 import httpx
@@ -99,7 +100,12 @@ def test_rag_c01_blocked_columns_never_reach_prompt():
     assignments[("users", "country")] = mix((0, 0.9), (7, 0.1))
     retriever, _ = build(assignments=assignments)
     context = run(retriever.aretrieve(request()))
-    block = context.to_prompt_block()
+    block = json.loads(context.to_prompt_block())
+    names = {
+        col[block["column_fields"].index("column_name")]
+        for table in block["tables"]
+        for col in table["columns"]
+    }
     assert not all_columns(context) & BLOCKED_COLUMNS
     for column in (
         "first_name",
@@ -109,7 +115,7 @@ def test_rag_c01_blocked_columns_never_reach_prompt():
         "ip_address",
         "cost",
     ):
-        assert f'"column_name": "{column}"' not in block
+        assert column not in names
     assert ("users", "country") in all_columns(context)
 
 
@@ -185,6 +191,20 @@ def test_rag_c05_deterministic_under_row_shuffle():
     b = run(second.aretrieve(request())).to_prompt_block()
     assert a == b
     assert a == run(first.aretrieve(request())).to_prompt_block()
+
+
+def test_compact_schema_preserves_column_metadata():
+    retriever, _ = build(mode="full")
+    ctx = run(retriever.aretrieve(request()))
+    raw = ctx.to_prompt_block()
+    block = json.loads(raw)
+    assert raw.count('"column_name"') == 1
+    assert block["tables"]
+    for table, expected in zip(block["tables"], ctx.tables, strict=True):
+        table["columns"] = [
+            dict(zip(block["column_fields"], col, strict=True)) for col in table["columns"]
+        ]
+        assert table == json.loads(json.dumps(asdict(expected)))
 
 
 def test_rag_c06_embedding_cached():
