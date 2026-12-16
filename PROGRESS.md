@@ -124,3 +124,4 @@
 - `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
 - `2026-12-17 05:12` · `604ec46` (`test/uat-online-62`) **maivtn-0764** — test(uat): biên bản UAT trên bản online và kịch bản demo (#62) · *11 file(s)*
+- `2026-12-17 05:12` · `8f61f2c` (`test/uat-online-62`) **maivtn-0764** — docs(demo): ghi đúng trạng thái duyệt SQL tham chiếu (#62) · *1 file(s)*
