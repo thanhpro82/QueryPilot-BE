@@ -121,3 +121,17 @@ Ví dụ phản hồi GET (dữ liệu minh họa)
 - FE dùng original_question nếu có, hiển thị thêm “Agent hiểu là” khi question_vi khác câu gốc. similar_example có thể null, score là cosine trong [-1, 1], chỉ để tham khảo. Không hiển thị vector. feedback_withdrawn=true báo người gửi đã rút lượt thích, không tự tắt mẫu đã duyệt.
 - POST /api/v1/feedback giữ body và 204 của P0. Chỉ xét lượt thích của chủ truy vấn completed có dữ liệu, quét dưới 50 MiB, còn hợp lệ theo quyền hiện tại và có câu độc lập. SQL trùng sau chuẩn hóa không tạo mẫu mới. Giữ nguyên literal. Nếu hết cache, gọi Qwen một lần để gợi ý. Lỗi gợi ý không chặn tạo pending. Chỉ mẫu đã duyệt và đang bật mới dùng cho RAG.
 - Lỗi dùng error.code và error.message như P0. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND, 409 REVIEW_CONFLICT khi trạng thái không hợp lệ hoặc đã đổi (FE tải lại), 422 INVALID_REQUEST khi đầu vào không hợp lệ, 503 SERVICE_UNAVAILABLE khi dịch vụ duyệt chưa sẵn sàng. Duyệt lỗi không kích hoạt mẫu.
+
+
+### Hồ sơ hiển thị & Cảnh báo tồn kho thấp
+
+| Endpoint | Quyền | Đầu vào / Trả về |
+| :--- | :--- | :--- |
+| `GET /api/v1/auth/me` | Đã đăng nhập | Bổ sung trường `display_name` (chuỗi tối đa 80 ký tự từ `user_metadata.full_name`, hoặc `null` nếu chưa đặt). |
+| `PATCH /api/v1/auth/me` | Đã đăng nhập | Body `{"display_name": "Nguyễn Thành"}` (1–80 ký tự, không rỗng). Cập nhật `user_metadata.full_name` trên Supabase Auth và trả về object `/auth/me` mới. |
+| `POST /api/v1/admin/users` | Admin | Hỗ trợ thêm trường tùy chọn `display_name` (1–80 ký tự); danh sách `GET /api/v1/admin/users` trả thêm `display_name`. |
+| `GET /api/v1/alerts/low-stock` | Đã đăng nhập | Tham số tùy chọn `?refresh=true` (cooldown 30s). Theo M16, `total_low_stock_products` đếm **cặp sản phẩm × kho** có tồn dưới `threshold`, gồm cả cặp hết hàng. `out_of_stock_products` đếm cặp có tồn bằng 0. Trả `top_categories` (tối đa 5), `sample_items` (tối đa 8) và `checked_at`. Cache 15 phút, đổi ngưỡng sẽ tính lại. |
+
+- Cảnh báo dùng một truy vấn sau dry-run. Ngân sách là giá trị nhỏ nhất trong 50 MiB, trần quét và ngưỡng HITL trừ 1 byte. Không có bước duyệt riêng. Lượt cảnh báo chưa ghi vào nhật ký truy vấn chat nên số byte trong nhật ký này không bao gồm cảnh báo.
+- Cả hai endpoint hồ sơ và cảnh báo yêu cầu phiên hợp lệ (401), quyền truy cập (403) và dịch vụ khả dụng (503). PATCH hồ sơ trả 422 khi tên không hợp lệ.
+- GET cảnh báo trả 403 nếu cột cần thiết bị tắt, 422 `COST_LIMIT` nếu vượt ngân sách, 503 nếu không xác minh được chính sách hoặc kho lỗi và không có cache phù hợp. Khi kho lỗi, có thể nhận lại bản cũ cùng ngưỡng và ngân sách. Dùng `checked_at` để nhận biết thời điểm tính.
