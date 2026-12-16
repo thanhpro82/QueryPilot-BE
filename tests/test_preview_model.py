@@ -276,3 +276,28 @@ def test_repair_does_not_retry_transport_or_rate_limit(model, monkeypatch):
         with pytest.raises(httpx.HTTPError):
             asyncio.run(model.repair_sql("question", "schema", "SELECT", "syntax", set()))
         assert len(calls) == 1
+
+
+def test_examples_follow_turn_and_repair_policy(model, monkeypatch):
+    from querypilot.retrieval import FewShotExample
+
+    seen = []
+
+    async def capture(system, payload):
+        seen.append((system, payload))
+        return {"sql": "SELECT 1"}
+
+    monkeypatch.setattr(model, "complete", capture)
+    safe = FewShotExample("FS1", "Đếm đơn", "SELECT COUNT(*) FROM orders", ("orders",), "easy", 1)
+    old = FewShotExample("FS2", "old_col", "SELECT OLD_COL FROM orders", ("orders",), "easy", 1)
+    asyncio.run(model.sql("Q", "schema", examples=(safe,)))
+    asyncio.run(model.sql("Q", "schema", examples=(old,)))
+    assert seen[0][0] == seen[1][0]
+    assert safe.sql_query not in seen[0][0]
+    assert seen[0][1]["examples"][0]["sql_query"] == safe.sql_query
+    assert seen[1][1]["examples"][0]["id"] == old.id
+    asyncio.run(model.repair_sql(
+        "Q", "schema", "SELECT old_col", "old_col", {"old_col"}, examples=(safe, old)
+    ))
+    assert "old_col" not in str(seen[2]).lower()
+    assert [e["id"] for e in seen[2][1]["examples"]] == ["FS1"]

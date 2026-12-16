@@ -1,6 +1,7 @@
 """Exercise the actual planning graph and warehouse with no external I/O."""
 
 import asyncio
+from dataclasses import replace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -8,6 +9,7 @@ from google.api_core.exceptions import BadRequest, Forbidden
 
 from querypilot.preview_model import PreviewModel
 from querypilot.query_plan import Services, StaticSchemaRetriever, process_plan
+from querypilot.retrieval import FewShotExample
 from querypilot.sql_policy import PUBLIC_COLUMNS
 from querypilot.warehouse import APPROVAL, LIMIT, Warehouse
 
@@ -49,6 +51,21 @@ def run(sql, fixes=(), sizes=(1,), columns=None):
         snap["status"]
     ]
     return snap, model, client
+
+
+def test_repair_reuses_examples_outside_shared_context(monkeypatch):
+    retrieve = StaticSchemaRetriever.aretrieve
+    example = FewShotExample("FS1", "Ví dụ riêng", GOOD, ("orders",), "easy", 1.0)
+
+    async def with_example(self, request):
+        return replace(await retrieve(self, request), examples=(example,))
+
+    monkeypatch.setattr(StaticSchemaRetriever, "aretrieve", with_example)
+    _, model, _ = run(BAD, [GOOD])
+    for call in (model.sql.await_args, model.repair_sql.await_args):
+        assert call.kwargs["examples"] == (example,)
+        assert example.question_vi not in call.args[1]
+        assert '"examples"' not in call.args[1]
 
 
 @pytest.mark.parametrize("sql", [BAD, UNKNOWN])

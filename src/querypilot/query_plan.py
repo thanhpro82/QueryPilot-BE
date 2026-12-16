@@ -37,6 +37,7 @@ from .result_presentation import build_chart_spec, fallback_insight
 from .retrieval import (
     ColumnContext,
     ContextRetriever,
+    FewShotExample,
     RetrievalContext,
     RetrievalRequest,
     TableContext,
@@ -210,6 +211,7 @@ class PlanState(TypedDict, total=False):
     outcome: Snapshot
     standalone_question: str
     context: str
+    examples: tuple[FewShotExample, ...]
     sql: str
     repair_hint: str
     hidden: set[str]
@@ -625,7 +627,10 @@ async def process_plan(
                 snapshot["conversation_id"],
             )
         )
-        return {"context": context.to_prompt_block()}
+        return {
+            "context": context.to_prompt_block(include_examples=False),
+            "examples": context.examples,
+        }
 
     @query_step(snapshot["query_id"], "sql_generation")
     async def generate(state: PlanState) -> PlanState:
@@ -635,7 +640,9 @@ async def process_plan(
             f"kho dưới {threshold} đơn vị (Admin cấu hình)."
         )
         return {
-            "sql": await services.model.sql(state["standalone_question"], context),
+            "sql": await services.model.sql(
+                state["standalone_question"], context, examples=state["examples"]
+            ),
             "context": context,
         }
 
@@ -648,7 +655,7 @@ async def process_plan(
         repair_attempts += 1
         sql = await services.model.repair_sql(
             state["standalone_question"], state["context"], state["sql"],
-            state["repair_hint"], state["hidden"],
+            state["repair_hint"], state["hidden"], examples=state["examples"],
         )
         if sql_key(sql) in seen:
             return exhausted()
