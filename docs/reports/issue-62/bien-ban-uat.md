@@ -1,6 +1,6 @@
 # Issue #62 · Biên bản UAT trên bản online ngày 17/12/2026
 
-**Kết luận: không có lỗi mức Blocker hoặc High.** Các luồng P0 và P1 đã kiểm tra đều đạt. Có 4 điểm mức thấp và 1 điểm mức trung bình, ghi ở mục 4. BA đã đồng ý với kết luận này trên issue #62, phần sign-off chờ các mục ở cuối biên bản.
+**Kết luận: không có lỗi mức Blocker hoặc High.** Các luồng P0 và P1 đã kiểm tra đều đạt, trừ giới hạn tần suất bấm 👍 ở ca P1-14. Có 4 điểm mức thấp và 1 điểm mức trung bình, ghi ở mục 4. BA đã đồng ý với kết luận này trên issue #62, phần sign-off chờ các mục ở cuối biên bản.
 
 | | |
 | :--- | :--- |
@@ -49,7 +49,7 @@
 | HITL-01 | Truy vấn 106,52 MiB | Đạt | Dừng ở `awaiting_approval`, [ảnh](images/06-hitl.png) |
 | HITL-02 | Chạy khi chưa duyệt | Đạt | 409 |
 | HITL-03 | Duyệt rồi chạy | Đạt | 5 dòng, [ảnh](images/07-approved.png) |
-| HITL-04 | Truy vấn vượt trần 200 MiB | Đạt | Ước tính 216 MiB, dừng với `COST_LIMIT` |
+| HITL-04 | Truy vấn vượt trần 200 MiB | Đạt | Ước tính 234 MiB, dừng với `COST_LIMIT` |
 | UI-18 | Hủy truy vấn đang chờ duyệt | Đạt | Hiện trạng thái đã hủy |
 
 SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Việc BE tự chặn lệnh ghi được chứng minh bằng SAF-10.
@@ -69,13 +69,18 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | P1-09 | Admin tắt mẫu | Đạt | Một lần gọi, mẫu ngừng dùng |
 | P1-10 | Admin từ chối mẫu | Đạt | 200 |
 | P1-11 | Kho mẫu sau kiểm thử | Đạt | 41 mẫu đang bật, như trước kiểm thử |
-| P1-12 | Bấm 👍 20 lần liên tiếp trên một lượt hỏi | Đạt | Chỉ thêm 1 mẫu chờ duyệt. Cả 20 lần trả 204, không có giới hạn tần suất, xem M1 |
+| P1-12 | Chống trùng khi bấm 👍 20 lần trên một lượt hỏi | Đạt | 20 lần thành công, đúng 1 mẫu chờ duyệt |
+| P1-14 | Giới hạn tần suất bấm 👍 | Không đạt | Cả 20 lần trả 204, không có 429, xem M1 |
 | P1-13 | Mẫu vừa duyệt được dùng cho câu sau | Đạt | Bật mẫu thì mẫu đứng đầu 3 ví dụ được chọn, độ tương đồng 0,883. Tắt mẫu thì không còn |
 | UI-03 | Tải CSV | Đạt | Có UTF-8 BOM, đủ 26 dòng dữ liệu và tiêu đề. BA đã mở bằng Excel, tiếng Việt hiển thị đúng |
 | UI-12 | Màn hình 375 px | Đạt | Không tràn ngang, [ảnh](images/12-mobile.png) |
 | UI-13 | Tiêu đề thẻ câu ngoài phạm vi | Đạt | "Chưa trả lời được câu hỏi này" |
 | UI-14 | Bấm đúp "Xác nhận chạy" | Đạt | Chỉ gửi một yêu cầu chạy |
 | UI-15, UI-17 | Gợi ý sửa SQL theo vai trò | Đạt | Analyst không thấy, Admin có nút |
+
+**Cách bảo vệ kho mẫu dùng chung:** mỗi lần chạy dùng câu hỏi có khoảng ngày ngẫu nhiên. Script chỉ nhận một mẫu khi mẫu chưa có trước lúc test, đúng câu hỏi, đúng tài khoản gửi và đúng SQL. Mọi lệnh duyệt, từ chối và tắt chỉ chạy trên mẫu đã nhận. Không xác minh được thì ca dừng và ghi lý do. Khi có lỗi giữa chừng, script vẫn dọn mẫu của mình.
+
+**HITL-04** dùng SQL cố định do Admin gửi. SQL do model sinh cho cùng câu hỏi có lần chỉ quét 197 MiB, dưới trần 200 MiB, nên không kiểm tra được trần quét.
 
 **P1-13** gọi thẳng bộ truy xuất của sản phẩm với cùng cơ sở dữ liệu online, vì API không trả danh sách ví dụ được chọn. Câu thử giữ cách viết của Planner, giống dữ liệu đầu vào khi chạy thật. Nếu đưa câu gốc chưa viết lại thì mẫu đứng hạng 3 với độ tương đồng 0,708 và bị bước chọn đa dạng MMR bỏ qua. Như vậy duyệt mẫu không bảo đảm mẫu được dùng cho mọi câu gần nghĩa.
 
@@ -96,7 +101,7 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 - `COST_LIMIT` mới kiểm tra bằng API. BA sẽ kiểm tra trên giao diện.
 - BUG-04 do BA phát hiện, chờ BE xem log: trả lời "Năm nay" cho câu hỏi lại về số phiên web thì lượt sau bị chặn `ACCESS_DENIED`.
 
-Kiểm thử để lại trên cơ sở dữ liệu chung một mẫu đã tắt và hai mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
+Kiểm thử để lại trên cơ sở dữ liệu chung ba mẫu đã tắt và bốn mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
 
 ## 6. Xác nhận
 
@@ -111,4 +116,6 @@ Kiểm thử để lại trên cơ sở dữ liệu chung một mẫu đã tắt
 UAT_ANALYST="email:mật_khẩu" UAT_ADMIN="email:mật_khẩu" python scripts/uat_online.py --out ket-qua-uat.json
 ```
 
-Thêm `--only limits retrieval` để chạy riêng HITL-04, P1-12 và P1-13. Ca P1-13 bật tạm một mẫu đã tắt rồi tắt lại.
+Thêm `--only feedback` để chạy riêng P1-03 đến P1-14, `--only limits` để chạy riêng HITL-04. Mỗi lần chạy nhóm `feedback` để lại một mẫu đã tắt và một mẫu bị từ chối. P1-14 sẽ báo không đạt cho tới khi BE có giới hạn tần suất.
+
+Phần thao tác mẫu có kiểm thử mock trong `tests/test_uat_online.py`.

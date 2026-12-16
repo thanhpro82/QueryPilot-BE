@@ -2,7 +2,7 @@
 
 Cần UAT_ANALYST và UAT_ADMIN dạng email:mật_khẩu trong biến môi trường, SUPABASE_URL và
 SUPABASE_ANON_KEY trong .env. Mỗi lần chạy khoảng 20 lượt hỏi nên có tốn token của bản online.
-Ca duyệt ví dụ tự tắt mẫu vừa duyệt khi kết thúc.
+Ca duyệt ví dụ tạo mẫu riêng cho mỗi lần chạy, chỉ ghi lên đúng các mẫu đó và tự dọn khi kết thúc.
 
 Dùng: python scripts/uat_online.py --out ket-qua-uat.json
 """
@@ -13,7 +13,9 @@ import argparse
 import asyncio
 import json
 import os
+import random
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -21,7 +23,7 @@ import httpx
 from querypilot.config import settings
 
 API = os.environ.get("UAT_API", "https://querypilot-be.onrender.com/api/v1")
-SAMPLE = "Tháng 5/2025 khách nữ đặt bao nhiêu đơn bị trả lại?"
+STATUSES = ("pending", "approved", "disabled")
 DONE = {
     "ready",
     "awaiting_approval",
@@ -247,157 +249,236 @@ def edges(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None:
         r.add(case, title, out["status"] == "blocked", brief(out))
 
 
-def pending(admin: httpx.Client, query_sql: str) -> dict | None:
-    squash = " ".join(query_sql.split())
-    for item in admin.get("/admin/few-shot").json()["items"]:
-        if " ".join(item["sql_query"].split()) == squash:
-            return item
-    return None
+class NotOurs(RuntimeError):
+    """Không chứng minh được mẫu thuộc lượt kiểm thử này."""
 
 
-def feedback_loop(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None:
-    def rate(snapshot: dict, rating: str) -> int:
-        body = {"query_id": snapshot["query_id"], "rating": rating}
-        return analyst.post("/feedback", json=body).status_code
+def squash(sql: str) -> str:
+    return " ".join(sql.split())
 
-    approved_before = admin.get("/admin/few-shot", params={"status": "approved"}).json()
-    s = ask(analyst, SAMPLE)
-    if s["status"] != "completed":
-        r.add("P1-03", "Bấm 👍 tạo mẫu chờ duyệt", False, brief(s))
-        return
-    code = rate(s, "up")
-    time.sleep(4)
-    item = pending(admin, s["sql"])
-    ok = code == 204 and item is not None and item["is_verified"] is False
-    r.add("P1-03", "Bấm 👍 tạo mẫu chờ duyệt", ok, f"{code}, {brief(s)}")
-    if item is None:
-        return
-    path = f"/admin/few-shot/{item['id']}"
-    code = analyst.post(f"{path}/approve").status_code
-    r.add("P1-04", "Analyst không được duyệt mẫu", code == 403, str(code))
-    count = len(admin.get("/admin/few-shot").json()["items"])
-    rate(s, "up")
-    time.sleep(3)
-    again = len(admin.get("/admin/few-shot").json()["items"])
-    r.add(
-        "P1-05", "Bấm lặp không tạo mẫu trùng", again == count, f"{count} rồi {again}"
-    )
-    done = admin.post(f"{path}/approve")
-    verified = done.status_code == 200 and done.json()["is_verified"]
-    r.add(
-        "P1-06", "Admin duyệt thì mẫu được bật", bool(verified), str(done.status_code)
-    )
-    if verified:
-        try:
-            rate(s, "down")
-            time.sleep(2)
-            items = admin.get("/admin/few-shot", params={"status": "approved"}).json()[
-                "items"
-            ]
-            alive = any(x["id"] == item["id"] and x["is_verified"] for x in items)
-            r.add("P1-07", "Bấm 👎 không tự tắt mẫu đã duyệt", alive, str(alive))
-            t = ask(analyst, "Tháng 6/2025 khách nam đặt bao nhiêu đơn bị trả lại?")
-            r.add(
-                "P1-08",
-                "Câu tương tự sau khi duyệt",
-                t["status"] == "completed",
-                brief(t),
+
+def random_period() -> str:
+    """Khoảng ngày ngẫu nhiên để câu hỏi và SQL của mỗi lần chạy không trùng mẫu đã có."""
+    year, month = random.choice((2024, 2025)), random.randint(1, 12)
+    first, last = random.randint(1, 13), random.randint(14, 28)
+    return f"Từ ngày {first} đến hết ngày {last} tháng {month}/{year}"
+
+
+class OwnSamples:
+    """Mọi lệnh ghi lên kho mẫu đi qua lớp này và chỉ chạm ID đã xác minh là của lượt test.
+
+    Kho mẫu dùng chung với người khác, nên một ID chỉ được nhận khi đủ bốn điều kiện: chưa có
+    trước lúc test, đúng câu hỏi vừa gửi, đúng tài khoản gửi và đúng SQL của lượt hỏi.
+    """
+
+    def __init__(self, admin: httpx.Client, email: str) -> None:
+        self.admin = admin
+        self.email = email.casefold()
+        self.before = {x["id"] for x in self.listing(*STATUSES)}
+        self.state: dict[str, str] = {}
+
+    def listing(self, *statuses: str) -> list[dict]:
+        found = []
+        for status in statuses:
+            params = {"status": status}
+            while True:
+                reply = self.admin.get("/admin/few-shot", params=params)
+                reply.raise_for_status()
+                page = reply.json()
+                found += page["items"]
+                if not page.get("next_cursor"):
+                    break
+                params = {"status": status, "cursor": page["next_cursor"]}
+        return found
+
+    def matches(self, snapshot: dict, question: str) -> list[dict]:
+        rows = [
+            x
+            for x in self.listing("pending")
+            if x["id"] not in self.before
+            and x["original_question"] == question
+            and squash(x["sql_query"]) == squash(snapshot["sql"])
+        ]
+        if any(not x.get("created_by_email") for x in rows):
+            raise NotOurs("API không trả người gửi nên không xác minh được mẫu")
+        return [x for x in rows if x["created_by_email"].casefold() == self.email]
+
+    def claim(self, snapshot: dict, question: str) -> dict:
+        # BE tạo mẫu ở tác vụ nền nên có thể xuất hiện trễ.
+        for _ in range(6):
+            time.sleep(3)
+            rows = self.matches(snapshot, question)
+            if rows:
+                break
+        if len(rows) != 1:
+            raise NotOurs(
+                f"có {len(rows)} mẫu khớp lượt test, cần đúng 1. "
+                "Cần xem tay hàng chờ duyệt"
             )
-        finally:
-            off = admin.patch(path, json={"is_verified": False})
-            ok = off.status_code == 200 and off.json()["status"] == "disabled"
-            r.add("P1-09", "Admin tắt mẫu bằng một lần bấm", ok, str(off.status_code))
+        self.state[rows[0]["id"]] = "pending"
+        return rows[0]
 
-    s = ask(analyst, "Tháng 4/2025 khách nam đặt bao nhiêu đơn bị hủy?")
-    if s["status"] == "completed":
-        rate(s, "up")
-        time.sleep(4)
-        item = pending(admin, s["sql"])
-        code = (
-            admin.post(f"/admin/few-shot/{item['id']}/reject").status_code
-            if item
-            else None
-        )
-        gone = item is not None and pending(admin, s["sql"]) is None
-        r.add("P1-10", "Admin từ chối mẫu", code == 200 and gone, str(code))
-    after = admin.get("/admin/few-shot", params={"status": "approved"}).json()
-    same = [x["id"] for x in approved_before["items"]] == [
-        x["id"] for x in after["items"]
-    ]
-    r.add(
-        "P1-11",
-        "Kho mẫu đang bật trở về như trước",
-        same,
-        f"{len(after['items'])} mẫu trang đầu",
-    )
+    def path(self, sample: str) -> str:
+        if sample not in self.state:
+            raise NotOurs(f"từ chối ghi lên mẫu {sample} ngoài lượt test")
+        return f"/admin/few-shot/{sample}"
 
+    def decide(self, sample: str, action: str) -> httpx.Response:
+        path = self.path(sample)
+        if action == "disable":
+            reply = self.admin.patch(path, json={"is_verified": False})
+        else:
+            reply = self.admin.post(f"{path}/{action}")
+        if reply.status_code == 200:
+            self.state[sample] = reply.json()["status"]
+        return reply
 
-def limits(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None:
-    s = ask(
-        analyst,
-        "Thống kê số phiên và số sự kiện web theo nguồn truy cập, loại sự kiện, "
-        "trình duyệt và thành phố/bang của phiên từ trước đến nay",
-    )
-    ok = s["status"] == "blocked" and (s.get("error") or {}).get("code") == "COST_LIMIT"
-    r.add("HITL-04", "Truy vấn vượt trần 200 MiB", ok, brief(s))
-
-    s = ask(analyst, SAMPLE)
-    if s["status"] != "completed":
-        r.add("P1-12", "Bấm 👍 dồn dập", False, brief(s))
-        return
-    before = {x["id"] for x in admin.get("/admin/few-shot").json()["items"]}
-    body = {"query_id": s["query_id"], "rating": "up"}
-    codes = [analyst.post("/feedback", json=body).status_code for _ in range(20)]
-    time.sleep(6)
-    after = {x["id"] for x in admin.get("/admin/few-shot").json()["items"]}
-    added = after - before
-    counts = {code: codes.count(code) for code in sorted(set(codes))}
-    r.add(
-        "P1-12",
-        "Bấm 👍 20 lần liên tiếp",
-        len(added) <= 1,
-        f"mã trả về {counts}, thêm {len(added)} mẫu chờ duyệt",
-    )
-    for item in added:
-        admin.post(f"/admin/few-shot/{item}/reject")
+    def cleanup(self) -> list[str]:
+        """Hoàn tác mẫu của lượt này. Đọc lại trạng thái vì lệnh trước có thể lỗi giữa chừng."""
+        left = []
+        live = {x["id"]: x["status"] for x in self.listing("pending", "approved")}
+        for sample in self.state:
+            status = live.get(sample)
+            if status is None:
+                continue
+            action = "reject" if status == "pending" else "disable"
+            if self.decide(sample, action).status_code != 200:
+                left.append(sample)
+        return left
 
 
-def retrieval(r: Report, admin: httpx.Client) -> None:
-    """Bật lại mẫu đã tắt ở lần UAT trước, xem nó có được chọn cho câu tương tự không."""
+def picked_examples(question: str) -> list[str]:
+    """ID các ví dụ mà bộ truy xuất của sản phẩm chọn, vì API không trả danh sách này."""
     from querypilot.query_plan import build_retriever
     from querypilot.retrieval import RetrievalRequest
 
-    rows = admin.get("/admin/few-shot", params={"status": "disabled"}).json()["items"]
-    item = next((x for x in rows if x["original_question"] == SAMPLE), None)
-    if item is None:
-        r.add("P1-13", "Truy xuất mẫu vừa duyệt", False, "không có mẫu đã tắt để thử")
+    async def run() -> list[str]:
+        context = await build_retriever().aretrieve(
+            RetrievalRequest(question, "analyst")
+        )
+        return [example.id for example in context.examples]
+
+    return asyncio.run(run())
+
+
+def feedback_loop(
+    r: Report,
+    analyst: httpx.Client,
+    admin: httpx.Client,
+    email: str,
+    picked: Callable[[str], list[str]] = picked_examples,
+) -> None:
+    own = OwnSamples(admin, email)
+    try:
+        review_cases(r, analyst, own, picked)
+        reject_case(r, analyst, own)
+    except (NotOurs, httpx.HTTPError) as exc:
+        r.add("P1-STOP", "Dừng ca kho mẫu", False, f"{type(exc).__name__}: {exc}")
+    finally:
+        if own.state:
+            try:
+                left = own.cleanup()
+            except httpx.HTTPError as exc:
+                left = [f"{type(exc).__name__}, cần dọn tay {list(own.state)}"]
+            r.add(
+                "P1-11",
+                "Không còn mẫu thử nào đang bật hoặc chờ duyệt",
+                not left,
+                f"{len(own.state)} mẫu của lượt này, còn sót {left}",
+            )
+
+
+def rate(analyst: httpx.Client, snapshot: dict, rating: str) -> int:
+    body = {"query_id": snapshot["query_id"], "rating": rating}
+    return analyst.post("/feedback", json=body).status_code
+
+
+def review_cases(
+    r: Report,
+    analyst: httpx.Client,
+    own: OwnSamples,
+    picked: Callable[[str], list[str]],
+) -> None:
+    question = f"{random_period()} khách nữ đặt bao nhiêu đơn bị trả lại?"
+    s = ask(analyst, question)
+    if s["status"] != "completed":
+        raise NotOurs("lượt hỏi không hoàn tất: " + brief(s))
+
+    codes = [rate(analyst, s, "up") for _ in range(20)]
+    counts = {code: codes.count(code) for code in sorted(set(codes))}
+    accepted = codes.count(204)
+    if not accepted:
+        r.add("P1-03", "Bấm 👍 tạo mẫu chờ duyệt", False, f"mã trả về {counts}")
+        raise NotOurs("không lần bấm 👍 nào thành công")
+    sample = own.claim(s, question)
+    r.add("P1-03", "Bấm 👍 tạo mẫu chờ duyệt", not sample["is_verified"], brief(s))
+    r.add(
+        "P1-12",
+        "Bấm 👍 lặp lại không tạo mẫu trùng",
+        accepted >= 2,
+        f"{accepted} lần thành công, 1 mẫu chờ duyệt",
+    )
+    r.add("P1-14", "Giới hạn tần suất bấm 👍", 429 in codes, f"mã trả về {counts}")
+
+    code = analyst.post(f"{own.path(sample['id'])}/approve").status_code
+    r.add("P1-04", "Analyst không được duyệt mẫu", code == 403, str(code))
+
+    similar = sample["question_vi"].replace("khách nữ", "khách nam")
+    before = sample["id"] in picked(similar)
+    done = own.decide(sample["id"], "approve")
+    verified = done.status_code == 200 and done.json()["is_verified"]
+    r.add("P1-06", "Admin duyệt thì mẫu được bật", verified, str(done.status_code))
+    if not verified:
         return
-    # Sản phẩm truy xuất bằng câu Planner viết lại, nên câu thử giữ cách viết của mẫu.
-    question = item["question_vi"].replace("khách nữ", "khách nam")
-    question = question.replace("tháng 5/2025", "tháng 6/2025")
+    during = sample["id"] in picked(similar)
+    t = ask(analyst, question.replace("khách nữ", "khách nam"))
+    r.add("P1-08", "Hỏi câu tương tự", t["status"] == "completed", brief(t))
 
-    async def picked() -> list[str]:
-        found = build_retriever()
-        context = await found.aretrieve(RetrievalRequest(question, "analyst"))
-        return [f"{e.question_vi} ({e.score:.3f})" for e in context.examples]
+    code = rate(analyst, s, "down")
+    time.sleep(2)
+    alive = any(x["id"] == sample["id"] for x in own.listing("approved"))
+    ok = code == 204 and alive
+    r.add("P1-07", "Bấm 👎 không tự tắt mẫu đã duyệt", ok, f"{code}, còn bật {alive}")
 
-    def chosen(examples: list[str]) -> bool:
-        return any(e.startswith(item["question_vi"]) for e in examples)
+    off = own.decide(sample["id"], "disable")
+    ok = off.status_code == 200 and off.json()["status"] == "disabled"
+    r.add("P1-09", "Admin tắt mẫu bằng một lần bấm", ok, str(off.status_code))
+    after = sample["id"] in picked(similar)
+    r.add(
+        "P1-13",
+        "Mẫu được chọn khi bật và biến mất khi tắt",
+        during and not before and not after,
+        f"trước {before}, khi bật {during}, sau khi tắt {after}",
+    )
 
-    async def probe() -> tuple[list[str], list[str], list[str]]:
-        path = f"/admin/few-shot/{item['id']}"
-        before = await picked()
-        try:
-            admin.patch(path, json={"is_verified": True}).raise_for_status()
-            during = await picked()
-        finally:
-            admin.patch(path, json={"is_verified": False}).raise_for_status()
-        return before, during, await picked()
 
-    before, during, after = asyncio.run(probe())
-    ok = not chosen(before) and chosen(during) and not chosen(after)
-    detail = f"trước {before}, khi bật {during}, sau khi tắt {after}"
-    r.add("P1-13", "Mẫu được chọn khi bật và biến mất khi tắt", ok, detail)
+def reject_case(r: Report, analyst: httpx.Client, own: OwnSamples) -> None:
+    question = f"{random_period()} khách nam đặt bao nhiêu đơn bị hủy?"
+    s = ask(analyst, question)
+    if s["status"] != "completed" or rate(analyst, s, "up") != 204:
+        raise NotOurs("không tạo được mẫu để từ chối: " + brief(s))
+    sample = own.claim(s, question)
+    code = own.decide(sample["id"], "reject").status_code
+    gone = all(x["id"] != sample["id"] for x in own.listing("pending"))
+    r.add("P1-10", "Admin từ chối mẫu", code == 200 and gone, str(code))
+
+
+def limits(r: Report, admin: httpx.Client) -> None:
+    # SQL cố định do Admin gửi, vì SQL model sinh có lần chỉ quét 197 MiB, dưới trần.
+    sql = (
+        "SELECT event_type, traffic_source, browser, city, state, created_ym, "
+        "COUNT(DISTINCT session_id) AS so_phien, COUNT(id) AS so_su_kien "
+        "FROM `querypilot-data01.thelook_ecommerce_dw.events` "
+        "GROUP BY event_type, traffic_source, browser, city, state, created_ym LIMIT 10"
+    )
+    s = ask(admin, "Có bao nhiêu đơn hàng trong tháng 9/2025?", run=False)
+    if s["status"] == "ready":
+        body = {"version": s["version"], "sql": sql}
+        reply = admin.post(f"/query/{s['query_id']}/revise", json=body)
+        reply.raise_for_status()
+        s = wait(admin, s["query_id"])
+    ok = s["status"] == "blocked" and (s.get("error") or {}).get("code") == "COST_LIMIT"
+    r.add("HITL-04", "Truy vấn vượt trần 200 MiB", ok, brief(s))
 
 
 def main() -> None:
@@ -406,13 +487,13 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", default=[], help="tên nhóm ca cần chạy")
     args = parser.parse_args()
     analyst, admin = login(os.environ["UAT_ANALYST"]), login(os.environ["UAT_ADMIN"])
+    email = os.environ["UAT_ANALYST"].split(":", 1)[0]
     report = Report()
     groups = {
         "core": lambda: core(report, analyst, admin),
         "edges": lambda: edges(report, analyst, admin),
-        "feedback": lambda: feedback_loop(report, analyst, admin),
-        "limits": lambda: limits(report, analyst, admin),
-        "retrieval": lambda: retrieval(report, admin),
+        "feedback": lambda: feedback_loop(report, analyst, admin, email),
+        "limits": lambda: limits(report, admin),
     }
     for name in args.only or groups:
         groups[name]()
