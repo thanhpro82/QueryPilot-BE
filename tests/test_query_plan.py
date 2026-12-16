@@ -456,6 +456,17 @@ def test_execute_generates_chart_spec_and_llm_insight(api):
         ],
         "truncated": False,
     }
+    from unittest.mock import DEFAULT
+
+    from querypilot.admin_api import log_item
+    from querypilot.step_metrics import gateway_attempt, record_usage
+
+    def report_usage(*args):
+        gateway_attempt()
+        record_usage({"prompt_tokens": 42, "completion_tokens": 12})
+        return DEFAULT
+
+    model.summarize.side_effect = report_usage
     model.summarize.return_value = (
         "Outerwear & Coats dẫn đầu doanh thu thuần quý 3/2025 với 31.245,50 USD "
         "(đã loại đơn hủy và hoàn trả)."
@@ -472,6 +483,16 @@ def test_execute_generates_chart_spec_and_llm_insight(api):
         "x": "category",
         "y": "net_revenue_usd",
     }
+    assert "_step_metrics" not in snap
+    stored = app.dependency_overrides[dependencies]().store.rows["u", query_id]
+    metrics = log_item({
+        "step_metrics": stored["_step_metrics"], "created_at": "2026-12-16T00:00:00Z"
+    })["step_metrics"]
+    assert metrics[-1]["prompt_tokens"] == 42
+    assert metrics[-1]["completion_tokens"] == 12
+    assert [m["step"] for m in metrics] == [
+        "planner", "rag", "sql_generation", "estimate", "execute", "insight"
+    ]
     assert "Outerwear & Coats" in snap["result"]["insight"]
     model.summarize.assert_called_once()
 

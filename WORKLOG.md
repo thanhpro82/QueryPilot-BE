@@ -199,3 +199,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Từ Hữu Minh Vũ | #47 · Gộp hướng dẫn lặp và rút gọn metadata cột | Chờ review | [Đo trên 17 lượt](docs/reports/issue-47/compact.md). Input giảm 22,91%, output tăng 18,55%. EX 12/14 → 13/14. H02 vẫn lệch. Ruff sạch, 724 test đạt. | — |
+
+## 2026-12-16 · Nhật ký hiệu năng Admin
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ | Mở rộng số đo từng bước từ PR #71, lưu theo lượt hỏi và bổ sung GET /logs cho Admin | Đã kiểm tra local | Ruff đạt, 752 test qua. Thử một câu thật trên local, 26 dòng, 6 bước khớp Supabase và GET /logs, 10.694 token, 29,05 giây. Không cần migration. | — |

@@ -46,6 +46,8 @@ def run(sql, fixes=(), sizes=(1,), columns=None):
     )
     snap = store.save.await_args.args[1]
     assert snap["_repair_attempts"] == model.repair_sql.await_count
+    steps = [m["step"] for m in snap["_step_metrics"]]
+    assert steps.count("sql_repair") == snap["_repair_attempts"]
     assert all(c.kwargs["job_config"].dry_run for c in client.query.call_args_list)
     assert [e["status"] for e in events if e["status"] != "planning"] == [
         snap["status"]
