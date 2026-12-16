@@ -126,3 +126,4 @@
 - `2026-12-17 05:12` · `604ec46` (`test/uat-online-62`) **maivtn-0764** — test(uat): biên bản UAT trên bản online và kịch bản demo (#62) · *11 file(s)*
 - `2026-12-17 05:12` · `8f61f2c` (`test/uat-online-62`) **maivtn-0764** — docs(demo): ghi đúng trạng thái duyệt SQL tham chiếu (#62) · *1 file(s)*
 - `2026-12-17 05:13` · `3145561` (`test/uat-online-62`) **maivtn-0764** — docs(demo): sửa số lượt hỏi chưa đối chiếu (#62) · *1 file(s)*
+- `2026-12-17 05:36` · `93f2101` (`test/uat-online-62`) **maivtn-0764** — test(uat): bổ sung ca vượt trần, bấm lặp và truy xuất mẫu vừa duyệt (#62) · *3 file(s)*
