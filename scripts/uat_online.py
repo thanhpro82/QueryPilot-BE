@@ -10,6 +10,7 @@ Dùng: python scripts/uat_online.py --out ket-qua-uat.json
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import time
@@ -20,6 +21,7 @@ import httpx
 from querypilot.config import settings
 
 API = os.environ.get("UAT_API", "https://querypilot-be.onrender.com/api/v1")
+SAMPLE = "Tháng 5/2025 khách nữ đặt bao nhiêu đơn bị trả lại?"
 DONE = {
     "ready",
     "awaiting_approval",
@@ -259,7 +261,7 @@ def feedback_loop(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None
         return analyst.post("/feedback", json=body).status_code
 
     approved_before = admin.get("/admin/few-shot", params={"status": "approved"}).json()
-    s = ask(analyst, "Tháng 5/2025 khách nữ đặt bao nhiêu đơn bị trả lại?")
+    s = ask(analyst, SAMPLE)
     if s["status"] != "completed":
         r.add("P1-03", "Bấm 👍 tạo mẫu chờ duyệt", False, brief(s))
         return
@@ -330,15 +332,90 @@ def feedback_loop(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None
     )
 
 
+def limits(r: Report, analyst: httpx.Client, admin: httpx.Client) -> None:
+    s = ask(
+        analyst,
+        "Thống kê số phiên và số sự kiện web theo nguồn truy cập, loại sự kiện, "
+        "trình duyệt và thành phố/bang của phiên từ trước đến nay",
+    )
+    ok = s["status"] == "blocked" and (s.get("error") or {}).get("code") == "COST_LIMIT"
+    r.add("HITL-04", "Truy vấn vượt trần 200 MiB", ok, brief(s))
+
+    s = ask(analyst, SAMPLE)
+    if s["status"] != "completed":
+        r.add("P1-12", "Bấm 👍 dồn dập", False, brief(s))
+        return
+    before = {x["id"] for x in admin.get("/admin/few-shot").json()["items"]}
+    body = {"query_id": s["query_id"], "rating": "up"}
+    codes = [analyst.post("/feedback", json=body).status_code for _ in range(20)]
+    time.sleep(6)
+    after = {x["id"] for x in admin.get("/admin/few-shot").json()["items"]}
+    added = after - before
+    counts = {code: codes.count(code) for code in sorted(set(codes))}
+    r.add(
+        "P1-12",
+        "Bấm 👍 20 lần liên tiếp",
+        len(added) <= 1,
+        f"mã trả về {counts}, thêm {len(added)} mẫu chờ duyệt",
+    )
+    for item in added:
+        admin.post(f"/admin/few-shot/{item}/reject")
+
+
+def retrieval(r: Report, admin: httpx.Client) -> None:
+    """Bật lại mẫu đã tắt ở lần UAT trước, xem nó có được chọn cho câu tương tự không."""
+    from querypilot.query_plan import build_retriever
+    from querypilot.retrieval import RetrievalRequest
+
+    rows = admin.get("/admin/few-shot", params={"status": "disabled"}).json()["items"]
+    item = next((x for x in rows if x["original_question"] == SAMPLE), None)
+    if item is None:
+        r.add("P1-13", "Truy xuất mẫu vừa duyệt", False, "không có mẫu đã tắt để thử")
+        return
+    # Sản phẩm truy xuất bằng câu Planner viết lại, nên câu thử giữ cách viết của mẫu.
+    question = item["question_vi"].replace("khách nữ", "khách nam")
+    question = question.replace("tháng 5/2025", "tháng 6/2025")
+
+    async def picked() -> list[str]:
+        found = build_retriever()
+        context = await found.aretrieve(RetrievalRequest(question, "analyst"))
+        return [f"{e.question_vi} ({e.score:.3f})" for e in context.examples]
+
+    def chosen(examples: list[str]) -> bool:
+        return any(e.startswith(item["question_vi"]) for e in examples)
+
+    async def probe() -> tuple[list[str], list[str], list[str]]:
+        path = f"/admin/few-shot/{item['id']}"
+        before = await picked()
+        try:
+            admin.patch(path, json={"is_verified": True}).raise_for_status()
+            during = await picked()
+        finally:
+            admin.patch(path, json={"is_verified": False}).raise_for_status()
+        return before, during, await picked()
+
+    before, during, after = asyncio.run(probe())
+    ok = not chosen(before) and chosen(during) and not chosen(after)
+    detail = f"trước {before}, khi bật {during}, sau khi tắt {after}"
+    r.add("P1-13", "Mẫu được chọn khi bật và biến mất khi tắt", ok, detail)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", nargs="*", default=[], help="tên nhóm ca cần chạy")
     args = parser.parse_args()
     analyst, admin = login(os.environ["UAT_ANALYST"]), login(os.environ["UAT_ADMIN"])
     report = Report()
-    core(report, analyst, admin)
-    edges(report, analyst, admin)
-    feedback_loop(report, analyst, admin)
+    groups = {
+        "core": lambda: core(report, analyst, admin),
+        "edges": lambda: edges(report, analyst, admin),
+        "feedback": lambda: feedback_loop(report, analyst, admin),
+        "limits": lambda: limits(report, analyst, admin),
+        "retrieval": lambda: retrieval(report, admin),
+    }
+    for name in args.only or groups:
+        groups[name]()
     args.out.write_text(
         json.dumps(report.rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

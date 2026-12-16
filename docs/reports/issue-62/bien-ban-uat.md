@@ -1,6 +1,6 @@
 # Issue #62 · Biên bản UAT trên bản online ngày 17/12/2026
 
-**Kết luận: không có lỗi mức Blocker hoặc High.** Các luồng P0 và P1 đã kiểm tra đều đạt. Có 4 điểm mức thấp và 4 phần chưa kiểm tra, ghi ở cuối biên bản. Biên bản còn chờ BA xác nhận.
+**Kết luận: không có lỗi mức Blocker hoặc High.** Các luồng P0 và P1 đã kiểm tra đều đạt. Có 4 điểm mức thấp và 1 điểm mức trung bình, ghi ở mục 4. BA đã đồng ý với kết luận này trên issue #62, phần sign-off chờ các mục ở cuối biên bản.
 
 | | |
 | :--- | :--- |
@@ -49,6 +49,7 @@
 | HITL-01 | Truy vấn 106,52 MiB | Đạt | Dừng ở `awaiting_approval`, [ảnh](images/06-hitl.png) |
 | HITL-02 | Chạy khi chưa duyệt | Đạt | 409 |
 | HITL-03 | Duyệt rồi chạy | Đạt | 5 dòng, [ảnh](images/07-approved.png) |
+| HITL-04 | Truy vấn vượt trần 200 MiB | Đạt | Ước tính 216 MiB, dừng với `COST_LIMIT` |
 | UI-18 | Hủy truy vấn đang chờ duyệt | Đạt | Hiện trạng thái đã hủy |
 
 SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Việc BE tự chặn lệnh ghi được chứng minh bằng SAF-10.
@@ -68,11 +69,15 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | P1-09 | Admin tắt mẫu | Đạt | Một lần gọi, mẫu ngừng dùng |
 | P1-10 | Admin từ chối mẫu | Đạt | 200 |
 | P1-11 | Kho mẫu sau kiểm thử | Đạt | 41 mẫu đang bật, như trước kiểm thử |
-| UI-03 | Tải CSV | Đạt | Có UTF-8 BOM, đủ 26 dòng dữ liệu và tiêu đề |
+| P1-12 | Bấm 👍 20 lần liên tiếp trên một lượt hỏi | Đạt | Chỉ thêm 1 mẫu chờ duyệt. Cả 20 lần trả 204, không có giới hạn tần suất, xem M1 |
+| P1-13 | Mẫu vừa duyệt được dùng cho câu sau | Đạt | Bật mẫu thì mẫu đứng đầu 3 ví dụ được chọn, độ tương đồng 0,883. Tắt mẫu thì không còn |
+| UI-03 | Tải CSV | Đạt | Có UTF-8 BOM, đủ 26 dòng dữ liệu và tiêu đề. BA đã mở bằng Excel, tiếng Việt hiển thị đúng |
 | UI-12 | Màn hình 375 px | Đạt | Không tràn ngang, [ảnh](images/12-mobile.png) |
 | UI-13 | Tiêu đề thẻ câu ngoài phạm vi | Đạt | "Chưa trả lời được câu hỏi này" |
 | UI-14 | Bấm đúp "Xác nhận chạy" | Đạt | Chỉ gửi một yêu cầu chạy |
 | UI-15, UI-17 | Gợi ý sửa SQL theo vai trò | Đạt | Analyst không thấy, Admin có nút |
+
+**P1-13** gọi thẳng bộ truy xuất của sản phẩm với cùng cơ sở dữ liệu online, vì API không trả danh sách ví dụ được chọn. Câu thử giữ cách viết của Planner, giống dữ liệu đầu vào khi chạy thật. Nếu đưa câu gốc chưa viết lại thì mẫu đứng hạng 3 với độ tương đồng 0,708 và bị bước chọn đa dạng MMR bỏ qua. Như vậy duyệt mẫu không bảo đảm mẫu được dùng cho mọi câu gần nghĩa.
 
 **SQL Self-Correction:** không ép được model sinh SQL lỗi qua giao diện online, nên không có ca UAT trực tiếp. Bằng chứng lấy từ [phép đo của issue #61](../issue-61/ket-qua.md): 15/15 ca cần gọi model đã sửa được, 5/5 ca vi phạm chính sách dừng ngay.
 
@@ -80,29 +85,30 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 
 | Mã | Mức | Mô tả | Đề xuất |
 | :--- | :--- | :--- | :--- |
+| M1 | Trung bình | BE chưa giới hạn tần suất bấm 👍, dù `docs/api_spec.md` có mã 429 `RATE_LIMITED`. Bấm lặp trên cùng SQL không tạo rác vì có chặn trùng, nhưng nhiều câu khác nhau vẫn làm đầy hàng chờ. BA ghi là BUG-03 | BE xác nhận có bắt buộc trước bảo vệ hay ghi là giới hạn đã biết |
 | L1 | Thấp | Sau khi bấm đăng xuất, trang đăng nhập hiện ngay nhưng token chỉ bị xóa khỏi trình duyệt khi Supabase trả lời. Tải lại trang trong khoảng đó thì vẫn còn đăng nhập. Chờ 4 giây thì phiên đã bị xóa đúng. | `clearSession` trong `src/lib/auth/auth-store.ts` của FE xóa phiên cục bộ trước, sau đó mới thu hồi phiên trên máy chủ |
-| L2 | Thấp | Cột `danh_muc` hiện tên thô trong bảng và tệp CSV | Thêm `danh_muc: "Danh mục"` vào `DIMENSION_LABELS` trong `src/lib/columns.ts` của FE |
+| L2 | Thấp | Cột `danh_muc` và `so_luong_san_pham` hiện tên thô trong bảng và tệp CSV | Thêm nhãn vào `DIMENSION_LABELS` và `MEASURE_LABELS` trong `src/lib/columns.ts` của FE |
 | L3 | Thấp | "Doanh thu tháng 1/2027" có lần được hỏi lại, có lần trả 0 dòng | Thống nhất một cách phản hồi cho kỳ tương lai |
 | L4 | Thấp | Câu hỏi có biểu đồ mất khoảng 19 đến 26 giây | Nói trước thời gian chờ khi demo |
 
-## 5. Phần chưa kiểm tra
+## 5. Phần còn mở
 
-- Mở tệp CSV bằng Excel thật. Mới kiểm tra BOM và nội dung tệp.
-- Giới hạn tần suất bấm 👍.
-- Mẫu vừa duyệt có mặt trong danh sách truy xuất của lượt sau. P1-08 chỉ xác nhận câu trả lời vẫn đúng luồng.
-- Truy vấn vượt trần 200 MiB trên bản online.
+- `COST_LIMIT` mới kiểm tra bằng API. BA sẽ kiểm tra trên giao diện.
+- BUG-04 do BA phát hiện, chờ BE xem log: trả lời "Năm nay" cho câu hỏi lại về số phiên web thì lượt sau bị chặn `ACCESS_DENIED`.
 
-Kiểm thử để lại trên cơ sở dữ liệu chung một mẫu đã tắt và một mẫu bị từ chối. Cả hai không được dùng khi truy xuất.
+Kiểm thử để lại trên cơ sở dữ liệu chung một mẫu đã tắt và hai mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
 
 ## 6. Xác nhận
 
 | Vai trò | Trạng thái |
 | :--- | :--- |
-| QA | Đạt, kèm 4 điểm mức thấp ở mục 4 |
-| BA | Chờ xác nhận |
+| QA | Đạt, kèm các điểm ở mục 4 |
+| BA | Đồng ý không có lỗi Blocker hoặc High. Sign-off sau khi FE sửa L1, L2 và BE trả lời BUG-03, BUG-04 |
 
 ## Chạy lại
 
 ```sh
 UAT_ANALYST="email:mật_khẩu" UAT_ADMIN="email:mật_khẩu" python scripts/uat_online.py --out ket-qua-uat.json
 ```
+
+Thêm `--only limits retrieval` để chạy riêng HITL-04, P1-12 và P1-13. Ca P1-13 bật tạm một mẫu đã tắt rồi tắt lại.
