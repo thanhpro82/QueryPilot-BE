@@ -301,3 +301,14 @@ Ba câu sai và nguyên nhân:
 - E28 sai ở `full`. Mô hình tính số ngày lẻ bằng chênh lệch giây, còn đáp án chuẩn theo M18 dùng `DATE_DIFF` làm tròn theo ngày. Đây là sai lệch cách tính của mô hình so với glossary.
 
 Chưa kết luận về chênh lệch giữa hai cấu hình vì 20 câu chưa đủ cỡ mẫu cho McNemar.
+
+### 11.2. Đo lại E28 và M18
+
+Phạm vi: hai câu E28 và M18, hai cấu hình `full` và `full_fewshot`, ba lần chạy. Kết quả ở `eval/results/recheck-e28-m18`.
+
+| Câu | `full` | `full_fewshot` | Kết luận |
+| :--- | :---: | :---: | :--- |
+| E28 | 0 trên 3 | 3 trên 3 | Lỗi của bước sinh SQL. `full` tính tuổi tồn kho bằng chênh lệch thời gian, khác `DATE_DIFF` theo ngày của M18. Giữ nguyên đáp án chuẩn. |
+| M18 | 0 trên 3 | 2 trên 3 | Lượt sai trả tháng bằng `created_ym` dạng số `YYYYMM`, số đơn theo tháng đúng ý câu hỏi nhưng khác biểu diễn với đáp án chuẩn. |
+
+Quyết định: giữ nguyên đáp án chuẩn và quy tắc chấm ở `evaluation_plan.md`, không sửa thước đo sau khi đã thấy kết quả. M18 được ghi là giới hạn đã biết: EX có thể thấp hơn thực tế ở câu có cột thời gian. Nếu nhóm muốn coi `YYYYMM` và ngày đầu tháng là tương đương thì cần sửa quy tắc chấm trước lượt chạy đầy đủ và áp dụng cho mọi cấu hình.
