@@ -135,3 +135,4 @@
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
 - `2026-12-17 04:48` · `bb54531` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): báo cáo chính thức trên benchmark 110 lượt (#49) · *8 file(s)*
 - `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
+- `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
