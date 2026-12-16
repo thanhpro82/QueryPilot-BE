@@ -114,3 +114,5 @@
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*
+- `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
