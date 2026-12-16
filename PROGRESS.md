@@ -172,3 +172,4 @@
 - `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
 - `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
 - `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
+- `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
