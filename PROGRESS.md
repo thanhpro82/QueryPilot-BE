@@ -116,6 +116,7 @@
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
 - `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
 - `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
+- `2026-12-16 08:21` · `34d0284` (`fix/compact-prompts-47`) **Từ Hữu Minh Vũ** — fix(agent): compact planner, SQL instructions and schema metadata (#47) · *9 file(s)*
 - `2026-12-15 22:11` · `752c9ff` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — feat(agent): log per-query step latency and gateway usage (#47) · *12 file(s)*
 - `2026-12-15 22:11` · `c2aad61` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — test(agent): group usage assertions with retry coverage (#47) · *1 file(s)*
 - `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*

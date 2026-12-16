@@ -193,3 +193,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Từ Hữu Minh Vũ | #47 · Ghi token và thời gian từng bước theo query_id | Chờ review | [Đo runtime](docs/reports/issue-47/runtime.md). E01 completed với 6 bước, 11.880 input chat, 289 output, 32 input embedding. Ruff sạch, 728 test đạt. | — |
+
+## 2026-12-16 · Sprint 3 · Rút gọn prompt
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Gộp hướng dẫn lặp và rút gọn metadata cột | Chờ review | [Đo trên 17 lượt](docs/reports/issue-47/compact.md). Input giảm 22,91%, output tăng 18,55%. EX 12/14 → 13/14. H02 vẫn lệch. Ruff sạch, 724 test đạt. | — |
