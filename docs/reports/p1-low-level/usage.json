@@ -1,0 +1,378 @@
+[
+  {
+    "id": "E01",
+    "mode": "A",
+    "examples": [
+      "FS21",
+      "FS19",
+      "FS11"
+    ],
+    "omit": null,
+    "prompt": 9483,
+    "cached": 0,
+    "output": 153,
+    "seconds": 2.53
+  },
+  {
+    "id": "E01",
+    "mode": "B",
+    "examples": [
+      "FS21",
+      "FS19",
+      "FS11"
+    ],
+    "omit": null,
+    "prompt": 9500,
+    "cached": 0,
+    "output": 134,
+    "seconds": 2.35,
+    "ex": true
+  },
+  {
+    "id": "E02",
+    "mode": "B",
+    "examples": [
+      "FS02",
+      "FS21",
+      "FS05"
+    ],
+    "omit": null,
+    "prompt": 9550,
+    "cached": 0,
+    "output": 162,
+    "seconds": 2.19,
+    "ex": true
+  },
+  {
+    "id": "E02",
+    "mode": "A",
+    "examples": [
+      "FS02",
+      "FS21",
+      "FS05"
+    ],
+    "omit": null,
+    "prompt": 9533,
+    "cached": 1711,
+    "output": 223,
+    "seconds": 3.0
+  },
+  {
+    "id": "E03",
+    "mode": "A",
+    "examples": [
+      "FS11",
+      "FS19",
+      "FS04"
+    ],
+    "omit": null,
+    "prompt": 9459,
+    "cached": 1711,
+    "output": 148,
+    "seconds": 2.14
+  },
+  {
+    "id": "E03",
+    "mode": "B",
+    "examples": [
+      "FS11",
+      "FS19",
+      "FS04"
+    ],
+    "omit": null,
+    "prompt": 9476,
+    "cached": 0,
+    "output": 145,
+    "seconds": 2.49
+  },
+  {
+    "id": "E04",
+    "mode": "B",
+    "examples": [
+      "FS21",
+      "FS31",
+      "FS33"
+    ],
+    "omit": null,
+    "prompt": 9648,
+    "cached": 0,
+    "output": 155,
+    "seconds": 2.47,
+    "ex": true
+  },
+  {
+    "id": "E04",
+    "mode": "A",
+    "examples": [
+      "FS21",
+      "FS31",
+      "FS33"
+    ],
+    "omit": null,
+    "prompt": 9631,
+    "cached": 1711,
+    "output": 153,
+    "seconds": 2.06
+  },
+  {
+    "id": "M01",
+    "mode": "A",
+    "examples": [
+      "FS21",
+      "FS27",
+      "FS28"
+    ],
+    "omit": null,
+    "prompt": 9914,
+    "cached": 1711,
+    "output": 232,
+    "seconds": 2.42
+  },
+  {
+    "id": "M01",
+    "mode": "B",
+    "examples": [
+      "FS21",
+      "FS27",
+      "FS28"
+    ],
+    "omit": null,
+    "prompt": 9931,
+    "cached": 0,
+    "output": 287,
+    "seconds": 3.0,
+    "ex": true
+  },
+  {
+    "id": "M02",
+    "mode": "B",
+    "examples": [
+      "FS09",
+      "FS25",
+      "FS08"
+    ],
+    "omit": null,
+    "prompt": 9573,
+    "cached": 0,
+    "output": 263,
+    "seconds": 3.06
+  },
+  {
+    "id": "M02",
+    "mode": "A",
+    "examples": [
+      "FS09",
+      "FS25",
+      "FS08"
+    ],
+    "omit": null,
+    "prompt": 9556,
+    "cached": 1711,
+    "output": 238,
+    "seconds": 2.98
+  },
+  {
+    "id": "E01",
+    "mode": "C",
+    "examples": [
+      "FS11",
+      "FS05",
+      "FS04"
+    ],
+    "omit": "FS21",
+    "prompt": 9517,
+    "cached": 0,
+    "output": 121,
+    "seconds": 2.11,
+    "ex": true
+  },
+  {
+    "id": "E02",
+    "mode": "C",
+    "examples": [
+      "FS02",
+      "FS32",
+      "FS11"
+    ],
+    "omit": "FS21",
+    "prompt": 9633,
+    "cached": 0,
+    "output": 175,
+    "seconds": 2.5,
+    "ex": true
+  },
+  {
+    "id": "E04",
+    "mode": "C",
+    "examples": [
+      "FS31",
+      "FS10",
+      "FS23"
+    ],
+    "omit": "FS21",
+    "prompt": 9754,
+    "cached": 0,
+    "output": 138,
+    "seconds": 1.98,
+    "ex": true
+  },
+  {
+    "id": "M01",
+    "mode": "C",
+    "examples": [
+      "FS05",
+      "FS28",
+      "FS27"
+    ],
+    "omit": "FS21",
+    "prompt": 9947,
+    "cached": 0,
+    "output": 185,
+    "seconds": 2.25,
+    "ex": true
+  },
+  {
+    "id": "E01",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8986,
+    "cached": 0,
+    "output": 82,
+    "seconds": 2.04
+  },
+  {
+    "id": "E02",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8983,
+    "cached": 8958,
+    "output": 112,
+    "seconds": 2.27
+  },
+  {
+    "id": "E03",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8984,
+    "cached": 8958,
+    "output": 137,
+    "seconds": 2.57
+  },
+  {
+    "id": "E04",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8987,
+    "cached": 8958,
+    "output": 107,
+    "seconds": 1.96
+  },
+  {
+    "id": "M01",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8986,
+    "cached": 8958,
+    "output": 187,
+    "seconds": 2.51
+  },
+  {
+    "id": "M02",
+    "mode": "D",
+    "examples": [],
+    "omit": null,
+    "prompt": 8983,
+    "cached": 8958,
+    "output": 239,
+    "seconds": 2.96
+  },
+  {
+    "id": "E01",
+    "mode": "E",
+    "examples": [
+      "FS21",
+      "FS19",
+      "FS11"
+    ],
+    "omit": null,
+    "prompt": 9476,
+    "cached": 0,
+    "output": 157,
+    "seconds": 3.11
+  },
+  {
+    "id": "E02",
+    "mode": "E",
+    "examples": [
+      "FS02",
+      "FS21",
+      "FS05"
+    ],
+    "omit": null,
+    "prompt": 9523,
+    "cached": 8954,
+    "output": 163,
+    "seconds": 2.6
+  },
+  {
+    "id": "E03",
+    "mode": "E",
+    "examples": [
+      "FS11",
+      "FS19",
+      "FS04"
+    ],
+    "omit": null,
+    "prompt": 9453,
+    "cached": 8954,
+    "output": 153,
+    "seconds": 2.57
+  },
+  {
+    "id": "E04",
+    "mode": "E",
+    "examples": [
+      "FS21",
+      "FS31",
+      "FS33"
+    ],
+    "omit": null,
+    "prompt": 9617,
+    "cached": 8954,
+    "output": 160,
+    "seconds": 2.27
+  },
+  {
+    "id": "M01",
+    "mode": "E",
+    "examples": [
+      "FS21",
+      "FS27",
+      "FS28"
+    ],
+    "omit": null,
+    "prompt": 9886,
+    "cached": 8954,
+    "output": 305,
+    "seconds": 3.37
+  },
+  {
+    "id": "M02",
+    "mode": "E",
+    "examples": [
+      "FS09",
+      "FS25",
+      "FS08"
+    ],
+    "omit": null,
+    "prompt": 9547,
+    "cached": 8954,
+    "output": 217,
+    "seconds": 2.69
+  }
+]

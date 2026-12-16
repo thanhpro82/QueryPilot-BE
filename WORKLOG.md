@@ -184,3 +184,16 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | :--- | :--- | :--- | :--- | :--- |
 | Nguyễn Tuấn Thành | [#63](https://github.com/thanhpro82/QueryPilot-BE/issues/63) Cập nhật đồng bộ bộ tài liệu Deliverables theo đúng hiện trạng Sprint 3: `README.md` (Live URL, Tech Stack thực tế FPT AI Gateway + Render + Vercel, hướng dẫn chạy local), `JOURNAL.md` (tổng kết Sprint 1, Sprint 2 và tiến độ Sprint 3), `docs/PRD.md` (chốt dataset TheLook & ghi rõ thay `dbt` bằng Business Glossary v1.3 + Few-shot RAG) và `docs/README.md`. | 🔍 Chờ review | `README.md`, `JOURNAL.md`, `docs/PRD.md`, `docs/README.md` | 0.5h |
+
+## 2026-12-15 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 Tách ví dụ khỏi system prompt, kiểm tra vòng phản hồi #60 và sửa SQL #61 | Chờ review | [Báo cáo](docs/reports/issue-47/ket-qua.md). 724 test đạt, Ruff sạch. 6 câu giảm 44.916 token chưa cache. FE #23 duyệt, tắt và bật mẫu trên pgvector riêng. | — |
+| Từ Hữu Minh Vũ | #47 · Bổ sung [sơ đồ luồng P1](docs/reports/p1-low-level/so-do.md) cho PR #70 | Chờ review | 7 sơ đồ Mermaid, 9 trang HTML. Tách số đo khảo sát và số đo sau triển khai. | — |
+
+## 2026-12-16 · Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | #47 · Ghi token và thời gian từng bước theo query_id | Chờ review | [Đo runtime](docs/reports/issue-47/runtime.md). E01 completed với 6 bước, 11.880 input chat, 289 output, 32 input embedding. Ruff sạch, 728 test đạt. | — |

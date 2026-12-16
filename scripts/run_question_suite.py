@@ -19,7 +19,12 @@ from google.cloud import bigquery
 from querypilot.admin_store import load_runtime_policy
 from querypilot.config import settings
 from querypilot.preview_model import PreviewModel
-from querypilot.query_plan import build_retriever, denied_kind, is_question_to_user, missing_detail
+from querypilot.query_plan import (
+    build_retriever,
+    denied_kind,
+    is_question_to_user,
+    missing_detail,
+)
 from querypilot.retrieval import RetrievalRequest
 from querypilot.sql_policy import InvalidQuery, PolicyDenied, checked_tree
 
@@ -38,7 +43,7 @@ def parse(path: Path) -> list[dict]:
     for line in path.read_text(encoding="utf-8").splitlines():
         m = ROW.match(line)
         if m:
-            cid, question, expected, note = m.groups()
+            cid, question, expected, _note = m.groups()
             exp = expected.split("(")[0].strip()
             allowed = {"OK"} if exp.startswith("OK") else set()
             if exp.startswith("HỎI LẠI"):
@@ -90,9 +95,12 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
                 return out
             clar = decision.get("clarification")
             question = decision.get("question")
-            if not (isinstance(clar, str) and clar.strip()) and isinstance(question, str):
-                if is_question_to_user(question):
-                    clar = question
+            if (
+                not (isinstance(clar, str) and clar.strip())
+                and isinstance(question, str)
+                and is_question_to_user(question)
+            ):
+                clar = question
             if isinstance(clar, str) and clar.strip():
                 out.update(outcome="HỎI LẠI", detail=clar.strip()[:200], user_text=clar)
                 return out
@@ -108,7 +116,9 @@ async def run_case(case: dict, model, retriever, client, policy, sem) -> dict:
                 return out
             ctx = await retriever.aretrieve(RetrievalRequest(question, "analyst", "suite"))
             try:
-                sql = await model.sql(question, ctx.to_prompt_block())
+                sql = await model.sql(
+                    question, ctx.to_prompt_block(include_examples=False), examples=ctx.examples
+                )
             except PolicyDenied as exc:
                 out.update(outcome="CHẶN", detail=f"model denied: {exc}")
                 return out
