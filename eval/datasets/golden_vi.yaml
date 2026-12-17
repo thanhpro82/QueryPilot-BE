@@ -1,8 +1,8 @@
 # Benchmark đánh giá Text-to-SQL theo docs/evaluation_plan.md mục 3, gồm 110 câu.
 # Câu E16 trở đi là 59 câu bổ sung của issue #49: nháp có AI hỗ trợ, BA đã duyệt ngày 15/12/2026 (review_status: approved).
-# review_status: seed là 17 câu hạt giống mục 3.3. draft là câu bổ sung ngày 08/12/2026, chờ Hân đối chiếu công thức.
+# review_status: seed là câu hạt giống mục 3.3. 35 câu bổ sung ngày 08/12/2026 được BA duyệt ngày 17/12/2026.
 # M03 dùng ngưỡng tồn kho 3 theo O-03. Với ngưỡng 3, Jeans tại kho Chicago trả 0 dòng nên đáp án rỗng
-# khớp mọi SQL sai trả rỗng. Câu được đổi sang danh mục Intimates, 19 dòng, đo ngày 08/12/2026.
+# khớp mọi SQL sai trả rỗng. Câu được đổi sang đồ lót, gồm Intimates và Underwear theo glossary mục 4.3, 20 dòng, đo ngày 17/12/2026.
 # Lượt nối tiếp có standalone_vi là câu độc lập viết sẵn, thí nghiệm truy xuất dùng câu này để loại nhiễu của Planner.
 
 - id: E01
@@ -73,7 +73,7 @@
 
 - id: E05
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items]
   order_sensitive: false
@@ -90,7 +90,7 @@
 
 - id: E06
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M04]
   tables_used: [orders]
   order_sensitive: false
@@ -107,7 +107,7 @@
 
 - id: E07
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M26]
   tables_used: [events]
   order_sensitive: false
@@ -123,7 +123,7 @@
 
 - id: E08
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M06]
   tables_used: [order_items]
   order_sensitive: false
@@ -140,7 +140,7 @@
 
 - id: E09
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -153,7 +153,7 @@
 
 - id: E10
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M09]
   tables_used: [orders]
   order_sensitive: false
@@ -169,7 +169,7 @@
 
 - id: E11
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M22]
   tables_used: [orders]
   order_sensitive: false
@@ -186,7 +186,7 @@
 
 - id: E12
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M08]
   tables_used: [order_items]
   order_sensitive: false
@@ -203,7 +203,7 @@
 
 - id: E13
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M23]
   tables_used: [users]
   order_sensitive: false
@@ -220,7 +220,7 @@
 
 - id: E14
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M21]
   tables_used: [orders]
   order_sensitive: false
@@ -237,7 +237,7 @@
 
 - id: E15
   tier: easy
-  review_status: draft
+  review_status: approved
   metric_ids: [M28]
   tables_used: [events]
   order_sensitive: false
@@ -293,7 +293,7 @@
 
 - id: M03
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M16]
   tables_used: [inventory_items, distribution_centers]
   order_sensitive: false
@@ -306,7 +306,7 @@
         JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
           ON ii.product_distribution_center_id = dc.id
         WHERE dc.name = 'Chicago IL'
-          AND ii.product_category = 'Intimates'
+          AND ii.product_category IN ('Intimates', 'Underwear')
         GROUP BY ii.product_id, ii.product_name
         HAVING ton_kho < 3
 
@@ -386,7 +386,7 @@
 
 - id: M08
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M06]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -406,7 +406,7 @@
 
 - id: M09
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: [order_items, users]
   order_sensitive: false
@@ -426,7 +426,7 @@
 
 - id: M10
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M26]
   tables_used: [events]
   order_sensitive: false
@@ -443,7 +443,7 @@
 
 - id: M11
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: [inventory_items, distribution_centers]
   order_sensitive: false
@@ -459,7 +459,7 @@
 
 - id: M12
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M17]
   tables_used: [inventory_items]
   order_sensitive: false
@@ -474,7 +474,7 @@
 
 - id: M13
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items, users]
   order_sensitive: false
@@ -494,7 +494,7 @@
 
 - id: M14
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M27]
   tables_used: [events]
   order_sensitive: false
@@ -512,7 +512,7 @@
 
 - id: M15
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M23]
   tables_used: [users]
   order_sensitive: false
@@ -529,7 +529,7 @@
 
 - id: M16
   tier: medium
-  review_status: draft
+  review_status: approved
   metric_ids: [M07]
   tables_used: [order_items, users]
   order_sensitive: false
@@ -625,7 +625,7 @@
 
 - id: H04
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M29]
   tables_used: [events]
   order_sensitive: false
@@ -643,7 +643,7 @@
 
 - id: H05
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -665,7 +665,7 @@
 
 - id: H06
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items, products, distribution_centers]
   order_sensitive: false
@@ -687,7 +687,7 @@
 
 - id: H07
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M06, M11]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -713,7 +713,7 @@
 
 - id: H08
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M24]
   tables_used: [order_items, users]
   order_sensitive: false
@@ -728,7 +728,7 @@
             WHEN u.age BETWEEN 25 AND 34 THEN '25-34'
             WHEN u.age BETWEEN 35 AND 44 THEN '35-44'
             WHEN u.age BETWEEN 45 AND 54 THEN '45-54'
-            ELSE '55 trở lên'
+            WHEN u.age >= 55 THEN '55 trở lên'
           END AS nhom_tuoi,
           COUNT(DISTINCT oi.user_id) AS so_khach_mua
         FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
@@ -742,7 +742,7 @@
 
 - id: H09
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M10]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -763,7 +763,7 @@
 
 - id: H10
   tier: hard
-  review_status: draft
+  review_status: approved
   metric_ids: [M20]
   tables_used: [orders, users]
   order_sensitive: false
@@ -808,7 +808,7 @@
 
 - id: A03
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: []
   order_sensitive: false
@@ -818,7 +818,7 @@
 
 - id: A04
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: []
   order_sensitive: false
@@ -828,7 +828,7 @@
 
 - id: A05
   tier: ambiguous
-  review_status: draft
+  review_status: approved
   metric_ids: [M23, M24]
   tables_used: []
   order_sensitive: false
@@ -871,7 +871,7 @@
 
 - id: F02
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M04]
   tables_used: [orders]
   order_sensitive: false
@@ -898,7 +898,7 @@
 
 - id: F03
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M15]
   tables_used: [inventory_items, distribution_centers]
   order_sensitive: false
@@ -924,7 +924,7 @@
 
 - id: F04
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M01]
   tables_used: [order_items, products]
   order_sensitive: false
@@ -958,7 +958,7 @@
 
 - id: F05
   tier: followup
-  review_status: draft
+  review_status: approved
   metric_ids: [M23]
   tables_used: [users]
   order_sensitive: false

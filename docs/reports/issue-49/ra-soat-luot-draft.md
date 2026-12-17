@@ -2,7 +2,9 @@
 
 Ngày 17/12/2026. Phạm vi là 35 câu có `review_status: draft` trong `eval/datasets/golden_vi.yaml`, gồm 36 lượt có SQL tham chiếu và 3 câu mơ hồ không có SQL.
 
-**Kết luận: 35/36 lượt khớp `docs/business_glossary.md` v1.3. M03 cần BA quyết định. H08 nên sửa cách viết, kết quả không đổi.** Đây là bước rà của QA. Trạng thái `draft` giữ nguyên cho tới khi BA xác nhận.
+**Kết luận: 35/36 lượt khớp `docs/business_glossary.md` v1.3. M03 cần bổ sung danh mục, H08 nên sửa cách viết.**
+
+**Cập nhật ngày 17/12/2026:** BA [đồng ý cả hai điểm](https://github.com/thanhpro82/QueryPilot-BE/issues/49#issuecomment-7788605170). M03 và H08 đã sửa trong `golden_vi.yaml`, 35 câu chuyển sang `approved`. Phần dưới giữ nguyên nội dung lúc rà.
 
 ## Cách rà
 
