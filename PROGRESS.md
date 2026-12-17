@@ -190,3 +190,4 @@
 - `2026-12-17 21:02` · `7a43da4` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 kiểm COST_LIMIT với trần do Admin cấu hình trên bản online (#62) · *2 file(s)*
 - `2026-12-17 21:04` · `b39cf24` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 đạt sau khi BA xem thẻ COST_LIMIT trên giao diện (#62) · *2 file(s)*
 - `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
+- `2026-12-17 21:51` · `5fcf6cf` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ P1-07, P1-12, BUG-05 và P1-13 theo review của Vũ, ghi FE #29 đã merge (#62) · *1 file(s)*
