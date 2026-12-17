@@ -214,3 +214,4 @@
 - `2026-12-18 06:12` · `51356b8` (`docs/slides-html`) **maivtn-0764** — docs(slides): kẻ bảng metric 5 cột cho slide phương pháp và chỉ số ngoài độ chính xác, kèm link nguồn (#49) · *1 file(s)*
 - `2026-12-18 06:16` · `18b8021` (`docs/slides-html`) **maivtn-0764** — docs(slides): phần của Mai chỉ trình bày thay đổi sau P0 ngày 10/12, bỏ slide thực nghiệm P0 và cách đo đã trình bày (#49) · *1 file(s)*
 - `2026-12-18 06:19` · `d5fecae` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ nút xem script ở slide của Mai (#49) · *1 file(s)*
+- `2026-12-18 06:22` · `a617435` (`docs/slides-html`) **maivtn-0764** — docs(slides): sửa dòng kho ví dụ, phép đo 60,9 lên 80,0% không so kho 28 với 41 (#49) · *1 file(s)*
