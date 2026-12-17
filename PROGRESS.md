@@ -201,3 +201,4 @@
 - `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
 - `2026-12-17 21:51` · `5fcf6cf` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ P1-07, P1-12, BUG-05 và P1-13 theo review của Vũ, ghi FE #29 đã merge (#62) · *1 file(s)*
 - `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
+- `2026-12-17 22:08` · `8ae6968` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): ghi nhận BA sign-off (#62) · *1 file(s)*
