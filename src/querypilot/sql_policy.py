@@ -285,6 +285,32 @@ class InvalidQuery(ValueError):
     """The SQL parser could not produce a query."""
 
 
+def _event_group_name(key: exp.Expression, select: exp.Select) -> str | None:
+    """Resolve only direct columns within this single-source events scope."""
+    projections = select.expressions
+    if isinstance(key, exp.Column):
+        if key.table:
+            return key.name
+        matches = [p for p in projections if p.alias_or_name.casefold() == key.name.casefold()]
+        if not matches:
+            return key.name
+        if len(matches) != 1:
+            return None
+        projection = matches[0]
+    elif isinstance(key, exp.Literal) and key.is_int:
+        # Bound conversion even for a pathological integer literal.
+        if len(key.this) > len(str(len(projections))):
+            return None
+        index = int(key.this)
+        if not 1 <= index <= len(projections):
+            return None
+        projection = projections[index - 1]
+    else:
+        return None
+    source = projection.unalias()
+    return source.name if isinstance(source, exp.Column) else None
+
+
 def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     name = column.name
     parent = column.parent
@@ -301,7 +327,7 @@ def _check_event_column(column: exp.Column, select: exp.Select) -> None:
     if name in {"city", "state", "uri"}:
         group = select.args.get("group")
         grouped = group and any(
-            isinstance(key, exp.Column) and key.name == name
+            _event_group_name(key, select) == name
             for key in group.expressions
         )
         metric = any(item.find(exp.AggFunc) for item in select.expressions)

@@ -2,9 +2,13 @@ import asyncio
 import json
 import logging
 import re
+from collections import OrderedDict, deque
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from math import ceil
+from threading import Lock
+from time import monotonic
 from typing import Annotated, Literal, TypedDict
 from uuid import UUID, uuid4
 
@@ -978,6 +982,35 @@ def query_router(current_user: Callable) -> APIRouter:
     return router
 
 
+class FeedbackLimit:
+    """Sliding window for positive feedback on the single-worker deployment."""
+
+    MAX_LIKES = 5
+    WINDOW_SECONDS = 60
+
+    def __init__(self):
+        self._lock = Lock()
+        self._expiry: OrderedDict[str, deque[float]] = OrderedDict()
+
+    def retry_after(self, user: str) -> int:
+        with self._lock:
+            now = monotonic()
+            # Buckets are ordered by last accepted like. Drop inactive users first.
+            while self._expiry and next(iter(self._expiry.values()))[-1] <= now:
+                self._expiry.popitem(last=False)
+            times = self._expiry.setdefault(user, deque())
+            while times and times[0] <= now:
+                times.popleft()
+            if len(times) >= self.MAX_LIKES:
+                return ceil(times[0] - now)
+            times.append(now + self.WINDOW_SECONDS)
+            self._expiry.move_to_end(user)
+            return 0
+
+
+feedback_limit = FeedbackLimit()
+
+
 def chat_router(current_user: Callable) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
     user_dependency = Depends(current_user)
@@ -1035,6 +1068,17 @@ def chat_router(current_user: Callable) -> APIRouter:
                 },
                 status_code=422,
             )
+        if body.rating == "up":
+            delay = feedback_limit.retry_after(user["id"])
+            if delay:
+                return JSONResponse(
+                    {"error": {
+                        "code": "RATE_LIMITED",
+                        "message": f"Bạn gửi lượt thích quá nhanh. Thử lại sau {delay} giây.",
+                    }},
+                    status_code=429,
+                    headers={"Retry-After": str(delay)},
+                )
         updated = {
             **current,
             "_feedback": {

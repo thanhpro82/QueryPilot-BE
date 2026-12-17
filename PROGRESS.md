@@ -183,3 +183,4 @@
 - `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
 - `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
 - `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
+- `2026-12-17 19:53` · `5db5d71` (`fix/uat-feedback-event-grouping-62`) **Từ Hữu Minh Vũ** — fix(uat): giới hạn lượt thích và nhận diện nhóm sự kiện theo bí danh, vị trí (#62) · *10 file(s)*

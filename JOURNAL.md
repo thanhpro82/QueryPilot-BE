@@ -35,9 +35,9 @@
    - Hỏi đáp đa lượt (giới hạn 8 lượt gần nhất), hỏi lại tối đa 2 vòng khi mơ hồ, bảng kết quả + biểu đồ Recharts + lời giải thích tiếng Việt.
    - Trang Admin đầy đủ: Quản lý Schema (bật/tắt bảng/cột & tự re-embed), Cấu hình ngưỡng (`hitl_threshold_bytes`, `max_bytes_billed`, `low_stock_threshold`), Nhật ký truy vấn lọc theo ngày/email, và Quản lý tài khoản (`/admin/users`).
    - 4 lớp bảo mật chống Prompt Injection & rò rỉ PII (đạt **10/10 PASS** trên bộ kiểm thử injection `ket-qua-injection-gpt-5.6-luna.json`).
-2. **Triển khai Online (Production — 100% Free Stack):**
-   - FE trên **Vercel** (`https://query-pilot-fe.vercel.app`), BE trên **Render** (`https://querypilot-be.onrender.com`, Singapore), DB/Auth/RAG trên **Supabase**, ping giữ sống bằng **UptimeRobot**.
-   - Chuyển hoàn toàn LLM (`Azure:gpt-5.6-luna`) & Embedding (`Alibaba:Qwen3.7-Text-Embedding`, 1536 chiều) sang **FPT AI Gateway**; tối ưu **Prompt Caching** (tỷ lệ cache hit bước sinh SQL tăng từ `17%` lên `93%`).
+2. **Triển khai Online (Hạ tầng dùng gói miễn phí + Chi phí AI tính theo token):**
+   - Các dịch vụ hạ tầng đang chạy trong hạn mức miễn phí: FE trên **Vercel Hobby** (`https://query-pilot-fe.vercel.app`), BE trên **Render Free** (`https://querypilot-be.onrender.com`, Singapore), DB/Auth/RAG trên **Supabase Free**, kho dữ liệu **BigQuery** (1 TB quét miễn phí/tháng), ping giữ sống bằng **UptimeRobot Free**.
+   - **Chi phí AI tính riêng theo token** qua **FPT AI Gateway** (`Azure:gpt-5.6-luna` & `Alibaba:Qwen3.7-Text-Embedding`, 1536 chiều — chi tiết đơn giá & chi phí thực đo mỗi câu hỏi xem trong bộ Slide `#77`); đã tối ưu **Prompt Caching** (tách ví dụ few-shot ở `#70`) và rút gọn prompt (`#72`).
 3. **Kiểm thử E2E & Chuẩn hóa Nghiệp vụ:**
    - Báo cáo giữa kỳ ngày `10/12` hoàn tất đúng hạn.
    - Kiểm thử E2E vòng 2 trên môi trường Online đạt **45/45 PASS** (`docs/reports/issue-36/e2e-vong-2-2026-12-12.md`).
@@ -56,9 +56,10 @@
 
 > **Mục tiêu Sprint 3:** Hoàn thiện các tính năng nâng cao P1, đo lường khách quan theo khung đánh giá 5 trụ cột, nghiệm thu UAT toàn bộ P0 + P1 và đóng gói bảo vệ cuối kỳ.
 
-### 🔄 Tiến độ cập nhật (`2026-12-15`)
+### 🔄 Tiến độ cập nhật (`2026-12-17`)
 - ✅ **SQL Self-Correction (`#61` — PR `#64`, `#66`):** Hệ thống cho phép tối đa 2 vòng sửa. Trong [22 ca kiểm thử](docs/reports/issue-61/ket-qua.md), SQLGlot chuẩn hóa được **2 ca** và model sửa thành công **15/15 ca** ngay vòng đầu. Cả **5/5 ca** vi phạm (email, giá vốn, DELETE, nhiều câu lệnh, cột Admin đã tắt) đều dừng với `ACCESS_DENIED` trước khi gọi model sửa SQL.
-- ✅ **Few-shot Tự học có Admin duyệt (`#60` — PR `#65` + migration `009`):** Hoàn thiện tầng BE với lọc trùng SQL chuẩn hóa giữ literal, 4 API duyệt/từ chối/bật-tắt và trigger chống vượt quyền ở DB.
-- ✅ **FE P1 Polish (`FE #19`, `#20`, `#21`):** Đã sửa 4 lỗi nhỏ E2E vòng 2, thêm nút **Tải CSV (UTF-8 BOM, chống formula injection)**, nâng cấp Hồ sơ hiển thị Tên + Email và thêm Chuông cảnh báo tồn kho thấp.
-- 🟡 **Đang thực hiện:** Màn hình Admin duyệt mẫu học AI (`FE #16`), báo cáo đánh giá tổng hợp 5 trụ cột (`#49` → `eval/results/report.md`), UAT toàn hệ thống (`#62`) và đóng gói bảo vệ (`#63`).
+- ✅ **Few-shot Tự học có Admin duyệt (`#60` — BE PR `#65` + migration `009`, FE PR `#23`):** Hoàn thiện trọn vẹn cả BE (lọc trùng SQL chuẩn hóa giữ literal, 4 API duyệt/từ chối/bật-tắt, trigger chống vượt quyền ở DB) và màn hình **Admin Duyệt mẫu AI** trên FE (`FE #23`, gồm rollback bật/tắt 1 chạm).
+- ✅ **FE P1 Polish, Cảnh báo M16 & Đo lường từng bước (`FE #19–#29`, `BE #67`, `#70–#73`, `#79`):** Đã thêm nút **Tải CSV** (UTF-8 BOM, chống formula injection), nâng cấp Hồ sơ hiển thị Tên + Email, Chuông cảnh báo tồn kho thấp M16 (1 truy vấn BigQuery dưới trần 50 MiB), hiển thị token & thời gian từng bước trong Nhật ký Admin (không lộ PII) và vá lỗi UAT BUG-03/BUG-04/L1/L2.
+- ✅ **Đánh giá Benchmark (`#49` — PR `#74`, `#76`):** Hoàn tất 660/660 lượt chính thức trên 110 câu hỏi tiếng Việt đã BA duyệt 100% (`eval/results/report.md`: EX `60,9% → 80,0%`, McNemar `p = 0,00002`, Consistency@3 `83,5%`).
+- 🟡 **Còn chờ chốt trước Freeze (`18/12`):** Hoàn tất sign-off biên bản UAT phía BA (`#62` — PR `#80`), cập nhật số đo prompt sản phẩm (`#81`) và đóng gói Release `main` + Bảo vệ (`#63`).
 - 📌 **Quyết định phạm vi P1:** Bỏ tầng `dbt Semantic Model` trong phạm vi 18 ngày, thay bằng **Business Glossary v1.3 + 41 Verified Few-shot RAG** để giữ kiến trúc gọn nhẹ và tập trung nguồn lực cho Self-Correction, Self-Learning RAG và Evaluation.

@@ -250,3 +250,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Từ Hữu Minh Vũ | Đồng bộ #69 sau #77 và sửa phân loại 22 ca kiểm thử SQL trong JOURNAL.md. | Chờ review | [Kết quả #61](docs/reports/issue-61/ket-qua.md) gồm 2 ca SQLGlot chuẩn hóa, 15 ca model sửa và 5 ca bị chặn. | — |
+
+## 2026-12-17 · UAT #62 · BUG-03 và BUG-04
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | Giới hạn lượt thích theo tài khoản trong một worker và kiểm tra bí danh, vị trí GROUP BY trên events. | Chờ review và chạy lại online | [Spec](docs/superpowers/specs/2026-12-17-uat-62.md). Tái hiện 7 ca lỗi trước sửa. Ruff và 852 test BE đạt, FE lint, 13 test và build đạt. | — |

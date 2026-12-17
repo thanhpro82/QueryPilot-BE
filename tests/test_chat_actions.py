@@ -592,3 +592,73 @@ def test_sse_ids_increase_through_reapproval():
         assert future.result(timeout=5).status_code == 202
     assert client.get(f"/api/v1/query/{query_id}").json()["status"] == "completed"
     assert ids == [3, 5, 6, 7]
+
+
+def test_feedback_limit(monkeypatch):
+    from querypilot import query_plan
+
+    store = FakeStore()
+    user = str(uuid4())
+    ids = [str(uuid4()) for _ in range(2)]
+    for uid in [user, "other-reviewer"]:
+        for qid in ids:
+            store.rows[uid, qid] = {
+                "query_id": qid, "status": "completed", "_revision": 1, "version": 1,
+                "_standalone_question": "Doanh thu", "_created_at": datetime.now(UTC).isoformat(),
+            }
+    calls = []
+    monkeypatch.setattr(query_plan, "propose", lambda *args: calls.append(args))
+    monkeypatch.setattr(query_plan, "feedback_limit", query_plan.FeedbackLimit())
+    now = 10.0
+    monkeypatch.setattr(query_plan, "monotonic", lambda: now)
+    client, _, _ = make_client(store, user_id=user)
+
+    def send(qid, rating="up"):
+        return client.post("/api/v1/feedback", json={"query_id": qid, "rating": rating})
+
+    assert send(str(uuid4())).status_code == 404
+    results = [send(ids[0]).status_code for _ in range(20)]
+    assert results == [204] * 5 + [429] * 15
+    assert len(calls) == 5
+    assert send(ids[0], "down").status_code == 204
+    now += 59.1
+    blocked = send(ids[1])
+    assert blocked.status_code == 429
+    assert blocked.json()["error"]["code"] == "RATE_LIMITED"
+    assert blocked.headers["retry-after"] == "1"
+    assert "_feedback" not in store.rows[user, ids[1]]
+    assert len(calls) == 5
+    client, _, _ = make_client(store, user_id="other-reviewer")
+    assert send(ids[1]).status_code == 204
+    client, _, _ = make_client(store, user_id=user)
+    now = 70.0
+    assert send(ids[1]).status_code == 204
+
+
+def test_feedback_limit_parallel():
+    from querypilot.query_plan import FeedbackLimit
+
+    limit = FeedbackLimit()
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        delays = list(pool.map(limit.retry_after, ["u1"] * 20))
+    assert delays.count(0) == 5
+    assert all(0 <= delay <= 60 for delay in delays)
+
+
+def test_feedback_limit_slides(monkeypatch):
+    from querypilot import query_plan
+
+    limit = query_plan.FeedbackLimit()
+    now = 0
+    monkeypatch.setattr(query_plan, "monotonic", lambda: now)
+    assert limit.retry_after("a") == 0
+    now = 10
+    assert limit.retry_after("b") == 0
+    now = 20
+    assert [limit.retry_after("a") for _ in range(4)] == [0] * 4
+    now = 60
+    assert limit.retry_after("a") == 0
+    assert limit.retry_after("a") == 20
+    now = 80
+    assert limit.retry_after("a") == 0
+    assert "b" not in limit._expiry
