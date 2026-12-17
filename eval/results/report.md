@@ -40,7 +40,7 @@ Sáu câu có kết quả khác đáp án:
 - **E02, E32:** GMV loại cả đơn trả hàng. Prompt đo chỉ nêu cách tính doanh thu thuần, còn prompt sản phẩm đã có định nghĩa GMV.
 - **M31:** thời gian giao hàng tính từ lúc xuất kho thay vì từ lúc đặt hàng theo M20.
 - **F06 lượt 1:** lọc kỳ theo ngày giao thay vì ngày đặt hàng theo D-05.
-- **M03:** "đồ lót" được hiểu gồm cả danh mục Underwear, ra 20 dòng thay vì 19. Cách hiểu này khớp mục 4.3 của glossary, nên BA đã đồng ý sửa đáp án ngày 17/12/2026. Chấm lại theo đáp án mới, câu này vẫn chỉ đúng 1 trên 3 lần nên EX không đổi, chi tiết ở `docs/reports/issue-49/ra-soat-luot-draft.md`.
+- **M03:** chỉ đúng 1 trên 3 lần. Theo đáp án 20 dòng đã sửa ngày 17/12/2026, lần 1 khớp, lần 2 trả thêm cột danh mục, lần 3 chỉ lấy `Intimates` nên thiếu 1 dòng. Theo đáp án cũ 19 dòng thì chỉ lần 3 đúng, nên EX không đổi. Chi tiết ở `docs/reports/issue-49/ra-soat-luot-draft.md`.
 - **M16:** lọc thêm kỳ trên bảng `orders`, lệch 0,02 USD ở nhóm khách nữ.
 
 **Phân tích phụ, thực hiện sau khi đã có kết quả.** Nếu chấp nhận câu trả lời có đủ các cột của đáp án và thêm cột khác, `full` đạt 76/110 và `full_fewshot` đạt 100/110, tức 90,9%. Số này chỉ dùng để hiểu nguyên nhân sai. Số chính thức vẫn là 80,0% theo quy tắc chấm đã chốt từ trước trong `docs/evaluation_plan.md`.
