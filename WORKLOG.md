@@ -268,3 +268,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) · Nghiệm thu UAT P0 + P1 trên bản online (Vercel ↔ Render) với hai vai trò Analyst và Admin, đối chiếu và đồng bộ với biên bản QA. Kiểm COST_LIMIT với trần do Admin cấu hình (API và giao diện), kiểm lại BUG-04 sau BE #79. Cập nhật P1-07, P1-12, P1-13 theo kết quả QA kiểm lại sau BE #79 và FE #29, rồi sign-off phía BA | 🔍 Chờ review | [Biên bản UAT](docs/reports/issue-62/uat-p0-p1.md). P0: 15/15 Đạt. P1: 11/13 Đạt, P1-01 và P1-02 không kiểm được qua giao diện nên dùng kết quả #61 (15/15 ca sửa được). BUG-03, BUG-04, BUG-05 đã sửa và kiểm lại đạt. Không có lỗi Blocker hoặc High, còn lại mức thấp (BUG-01, NOTE-01, NOTE-02, L3, L4) | 4h |
+
+## 2026-12-17 · Slide Final Demo · Giá trị kinh doanh và chi phí đầu tư
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | Cập nhật mục "Giá trị kinh doanh và hiệu quả đầu tư" theo hướng dẫn Final Demo. Viết lại 3 trong 6 slide: điểm sáng kèm bằng chứng và giới hạn, bảng KPI đã đo (thay bảng trước và sau vì repo chưa có số đo giờ công), chi phí đầu tư và lợi ích tách theo nhóm có nhãn mức bằng chứng, ROI và hoàn vốn dạng công thức kèm danh sách đầu vào còn thiếu. Ba slide chi phí sử dụng đã đo thật ở #77 giữ nguyên | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`, chỉ sửa trong vùng 4. Số liệu lấy từ `eval/results/report.md`, `docs/reports/issue-62/bien-ban-uat.md`, `docs/reports/issue-61/ket-qua.md` trên develop `7dc78e7`; đã đối chiếu từng số. Dựng hình 3 trang bằng trình duyệt ở khổ 1920×1080, không tràn. Chưa có ROI và hoàn vốn vì thiếu số yêu cầu mỗi tháng, giờ công, đơn giá giờ công, chi phí xây dựng; không dùng số giả định | — |

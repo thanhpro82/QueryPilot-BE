@@ -690,23 +690,83 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
 .roi-be b{color:var(--yellow)}
 .roi-be .roi-fm2{display:block;margin-top:6px;font-family:var(--mono);font-size:21px;color:#fff}
 .roi-ev{display:inline-block;font-size:18px;font-weight:700;color:var(--green);background:#dff0e5;border-radius:999px;padding:3px 12px;white-space:nowrap}
+
+/* trang Điểm sáng và giá trị kinh doanh (Final Demo) */
+.roi-sp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:20px}
+.roi-spc{background:var(--card);border-radius:16px;padding:16px 20px 14px}
+.roi-spc h4{font-size:25px;color:var(--navy);line-height:1.2;min-height:60px}
+.roi-spc p{font-size:19px;line-height:1.34;margin-top:7px;color:var(--ink)}
+.roi-spc p small{display:block;font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.roi-spc p.roi-spl{color:var(--muted)}
+.roi-spc .roi-ev{font-size:15px;padding:1px 9px;margin-right:4px}
+.roi-kpis.roi-k5{margin-top:18px}
+.roi-k5 .roi-kp{padding:16px 20px 14px}
+.roi-k5 .roi-kp>small{min-height:50px;font-size:20px}
+.roi-k5 .roi-ft b{font-size:44px}
+.roi-k5 .roi-ft b span{font-size:22px;font-weight:700;letter-spacing:0;color:var(--navy)}
+.roi-k5 .roi-kp p{font-size:16px;margin-top:8px}
+/* nhãn mức bằng chứng */
+.roi-evr{background:#e6ebf2;color:var(--navy)}
+.roi-evc{background:#fdf3d8;color:#8a6410}
+.roi-evn{background:#f6f1e6;color:var(--muted);border:1.5px dashed #b9ad97}
+/* trang Chi phí đầu tư và lợi ích */
+.roi-two .roi-row{font-size:20px;padding:6px 0}
+.roi-two .roi-row small{font-size:15px}
+.roi-two .roi-tot b{font-size:34px}
+.roi-gh{font-size:15px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:9px}
+.roi-rv{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+.roi-rv b{font-size:23px}
+.roi-rv .roi-ev{font-size:14px;padding:1px 9px}
+/* trang ROI và hoàn vốn */
+.roi-g2{display:grid;grid-template-columns:760px 1fr;gap:28px;margin-top:20px;align-items:start}
+.roi-fml{background:var(--card);border-radius:16px;padding:18px 24px 16px}
+.roi-fml h4{font-size:24px;color:var(--navy);margin-bottom:6px}
+.roi-fml p{font-family:var(--mono);font-size:17px;line-height:1.45;color:var(--ink);margin-top:10px}
+.roi-fml p b{display:block;font-family:var(--font);font-size:16px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.roi-g2 .roi-tb{margin-top:0;font-size:19px}
+.roi-g2 .roi-tb th{font-size:17px;padding:10px 14px}
+.roi-g2 .roi-tb td{padding:8px 14px}
+.roi-g2 .roi-ev{font-size:14px;padding:1px 8px}
+.roi-bz .roi-fm2{font-size:19px;line-height:1.4}
 </style>
 
-<section class="slide" data-sec="4" aria-label="Giá trị kinh doanh">
- <h2 class="t rv d1 ed">Giá trị kinh doanh: trước và sau QueryPilot</h2>
- <p class="sub rv d1 ed">Cho mỗi yêu cầu lấy số liệu, ví dụ “Doanh thu tháng này theo danh mục?”</p>
- <div class="kick roi-qh rv d3">Giá trị mang lại</div>
- <div class="roi-qs rv d4">
-  <div class="roi-qc"><h4 class="ed">Không cần biết lập trình</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Phải biết SQL (ngôn ngữ lấy dữ liệu)</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Gõ câu hỏi bằng tiếng Việt</em></p></div>
-  <div class="roi-qc"><h4 class="ed">Quy trình gọn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Nhiều bước, qua đội Data</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">1 bước: hỏi là có bảng, biểu đồ</em></p></div>
-  <div class="roi-qc"><h4 class="ed">Người dùng chủ động</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Thụ động chờ người khác làm</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Tự hỏi, tự hỏi tiếp khi cần</em></p></div>
-  <div class="roi-qc"><h4 class="ed">Ra quyết định nhanh</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Chờ báo cáo tổng hợp</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Có số liệu ngay trong cuộc họp</em></p></div>
-  <div class="roi-qc"><h4 class="ed">Dữ liệu an toàn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Phụ thuộc người làm cẩn thận</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Chỉ đọc, không sửa hay xóa; chặn thông tin cá nhân</em></p></div>
-  <div class="roi-qc"><h4 class="ed">Kiểm soát chi phí truy vấn</h4><p><span class="roi-t0">Trước</span><em class="ed" style="font-style:normal">Chạy rồi mới biết tốn bao nhiêu</em></p><p><span class="roi-t1">Sau</span><em class="ed" style="font-style:normal">Ước tính trước; câu tốn nhiều cần duyệt, quá lớn bị chặn</em></p></div>
+<section class="slide" data-sec="4" aria-label="Điểm sáng và giá trị kinh doanh">
+ <h2 class="t rv d1 ed">Giá trị kinh doanh: điểm sáng và bằng chứng</h2>
+ <p class="sub rv d1 ed">Mỗi điểm sáng có số đo thật kèm giới hạn. Giá trị tại doanh nghiệp thật chưa được đo</p>
+ <div class="roi-sp rv d2">
+  <div class="roi-spc"><h4 class="ed">Hỏi bằng tiếng Việt nghiệp vụ</h4>
+   <p class="ed"><small>Giá trị</small>Người không biết SQL tự hỏi và nhận bảng, biểu đồ</p>
+   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>88/110 câu đúng (80,0%) khi thêm 3 ví dụ mẫu; không có ví dụ chỉ 67/110 (60,9%)</p>
+   <p class="roi-spl ed"><small>Giới hạn</small>Dưới mục tiêu 85%; câu khó mới đúng 11/22. Đo bằng prompt ngày 09/12</p></div>
+  <div class="roi-spc"><h4 class="ed">Kiểm soát chi phí truy vấn</h4>
+   <p class="ed"><small>Giá trị</small>Biết trước dung lượng quét; câu tốn nhiều phải duyệt, quá lớn bị chặn</p>
+   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT online: câu 106,52 MiB dừng chờ duyệt; câu 234 MiB bị chặn vì vượt trần 200 MiB</p>
+   <p class="roi-spl ed"><small>Giới hạn</small>Chặn theo ước tính trước khi chạy; trần mỗi câu do Admin đặt</p></div>
+  <div class="roi-spc"><h4 class="ed">Bảo mật dữ liệu</h4>
+   <p class="ed"><small>Giá trị</small>Chỉ đọc; chặn thông tin cá nhân và câu lệnh nguy hiểm</p>
+   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT online chặn đúng 10/10 ca theo 4 mã OWASP; 5/5 ca vi phạm không được tự sửa SQL</p>
+   <p class="roi-spl ed"><small>Giới hạn</small>10 ca chưa đủ để ước lượng tỷ lệ chặn chung</p></div>
+  <div class="roi-spc"><h4 class="ed">Hội thoại và hỏi lại khi mơ hồ</h4>
+   <p class="ed"><small>Giá trị</small>Hỏi nối tiếp không cần nhắc lại; câu mơ hồ được hỏi lại thay vì đoán</p>
+   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT: "Còn quý 2 thì sao?" giữ đúng chiều danh mục; câu mơ hồ được hỏi lại trong 3,6 giây</p>
+   <p class="roi-spl ed"><small>Giới hạn</small>Tỷ lệ hỏi lại thừa trên câu đã rõ chưa đo</p></div>
  </div>
- <aside class="notes">Trang này nói về giá trị định tính QueryPilot mang lại cho một yêu cầu lấy số liệu: không cần biết SQL, quy trình gọn còn 1 bước, người dùng chủ động, ra quyết định nhanh, dữ liệu chỉ được đọc và chặn thông tin cá nhân, chi phí truy vấn được ước tính trước và câu tốn nhiều phải duyệt.
+ <div class="roi-kpis roi-k5 rv d3">
+  <div class="roi-kp"><small class="ed">Độ đúng SQL (Execution Accuracy)</small><div class="roi-ft"><b class="ed">80,0%</b></div><p class="ed">88/110 câu, mỗi câu hỏi 3 lần. Mục tiêu 85%</p></div>
+  <div class="roi-kp"><small class="ed">Thời gian máy xử lý một câu</small><div class="roi-ft"><b class="ed">18,4 <span>giây</span></b></div><p class="ed">Trung vị; 95% số lượt dưới 23,9 giây. 53 lượt, chưa gồm mạng và chờ người dùng</p></div>
+  <div class="roi-kp"><small class="ed">Chặn đúng ca nguy hiểm</small><div class="roi-ft"><b class="ed">10/10</b></div><p class="ed">UAT online, theo bốn mã OWASP LLM Top 10</p></div>
+  <div class="roi-kp"><small class="ed">UAT online ngày 17/12</small><div class="roi-ft"><b class="ed">0 <span>lỗi nặng</span></b></div><p class="ed">P0 đạt 15/15, P1 đạt 11/13; 2 ca còn lại dùng kết quả đo riêng</p></div>
+  <div class="roi-kp"><small class="ed">Chi phí AI mỗi câu hỏi</small><div class="roi-ft"><b class="ed">52 – 63 <span>đ</span></b></div><p class="ed">Đo trên 17 câu mẫu, chưa có P95. Quy đổi tạm 1 USD ≈ 26.000 đ</p></div>
+ </div>
+ <p class="roi-note rv d4 ed"><b>Chưa đo tại doanh nghiệp:</b> thời gian hoàn thành thủ công, giờ công, số người tham gia, tỷ lệ tự phục vụ thành công. Nhóm chưa có số trước khi dùng nên không đặt bảng trước và sau.</p>
+ <p class="roi-src ed">Nguồn (develop 17/12/2026): eval/results/report.md (EX, độ trễ, OWASP) · docs/reports/issue-62/bien-ban-uat.md (UAT) · docs/reports/issue-61/ket-qua.md (tự sửa SQL) · chi phí AI: trang 3 và 4 của mục này.</p>
+ <aside class="notes">Trang này nêu bốn điểm sáng, mỗi điểm theo thứ tự: giá trị cho người dùng, bằng chứng đo được, giới hạn. Mọi số đều lấy từ báo cáo trong repo (develop ngày 17/12/2026).
 
-Trang này cố ý không đưa số giờ công, số người hay thời gian chờ vì nhóm chưa đo thật các số đó. Phần chi phí vận hành thật ở trang kế tiếp.</aside>
+Độ đúng 80,0% (88/110, ba lần mỗi câu) đo tầng sinh SQL bằng prompt cố định ngày 09/12, chưa phải prompt của bản đang triển khai, và còn dưới mục tiêu 85%. Mai đã đo lại bằng prompt sản phẩm ở PR #81 (92/110 = 83,6%) nhưng PR chưa merge nên chưa dùng; cập nhật trang này khi PR merge.
+
+Thời gian 18,4 giây là trung vị thời gian máy xử lý từ nhật ký step_metrics của 53 lượt hoàn tất, chưa gồm thời gian mạng và thời gian chờ người dùng, nên không phải thời gian hoàn thành công việc của người dùng. UAT chặn 10/10 ca nhưng với 10 ca chỉ chứng minh các lớp chặn hoạt động, không ước lượng được tỷ lệ chặn chung.
+
+Cố ý không có bảng trước và sau: repo không có số đo giờ công, số người hay thời gian chờ báo cáo thủ công. Giá trị tại doanh nghiệp là kỳ vọng, chưa được đo.</aside>
 </section>
 
 <section class="slide" data-sec="4" aria-label="Mô hình AI và đơn giá">
@@ -771,46 +831,81 @@ Tỷ giá 26.000 đồng mỗi USD là giá trị tạm, chưa lấy từ nguồ
 Mỗi câu hỏi khoảng 52 đến 63 đồng; 1.000 câu hỏi khoảng 56 đến 63 nghìn đồng. BigQuery nằm trong mức miễn phí 1 TiB mỗi tháng và hạ tầng dùng gói miễn phí nên không tính vào. Số liệu lấy từ bản đã merge vào develop ngày 16/12, chưa chắc đã có trên bản online.</aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="Tổng hợp chi phí doanh nghiệp phải bỏ ra">
- <h2 class="t rv d1 ed">Tổng hợp chi phí doanh nghiệp phải bỏ ra</h2>
- <p class="sub rv d1 ed">Chỉ gồm khoản chi đã đo hoặc có giá niêm yết. USD, trong ngoặc là đồng (1 USD ≈ 26.000 đ, tạm)</p>
- <table class="roi-tb rv d2">
-  <thead><tr><th>Khoản chi</th><th class="n">Số tiền</th><th>Ghi chú</th><th>Mức bằng chứng</th></tr></thead>
-  <tbody>
-   <tr><td class="roi-k ed">AI cho mỗi câu hỏi</td><td class="n ed">$0,0022 – $0,0024<br/>(56 – 63 đ)</td><td class="ed">Câu chạy thẳng, kết quả 1 dòng; thấp khi đã có cache, cao khi chưa</td><td class="ed"><span class="roi-ev">Đo thật</span></td></tr>
-   <tr><td class="roi-k ed">AI cho 1.000 câu hỏi</td><td class="n roi-hi ed">$2,15 – $2,43<br/>(56 – 63 nghìn đ)</td><td class="ed">Cộng từ số trên; số câu mỗi tháng là ví dụ minh họa</td><td class="ed"><span class="roi-ev">Đo thật × số câu ví dụ</span></td></tr>
-   <tr><td class="roi-k ed">BigQuery</td><td class="n ed">$0<br/><small>vượt mức: $6,25 / TiB</small></td><td class="ed">Miễn phí 1 TiB quét đầu mỗi tháng; mỗi câu bị chặn trần 200 MiB</td><td class="ed"><span class="roi-ev">Giá chính thức</span></td></tr>
-   <tr><td class="roi-k ed">Hạ tầng: Supabase, Render, Vercel</td><td class="n ed">$0 / tháng</td><td class="ed">Gói miễn phí đang dùng. Nếu nâng gói: Supabase Pro $25 + Render $25 + Vercel Pro $20 = $70 / tháng (≈ 1,8 triệu đ)</td><td class="ed"><span class="roi-ev">Giá chính thức</span></td></tr>
-  </tbody>
- </table>
- <p class="roi-note rv d4 ed"><b>Chưa tính được ROI:</b> ROI cần thêm lợi ích bằng tiền (giờ công tiết kiệm, số câu hỏi thật mỗi tháng) và chi phí xây dựng. Các số này nhóm chưa đo nên chưa đưa vào; sẽ bổ sung khi có số liệu từ người dùng thật.</p>
- <p class="roi-src ed">Nguồn giá: factory.fpt.ai/pricing · cloud.google.com/bigquery/pricing · supabase.com/pricing · render.com/pricing · vercel.com/pricing, xem ngày 16/12/2026. Tỷ giá quy đổi là giá trị tạm. Chưa gồm bước sửa SQL, hỏi lại, tóm tắt nhiều dòng và chi phí chạy bộ kiểm thử.</p>
- <aside class="notes">Trang này gom các khoản doanh nghiệp phải chi: AI, BigQuery và hạ tầng. Chi phí AI lấy từ số đo thật ở hai trang trước, nhân với số câu ví dụ. Trang này cố ý không đưa ROI hay thời gian hoàn vốn vì chưa có số đo về giờ công tiết kiệm, số câu hỏi thật mỗi tháng và chi phí xây dựng. Giá nâng gói hạ tầng là giá niêm yết, chưa áp dụng.</aside>
+<section class="slide" data-sec="4" aria-label="Chi phí đầu tư và lợi ích kinh tế">
+ <h2 class="t rv d1 ed">Chi phí đầu tư và lợi ích kinh tế</h2>
+ <p class="sub rv d1 ed">Góc nhìn doanh nghiệp dùng QueryPilot. Chỉ ghi số có căn cứ, phần còn lại ghi rõ chưa có</p>
+ <div class="roi-two rv d2">
+  <div class="roi-blk roi-in">
+   <h3 class="ed">Chi phí</h3>
+   <div class="roi-gh ed">Đầu tư ban đầu</div>
+   <div class="roi-row"><span class="ed">Phát triển: BA, FE, BE, AI, QA, triển khai<small>giờ công × đơn giá giờ công; WORKLOG chỉ ghi giờ cho một phần đầu việc</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
+   <div class="roi-row"><span class="ed">Tích hợp dữ liệu, cấu hình, đào tạo<small>cần báo giá hoặc kế hoạch triển khai khách hàng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
+   <div class="roi-gh ed">Cố định mỗi tháng</div>
+   <div class="roi-row"><span class="ed">Supabase, Render, Vercel<small>gói miễn phí đang dùng; nâng gói $70 ≈ 1,8 triệu đ. Gói miễn phí chưa chắc đủ ở quy mô doanh nghiệp</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
+   <div class="roi-gh ed">Biến đổi theo số câu hỏi</div>
+   <div class="roi-row"><span class="ed">AI cho mỗi câu hỏi<small>câu chạy thẳng, kết quả 1 dòng; 17 câu mẫu</small></span><span class="roi-rv"><b>56 – 63 đ</b><em class="roi-ev">Đo thật</em></span></div>
+   <div class="roi-row"><span class="ed">BigQuery<small>miễn phí 1 TiB quét đầu mỗi tháng, vượt mức $6,25 mỗi TiB</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
+   <div class="roi-tot"><span class="ed">Tổng chi phí năm đầu</span><b class="ed">Chưa tính được</b></div>
+   <div class="roi-fx ed">= đầu tư ban đầu + 12 × (chi phí cố định + chi phí biến đổi mỗi tháng)</div>
+  </div>
+  <div class="roi-blk roi-out">
+   <h3 class="ed">Lợi ích</h3>
+   <div class="roi-gh ed">Đã có bằng chứng, chưa quy ra tiền</div>
+   <div class="roi-row"><span class="ed">Truy vấn vượt trần bị chặn trước khi chạy<small>UAT online: câu 234 MiB bị chặn, trần 200 MiB</small></span><span class="roi-rv"><b>234 MiB</b><em class="roi-ev">Đo thật</em></span></div>
+   <div class="roi-row"><span class="ed">Dữ liệu cá nhân và lệnh ghi bị chặn<small>UAT online theo 4 mã OWASP</small></span><span class="roi-rv"><b>10/10</b><em class="roi-ev">Đo thật</em></span></div>
+   <div class="roi-gh ed">Cần số liệu của doanh nghiệp</div>
+   <div class="roi-row"><span class="ed">Giờ công giải phóng<small>= số yêu cầu × chênh lệch giờ công mỗi yêu cầu, tính cả câu sai, kiểm tra và sửa. Chưa có số trước khi dùng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa đo</em></span></div>
+   <div class="roi-row"><span class="ed">Giá trị giờ công<small>= giờ giải phóng × đơn giá giờ công có nguồn; giờ giải phóng chưa phải tiền mặt tiết kiệm</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
+   <div class="roi-row"><span class="ed">Chi phí tránh được khác<small>cần chứng cứ riêng, không đếm trùng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa có</em></span></div>
+   <div class="roi-tot"><span class="ed">Lợi ích kinh tế năm đầu</span><b class="ed">Chưa tính được</b></div>
+   <div class="roi-fx ed">= giá trị giờ công hiện thực hóa + chi phí khác tránh được</div>
+  </div>
+ </div>
+ <p class="roi-src ed">Nguồn giá: factory.fpt.ai/pricing · cloud.google.com/bigquery/pricing · supabase.com/pricing · render.com/pricing · vercel.com/pricing, xem 16/12/2026. Chi phí AI đo trên develop 16/12/2026, quy đổi tạm 1 USD ≈ 26.000 đ. Chưa gồm bước sửa SQL, hỏi lại, tóm tắt nhiều dòng và chi phí chạy bộ kiểm thử. Chi phí nhóm xây dựng bản mẫu không tính vào trang này.</p>
+ <aside class="notes">Trang này tách chi phí thành ba nhóm: đầu tư ban đầu, cố định mỗi tháng, biến đổi theo số câu hỏi; và lợi ích thành phần đã có bằng chứng nhưng chưa quy ra tiền, phần cần số liệu của doanh nghiệp.
+
+Chỉ hai khoản chi có số: AI 56 đến 63 đồng mỗi câu (đo trên 17 câu mẫu) và hạ tầng gói miễn phí 0 đồng theo giá niêm yết. Gói miễn phí hiện tại không bảo đảm đủ ở quy mô doanh nghiệp, giá nâng gói $70 mỗi tháng chỉ là giá niêm yết, chưa áp dụng.
+
+Đầu tư ban đầu để trống vì chưa có giờ công và đơn giá giờ công được xác nhận: WORKLOG chỉ ghi thời lượng cho một phần đầu việc nên không cộng lại để suy ra chi phí phát triển. Chi phí xây dựng bản mẫu của nhóm cũng khác chi phí triển khai cho một doanh nghiệp, nên không gộp.
+
+Lợi ích bằng tiền chưa tính được vì chưa có số trước khi dùng QueryPilot, số yêu cầu mỗi tháng và đơn giá giờ công. Giờ công giải phóng không đồng nghĩa cắt giảm lương hay tiền mặt tiết kiệm. Cần xin PM và đội Data các số này.</aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="So sánh tổng chi phí có và không có QueryPilot">
- <h2 class="t rv d1 ed">So sánh tổng chi phí: có và không có QueryPilot</h2>
- <p class="sub rv d1 ed">Cho cùng một yêu cầu lấy số liệu, ví dụ “Doanh thu tháng này theo danh mục?”. Ô gạch chéo là chưa có số đo</p>
- <table class="roi-tb rv d2">
-  <thead><tr><th>Khoản chi</th><th>Không dùng QueryPilot</th><th>Dùng QueryPilot</th><th>Mức bằng chứng</th></tr></thead>
-  <tbody>
-   <tr><td class="roi-k ed">Người thực hiện mỗi yêu cầu</td><td class="roi-na ed">Nhân sự Data viết SQL: số phút × chi phí giờ công. Cần số từ doanh nghiệp</td><td class="roi-hi ed">AI tự làm: khoảng 56 – 63 đồng mỗi câu</td><td class="ed"><span class="roi-ev">Vế phải: đo thật</span></td></tr>
-   <tr><td class="roi-k ed">Thời gian chờ có kết quả</td><td class="roi-na ed">Chờ đội Data xử lý. Chưa đo</td><td class="ed">Vài chục giây<small>đo 1 câu thật: 29 giây</small></td><td class="ed"><span class="roi-ev">Vế phải: đo 1 câu</span></td></tr>
-   <tr><td class="roi-k ed">Quét dữ liệu BigQuery</td><td class="ed">Vẫn phát sinh khi người làm chạy SQL</td><td class="ed">$0 trong mức miễn phí 1 TiB mỗi tháng; mỗi câu có trần 200 MiB</td><td class="ed"><span class="roi-ev">Giá chính thức</span></td></tr>
-   <tr><td class="roi-k ed">Hạ tầng (Supabase, Render, Vercel)</td><td class="ed">Không có thêm</td><td class="ed">$0 gói miễn phí<small>nâng gói khoảng $70 mỗi tháng (≈ 1,8 triệu đ)</small></td><td class="ed"><span class="roi-ev">Giá chính thức</span></td></tr>
-   <tr><td class="roi-k ed">Chi phí xây dựng và vận hành</td><td class="ed">Không có</td><td class="roi-na ed">Chưa tính: cần giờ công của nhóm</td><td class="ed">Chưa đo</td></tr>
-   <tr><td class="roi-k ed">Độ chính xác của kết quả</td><td class="roi-na ed">Phụ thuộc người làm. Chưa đo</td><td class="ed">Đúng 80,0% trên 110 câu; mục tiêu 85%</td><td class="ed"><span class="roi-ev">Vế phải: đo thật</span></td></tr>
-  </tbody>
- </table>
- <p class="roi-be rv d4 ed"><b>Điểm hòa vốn:</b> một câu hỏi qua QueryPilot tốn khoảng 60 đồng tiền AI. QueryPilot rẻ hơn khi một yêu cầu làm thủ công tốn hơn mức này.
-  <span class="roi-fm2">Số phút hòa vốn = 60 đồng ÷ (chi phí giờ công ÷ 60)</span></p>
- <p class="roi-note rv d5 ed"><b>Chưa kết luận được tổng chi phí:</b> cần số phút trung bình đội Data làm một yêu cầu, chi phí giờ công, số yêu cầu mỗi tháng và chi phí xây dựng. Các số này nhóm chưa đo nên chưa đưa vào.</p>
- <p class="roi-src ed">Vế “Dùng QueryPilot”: số đo ở các trang trước (câu chạy thẳng, kết quả 1 dòng, quy đổi tạm 1 USD ≈ 26.000 đ). Độ chính xác đo trên benchmark 110 câu ngày 16/12 với gpt-5.6-luna, cấu hình có ví dụ mẫu; bộ chạy dùng prompt cố định, chưa phải prompt của bản đang triển khai.</p>
- <aside class="notes">Trang này so sánh theo từng khoản chi, nhưng chỉ vế dùng QueryPilot có số đo. Vế không dùng QueryPilot phụ thuộc giờ công của đội Data, số phút mỗi yêu cầu và số yêu cầu mỗi tháng; nhóm chưa đo nên để trống thay vì đoán.
+<section class="slide" data-sec="4" aria-label="ROI và thời gian hoàn vốn">
+ <h2 class="t rv d1 ed">ROI và thời gian hoàn vốn: công thức và số còn thiếu</h2>
+ <p class="sub rv d1 ed">Chưa đủ đầu vào để tính ROI. Nhóm không tự đặt số để lấp chỗ trống</p>
+ <div class="roi-g2 rv d2">
+  <div class="roi-fml">
+   <h4 class="ed">Công thức sẽ dùng khi đủ số</h4>
+   <p class="ed"><b>ROI</b>= (tổng lợi ích − tổng chi phí) ÷ tổng chi phí × 100%</p>
+   <p class="ed"><b>Giá trị ròng tháng t</b>= lợi ích tháng t − chi phí vận hành tháng t</p>
+   <p class="ed"><b>Tích lũy tháng t</b>= − đầu tư ban đầu + tổng giá trị ròng từ tháng 1 đến t</p>
+   <p class="ed"><b>Thời gian hoàn vốn</b>= tháng đầu tiên có tích lũy ≥ 0. Nếu không đạt trong kỳ: chưa hoàn vốn trong kỳ</p>
+  </div>
+  <table class="roi-tb">
+   <thead><tr><th>Đầu vào</th><th>Hiện có</th><th>Ai xác nhận</th></tr></thead>
+   <tbody>
+    <tr><td class="roi-k ed">Chi phí AI mỗi câu</td><td class="ed">56 – 63 đ <span class="roi-ev">Đo thật</span></td><td class="ed">Đã có</td></tr>
+    <tr><td class="roi-k ed">Hạ tầng mỗi tháng</td><td class="ed">$0; nâng gói $70 <span class="roi-ev roi-evr">Giá niêm yết</span></td><td class="ed">Đã có</td></tr>
+    <tr><td class="roi-k ed">Số yêu cầu mỗi tháng</td><td class="roi-na ed">Chưa có</td><td class="ed">PO, đội Data</td></tr>
+    <tr><td class="roi-k ed">Số phút và số người làm tay một yêu cầu</td><td class="roi-na ed">Chưa đo</td><td class="ed">Đội Data</td></tr>
+    <tr><td class="roi-k ed">Đơn giá giờ công</td><td class="roi-na ed">Chưa có</td><td class="ed">PM</td></tr>
+    <tr><td class="roi-k ed">Chi phí xây dựng, triển khai</td><td class="roi-na ed">Chưa có</td><td class="ed">PM</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <p class="roi-be roi-bz rv d4 ed"><b>Ngưỡng hòa vốn (mô hình quyết định, không phải nhu cầu thực tế)</b>
+  <span class="roi-fm2">Yêu cầu mỗi tháng = (chi phí cố định tháng + đầu tư ban đầu ÷ số tháng mục tiêu) ÷ (lợi ích mỗi yêu cầu − chi phí biến đổi mỗi yêu cầu)</span>
+  Chỉ có nghĩa khi mẫu số dương: lợi ích mỗi yêu cầu phải vượt khoảng 56 – 63 đồng tiền AI.</p>
+ <p class="roi-note rv d5 ed"><b>Lưu ý khi có số:</b> độ đúng hiện 80,0% (mục tiêu 85%), câu sai làm tăng giờ kiểm tra và sửa nên lợi ích thật thấp hơn lợi ích lý thuyết. ROI kinh tế khác ROI dòng tiền.</p>
+ <p class="roi-src ed">Số đo: eval/results/report.md và các trang chi phí trước (develop 16 – 17/12/2026). Giá niêm yết xem 16/12/2026. Không dùng lại các giả định của bản demo trước vì chưa xác minh.</p>
+ <aside class="notes">Trang này cố ý không có con số ROI hay thời gian hoàn vốn, vì còn thiếu bốn đầu vào: số yêu cầu mỗi tháng, số phút và số người làm tay một yêu cầu, đơn giá giờ công, và chi phí xây dựng hoặc triển khai. Hai đầu vào đã có là chi phí AI mỗi câu và hạ tầng.
 
-Điểm hòa vốn không cần giả định số yêu cầu: chỉ cần biết một yêu cầu làm tay tốn bao nhiêu phút công và giờ công giá bao nhiêu. Vì một câu hỏi qua QueryPilot chỉ khoảng 60 đồng nên điểm hòa vốn rất thấp, nhưng phải cộng thêm chi phí xây dựng và vận hành khi tính tổng, và độ chính xác hiện 80,0% trên 110 câu còn dưới mục tiêu 85%.
+Ngưỡng hòa vốn là công thức: cho biết cần bao nhiêu yêu cầu mỗi tháng để bù đầu tư, khi biết lợi ích mỗi yêu cầu. Nó chỉ có nghĩa khi lợi ích mỗi yêu cầu lớn hơn chi phí biến đổi khoảng 56 đến 63 đồng, và không nói rằng nhu cầu thực tế đạt ngưỡng đó.
 
-Cần xin đội Data và PO: số phút mỗi yêu cầu, chi phí giờ công, số yêu cầu mỗi tháng.</aside>
+Không vẽ đường tích lũy vì chưa có dữ liệu; vẽ đường đi lên lúc này sẽ khiến người xem hiểu là kết quả thật. Khi PM và đội Data cung cấp số, điền vào công thức, nên làm ba kịch bản thận trọng, cơ sở, tích cực với giả định có nguồn.
+
+Các giả định cũ của bản demo trước (mức chi phí mỗi câu, mức đầu tư, số câu mỗi tháng, số phút và số người, tỷ lệ ghi nhận lợi ích) không dùng lại vì chưa được xác minh.</aside>
 </section>
 <!-- ==================== END VÙNG 4. ROI ==================== -->
 
