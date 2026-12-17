@@ -217,3 +217,4 @@
 - `2026-12-18 02:03` · `a2fafde` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chi phí theo loại câu hỏi · *2 file(s)*
 - `2026-12-18 02:12` · `85cc7d4` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang chi phí mỗi tháng và kịch bản đầu tư, lợi ích có nguồn đơn giá giờ công · *2 file(s)*
 - `2026-12-18 02:16` · `47201b0` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): ghi rõ số lượt đo dưới mỗi cột ở trang chi phí theo loại câu hỏi · *1 file(s)*
+- `2026-12-18 02:18` · `1ff815c` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm dải nhận xét dưới biểu đồ chi phí mỗi tháng · *1 file(s)*
