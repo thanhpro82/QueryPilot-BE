@@ -1,0 +1,12 @@
+[
+ {
+  "item_id": "E28",
+  "nearest_example": "FS15",
+  "cosine": 0.8836
+ },
+ {
+  "item_id": "M18",
+  "nearest_example": "FS21",
+  "cosine": 0.6895
+ }
+]

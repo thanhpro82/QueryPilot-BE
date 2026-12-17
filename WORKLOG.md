@@ -178,6 +178,15 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Vũ Thị Ngọc Mai | [#48](https://github.com/thanhpro82/QueryPilot-BE/issues/48) Gộp `develop` vào nhánh. Sửa FS30, FS40 bỏ nhãn M11, FS36, FS37 sắp theo `MIN(u.age)` và ghi rõ `WHEN u.age >= 55` theo góp ý rà công thức. Đặt `is_verified = true` cho cả 41 ví dụ. Khi cổng embedding lỗi ở chế độ `full`, bỏ ví dụ mẫu, ghi log và vẫn sinh SQL. Theo review của BA, đổi FS40 sang `RANK() <= 5` theo D-10 và thêm `ORDER BY` cho FS28, FS29, FS30 để thứ tự dòng cố định | 🔍 Chờ review | `seeds/few_shot_examples.json`, `src/querypilot/rag_retriever.py`, `tests/test_rag_retriever.py`, `tests/test_rag_indexer.py`. Chạy lại FS36, FS37 trên BigQuery: 2.725.197 byte, 6 dòng, nhóm Dưới 18 đứng đầu. `620 passed` pytest, `ruff` sạch | 2h |
 | Vũ Thị Ngọc Mai | [#61](https://github.com/thanhpro82/QueryPilot-BE/issues/61) Soạn bộ 22 ca SQL hỏng cố ý để kiểm thử và đo Recovery Rate của SQL Self-Correction: 4 lỗi cú pháp, 7 cột hoặc cấu trúc sai, 6 lỗi BigQuery dry run và 5 ca không được sửa lại gồm dữ liệu nhạy cảm, lệnh ghi và cột bị Admin tắt. Mỗi ca có SQL đã sửa đúng để đối chiếu | 🟡 In Progress | `eval/datasets/sql_repair_cases.yaml`, `tests/test_sql_repair_fixtures.py`, `scripts/check_repair_fixtures.py`. Dry run trên BigQuery: 6 ca hỏng bị từ chối đúng lý do, 17 SQL sửa đều qua `sql_policy` và dry run. `663 passed` pytest, `ruff` sạch. Phân loại ca được sửa lại phụ thuộc quyết định của PM trên #60 | 2h |
 | Từ Hữu Minh Vũ | [#60](https://github.com/thanhpro82/QueryPilot-BE/issues/60) Chốt hợp đồng FE #16 trước, triển khai lọc mẫu từ phản hồi, duyệt, từ chối, tắt và bật lại mẫu. | Chờ review và nghiệm thu tích hợp | Migration 009 chạy hai lần trên PostgreSQL riêng. Ruff sạch, 650 pytest đạt. Mẫu xếp hạng sản phẩm giữ kết quả mẫu cho Admin, vẫn ẩn mã khách. Script nạp bỏ qua mẫu trùng SQL với mẫu từ phản hồi. Với vector Qwen trong cache, 40/40 câu giữ đúng mẫu đứng đầu sau khi duyệt mẫu thứ 41, tổng 41/41. Chưa đo độ đúng SQL trên bộ câu hỏi thật. | — |
+
+## 2026-12-15 (Ngày 13 — Sprint 3: Mở rộng benchmark đánh giá)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Soạn nháp 59 câu hỏi bổ sung cho benchmark đánh giá trong `eval/datasets/golden_vi.yaml`, nâng tổng từ 51 lên 110 câu theo tỷ lệ 33 dễ, 33 vừa, 22 khó, 11 mơ hồ, 11 nối tiếp. Mỗi `gold_sql` đã chạy thử trên BigQuery, đều trả kết quả không rỗng và dưới 30 MB quét. Nhấn các chỉ số ít được phủ M03, M05, M08, M16 đến M19, M21, M22, M25, M26, M29. Thêm test an toàn, khớp bảng, không trùng câu hỏi và SQL với few-shot và bộ cũ. | Nháp, chờ rà soát | Ruff sạch, 782 pytest. Toàn bộ câu ở trạng thái draft, cần Hân đối chiếu công thức | 4h |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Thêm tùy chọn `--golden` cho bộ chạy ablation. Chạy thử nhóm chỉ số 1 trên 20 câu mới với hai cấu hình `full` và `full_fewshot`, đo token thật. Thêm khung 5 nhóm chỉ số vào báo cáo issue 21. | Hoàn thành phần chạy thử | `docs/reports/issue-21/rag-ablation.md` mục 11. Phát hiện 3 câu sai: E32 lỗi thật, M18 và E28 do đáp án chuẩn | 2h |
+| Lê Thị Ngọc Hân | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) BA duyệt 59 câu bổ sung theo `business_glossary`: 44 câu đạt ngay; góp ý 11 điểm (9 câu thiếu `ORDER BY` ngoài cùng dù `order_sensitive: true`, M20 câu hỏi lệch SQL, A09 không cần hỏi lại theo D-07, H17 gom theo sản phẩm × kho theo D-03, H21 bỏ M15). Mai sửa xong, rà lại và chuyển `review_status` của cả 59 câu sang `approved`. E28, M22 dùng `CURRENT_DATE()` theo M18: chấp nhận vì đáp án được chạy lại trong cùng lượt đánh giá | ✅ Done | `eval/datasets/golden_vi.yaml`. Chạy lại 59 `gold_sql` trên BigQuery (59/59 có dữ liệu, 75 MiB) và 12 lượt sau sửa (46 MiB): H22 Japan đứng đầu, H17 = 43, M20 = 620. `tests/test_rag_seed_data.py` 199 passed | 2h |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa 11 câu theo kết quả rà soát của BA. Gộp 59 câu đã duyệt vào `eval/datasets/golden_vi.yaml`, thành benchmark 110 câu trong một file, xóa file nháp riêng, cập nhật test về phân bố 33 dễ, 33 vừa, 22 khó, 11 mơ hồ, 11 nối tiếp. | Hoàn thành | Ruff sạch, 781 pytest | 1h |
 | Nguyễn Tuấn Thành | Bổ sung `display_name` cho `/auth/me` + `PATCH /auth/me` (tự đổi tên hiển thị) + tùy chọn `display_name` ở `/admin/users`, và endpoint cảnh báo tồn kho thấp `GET /api/v1/alerts/low-stock` (cache 15 phút theo `low_stock_threshold`, giới hạn 50 MiB/lần quét, tự xóa cache khi Admin đổi ngưỡng). | 🔍 Chờ review | `src/querypilot/main.py`, `src/querypilot/alerts.py`, `src/querypilot/admin_api.py`, `src/querypilot/admin_store.py`, `docs/api_spec.md`, `tests/test_profile_and_alerts.py` | 1h |
 
 ## 2026-12-15 · Sprint 3
@@ -205,6 +214,30 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ | Mở rộng số đo từng bước từ PR #71, lưu theo lượt hỏi và bổ sung GET /logs cho Admin | Đã kiểm tra local | Ruff đạt, 752 test qua. Thử một câu thật trên local, 26 dòng, 6 bước khớp Supabase và GET /logs, 10.694 token, 29,05 giây. Không cần migration. | — |
+
+## 2026-12-16 · Sprint 3 · Đánh giá trên 110 lượt
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa bộ chấm theo góp ý review: Consistency@3 so bảng kết quả, kiểm tra đủ lượt trước khi xuất báo cáo, chặn trộn kết quả giữa các lần chạy. Chạy chính thức `full` và `full_fewshot` trên 110 lượt, 3 lần, đủ 660/660. | Chờ review | [Báo cáo](eval/results/report.md). EX 60,9% lên 80,0%, McNemar p = 0,00002. 819 test đạt, Ruff sạch | — |
+
+## 2026-12-17 · Sprint 3 · Rà soát benchmark
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Rà 36 lượt hỏi còn ở trạng thái draft theo glossary. Bổ sung tỷ lệ chặn theo OWASP và độ trễ toàn luồng vào báo cáo. Sửa đáp án M03, H08 và chuyển 35 câu sang `approved` sau khi BA đồng ý. | Chờ review | [Biên bản rà soát](docs/reports/issue-49/ra-soat-luot-draft.md), [báo cáo](eval/results/report.md). 35/36 lượt khớp, độ trễ p50 18,4 giây | — |
+
+## 2026-12-17 · Sprint 3 · UAT trên bản online
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 1 điểm mức trung bình, 4 điểm mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock. Kiểm tra lại L1 đạt, L2 còn sót tên cột khác, tìm ra nguyên nhân BUG-04 | — |
+
+## 2026-12-17 · Slide báo cáo cuối kỳ · Phần chi phí
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | Thay các slide ROI giả lập (ROI 97,6%, hoàn vốn 4,6 tháng, kịch bản 300 yêu cầu/tháng) bằng 5 slide dùng số đo thật và đơn giá chính thức: đơn giá mô hình và dịch vụ, chi phí từng bước, chi phí một câu hỏi (khoảng 52–63 đ), tổng hợp chi phí, so sánh có và không có QueryPilot. Cập nhật độ chính xác thành 80,0% trên 110 câu theo benchmark #49 | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`. Token đo trên 17 câu mẫu, giá lấy từ trang giá chính thức ngày 16/12/2026. Ghi rõ chưa tính được ROI vì thiếu số đo lợi ích | — |
 
 ## 2026-12-17 · Sprint 3 · UAT trên bản online
 
