@@ -188,3 +188,4 @@
 - `2026-12-17 20:57` · `11a832f` (`docs/uat-report-62`) **nghan** — docs(uat): ghi ý chung về mẫu thử theo góp ý QA, phân công kiểm lại sau BE #79 và FE #29 (#62) · *1 file(s)*
 - `2026-12-17 21:02` · `7a43da4` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 kiểm COST_LIMIT với trần do Admin cấu hình trên bản online (#62) · *2 file(s)*
 - `2026-12-17 21:04` · `b39cf24` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 đạt sau khi BA xem thẻ COST_LIMIT trên giao diện (#62) · *2 file(s)*
+- `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
