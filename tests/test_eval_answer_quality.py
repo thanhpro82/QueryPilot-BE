@@ -1,12 +1,16 @@
 """Phân loại kết quả planner phải khớp cách sản phẩm xử lý lượt đầu."""
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import httpx
 import pytest
 
+from querypilot.admin_store import RuntimePolicy
 from querypilot.evaluation import answer_quality as aq
+from querypilot.evaluation import guard
+from querypilot.evaluation.guard import GuardError
 
 
 @pytest.mark.parametrize(
@@ -65,34 +69,68 @@ class Client:
         if job_config.dry_run:
             self.dry += 1
             return SimpleNamespace(total_bytes_processed=self.size)
-        assert job_config.maximum_bytes_billed == 200 * MIB
+        assert job_config.maximum_bytes_billed == POLICY.limit_bytes
         self.real += 1
         return "job"
 
 
+POLICY = RuntimePolicy(30 * MIB, 120 * MIB, {"orders": {"order_id", "status"}})
+
+
 @pytest.mark.parametrize(
-    ("sql", "size", "approve", "reason"),
+    ("sql", "size", "approve", "code"),
     [
-        (f"DELETE FROM {TABLE} WHERE TRUE", 0, True, "chính sách chặn"),
+        (f"DELETE FROM {TABLE} WHERE TRUE", 0, True, "POLICY"),
         ("SELECT u.email FROM `querypilot-data01.thelook_ecommerce_dw.users` AS u", 0, True,
-         "chính sách chặn"),
-        (GOOD, 200 * MIB + 1, True, "vượt trần"),
-        (GOOD, 50 * MIB, False, "cần duyệt"),
-        (GOOD, None, True, "không ước tính"),
+         "POLICY"),
+        (f"SELECT COUNT(o.user_id) AS n FROM {TABLE} AS o", 0, True, "POLICY"),
+        (GOOD, 120 * MIB + 1, True, "COST_LIMIT"),
+        (GOOD, 30 * MIB, False, "NEEDS_APPROVAL"),
+        (GOOD, None, True, "NO_ESTIMATE"),
     ],
 )
-def test_refused_sql_never_creates_a_job(sql, size, approve, reason):
+def test_refused_sql_never_creates_a_job(sql, size, approve, code):
+    """Quyền, ngưỡng duyệt và trần là giá trị Admin cấu hình, khác mặc định 50 và 200 MiB."""
     client = Client(size)
-    with pytest.raises(aq.Excluded, match=reason):
-        aq.execute(client, sql, approve_large=approve)
+    with pytest.raises(GuardError) as error:
+        guard.execute(client, sql, POLICY, approve_large=approve)
+    assert error.value.code == code and error.value.reason
     assert client.real == 0
 
 
-@pytest.mark.parametrize(("size", "approve"), [(50 * MIB - 1, False), (200 * MIB, True)])
+@pytest.mark.parametrize(("size", "approve"), [(30 * MIB - 1, False), (120 * MIB, True)])
 def test_allowed_sql_runs_after_dry_run(size, approve):
     client = Client(size)
-    assert aq.execute(client, GOOD, approve_large=approve) == "job"
+    assert guard.execute(client, GOOD, POLICY, approve_large=approve) == (size, "job")
     assert (client.dry, client.real) == (1, 1)
+
+
+def test_missing_admin_configuration_stops_the_run(monkeypatch):
+    monkeypatch.setattr(guard, "load_runtime_policy", lambda: RuntimePolicy(50, 200, None))
+    with pytest.raises(SystemExit):
+        guard.configured_policy()
+
+
+def test_report_only_never_touches_services(tmp_path, monkeypatch, capsys):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("không được gọi dịch vụ")
+
+    monkeypatch.setattr(aq.bigquery.Client, "from_service_account_json", forbidden)
+    monkeypatch.setattr(aq, "configured_policy", forbidden)
+    monkeypatch.setattr(aq.PreviewModel, "complete", forbidden)
+    golden = tmp_path / "g.yaml"
+    golden.write_text("[{id: E01, tier: easy, turns: [{question_vi: a}]}]", encoding="utf-8")
+    rows = {"records": record("full_fewshot"), "faithfulness": {
+        "config": "full_fewshot", "item_id": "E01", "sql_sha256": aq.digest(GOOD),
+        "claims": [{"claim": "a", "supported": True}]}}
+    (tmp_path / "records.jsonl").write_text(json.dumps(rows["records"]), encoding="utf-8")
+    run = aq.faithfulness(tmp_path, golden, "judge", "full_fewshot", False, True)
+    asyncio.run(run)  # Lần đầu chỉ ghi thông tin lần đo.
+    (tmp_path / "faithfulness.jsonl").write_text(
+        json.dumps(rows["faithfulness"]) + "\n", encoding="utf-8"
+    )
+    asyncio.run(aq.faithfulness(tmp_path, golden, "judge", "full_fewshot", False, True))
+    assert "Faithfulness trung bình 1.000 trên 1 câu" in capsys.readouterr().out
 
 
 def record(config, item="E01", sql=GOOD, **extra):
@@ -147,7 +185,7 @@ def test_results_without_run_info_are_refused(tmp_path):
 
 def test_missing_items_are_reported(tmp_path, capsys):
     async def work(_task):
-        raise aq.Excluded("cần duyệt")
+        raise GuardError("NEEDS_APPROVAL", "cần duyệt")
 
     tasks = [{"item_id": "M07"}]
     assert asyncio.run(aq.resume(tmp_path / "f.jsonl", tasks, ("item_id",), work)) == []

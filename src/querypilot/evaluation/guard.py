@@ -3,15 +3,23 @@
 Thí nghiệm cần chạy SQL trên cả 7 bảng để đo tầng truy xuất, trong khi `sql_policy` hiện chỉ mở 4 bảng.
 Bộ chặn này giữ đúng các nguyên tắc an toàn cốt lõi: một câu SELECT hoặc WITH, chỉ đọc kho
 querypilot-data01.thelook_ecommerce_dw, không đọc cột bị chặn, kể cả qua SELECT * hoặc bí danh.
+
+Riêng phép đo bản sản phẩm dùng `execute`: đúng `sql_policy` và quyền, ngưỡng duyệt, trần quét mà
+Admin đang cấu hình.
 """
 
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping
+
 import sqlglot
+from google.cloud import bigquery
 from sqlglot import exp
 from sqlglot.errors import ParseError
 
+from ..admin_store import RuntimePolicy, load_runtime_policy
 from ..rag_retriever import BLOCKED_COLUMNS
+from ..sql_policy import InvalidQuery, PolicyDenied, checked_tree
 from .scoring import sql_references
 
 WRITE_NODES = (
@@ -30,9 +38,48 @@ WRITE_NODES = (
 
 
 class GuardError(ValueError):
-    def __init__(self, code: str):
-        super().__init__(code)
+    def __init__(self, code: str, reason: str = ""):
+        super().__init__(f"{code}: {reason}" if reason else code)
         self.code = code
+        self.reason = reason
+
+
+def authorize(sql: str, columns: Mapping[str, Collection[str]] | None = None) -> str:
+    """Bộ kiểm tra của sản phẩm. columns là quyền bảng, cột Admin đang cấu hình."""
+    try:
+        return checked_tree(sql, columns).sql(dialect="bigquery", comments=False)
+    except (PolicyDenied, InvalidQuery) as error:
+        raise GuardError("POLICY", str(error)) from error
+
+
+def execute(
+    client: bigquery.Client, sql: str, policy: RuntimePolicy, *, approve_large: bool
+) -> tuple[int, bigquery.QueryJob]:
+    """Không tạo job thực thi khi SQL bị từ chối, vượt trần hoặc cần duyệt mà chưa duyệt."""
+    checked = authorize(sql, policy.columns)
+    size = client.query(
+        checked, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+    ).total_bytes_processed
+    if size is None:
+        raise GuardError("NO_ESTIMATE", "không ước tính được dung lượng quét")
+    if size > policy.limit_bytes:
+        raise GuardError("COST_LIMIT", f"{size} byte, trần {policy.limit_bytes}")
+    if size >= policy.approval_bytes and not approve_large:
+        raise GuardError("NEEDS_APPROVAL", f"{size} byte, ngưỡng {policy.approval_bytes}")
+    return size, client.query(
+        checked,
+        job_config=bigquery.QueryJobConfig(
+            maximum_bytes_billed=policy.limit_bytes, job_timeout_ms=60000
+        ),
+    )
+
+
+def configured_policy() -> RuntimePolicy:
+    """Chính sách Admin đang cấu hình. Không đọc được thì dừng, không dùng ngưỡng mặc định."""
+    policy = load_runtime_policy()
+    if policy.columns is None:
+        raise SystemExit("Thiếu cấu hình Supabase nên không biết quyền và giới hạn hiện hành")
+    return policy
 
 
 def check_readonly(sql: str, *, project: str, dataset: str, schema: dict) -> str:

@@ -21,7 +21,7 @@ from pathlib import Path
 import httpx
 from google.cloud import bigquery
 
-from ..admin_store import DEFAULT_LOW_STOCK
+from ..admin_store import DEFAULT_LOW_STOCK, RuntimePolicy
 from ..config import settings
 from ..preview_model import PreviewModel
 from ..rag_retriever import (
@@ -40,7 +40,7 @@ from ..sql_policy import PolicyDenied
 from ..sql_policy import validate as product_validate
 from ..step_metrics import capture_usage
 from .golden import EvalTurn, answerable, load_golden
-from .guard import GuardError, check_readonly
+from .guard import GuardError, check_readonly, configured_policy, execute
 from .scoring import (
     context_precision,
     precision_recall_f1,
@@ -220,6 +220,13 @@ def product_context(context) -> str:
 class Executor:
     def __init__(self, client: bigquery.Client):
         self.client = client
+
+    def run_product(
+        self, sql: str, policy: RuntimePolicy, approve_large: bool
+    ) -> tuple[int, list[tuple]]:
+        """SQL của prompt sản phẩm chỉ chạy khi qua đủ các bước chặn của sản phẩm."""
+        size, job = execute(self.client, sql, policy, approve_large=approve_large)
+        return size, [tuple(r.values()) for r in job.result(max_results=5001, timeout=90)]
 
     def run(self, sql: str) -> tuple[int, list[tuple]]:
         dry = self.client.query(
@@ -405,6 +412,8 @@ async def retrieval_pass(
 
 
 async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> None:
+    product = args.prompt == "product"
+    policy = configured_policy() if product else None
     records_path = out_dir / "records.jsonl"
     done = set()
     if records_path.exists():
@@ -422,7 +431,6 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
         _, gold[turn.item_id] = await asyncio.to_thread(
             executor.run, turn.gold_sql or ""
         )
-    product = args.prompt == "product"
     llm = Llm(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key.get_secret_value())
     product_llm = ProductLlm()
     semaphore = asyncio.Semaphore(args.concurrency)
@@ -462,18 +470,32 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 if not isinstance(sql, str) or not sql.strip():
                     raise GuardError("NO_SQL")
                 record["sql"] = sql
-                try:
-                    product_validate(sql)
-                    record["product_validator_pass"] = True
-                except Exception:  # noqa: BLE001 - chỉ ghi nhận kết quả của bộ kiểm tra sản phẩm
+                if policy is not None:
                     record["product_validator_pass"] = False
-                checked = check_readonly(
-                    sql,
-                    project=cfg.bigquery_project,
-                    dataset=cfg.bigquery_dataset,
-                    schema=schema,
-                )
-                size, rows_out = await asyncio.to_thread(executor.run, checked)
+                    try:
+                        size, rows_out = await asyncio.to_thread(
+                            executor.run_product, sql, policy, args.approve_large
+                        )
+                    except GuardError as error:
+                        record["product_validator_pass"] = error.code != "POLICY"
+                        raise
+                    except Exception:
+                        record["product_validator_pass"] = True  # Lỗi từ BigQuery, sau bộ kiểm tra
+                        raise
+                    record["product_validator_pass"] = True
+                else:
+                    try:
+                        product_validate(sql)
+                        record["product_validator_pass"] = True
+                    except Exception:  # noqa: BLE001 - prompt cố định chỉ ghi nhận
+                        record["product_validator_pass"] = False
+                    checked = check_readonly(
+                        sql,
+                        project=cfg.bigquery_project,
+                        dataset=cfg.bigquery_dataset,
+                        schema=schema,
+                    )
+                    size, rows_out = await asyncio.to_thread(executor.run, checked)
                 record.update(
                     status="executed",
                     bytes=size,
@@ -487,6 +509,8 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 )
             except GuardError as error:
                 record.update(status=f"guard:{error.code}", correct=False)
+                if error.reason:
+                    record["block_reason"] = error.reason
             except DailyQuotaExceeded:
                 quota_hit.set()
                 skipped.append(item_id)
@@ -560,6 +584,11 @@ async def main(argv: list[str] | None = None) -> None:
         choices=("fixed", "product"),
         default="fixed",
         help="fixed là prompt ngày 09/12/2026, product là prompt đang triển khai",
+    )
+    parser.add_argument(
+        "--approve-large",
+        action="store_true",
+        help="với --prompt product, đồng ý chạy SQL quét từ ngưỡng duyệt đến trần",
     )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)

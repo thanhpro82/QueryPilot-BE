@@ -25,7 +25,7 @@ Cùng 110 lượt hỏi, ba lần mỗi lượt, 3 ví dụ, gọi đúng `Previ
 | :--- | ---: | ---: |
 | EX, đúng ít nhất 2 trên 3 lần | 88/110 = 80,0% | **92/110 = 83,6%** |
 | Khoảng tin cậy 95% | 71,6 đến 86,4% | 75,6 đến 89,4% |
-| Consistency@3 | 91/109 = 83,5% | 97/108 = 89,8% |
+| Consistency@3 | 91/109 = 83,5% | 96/106 = 90,6% |
 | Dễ, trung bình, khó, nối tiếp | 30/33, 27/33, 11/22, 20/22 | 33/33, 26/33, 12/22, 21/22 |
 | Token vào mỗi lượt | 5.963 | 7.384, trong đó 97% lấy từ cache |
 
@@ -33,6 +33,8 @@ Cùng 110 lượt hỏi, ba lần mỗi lượt, 3 ví dụ, gọi đúng `Previ
 - **18 câu sai.** 13 câu có đủ cột và số của đáp án nhưng thừa cột, phần lớn là cột hạng vì prompt sản phẩm yêu cầu hiển thị hạng. 5 câu còn lại là H02, H16, M03, M06 và H17. H17 sinh SQL mà BigQuery từ chối ở cả ba lần.
 - **M03 đáng chú ý:** câu "đồ lót" ở kho Chicago chỉ trả 1 dòng thay vì 20 ở cả ba lần.
 - Phép đo chỉ gồm bước sinh SQL, chưa tính vòng tự sửa SQL của sản phẩm.
+- **Sai sót của lần chạy này:** bộ kiểm tra của sản phẩm từ chối 7 lượt nhưng runner vẫn gửi SQL sang BigQuery. 3 lượt chạy xong là H15 lượt 1, H15 lượt 2 và M28 lượt 3. 4 lượt bị BigQuery báo lỗi là H17 cả ba lượt và M21 lượt 2. Cả 7 đều là `SELECT` có cấu trúc chưa hỗ trợ, không đọc cột bị cấm, 3 lượt chạy xong quét nhiều nhất 6,5 MiB.
+- **Ảnh hưởng tới số liệu:** cả 7 lượt đã bị chấm sai nên EX vẫn là 92/110. Consistency@3 ở bảng trên đã bỏ các lượt này, số trong `summary.md` là 97/108 theo dữ liệu gốc. Runner đã sửa để dừng ca ngay khi bị từ chối, không chạy lại 330 lượt.
 
 ## 2. Phạm vi và cách đọc số liệu
 
@@ -66,7 +68,7 @@ Sáu câu có kết quả khác đáp án:
 
 | Nhóm | Kết quả hiện có | Còn thiếu |
 | :--- | :--- | :--- |
-| 1. Độ đúng và ổn định | Prompt sản phẩm: EX 83,6%, Consistency@3 89,8%. Prompt cố định: EX 80,0%, hơn cấu hình không ví dụ với McNemar p = 0,00002 | Đủ |
+| 1. Độ đúng và ổn định | Prompt sản phẩm: EX 83,6%, Consistency@3 90,6%. Prompt cố định: EX 80,0%, hơn cấu hình không ví dụ với McNemar p = 0,00002 | Đủ |
 | 2. Hiệu quả quét dữ liệu | Tỷ lệ byte của SQL tham chiếu trên byte của SQL sinh ra: trung vị 1,00, tính theo tổng 1,04. 267/267 lượt cần lọc `created_ym` đều có lọc | Đủ |
 | 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ. Faithfulness của lời nhận định 0,986 trên 107 câu | Nhãn chấm do mô hình khác gán, QA chỉ rà các ý bị đánh sai |
 | 4. Hỏi lại khi mơ hồ | Hỏi lại 10/11 câu mơ hồ. Over-Clarification Rate 12/99 = 12,1%. Kiểm thử tay ngày 11/12 đạt 20/20, issue #43 | Post-Clarification EX chưa đo |
@@ -85,7 +87,7 @@ Sáu câu có kết quả khác đáp án:
 
 **Faithfulness, đo tối 17/12/2026.** Lời nhận định do `PreviewModel.summarize` sinh trên kết quả SQL của lần chạy 1. `Alibaba:DeepSeek-V4.1-Flash` tách từng ý và đối chiếu với bảng kết quả, tối đa 200 dòng. Điểm trung bình 0,986, 570/579 ý được xác nhận, 98/107 câu không có ý nào bị đánh sai.
 
-Ba câu không tính: H17 không có SQL chạy được, H15 có SQL bị chính sách của sản phẩm chặn, H11 bị giám khảo trả sai cấu trúc hai lần. Lượt đo đầu tiên có gồm H15 và cũng cho 0,986. M07 quét 145,52 MiB, dưới trần 200 MiB nhưng trên ngưỡng duyệt. Từ nay script kiểm tra lại quyền, dry-run trước khi chạy và chỉ chạy câu như M07 khi có `--approve-large`.
+Ba câu không tính: H17 không có SQL chạy được, H15 có SQL bị chính sách của sản phẩm chặn, H11 bị giám khảo trả sai cấu trúc hai lần. Lượt đo đầu tiên có gồm H15 và cũng cho 0,986. M07 quét 145,52 MiB, dưới trần 200 MiB nhưng trên ngưỡng duyệt. Từ nay script kiểm tra lại quyền, dry-run theo quyền, ngưỡng duyệt và trần quét Admin đang cấu hình, và chỉ chạy câu như M07 khi có `--approve-large`.
 
 QA rà lại 9 ý bị đánh sai:
 - **3 ý sai thật,** đều nêu nhầm mục thấp nhất: F01 lượt 2, F04 lượt 2 và F09 lượt 1. Hai ý đầu do bước viết nhận định chỉ nhận 20 dòng đầu trong khi bảng có 26 và 22 dòng.

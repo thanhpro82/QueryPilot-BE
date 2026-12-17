@@ -6,8 +6,9 @@ Faithfulness: sinh lời nhận định bằng PreviewModel.summarize trên kế
 mô hình khác hãng tách nhận định và đối chiếu từng ý với bảng kết quả.
     python -m querypilot.evaluation.answer_quality faithfulness --config full_fewshot \\
         --out eval/results/product-110
-SQL cũ luôn được kiểm tra lại quyền và dry-run trước khi chạy. Lượt quét từ ngưỡng duyệt trở lên
-chỉ chạy khi có --approve-large. Thêm --report-only để tổng hợp lại mà không gọi dịch vụ nào.
+SQL cũ luôn được kiểm tra lại quyền và dry-run theo cấu hình hiện hành của Admin trước khi chạy.
+Lượt quét từ ngưỡng duyệt trở lên chỉ chạy khi có --approve-large. Thêm --report-only
+để tổng hợp lại mà không gọi dịch vụ nào.
 """
 
 from __future__ import annotations
@@ -26,16 +27,15 @@ import httpx
 import yaml
 from google.cloud import bigquery
 
-from ..admin_store import DEFAULT_HITL_BYTES
 from ..block_reasons import OUT_OF_SCOPE
 from ..config import settings
 from ..preview_model import PreviewModel
 from ..query_plan import drop_empty_rows, is_question_to_user, missing_detail
 from ..ranking import top_n_overflow
-from ..sql_policy import InvalidQuery, PolicyDenied
-from ..sql_policy import validate as product_validate
+from ..sql_policy import PolicyDenied
 from ..step_metrics import capture_usage
-from .run_ablation import CONFIGS, LIMIT_BYTES, ROOT, ensure_same_run, file_hash, log
+from .guard import GuardError, authorize, configured_policy, execute
+from .run_ablation import CONFIGS, ROOT, ensure_same_run, file_hash, log
 
 JUDGE = "Alibaba:DeepSeek-V4.1-Flash"
 MAX_ROWS = 1000
@@ -52,39 +52,8 @@ JUDGE_PROMPT = (
 )
 
 
-class Excluded(Exception):
-    """SQL không được phép chạy lại, kèm lý do để ghi vào báo cáo."""
-
-
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def permitted(sql: str) -> str:
-    """Kiểm tra chỉ đọc và quyền bảng, cột theo chính sách hiện hành của sản phẩm."""
-    try:
-        return product_validate(sql)
-    except (PolicyDenied, InvalidQuery) as error:
-        raise Excluded(f"chính sách chặn: {error}") from error
-
-
-def execute(client: bigquery.Client, sql: str, *, approve_large: bool) -> bigquery.QueryJob:
-    """Không tạo job thực thi khi SQL bị chặn, vượt trần hoặc cần duyệt mà chưa duyệt."""
-    checked = permitted(sql)
-    dry = client.query(
-        checked, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
-    )
-    size = dry.total_bytes_processed
-    if size is None:
-        raise Excluded("không ước tính được dung lượng quét")
-    if size > LIMIT_BYTES:
-        raise Excluded(f"vượt trần: {size} byte")
-    if size >= DEFAULT_HITL_BYTES and not approve_large:
-        raise Excluded(f"cần duyệt: {size} byte")
-    return client.query(
-        checked,
-        job_config=bigquery.QueryJobConfig(maximum_bytes_billed=LIMIT_BYTES, job_timeout_ms=60000),
-    )
 
 
 def same_run(path: Path, manifest: dict) -> None:
@@ -113,8 +82,8 @@ def select_records(records: list[dict], config: str) -> tuple[list[dict], dict[s
             excluded[r["item_id"]] = f"SQL không chạy được: {r['status']}"
             continue
         try:
-            permitted(r["sql"])
-        except Excluded as error:
+            authorize(r["sql"])
+        except GuardError as error:
             excluded[r["item_id"]] = str(error)
             continue
         chosen.append({**r, "sql_sha256": digest(r["sql"])})
@@ -198,7 +167,7 @@ async def resume(
         async with gate:
             try:
                 row = await work(task)
-            except Excluded as error:
+            except GuardError as error:
                 failed.append(f"{task['item_id']} loại vì {error}")
                 return
             except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as error:
@@ -275,8 +244,9 @@ async def faithfulness(
         },
     )
     print(f"Loại {len(excluded)} câu: {excluded}")
-    client = None
+    client = policy = None
     if not report_only:
+        policy = configured_policy()
         client = bigquery.Client.from_service_account_json(
             cfg.google_application_credentials, project=cfg.bigquery_project
         )
@@ -288,7 +258,7 @@ async def faithfulness(
             asked[key] = turn["question_vi"]
 
     def fetch(sql: str) -> tuple[list[str], list[dict], bool]:
-        job = execute(client, sql, approve_large=approve_large)
+        _, job = execute(client, sql, policy, approve_large=approve_large)
         result = job.result(max_results=MAX_ROWS + 1, timeout=90)
         columns = [f.name for f in result.schema]
         rows = [{k: plain(v) for k, v in row.items()} for row in result]
@@ -339,6 +309,8 @@ async def faithfulness(
         path, records, ("config", "item_id", "sql_sha256"), work, report_only=report_only
     )
     judged = [r for r in rows if r["claims"]]
+    if not judged:
+        return
     scores = [statistics.mean(c["supported"] for c in r["claims"]) for r in judged]
     claims = [c for r in judged for c in r["claims"]]
     print(f"Faithfulness trung bình {statistics.mean(scores):.3f} trên {len(judged)} câu trả lời")
