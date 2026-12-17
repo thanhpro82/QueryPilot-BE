@@ -2,15 +2,18 @@
 
 import asyncio
 import json
+import shutil
 from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from querypilot.admin_store import RuntimePolicy
+from querypilot.config import Settings
 from querypilot.evaluation import answer_quality as aq
 from querypilot.evaluation import guard
 from querypilot.evaluation.guard import GuardError
+from querypilot.evaluation.run_ablation import ROOT
 
 
 @pytest.mark.parametrize(
@@ -124,8 +127,9 @@ def test_report_only_never_touches_services(tmp_path, monkeypatch, capsys):
         "config": "full_fewshot", "item_id": "E01", "sql_sha256": aq.digest(GOOD),
         "claims": [{"claim": "a", "supported": True}]}}
     (tmp_path / "records.jsonl").write_text(json.dumps(rows["records"]), encoding="utf-8")
-    run = aq.faithfulness(tmp_path, golden, "judge", "full_fewshot", False, True)
-    asyncio.run(run)  # Lần đầu chỉ ghi thông tin lần đo.
+    records, _ = aq.select_records([rows["records"]], "full_fewshot")
+    manifest = aq.faithfulness_manifest(golden, "judge", "full_fewshot", records)
+    aq.same_run(tmp_path / "faithfulness.jsonl", manifest)
     (tmp_path / "faithfulness.jsonl").write_text(
         json.dumps(rows["faithfulness"]) + "\n", encoding="utf-8"
     )
@@ -190,3 +194,54 @@ def test_missing_items_are_reported(tmp_path, capsys):
     tasks = [{"item_id": "M07"}]
     assert asyncio.run(aq.resume(tmp_path / "f.jsonl", tasks, ("item_id",), work)) == []
     assert "có 0/1 lượt, thiếu ['M07']" in capsys.readouterr().out
+
+
+SAVED = ROOT / "eval/results/product-110"
+
+
+@pytest.mark.parametrize("local_model", ["", "Hãng:mô-hình-khác"])
+@pytest.mark.parametrize(
+    ("argv", "expected"),
+    [
+        (["clarify"], "Hỏi lại thừa, câu đã rõ: đa số 12/99"),
+        (
+            ["faithfulness", "--config", "full_fewshot"],
+            "Faithfulness trung bình 0.986 trên 107 câu trả lời",
+        ),
+    ],
+)
+def test_saved_results_are_reported_on_any_machine(
+    tmp_path, monkeypatch, capsys, local_model, argv, expected
+):
+    """Tổng hợp số đã lưu không phụ thuộc LLM_MODEL của máy, không gọi dịch vụ, không sửa file."""
+
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("không được gọi dịch vụ")
+
+    monkeypatch.setattr(aq.bigquery.Client, "from_service_account_json", forbidden)
+    monkeypatch.setattr(aq, "configured_policy", forbidden)
+    monkeypatch.setattr(aq.PreviewModel, "complete", forbidden)
+    monkeypatch.setattr(aq.httpx, "AsyncClient", forbidden)
+    monkeypatch.setattr(aq, "settings", lambda: Settings(_env_file=None, llm_model=local_model))
+    out = tmp_path / "saved"
+    shutil.copytree(SAVED, out)
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    asyncio.run(aq.main([*argv, "--out", str(out), "--report-only"]))
+    assert expected in capsys.readouterr().out
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+    with pytest.raises(SystemExit, match="llm_model"):  # Chạy thật thì vẫn bị từ chối.
+        asyncio.run(aq.main([*argv, "--out", str(out)]))
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+
+
+def test_report_only_still_checks_what_it_aggregates(tmp_path):
+    path = tmp_path / "f.jsonl"
+    manifest = {"llm_model": "a", "prompt_sha256": "b", "gold_sha256": "c"}
+    with pytest.raises(SystemExit):  # Chưa có thông tin lần đo.
+        aq.same_run(path, manifest, report_only=True)
+    assert not path.with_suffix(".meta.json").exists()
+    aq.same_run(path, manifest)
+    path.write_text("{}\n", encoding="utf-8")
+    aq.same_run(path, manifest | {"llm_model": "", "prompt_sha256": "x"}, report_only=True)
+    with pytest.raises(SystemExit, match="gold_sha256"):
+        aq.same_run(path, manifest | {"gold_sha256": "khác"}, report_only=True)

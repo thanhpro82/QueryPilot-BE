@@ -52,14 +52,27 @@ JUDGE_PROMPT = (
 )
 
 
+GENERATION_KEYS = ("llm_model", "prompt_sha256")
+
+
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def same_run(path: Path, manifest: dict) -> None:
-    """Từ chối chạy tiếp vào kết quả của lần đo khác, rồi ghi thông tin lần đo."""
+def same_run(path: Path, manifest: dict, *, report_only: bool = False) -> None:
+    """Từ chối chạy tiếp vào kết quả của lần đo khác, rồi ghi thông tin lần đo.
+
+    Khi chỉ tổng hợp, mô hình và prompt sinh lấy từ thông tin đã lưu vì không sinh gì mới.
+    Các thông tin còn lại vẫn phải khớp, và không ghi file nào.
+    """
     meta = path.with_suffix(".meta.json")
     old = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
+    if report_only:
+        if old is None:
+            raise SystemExit(f"Thiếu {meta.name}, không có kết quả đã lưu để tổng hợp")
+        saved = {k: old.get(k) for k in GENERATION_KEYS}
+        ensure_same_run(old, manifest | saved, has_records=True)
+        return
     ensure_same_run(old, manifest, has_records=path.exists() and path.stat().st_size > 0)
     meta.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -69,6 +82,17 @@ def common_manifest(golden: Path) -> dict:
         "llm_model": settings().llm_model,
         "gold_sha256": file_hash(golden),
         "prompt_sha256": file_hash(ROOT / "src/querypilot/preview_model.py"),
+    }
+
+
+def faithfulness_manifest(golden: Path, judge: str, config: str, records: list[dict]) -> dict:
+    pairs = sorted((r["item_id"], r["sql_sha256"]) for r in records)
+    return common_manifest(golden) | {
+        "config": config,
+        "run": 1,
+        "judge": judge,
+        "judge_prompt_sha256": digest(JUDGE_PROMPT),
+        "sql_sha256": digest(json.dumps(pairs)),
     }
 
 
@@ -189,7 +213,7 @@ async def resume(
 
 async def clarify(out: Path, golden: Path, runs: int, report_only: bool) -> None:
     path = out / "clarify.jsonl"
-    same_run(path, common_manifest(golden) | {"runs": runs})
+    same_run(path, common_manifest(golden) | {"runs": runs}, report_only=report_only)
     model = PreviewModel()
 
     async def work(task: dict) -> dict:
@@ -230,19 +254,8 @@ async def faithfulness(
     model = PreviewModel()
     path = out / "faithfulness.jsonl"
     records, excluded = select_records(read(out / "records.jsonl"), config)
-    same_run(
-        path,
-        common_manifest(golden)
-        | {
-            "config": config,
-            "run": 1,
-            "judge": judge,
-            "judge_prompt_sha256": digest(JUDGE_PROMPT),
-            "sql_sha256": digest(
-                json.dumps(sorted((r["item_id"], r["sql_sha256"]) for r in records))
-            ),
-        },
-    )
+    manifest = faithfulness_manifest(golden, judge, config, records)
+    same_run(path, manifest, report_only=report_only)
     print(f"Loại {len(excluded)} câu: {excluded}")
     client = policy = None
     if not report_only:
