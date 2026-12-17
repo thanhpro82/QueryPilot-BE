@@ -119,6 +119,7 @@ Ví dụ phản hồi GET (dữ liệu minh họa)
 
 - Các API ghi trả trực tiếp một phần tử cùng cấu trúc như items[0]. source là curated, feedback hoặc admin (dữ liệu cũ). approved_by là UUID người duyệt hoặc null, updated_at là thời điểm ISO 8601. created_by_email và original_question có thể null. sample_rows là mảng tối đa 3 dòng đã lọc, có thể rỗng.
 - FE dùng original_question nếu có, hiển thị thêm “Agent hiểu là” khi question_vi khác câu gốc. similar_example có thể null, score là cosine trong [-1, 1], chỉ để tham khảo. Không hiển thị vector. feedback_withdrawn=true báo người gửi đã rút lượt thích, không tự tắt mẫu đã duyệt.
+- Với rating=up, mỗi tài khoản được gửi tối đa 5 lượt trong 60 giây trượt trên một tiến trình, kể cả lặp cùng query. Vượt ngưỡng trả 429 RATE_LIMITED kèm Retry-After (giây), không ghi phản hồi. Down vẫn được phép.
 - POST /api/v1/feedback giữ body và 204 của P0. Chỉ xét lượt thích của chủ truy vấn completed có dữ liệu, quét dưới 50 MiB, còn hợp lệ theo quyền hiện tại và có câu độc lập. SQL trùng sau chuẩn hóa không tạo mẫu mới. Giữ nguyên literal. Nếu hết cache, gọi Qwen một lần để gợi ý. Lỗi gợi ý không chặn tạo pending. Chỉ mẫu đã duyệt và đang bật mới dùng cho RAG.
 - Lỗi dùng error.code và error.message như P0. 401 UNAUTHENTICATED, 403 ACCESS_DENIED, 404 NOT_FOUND, 409 REVIEW_CONFLICT khi trạng thái không hợp lệ hoặc đã đổi (FE tải lại), 422 INVALID_REQUEST khi đầu vào không hợp lệ, 503 SERVICE_UNAVAILABLE khi dịch vụ duyệt chưa sẵn sàng. Duyệt lỗi không kích hoạt mẫu.
 
