@@ -57,7 +57,7 @@
 > **Mục tiêu Sprint 3:** Hoàn thiện các tính năng nâng cao P1, đo lường khách quan theo khung đánh giá 5 trụ cột, nghiệm thu UAT toàn bộ P0 + P1 và đóng gói bảo vệ cuối kỳ.
 
 ### 🔄 Tiến độ cập nhật (`2026-12-15`)
-- ✅ **SQL Self-Correction (`#61` — PR `#64`, `#66`):** Tích hợp nhánh tự sửa SQL tối đa 2 vòng; thử nghiệm trên 22 ca SQL hỏng cố ý: **15/15** lỗi tự sửa ngay vòng 1, **5/5** ca cấm (PII, cột tắt, DML/DDL, `COST_LIMIT`) dừng ngay `0` lượt sửa.
+- ✅ **SQL Self-Correction (`#61` — PR `#64`, `#66`):** Hệ thống cho phép tối đa 2 vòng sửa. Trong [22 ca kiểm thử](docs/reports/issue-61/ket-qua.md), SQLGlot chuẩn hóa được **2 ca** và model sửa thành công **15/15 ca** ngay vòng đầu. Cả **5/5 ca** vi phạm (email, giá vốn, DELETE, nhiều câu lệnh, cột Admin đã tắt) đều dừng với `ACCESS_DENIED` trước khi gọi model sửa SQL.
 - ✅ **Few-shot Tự học có Admin duyệt (`#60` — PR `#65` + migration `009`):** Hoàn thiện tầng BE với lọc trùng SQL chuẩn hóa giữ literal, 4 API duyệt/từ chối/bật-tắt và trigger chống vượt quyền ở DB.
 - ✅ **FE P1 Polish (`FE #19`, `#20`, `#21`):** Đã sửa 4 lỗi nhỏ E2E vòng 2, thêm nút **Tải CSV (UTF-8 BOM, chống formula injection)**, nâng cấp Hồ sơ hiển thị Tên + Email và thêm Chuông cảnh báo tồn kho thấp.
 - 🟡 **Đang thực hiện:** Màn hình Admin duyệt mẫu học AI (`FE #16`), báo cáo đánh giá tổng hợp 5 trụ cột (`#49` → `eval/results/report.md`), UAT toàn hệ thống (`#62`) và đóng gói bảo vệ (`#63`).
