@@ -256,3 +256,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Từ Hữu Minh Vũ | Giới hạn lượt thích theo tài khoản trong một worker và kiểm tra bí danh, vị trí GROUP BY trên events. | Chờ review và chạy lại online | [Spec](docs/superpowers/specs/2026-12-17-uat-62.md). Tái hiện 7 ca lỗi trước sửa. Ruff và 852 test BE đạt, FE lint, 13 test và build đạt. | — |
+
+## 2026-12-17 · Dọn tham chiếu dbt trong tài liệu BA (Q-01)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | Lớp `dbt` Semantic Model đã bỏ khỏi phạm vi (PR #69), nhưng glossary, user stories và user journey còn ghi P1 lấy M12–M14 qua `thelook_marts`. Sửa theo hướng giữ chặn giá vốn, khớp `safety_and_hitl.md`: M12–M14 và Q-01 ghi "đang chặn, chưa mở", bỏ chú giải trạng thái 🔵, đổi nguồn áp dụng D-01, D-03 và ví dụ lợi nhuận gộp. Không đổi định nghĩa và công thức chỉ số | Chờ review | `docs/business_glossary.md`, `docs/user_stories.md`, `docs/user_journey.md`. Repo không có thư mục hay model dbt nào. Chỉ sửa tài liệu | — |

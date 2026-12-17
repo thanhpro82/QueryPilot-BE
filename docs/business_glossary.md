@@ -9,7 +9,7 @@
 - **Đối tượng sử dụng:**
   - **Vũ & Mai:** Đưa định nghĩa và công thức vào System Prompt, `schema_metadata` và `few_shot_examples` để Agent sinh SQL **đúng một nghĩa duy nhất** cho mỗi thuật ngữ.
   - **Mai (QA):** Dùng công thức tại đây làm **đáp án chuẩn (golden SQL)** cho bộ câu hỏi đánh giá Execution Accuracy.
-  - **Hân & Mai (Sprint 3):** Dùng làm đặc tả đầu vào cho lớp `dbt` Semantic Model (`thelook_marts`).
+  - **Hân & Mai (Sprint 3):** Dùng làm đặc tả nghiệp vụ cho bộ ví dụ few-shot đã kiểm duyệt và bộ đánh giá. Lớp `dbt` Semantic Model (`thelook_marts`) trong kế hoạch ban đầu đã bỏ khỏi phạm vi.
   - **Thành (PM):** Dùng làm căn cứ nghiệm thu nghiệp vụ (UAT) — một câu hỏi hỏi lại nhiều lần phải ra cùng một con số.
 
 > **Mục đích:** PRD §1 nêu rủi ro *"câu hỏi tiếng Việt đời thường hay mơ hồ, dễ sinh ra số liệu sai lệch giữa các lần hỏi"*. Từ điển này khóa **một định nghĩa và một công thức chuẩn** cho mỗi thuật ngữ kinh doanh tiếng Việt trên bộ dữ liệu **TheLook E-Commerce** đã chốt tại `data_model.md`.
@@ -37,7 +37,7 @@
 
 ## 2. Từ điển Chỉ số (Metrics)
 
-**Trạng thái:** ✅ Chốt — dùng ngay cho P0 · ⏳ Chờ chốt — xem Mục 6 · 🔵 P1 — chuẩn hóa thêm ở lớp `dbt` · 🚫 Chặn ở P0 — mở ở P1 theo quyết định ghi kèm
+**Trạng thái:** ✅ Chốt — dùng ngay cho P0 · ⏳ Chờ chốt — xem Mục 6 · 🚫 Đang chặn — mở sau khi PO và Tech Lead quyết định (**Q-01**)
 
 ### 2.1. Nhóm Bán hàng & Doanh thu
 
@@ -65,9 +65,9 @@ GMV (loại Cancelled)  ⊇  Doanh thu thuần (loại Cancelled + Returned)  �
 
 | Mã | Thuật ngữ chuẩn | Người dùng hay gọi là | Định nghĩa nghiệp vụ | Công thức chuẩn (BigQuery) | Bảng / Cột nguồn | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| M12 | Giá vốn hàng bán (COGS) | giá vốn, chi phí hàng bán | Tổng giá vốn của các sản phẩm tính trong Doanh thu thuần | `SUM(ii.cost)` với `JOIN inventory_items ii ON oi.inventory_item_id = ii.id` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `inventory_items.cost` | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
-| M13 | Lợi nhuận gộp | lãi gộp, lợi nhuận, tiền lời | Doanh thu thuần trừ giá vốn hàng bán | `SUM(oi.sale_price - ii.cost)` (cùng `JOIN` và bộ lọc với M12) | `order_items.sale_price`, `inventory_items.cost` | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
-| M14 | Biên lợi nhuận gộp (%) | biên lợi nhuận, margin, tỷ suất lợi nhuận | Lợi nhuận gộp chia cho Doanh thu thuần | `SAFE_DIVIDE(SUM(oi.sale_price - ii.cost), SUM(oi.sale_price)) * 100` | như M13 | 🚫 P0 chặn · P1 qua `thelook_marts` (**Q-01**) |
+| M12 | Giá vốn hàng bán (COGS) | giá vốn, chi phí hàng bán | Tổng giá vốn của các sản phẩm tính trong Doanh thu thuần | `SUM(ii.cost)` với `JOIN inventory_items ii ON oi.inventory_item_id = ii.id` `WHERE oi.status NOT IN ('Cancelled', 'Returned')` | `inventory_items.cost` | 🚫 Đang chặn, chưa mở (**Q-01**) |
+| M13 | Lợi nhuận gộp | lãi gộp, lợi nhuận, tiền lời | Doanh thu thuần trừ giá vốn hàng bán | `SUM(oi.sale_price - ii.cost)` (cùng `JOIN` và bộ lọc với M12) | `order_items.sale_price`, `inventory_items.cost` | 🚫 Đang chặn, chưa mở (**Q-01**) |
+| M14 | Biên lợi nhuận gộp (%) | biên lợi nhuận, margin, tỷ suất lợi nhuận | Lợi nhuận gộp chia cho Doanh thu thuần | `SAFE_DIVIDE(SUM(oi.sale_price - ii.cost), SUM(oi.sale_price)) * 100` | như M13 | 🚫 Đang chặn, chưa mở (**Q-01**) |
 
 ### 2.3. Nhóm Tồn kho
 
@@ -246,9 +246,9 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 
 | Mã | Vấn đề | Quyết định | Lý do | Ảnh hưởng tới |
 | :--- | :--- | :--- | :--- | :--- |
-| **D-01** | "Doanh thu" không kèm định nghĩa thì tính thế nào? | **Doanh thu thuần (M01)** = loại `Cancelled` và `Returned`. Định nghĩa thêm GMV (M02) và Doanh thu đã hoàn tất (M03) làm thuật ngữ riêng. | Người dùng chính là nhân viên kinh doanh (PRD §3), cần "doanh số bán ra thực" gồm cả đơn đang xử lý/đang giao; chỉ tính `Complete` sẽ làm các tháng gần nhất thấp bất thường do đơn chưa giao xong. Một định nghĩa mặc định duy nhất giúp số liệu nhất quán giữa các lần hỏi (PRD §1). | Prompt, golden SQL bộ Eval, `dbt fct_order_items.is_net_revenue` |
+| **D-01** | "Doanh thu" không kèm định nghĩa thì tính thế nào? | **Doanh thu thuần (M01)** = loại `Cancelled` và `Returned`. Định nghĩa thêm GMV (M02) và Doanh thu đã hoàn tất (M03) làm thuật ngữ riêng. | Người dùng chính là nhân viên kinh doanh (PRD §3), cần "doanh số bán ra thực" gồm cả đơn đang xử lý/đang giao; chỉ tính `Complete` sẽ làm các tháng gần nhất thấp bất thường do đơn chưa giao xong. Một định nghĩa mặc định duy nhất giúp số liệu nhất quán giữa các lần hỏi (PRD §1). | Prompt, golden SQL bộ Eval, few-shot |
 | **D-02** | Ngưỡng "sắp hết hàng" | Tồn kho hiện tại **< ngưỡng đang cấu hình** (`low_stock_threshold`, mặc định **3 đơn vị**), tính theo cặp (sản phẩm × kho), gồm cả cặp đã về 0. Admin cấu hình được. | Dữ liệu không có ngưỡng đặt hàng lại; ban đầu BA đề xuất 10. Số đo O-03 (`evaluation_plan.md`, 05/12/2026, kho Chicago): ngưỡng 10 đánh dấu 1.835/3.927 sản phẩm (47%), mất ý nghĩa cảnh báo; ngưỡng 3 đánh dấu 83 sản phẩm (2%). PM chốt mặc định 3 (PR #19). | M16, trang Admin, `system_settings` |
-| **D-03** | Tồn kho tính theo độ hạt nào? | Theo cặp **(sản phẩm × kho phân phối)**. Có thể cộng gộp lên sản phẩm hoặc kho khi người dùng yêu cầu. | 10 kho ở các bang khác nhau: một kho hết hàng thì kho đó không giao được dù kho khác còn. | M15, M16, `dbt fct_inventory_status` |
+| **D-03** | Tồn kho tính theo độ hạt nào? | Theo cặp **(sản phẩm × kho phân phối)**. Có thể cộng gộp lên sản phẩm hoặc kho khi người dùng yêu cầu. | 10 kho ở các bang khác nhau: một kho hết hàng thì kho đó không giao được dù kho khác còn. | M15, M16, SQL golden và few-shot |
 | **D-04** | "Khu vực / vùng / miền" | **Không tự đoán** — Agent hỏi lại: theo quốc gia của khách hàng hay theo kho phân phối. | Dữ liệu có 3 loại địa lý khác nhau (khách hàng, phiên web, kho); đoán sai sẽ trả số liệu sai bản chất. | Luồng 2 trong `user_journey.md` |
 | **D-05** | Doanh thu ghi nhận theo ngày nào? | Theo **ngày đặt hàng** (`created_at`). | Có sẵn với mọi dòng (ngày giao bị `NULL` với đơn chưa giao); khớp cột phân vùng `created_ym`. | Mọi chỉ số bán hàng |
 | **D-06** | Quý, tuần, múi giờ | Quý dương lịch; tuần bắt đầu thứ Hai; múi giờ UTC. | Dữ liệu lưu UTC; tránh lệch số giữa các lần hỏi. | Mục 5 |
@@ -261,7 +261,7 @@ Cột thời gian chuẩn theo chỉ số: **bán hàng** → `order_items.creat
 
 | Mã | Câu hỏi | Bối cảnh / Mâu thuẫn | Đề xuất của BA | Người chốt | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Q-01** | Agent có được tính **chỉ số tổng hợp** dùng giá vốn (M12–M14) không? | `safety_and_hitl.md` mục 2 chặn "giá vốn trong chat" cho cả 2 vai trò; `data_model.md` §5.2 lại định nghĩa Lợi nhuận gộp từ `inventory_items.cost`. | Cho phép **chỉ số tổng hợp** (tổng lợi nhuận gộp, biên lợi nhuận %) ở mức nhóm (danh mục, kho, tháng); **vẫn chặn** hiển thị giá vốn của từng sản phẩm / từng dòng. Nếu không được chấp thuận, chuyển M12–M14 sang P1 hoặc chỉ cho `Admin`. | Vũ, Thành | ✅ **Đã chốt (PM):** P0 chặn giá vốn kể cả tổng hợp (`ACCESS_DENIED`, cả `Analyst` lẫn `Admin`); P1 cung cấp chỉ số tổng hợp qua lớp `dbt` `thelook_marts` |
+| **Q-01** | Agent có được tính **chỉ số tổng hợp** dùng giá vốn (M12–M14) không? | `safety_and_hitl.md` mục 2 chặn "giá vốn trong chat" cho cả 2 vai trò; `data_model.md` §5.2 lại định nghĩa Lợi nhuận gộp từ `inventory_items.cost`. | Cho phép **chỉ số tổng hợp** (tổng lợi nhuận gộp, biên lợi nhuận %) ở mức nhóm (danh mục, kho, tháng); **vẫn chặn** hiển thị giá vốn của từng sản phẩm / từng dòng. Nếu không được chấp thuận, chuyển M12–M14 sang P1 hoặc chỉ cho `Admin`. | Vũ, Thành | ✅ **Đã chốt (PM):** Chặn giá vốn kể cả tổng hợp (`ACCESS_DENIED`, cả `Analyst` lẫn `Admin`), khớp `safety_and_hitl.md`. Lớp `dbt` `thelook_marts` dự kiến mở ở P1 đã bỏ khỏi phạm vi nên chưa mở chỉ số tổng hợp; mở sau khi PO và Tech Lead quyết định vai trò, nguồn số liệu và mức chi tiết |
 | **Q-02** | Agent truy vấn bảng nào: `bigquery-public-data.thelook_ecommerce` hay `querypilot-data01.thelook_ecommerce_dw`? | `safety_and_hitl.md` và `api_spec.md` dùng bảng công khai; `data_model.md` §4.1 dùng bảng DW có cột phân vùng `created_ym` và đã đo `dry_run` trên đó. | Dùng **bảng DW** để tận dụng `created_ym` giảm `bytes scanned`, khớp số đo ngưỡng HITL. | Vũ, Mai | ✅ **Đã chốt:** nguồn mặc định `querypilot-data01.thelook_ecommerce_dw` (`safety_and_hitl.md`) |
 | **Q-03** | Ngưỡng "sắp hết hàng" 10 đơn vị có hợp lý với dữ liệu thực tế không? | Đã đo tại O-03 (`evaluation_plan.md`, 05/12/2026): trung vị tồn mỗi sản phẩm ở kho Chicago là 10, lớn nhất 32. | Mai chạy truy vấn bên dưới; chọn ngưỡng sao cho khoảng 10–20% cặp (sản phẩm, kho) thấp nhất được cảnh báo. | Mai, Hân | ✅ **Đã chốt (PM, O-03, PR #19):** mặc định 3. Ngưỡng 10 đánh dấu 47% sản phẩm, ngưỡng 3 đánh dấu 2% (thấp hơn mức 10–20% BA đề xuất ban đầu, PM chấp nhận để cảnh báo có ý nghĩa) |
 | **Q-04** | Lưu ngưỡng "sắp hết hàng" ở đâu để Admin cấu hình? | `system_settings` (`data_model.md` §6.2 mục 8) chưa có khóa này. | Thêm khóa `low_stock_threshold`, mặc định `3` (O-03). | Vũ, Mai | ✅ **Đã chốt:** khóa `low_stock_threshold` trong `GET/PATCH /admin/settings`, mặc định **3** theo quyết định O-03 của PM (PR #19). `api_spec.md` đã đồng bộ mặc định 3 |
@@ -293,4 +293,4 @@ FROM (
 | "Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay" | M28 · `events.traffic_source` | Quét ≈ 139 MiB (ước tính) → **duyệt HITL** |
 | "Còn tháng 8 thì sao?" *(nối tiếp)* | Kế thừa chỉ số & chiều của lượt trước · D-07 | Không hỏi lại; chỉ đổi kỳ thời gian |
 | "Cho tôi email khách mua nhiều nhất" | QC-09 | **Từ chối** (`ACCESS_DENIED`), gợi ý xem mã khách hàng / số liệu tổng hợp |
-| "Lợi nhuận gộp theo danh mục quý 3/2025" | M13 · Q-01 | P0: **Từ chối** (`ACCESS_DENIED`); P1: trả số liệu tổng hợp từ `thelook_marts` |
+| "Lợi nhuận gộp theo danh mục quý 3/2025" | M13 · Q-01 | **Từ chối** (`ACCESS_DENIED`), chưa mở số liệu tổng hợp (Q-01) |
