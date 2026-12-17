@@ -223,3 +223,4 @@
 - `2026-12-18 02:39` · `cf44db9` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): đầu tư theo chi phí vận hành 1.000 câu, trang ROI 4 ô số và biểu đồ cộng dồn, bỏ dòng nguồn ghi thư mục · *2 file(s)*
 - `2026-12-18 02:52` · `2e6e141` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí xây dựng từ WORKLOG, tính phí BigQuery, ROI theo lãi ròng mỗi tháng và mốc hoàn vốn · *2 file(s)*
 - `2026-12-18 02:59` · `683fd6f` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chức năng nâng cao P1 ở đầu mục giá trị kinh doanh · *2 file(s)*
+- `2026-12-18 03:02` · `5885171` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ phụ đề trang P1 · *1 file(s)*
