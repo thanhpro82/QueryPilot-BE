@@ -214,3 +214,4 @@
 - `2026-12-18 01:44` · `45f49e8` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): canvas toàn khổ, bỏ trang bảng bằng chứng, bổ sung bằng chứng tra web cho đối thủ · *2 file(s)*
 - `2026-12-18 01:51` · `771002d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thay trang điểm sáng bằng trang giá trị trước và sau, số đã đối chiếu · *2 file(s)*
 - `2026-12-18 02:00` · `a888773` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): tách cột đơn giá token, trang chi phí 7 bước, cập nhật chi phí mỗi câu · *2 file(s)*
+- `2026-12-18 02:03` · `a2fafde` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chi phí theo loại câu hỏi · *2 file(s)*
