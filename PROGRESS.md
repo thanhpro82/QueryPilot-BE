@@ -211,3 +211,4 @@
 - `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
 - `2026-12-17 23:04` · `088471e` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung thay đổi từ P0, phương pháp đánh giá và kết quả mới nhất ở phần của Mai (#49) · *2 file(s)*
 - `2026-12-18 06:09` · `c993d69` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide P1 20 trang, cập nhật phần đánh giá của Mai kèm link nguồn trên develop (#49) · *1 file(s)*
+- `2026-12-18 06:12` · `51356b8` (`docs/slides-html`) **maivtn-0764** — docs(slides): kẻ bảng metric 5 cột cho slide phương pháp và chỉ số ngoài độ chính xác, kèm link nguồn (#49) · *1 file(s)*
