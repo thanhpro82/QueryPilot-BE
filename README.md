@@ -15,7 +15,7 @@
 
 | Tầng | Công nghệ đang vận hành |
 | :--- | :--- |
-| **LLM & Orchestration** | **FPT AI Gateway** (`Azure:gpt-5.6-luna`, Prompt Caching) + **LangGraph** (`Planner → SQL Generator → SQL Self-Correction → Validator → Executor`) |
+| **LLM & Orchestration** | **FPT AI Gateway** (`Azure:gpt-5.6-luna`, Prompt Caching) + **LangGraph** (`Phân tích → Truy xuất ngữ cảnh → Sinh SQL → Kiểm tra chính sách & Ước tính chi phí → Duyệt HITL nếu cần → Thực thi`; nhánh tự sửa SQL tối đa 2 lần chỉ kích hoạt sau bước kiểm tra cho lỗi SQL được phép sửa và kiểm tra lại mỗi lần; vi phạm quyền hoặc vượt trần thì dừng ngay) |
 | **Schema & Few-Shot RAG** | **pgvector** trên Supabase Postgres (truy xuất trực tiếp qua PostgREST RPC + `Alibaba:Qwen3.7-Text-Embedding`, 1536 chiều) |
 | **Data Warehouse & Semantic** | **Google BigQuery** (`TheLook E-Commerce`: 7 bảng, >3,2 triệu dòng) + **Business Glossary v1.3** (`41` ví dụ few-shot đã kiểm duyệt) |
 | **An toàn & Guardrails** | 4 lớp phòng thủ: Gateway Prompt Shields + Planner Guardrail + **SQLGlot AST Policy** (chỉ đọc, chặn PII/DML/DDL) + BigQuery Read-Only & `dry_run` HITL |
