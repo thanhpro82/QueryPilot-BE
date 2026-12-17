@@ -207,3 +207,4 @@
 - `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
 - `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*
 - `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
+- `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
