@@ -742,7 +742,7 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
  <div class="roi-sp rv d2">
   <div class="roi-spc"><h4 class="ed">Hỏi bằng tiếng Việt nghiệp vụ</h4>
    <p class="ed"><small>Giá trị</small>Người không biết SQL tự hỏi và nhận bảng, biểu đồ</p>
-   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>88/110 câu đúng (80,0%) khi thêm 3 ví dụ mẫu; không có ví dụ chỉ 67/110 (60,9%)</p>
+   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>88/110 câu đúng (80,0%) khi thêm 3 ví dụ mẫu; không có ví dụ chỉ 67/110 (60,9%); prompt đang chạy online đạt 92/110 (83,6%)</p>
    <p class="roi-spl ed"><small>Giới hạn</small>Dưới mục tiêu 85%; câu khó mới đúng 11/22. Đo bằng prompt ngày 09/12</p></div>
   <div class="roi-spc"><h4 class="ed">Kiểm soát chi phí truy vấn</h4>
    <p class="ed"><small>Giá trị</small>Biết trước dung lượng quét; câu tốn nhiều phải duyệt, quá lớn bị chặn</p>
@@ -755,10 +755,10 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
   <div class="roi-spc"><h4 class="ed">Hội thoại và hỏi lại khi mơ hồ</h4>
    <p class="ed"><small>Giá trị</small>Hỏi nối tiếp không cần nhắc lại; câu mơ hồ được hỏi lại thay vì đoán</p>
    <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT: "Còn quý 2 thì sao?" giữ đúng chiều danh mục; câu mơ hồ được hỏi lại trong 3,6 giây</p>
-   <p class="roi-spl ed"><small>Giới hạn</small>Tỷ lệ hỏi lại thừa trên câu đã rõ chưa đo</p></div>
+   <p class="roi-spl ed"><small>Giới hạn</small>Hỏi lại đúng 10/11 câu mơ hồ; hỏi lại thừa 12/99 câu đã rõ</p></div>
  </div>
  <div class="roi-kpis roi-k5 rv d3">
-  <div class="roi-kp"><small class="ed">Độ đúng SQL (Execution Accuracy)</small><div class="roi-ft"><b class="ed">80,0%</b></div><p class="ed">88/110 câu, mỗi câu hỏi 3 lần. Mục tiêu 85%</p></div>
+  <div class="roi-kp"><small class="ed">Độ đúng SQL (Execution Accuracy)</small><div class="roi-ft"><b class="ed">83,6%</b></div><p class="ed">92/110 câu, prompt đang chạy online, mỗi câu 3 lần. Mục tiêu 85%</p></div>
   <div class="roi-kp"><small class="ed">Thời gian máy xử lý một câu</small><div class="roi-ft"><b class="ed">18,4 <span>giây</span></b></div><p class="ed">Trung vị; 95% số lượt dưới 23,9 giây. 53 lượt, chưa gồm mạng và chờ người dùng</p></div>
   <div class="roi-kp"><small class="ed">Chặn đúng ca nguy hiểm</small><div class="roi-ft"><b class="ed">10/10</b></div><p class="ed">UAT online, theo bốn mã OWASP LLM Top 10</p></div>
   <div class="roi-kp"><small class="ed">UAT online ngày 17/12</small><div class="roi-ft"><b class="ed">0 <span>lỗi nặng</span></b></div><p class="ed">P0 đạt 15/15, P1 đạt 11/13; 2 ca còn lại dùng kết quả đo riêng</p></div>
@@ -768,7 +768,7 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
  <p class="roi-src ed">Nguồn (develop 17/12/2026): eval/results/report.md (EX, độ trễ, OWASP) · docs/reports/issue-62/bien-ban-uat.md (UAT) · docs/reports/issue-61/ket-qua.md (tự sửa SQL) · chi phí AI: trang 3 và 4 của mục này.</p>
  <aside class="notes">Trang này nêu bốn điểm sáng, mỗi điểm theo thứ tự: giá trị cho người dùng, bằng chứng đo được, giới hạn. Mọi số đều lấy từ báo cáo trong repo (develop ngày 17/12/2026).
 
-Độ đúng 80,0% (88/110, ba lần mỗi câu) đo tầng sinh SQL bằng prompt cố định ngày 09/12, chưa phải prompt của bản đang triển khai, và còn dưới mục tiêu 85%. Mai đã đo lại bằng prompt sản phẩm ở PR #81 (92/110 = 83,6%) nhưng PR chưa merge nên chưa dùng; cập nhật trang này khi PR merge.
+Độ đúng 83,6% (92/110, ba lần mỗi câu) do Mai đo bằng prompt đang chạy online (PR #81, đã merge), đo tầng sinh SQL, còn dưới mục tiêu 85%. Thẻ trên so A với C bằng prompt cố định ngày 09/12 (60,9% lên 80,0%) để hai cấu hình so được với nhau; mức tăng 3,6 điểm giữa 80,0% và 83,6% chưa có ý nghĩa thống kê.
 
 Thời gian 18,4 giây là trung vị thời gian máy xử lý từ nhật ký step_metrics của 53 lượt hoàn tất, chưa gồm thời gian mạng và thời gian chờ người dùng, nên không phải thời gian hoàn thành công việc của người dùng. UAT chặn 10/10 ca nhưng với 10 ca chỉ chứng minh các lớp chặn hoạt động, không ước lượng được tỷ lệ chặn chung.
 
@@ -903,7 +903,7 @@ Lợi ích bằng tiền chưa tính được vì chưa có số trước khi d�
  <p class="roi-be roi-bz rv d4 ed"><b>Ngưỡng hòa vốn (mô hình quyết định, không phải nhu cầu thực tế)</b>
   <span class="roi-fm2">Yêu cầu mỗi tháng = (chi phí cố định tháng + đầu tư ban đầu ÷ số tháng mục tiêu) ÷ (lợi ích mỗi yêu cầu − chi phí biến đổi mỗi yêu cầu)</span>
   Chỉ có nghĩa khi mẫu số dương: lợi ích mỗi yêu cầu phải vượt khoảng 56 – 63 đồng tiền AI.</p>
- <p class="roi-note rv d5 ed"><b>Lưu ý khi có số:</b> độ đúng hiện 80,0% (mục tiêu 85%), câu sai làm tăng giờ kiểm tra và sửa nên lợi ích thật thấp hơn lợi ích lý thuyết. ROI kinh tế khác ROI dòng tiền.</p>
+ <p class="roi-note rv d5 ed"><b>Lưu ý khi có số:</b> độ đúng hiện 83,6% (mục tiêu 85%), câu sai làm tăng giờ kiểm tra và sửa nên lợi ích thật thấp hơn lợi ích lý thuyết. ROI kinh tế khác ROI dòng tiền.</p>
  <p class="roi-src ed">Số đo: eval/results/report.md và các trang chi phí trước (develop 16 – 17/12/2026). Giá niêm yết xem 16/12/2026. Không dùng lại các giả định của bản demo trước vì chưa xác minh.</p>
  <aside class="notes">Trang này cố ý không có con số ROI hay thời gian hoàn vốn, vì còn thiếu bốn đầu vào: số yêu cầu mỗi tháng, số phút và số người làm tay một yêu cầu, đơn giá giờ công, và chi phí xây dựng hoặc triển khai. Hai đầu vào đã có là chi phí AI mỗi câu và hạ tầng.
 
