@@ -91,15 +91,27 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | Mã | Mức | Mô tả | Đề xuất |
 | :--- | :--- | :--- | :--- |
 | M1 | Trung bình | BE chưa giới hạn tần suất bấm 👍, dù `docs/api_spec.md` có mã 429 `RATE_LIMITED`. Bấm lặp trên cùng SQL không tạo rác vì có chặn trùng, nhưng nhiều câu khác nhau vẫn làm đầy hàng chờ. BA ghi là BUG-03 | BE xác nhận có bắt buộc trước bảo vệ hay ghi là giới hạn đã biết |
-| L1 | Thấp | Sau khi bấm đăng xuất, trang đăng nhập hiện ngay nhưng token chỉ bị xóa khỏi trình duyệt khi Supabase trả lời. Tải lại trang trong khoảng đó thì vẫn còn đăng nhập. Chờ 4 giây thì phiên đã bị xóa đúng. | `clearSession` trong `src/lib/auth/auth-store.ts` của FE xóa phiên cục bộ trước, sau đó mới thu hồi phiên trên máy chủ |
-| L2 | Thấp | Cột `danh_muc` và `so_luong_san_pham` hiện tên thô trong bảng và tệp CSV | Thêm nhãn vào `DIMENSION_LABELS` và `MEASURE_LABELS` trong `src/lib/columns.ts` của FE |
+| L1 | Thấp | Sau khi bấm đăng xuất, trang đăng nhập hiện ngay nhưng token chỉ bị xóa khỏi trình duyệt khi Supabase trả lời. Tải lại trang trong khoảng đó thì vẫn còn đăng nhập. Chờ 4 giây thì phiên đã bị xóa đúng. | `clearSession` trong `src/lib/auth/auth-store.ts` của FE xóa phiên cục bộ trước, sau đó mới thu hồi phiên trên máy chủ. **Đã sửa ở FE #26, kiểm tra lại đạt** |
+| L2 | Thấp | Cột `danh_muc` và `so_luong_san_pham` hiện tên thô trong bảng và tệp CSV | Thêm nhãn vào `DIMENSION_LABELS` và `MEASURE_LABELS` trong `src/lib/columns.ts` của FE. **Hai cột này đã sửa ở FE #26, còn biến thể tên khác, xem mục 5** |
 | L3 | Thấp | "Doanh thu tháng 1/2027" có lần được hỏi lại, có lần trả 0 dòng | Thống nhất một cách phản hồi cho kỳ tương lai |
 | L4 | Thấp | Câu hỏi có biểu đồ mất khoảng 19 đến 26 giây | Nói trước thời gian chờ khi demo |
 
 ## 5. Phần còn mở
 
 - `COST_LIMIT` mới kiểm tra bằng API. BA sẽ kiểm tra trên giao diện.
-- BUG-04 do BA phát hiện, chờ BE xem log: trả lời "Năm nay" cho câu hỏi lại về số phiên web thì lượt sau bị chặn `ACCESS_DENIED`.
+- BUG-04 do BA phát hiện: câu tổng hợp hợp lệ về phiên web có lúc bị chặn `ACCESS_DENIED`. QA tái hiện được 1 trên 6 lần. Nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh của cột `city`, `state`, `uri`. Lượt gốc không lưu SQL nên chưa khẳng định cùng nguyên nhân. Chờ BE chọn cách sửa, [chi tiết](https://github.com/thanhpro82/QueryPilot-BE/issues/62#issuecomment-7791274298).
+- L2 còn sót: tên cột do model tự đặt nên mỗi lần có thể khác. Sau khi sửa vẫn gặp `so_san_pham` và `so_luong_san_pham_hien_co` hiện tên thô.
+
+### Kiểm tra lại L1 và L2 sau khi FE #26 lên online, ngày 17/12/2026
+
+| Mã | Tình huống | Kết quả |
+| :--- | :--- | :--- |
+| L1 | Đăng xuất rồi tải lại trang ngay | Đạt, về trang đăng nhập |
+| L1 | Yêu cầu đăng xuất bị chậm 3 giây | Đạt, phiên đã xóa sau 0,12 giây |
+| L1 | Mất mạng khi đăng xuất | Đạt, phiên vẫn bị xóa |
+| L2 | Cột `danh_muc`, bảng và CSV | Đạt, hiện "Danh mục" |
+| L2 | Cột `so_luong_san_pham`, bảng | Đạt, hiện "Số lượng sản phẩm" |
+| L2 | 3 cách hỏi về số sản phẩm theo danh mục | Đạt 1, còn 2 câu hiện tên cột số lượng dạng thô |
 
 Kiểm thử để lại trên cơ sở dữ liệu chung ba mẫu đã tắt và bốn mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
 
@@ -108,7 +120,7 @@ Kiểm thử để lại trên cơ sở dữ liệu chung ba mẫu đã tắt v�
 | Vai trò | Trạng thái |
 | :--- | :--- |
 | QA | Đạt, kèm các điểm ở mục 4 |
-| BA | Đồng ý không có lỗi Blocker hoặc High. Sign-off sau khi FE sửa L1, L2 và BE trả lời BUG-03, BUG-04 |
+| BA | Đồng ý không có lỗi Blocker hoặc High. FE đã sửa L1, L2. Sign-off sau khi BE trả lời BUG-03, BUG-04 |
 
 ## Chạy lại
 
