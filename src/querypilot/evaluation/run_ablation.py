@@ -21,7 +21,9 @@ from pathlib import Path
 import httpx
 from google.cloud import bigquery
 
+from ..admin_store import DEFAULT_LOW_STOCK
 from ..config import settings
+from ..preview_model import PreviewModel
 from ..rag_retriever import (
     CachedEmbedder,
     InMemoryRagStore,
@@ -34,7 +36,9 @@ from ..rag_retriever import (
     load_schema_rows,
 )
 from ..retrieval import RetrievalRequest
+from ..sql_policy import PolicyDenied
 from ..sql_policy import validate as product_validate
+from ..step_metrics import capture_usage
 from .golden import EvalTurn, answerable, load_golden
 from .guard import GuardError, check_readonly
 from .scoring import (
@@ -61,6 +65,7 @@ SQL_SYSTEM_PROMPT = (
 ROOT = Path(__file__).resolve().parents[3]
 LIMIT_BYTES = 200 * 1024**2
 LEAKAGE_COSINE = 0.95
+LOCAL_FIELDS = {"prompt_block", "product_block", "product_examples"}
 TRANSIENT_STATUS = {408, 429, 500, 502, 503, 504}
 PRIORITY = (
     "full",
@@ -175,6 +180,41 @@ class Llm:
                 "llm_ms": int((time.perf_counter() - started) * 1000),
             }
         raise RuntimeError("unreachable")
+
+
+class ProductLlm:
+    """Gọi đúng PreviewModel.sql của sản phẩm để đo EX của prompt đang triển khai."""
+
+    def __init__(self) -> None:
+        self.model = PreviewModel()
+
+    async def sql(self, question: str, context: str, examples: tuple = ()) -> dict:
+        started = time.perf_counter()
+        with capture_usage() as usage:
+            try:
+                sql = await self.model.sql(question, context, examples=examples)
+            except PolicyDenied as error:
+                raise GuardError("DENIED") from error
+            except httpx.HTTPStatusError as error:
+                if error.response.status_code in (400, 401, 403, 404):
+                    raise ProviderRejected(f"HTTP {error.response.status_code}") from error
+                raise
+        return {
+            "content": json.dumps({"sql": sql}, ensure_ascii=False),
+            "prompt_tokens": usage.prompt_tokens,
+            "completion_tokens": usage.completion_tokens,
+            "cached_tokens": usage.cached_tokens,
+            "llm_ms": int((time.perf_counter() - started) * 1000),
+        }
+
+
+def product_context(context) -> str:
+    """Cùng ngữ cảnh với nút generate trong query_plan.py, ngưỡng tồn kho mặc định."""
+    return (
+        f"{context.to_prompt_block(include_examples=False)}\nlow_stock_threshold = "
+        f"{DEFAULT_LOW_STOCK}: sắp hết hàng là tồn kho dưới {DEFAULT_LOW_STOCK} đơn vị "
+        "(Admin cấu hình)."
+    )
 
 
 class Executor:
@@ -342,6 +382,8 @@ async def retrieval_pass(
             ranked = [(t, c) for t, c, _ in trace.ranked_columns]
             out[(name, turn.item_id)] = {
                 "prompt_block": context.to_prompt_block(),
+                "product_block": product_context(context),
+                "product_examples": context.examples,
                 "table_precision": tp,
                 "table_recall": tr,
                 "table_f1": tf,
@@ -380,7 +422,9 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
         _, gold[turn.item_id] = await asyncio.to_thread(
             executor.run, turn.gold_sql or ""
         )
+    product = args.prompt == "product"
     llm = Llm(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key.get_secret_value())
+    product_llm = ProductLlm()
     semaphore = asyncio.Semaphore(args.concurrency)
     lock = asyncio.Lock()
     skipped: list[str] = []
@@ -402,7 +446,14 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 skipped.append(item_id)
                 return
             try:
-                reply = await llm.sql(turn.question_vi, retrieval["prompt_block"])
+                if product:
+                    reply = await product_llm.sql(
+                        turn.question_vi,
+                        retrieval["product_block"],
+                        retrieval["product_examples"],
+                    )
+                else:
+                    reply = await llm.sql(turn.question_vi, retrieval["prompt_block"])
                 record.update({k: v for k, v in reply.items() if k != "content"})
                 parsed = json.loads(reply["content"])
                 if parsed.get("denied") is True:
@@ -504,6 +555,12 @@ async def main(argv: list[str] | None = None) -> None:
         default=["eval/datasets/golden_vi.yaml"],
         help="Một hoặc nhiều file benchmark đánh giá",
     )
+    parser.add_argument(
+        "--prompt",
+        choices=("fixed", "product"),
+        default="fixed",
+        help="fixed là prompt ngày 09/12/2026, product là prompt đang triển khai",
+    )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument("--limit", type=int, default=0)
@@ -539,6 +596,9 @@ async def main(argv: list[str] | None = None) -> None:
         "schema_sha256": file_hash(ROOT / "seeds/schema_metadata.json"),
         "few_shot_sha256": file_hash(ROOT / "seeds/few_shot_examples.json"),
     }
+    if args.prompt == "product":
+        manifest["prompt"] = "product"
+        manifest["prompt_sha256"] = file_hash(ROOT / "src/querypilot/preview_model.py")
     meta_path = out_dir / "meta.json"
     records_path = out_dir / "records.jsonl"
     ensure_same_run(
@@ -560,7 +620,7 @@ async def main(argv: list[str] | None = None) -> None:
     contexts = await retrieval_pass(args, cfg, rows, turns, embedder, store)
     with (out_dir / "retrieval.jsonl").open("w", encoding="utf-8") as handle:
         for (config, item_id), value in contexts.items():
-            slim = {k: v for k, v in value.items() if k != "prompt_block"}
+            slim = {k: v for k, v in value.items() if k not in LOCAL_FIELDS}
             handle.write(
                 json.dumps(
                     {"config": config, "item_id": item_id, **slim}, ensure_ascii=False
