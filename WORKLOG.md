@@ -238,3 +238,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | Thay các slide ROI giả lập (ROI 97,6%, hoàn vốn 4,6 tháng, kịch bản 300 yêu cầu/tháng) bằng 5 slide dùng số đo thật và đơn giá chính thức: đơn giá mô hình và dịch vụ, chi phí từng bước, chi phí một câu hỏi (khoảng 52–63 đ), tổng hợp chi phí, so sánh có và không có QueryPilot. Cập nhật độ chính xác thành 80,0% trên 110 câu theo benchmark #49 | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`. Token đo trên 17 câu mẫu, giá lấy từ trang giá chính thức ngày 16/12/2026. Ghi rõ chưa tính được ROI vì thiếu số đo lợi ích | — |
+
+## 2026-12-17 · UAT #62 · BUG-03 và BUG-04
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | Giới hạn lượt thích theo tài khoản trong một worker và kiểm tra bí danh, vị trí GROUP BY trên events. | Chờ review và chạy lại online | [Spec](docs/superpowers/specs/2026-12-17-uat-62.md). Tái hiện 7 ca lỗi trước sửa. Ruff và 852 test BE đạt, FE lint, 13 test và build đạt. | — |

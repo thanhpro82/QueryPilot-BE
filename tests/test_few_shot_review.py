@@ -78,6 +78,10 @@ def test_safe_sample():
 
 @pytest.fixture
 def api(monkeypatch):
+    from querypilot import query_plan
+
+    # Each scenario starts with an independent quota for the shared test user.
+    monkeypatch.setattr(query_plan, "feedback_limit", query_plan.FeedbackLimit())
     row = dict.fromkeys(fs.PUBLIC)
     row.update(fs.candidate(snapshot(), USER, PUBLIC_COLUMNS))
     row.update(

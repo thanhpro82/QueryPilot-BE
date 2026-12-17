@@ -399,3 +399,28 @@ def test_percentage_of_count_star_is_allowed_but_not_scaled():
     assert checked_tree(f"SELECT ii.product_category, {share} * 100 AS pct {base}") is not None
     with pytest.raises(PolicyDenied):
         checked_tree(f"SELECT ii.product_category, COUNT(*) * 1000 AS n {base}")
+
+
+@pytest.mark.parametrize("name", ["city", "state", "uri"])
+@pytest.mark.parametrize("key", ["e.{name}", "nhom", "2"])
+def test_event_group_key(name, key):
+    assert checked_tree(
+        f"SELECT COUNT(DISTINCT e.session_id) AS n, e.{name} AS nhom "
+        f"FROM `{SOURCE}.events` e GROUP BY {key.format(name=name)} ORDER BY nhom"
+    )
+
+
+@pytest.mark.parametrize(("projection", "key"), [
+    ("e.city AS loc", "loc"),
+    ("e.city AS loc, e.state AS other, COUNT(*) AS n", "other"),
+    ("e.city AS loc, e.state AS loc, COUNT(*) AS n", "loc"),
+    ("e.city AS loc, COUNT(*) AS n", "2"),
+    ("e.city AS loc, COUNT(*) AS n", "0"),
+    ("e.city AS loc, COUNT(*) AS n", "3"),
+    ("e.city AS loc, COUNT(*) AS n", "'1'"),
+    ("LOWER(e.city) AS loc, COUNT(*) AS n", "loc"),
+    ("e.session_id AS loc, COUNT(*) AS n", "1"),
+])
+def test_event_group_rejects_unsafe_keys(projection, key):
+    with pytest.raises(PolicyDenied):
+        checked_tree(f"SELECT {projection} FROM `{SOURCE}.events` e GROUP BY {key}")
