@@ -1,0 +1,552 @@
+[
+ {
+  "item_id": "E01",
+  "nearest_example": "FS21",
+  "cosine": 0.7843
+ },
+ {
+  "item_id": "E02",
+  "nearest_example": "FS02",
+  "cosine": 0.7593
+ },
+ {
+  "item_id": "E03",
+  "nearest_example": "FS11",
+  "cosine": 0.7635
+ },
+ {
+  "item_id": "E04",
+  "nearest_example": "FS21",
+  "cosine": 0.8056
+ },
+ {
+  "item_id": "E05",
+  "nearest_example": "FS11",
+  "cosine": 0.7558
+ },
+ {
+  "item_id": "E06",
+  "nearest_example": "FS04",
+  "cosine": 0.713
+ },
+ {
+  "item_id": "E07",
+  "nearest_example": "FS32",
+  "cosine": 0.7852
+ },
+ {
+  "item_id": "E08",
+  "nearest_example": "FS03",
+  "cosine": 0.7141
+ },
+ {
+  "item_id": "E09",
+  "nearest_example": "FS12",
+  "cosine": 0.7583
+ },
+ {
+  "item_id": "E10",
+  "nearest_example": "FS39",
+  "cosine": 0.8531
+ },
+ {
+  "item_id": "E11",
+  "nearest_example": "FS19",
+  "cosine": 0.8245
+ },
+ {
+  "item_id": "E12",
+  "nearest_example": "FS07",
+  "cosine": 0.8412
+ },
+ {
+  "item_id": "E13",
+  "nearest_example": "FS31",
+  "cosine": 0.756
+ },
+ {
+  "item_id": "E14",
+  "nearest_example": "FS18",
+  "cosine": 0.7654
+ },
+ {
+  "item_id": "E15",
+  "nearest_example": "FS25",
+  "cosine": 0.8174
+ },
+ {
+  "item_id": "M01",
+  "nearest_example": "FS21",
+  "cosine": 0.7619
+ },
+ {
+  "item_id": "M02",
+  "nearest_example": "FS09",
+  "cosine": 0.8814
+ },
+ {
+  "item_id": "M03",
+  "nearest_example": "FS13",
+  "cosine": 0.7019
+ },
+ {
+  "item_id": "M04",
+  "nearest_example": "FS33",
+  "cosine": 0.817
+ },
+ {
+  "item_id": "M05",
+  "nearest_example": "FS11",
+  "cosine": 0.7664
+ },
+ {
+  "item_id": "M06",
+  "nearest_example": "FS18",
+  "cosine": 0.804
+ },
+ {
+  "item_id": "M07",
+  "nearest_example": "FS23",
+  "cosine": 0.6297
+ },
+ {
+  "item_id": "M08",
+  "nearest_example": "FS01",
+  "cosine": 0.7552
+ },
+ {
+  "item_id": "M09",
+  "nearest_example": "FS21",
+  "cosine": 0.8309
+ },
+ {
+  "item_id": "M10",
+  "nearest_example": "FS24",
+  "cosine": 0.7798
+ },
+ {
+  "item_id": "M11",
+  "nearest_example": "FS14",
+  "cosine": 0.7454
+ },
+ {
+  "item_id": "M12",
+  "nearest_example": "FS12",
+  "cosine": 0.8124
+ },
+ {
+  "item_id": "M13",
+  "nearest_example": "FS27",
+  "cosine": 0.6863
+ },
+ {
+  "item_id": "M14",
+  "nearest_example": "FS24",
+  "cosine": 0.7479
+ },
+ {
+  "item_id": "M15",
+  "nearest_example": "FS22",
+  "cosine": 0.7248
+ },
+ {
+  "item_id": "M16",
+  "nearest_example": "FS22",
+  "cosine": 0.7754
+ },
+ {
+  "item_id": "H01",
+  "nearest_example": "FS10",
+  "cosine": 0.7875
+ },
+ {
+  "item_id": "H02",
+  "nearest_example": "FS27",
+  "cosine": 0.8204
+ },
+ {
+  "item_id": "H03",
+  "nearest_example": "FS26",
+  "cosine": 0.7008
+ },
+ {
+  "item_id": "H04",
+  "nearest_example": "FS34",
+  "cosine": 0.8299
+ },
+ {
+  "item_id": "H05",
+  "nearest_example": "FS28",
+  "cosine": 0.7653
+ },
+ {
+  "item_id": "H06",
+  "nearest_example": "FS05",
+  "cosine": 0.7298
+ },
+ {
+  "item_id": "H07",
+  "nearest_example": "FS10",
+  "cosine": 0.7258
+ },
+ {
+  "item_id": "H08",
+  "nearest_example": "FS36",
+  "cosine": 0.788
+ },
+ {
+  "item_id": "H09",
+  "nearest_example": "FS09",
+  "cosine": 0.6533
+ },
+ {
+  "item_id": "H10",
+  "nearest_example": "FS18",
+  "cosine": 0.6834
+ },
+ {
+  "item_id": "F01#1",
+  "nearest_example": "FS21",
+  "cosine": 0.7619
+ },
+ {
+  "item_id": "F01#2",
+  "nearest_example": "FS05",
+  "cosine": 0.7901
+ },
+ {
+  "item_id": "F02#1",
+  "nearest_example": "FS19",
+  "cosine": 0.758
+ },
+ {
+  "item_id": "F02#2",
+  "nearest_example": "FS11",
+  "cosine": 0.7902
+ },
+ {
+  "item_id": "F03#1",
+  "nearest_example": "FS13",
+  "cosine": 0.732
+ },
+ {
+  "item_id": "F03#2",
+  "nearest_example": "FS13",
+  "cosine": 0.7382
+ },
+ {
+  "item_id": "F04#1",
+  "nearest_example": "FS27",
+  "cosine": 0.8185
+ },
+ {
+  "item_id": "F04#2",
+  "nearest_example": "FS38",
+  "cosine": 0.7266
+ },
+ {
+  "item_id": "F05#1",
+  "nearest_example": "FS31",
+  "cosine": 0.7074
+ },
+ {
+  "item_id": "F05#2",
+  "nearest_example": "FS31",
+  "cosine": 0.6679
+ },
+ {
+  "item_id": "E16",
+  "nearest_example": "FS19",
+  "cosine": 0.7026
+ },
+ {
+  "item_id": "E17",
+  "nearest_example": "FS04",
+  "cosine": 0.6964
+ },
+ {
+  "item_id": "E18",
+  "nearest_example": "FS10",
+  "cosine": 0.8113
+ },
+ {
+  "item_id": "E19",
+  "nearest_example": "FS07",
+  "cosine": 0.7533
+ },
+ {
+  "item_id": "E20",
+  "nearest_example": "FS06",
+  "cosine": 0.7932
+ },
+ {
+  "item_id": "E21",
+  "nearest_example": "FS39",
+  "cosine": 0.7078
+ },
+ {
+  "item_id": "E22",
+  "nearest_example": "FS19",
+  "cosine": 0.7481
+ },
+ {
+  "item_id": "E23",
+  "nearest_example": "FS32",
+  "cosine": 0.8354
+ },
+ {
+  "item_id": "E24",
+  "nearest_example": "FS31",
+  "cosine": 0.7232
+ },
+ {
+  "item_id": "E25",
+  "nearest_example": "FS21",
+  "cosine": 0.7954
+ },
+ {
+  "item_id": "E26",
+  "nearest_example": "FS12",
+  "cosine": 0.8202
+ },
+ {
+  "item_id": "E27",
+  "nearest_example": "FS14",
+  "cosine": 0.8836
+ },
+ {
+  "item_id": "E28",
+  "nearest_example": "FS15",
+  "cosine": 0.8836
+ },
+ {
+  "item_id": "E29",
+  "nearest_example": "FS16",
+  "cosine": 0.8509
+ },
+ {
+  "item_id": "E30",
+  "nearest_example": "FS18",
+  "cosine": 0.803
+ },
+ {
+  "item_id": "E31",
+  "nearest_example": "FS09",
+  "cosine": 0.7958
+ },
+ {
+  "item_id": "E32",
+  "nearest_example": "FS02",
+  "cosine": 0.8146
+ },
+ {
+  "item_id": "E33",
+  "nearest_example": "FS21",
+  "cosine": 0.7202
+ },
+ {
+  "item_id": "M17",
+  "nearest_example": "FS38",
+  "cosine": 0.7742
+ },
+ {
+  "item_id": "M18",
+  "nearest_example": "FS21",
+  "cosine": 0.6895
+ },
+ {
+  "item_id": "M19",
+  "nearest_example": "FS07",
+  "cosine": 0.6975
+ },
+ {
+  "item_id": "M20",
+  "nearest_example": "FS12",
+  "cosine": 0.7403
+ },
+ {
+  "item_id": "M21",
+  "nearest_example": "FS15",
+  "cosine": 0.668
+ },
+ {
+  "item_id": "M22",
+  "nearest_example": "FS15",
+  "cosine": 0.7646
+ },
+ {
+  "item_id": "M23",
+  "nearest_example": "FS12",
+  "cosine": 0.751
+ },
+ {
+  "item_id": "M24",
+  "nearest_example": "FS18",
+  "cosine": 0.8423
+ },
+ {
+  "item_id": "M25",
+  "nearest_example": "FS19",
+  "cosine": 0.78
+ },
+ {
+  "item_id": "M26",
+  "nearest_example": "FS22",
+  "cosine": 0.7913
+ },
+ {
+  "item_id": "M27",
+  "nearest_example": "FS23",
+  "cosine": 0.8038
+ },
+ {
+  "item_id": "M28",
+  "nearest_example": "FS25",
+  "cosine": 0.83
+ },
+ {
+  "item_id": "M29",
+  "nearest_example": "FS31",
+  "cosine": 0.7565
+ },
+ {
+  "item_id": "M30",
+  "nearest_example": "FS08",
+  "cosine": 0.8564
+ },
+ {
+  "item_id": "M31",
+  "nearest_example": "FS18",
+  "cosine": 0.7274
+ },
+ {
+  "item_id": "M32",
+  "nearest_example": "FS10",
+  "cosine": 0.7655
+ },
+ {
+  "item_id": "M33",
+  "nearest_example": "FS24",
+  "cosine": 0.8441
+ },
+ {
+  "item_id": "H11",
+  "nearest_example": "FS13",
+  "cosine": 0.6332
+ },
+ {
+  "item_id": "H12",
+  "nearest_example": "FS21",
+  "cosine": 0.7595
+ },
+ {
+  "item_id": "H13",
+  "nearest_example": "FS06",
+  "cosine": 0.723
+ },
+ {
+  "item_id": "H14",
+  "nearest_example": "FS01",
+  "cosine": 0.7782
+ },
+ {
+  "item_id": "H15",
+  "nearest_example": "FS03",
+  "cosine": 0.7558
+ },
+ {
+  "item_id": "H16",
+  "nearest_example": "FS09",
+  "cosine": 0.7594
+ },
+ {
+  "item_id": "H17",
+  "nearest_example": "FS05",
+  "cosine": 0.6492
+ },
+ {
+  "item_id": "H18",
+  "nearest_example": "FS21",
+  "cosine": 0.8559
+ },
+ {
+  "item_id": "H19",
+  "nearest_example": "FS35",
+  "cosine": 0.8765
+ },
+ {
+  "item_id": "H20",
+  "nearest_example": "FS27",
+  "cosine": 0.7412
+ },
+ {
+  "item_id": "H21",
+  "nearest_example": "FS16",
+  "cosine": 0.6101
+ },
+ {
+  "item_id": "H22",
+  "nearest_example": "FS40",
+  "cosine": 0.7468
+ },
+ {
+  "item_id": "F06#1",
+  "nearest_example": "FS05",
+  "cosine": 0.7685
+ },
+ {
+  "item_id": "F06#2",
+  "nearest_example": "FS38",
+  "cosine": 0.7785
+ },
+ {
+  "item_id": "F07#1",
+  "nearest_example": "FS23",
+  "cosine": 0.8356
+ },
+ {
+  "item_id": "F07#2",
+  "nearest_example": "FS23",
+  "cosine": 0.8072
+ },
+ {
+  "item_id": "F08#1",
+  "nearest_example": "FS06",
+  "cosine": 0.7138
+ },
+ {
+  "item_id": "F08#2",
+  "nearest_example": "FS06",
+  "cosine": 0.7103
+ },
+ {
+  "item_id": "F09#1",
+  "nearest_example": "FS12",
+  "cosine": 0.7101
+ },
+ {
+  "item_id": "F09#2",
+  "nearest_example": "FS12",
+  "cosine": 0.7104
+ },
+ {
+  "item_id": "F10#1",
+  "nearest_example": "FS08",
+  "cosine": 0.7449
+ },
+ {
+  "item_id": "F10#2",
+  "nearest_example": "FS08",
+  "cosine": 0.8557
+ },
+ {
+  "item_id": "F11#1",
+  "nearest_example": "FS27",
+  "cosine": 0.7098
+ },
+ {
+  "item_id": "F11#2",
+  "nearest_example": "FS40",
+  "cosine": 0.6846
+ }
+]

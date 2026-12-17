@@ -183,6 +183,12 @@
 - `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
 - `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
 - `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
+- `2026-12-17 20:42` · `549c825` (`feat/eval-product-prompt-49`) **maivtn-0764** — feat(eval): thêm chế độ đo bằng prompt sản phẩm (#49) · *3 file(s)*
+- `2026-12-17 20:54` · `eb1f0d2` (`feat/eval-product-prompt-49`) **maivtn-0764** — feat(eval): đo EX bằng prompt sản phẩm, hỏi lại thừa và Faithfulness (#49) · *9 file(s)*
+- `2026-12-17 20:23` · `0ab2161` (`docs/final-check-62`) **maivtn-0764** — docs(uat): chạy lại UAT tối 17/12 và đưa phần P1 vào slide 8, 9, 10 (#62) · *3 file(s)*
+- `2026-12-17 20:24` · `9037f8f` (`docs/final-check-62`) **maivtn-0764** — docs(reports): cập nhật trạng thái duyệt 36 lượt trong báo cáo demo (#49) · *1 file(s)*
+- `2026-12-17 20:40` · `22cf4d1` (`docs/final-check-62`) **maivtn-0764** — test(uat): chờ Retry-After khi ca P1-14 dùng hết hạn mức lượt thích (#62) · *2 file(s)*
+- `2026-12-17 20:56` · `c63f5bc` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(eval): báo cáo và slide theo số đo của prompt sản phẩm (#49) · *4 file(s)*
 - `2026-12-17 19:53` · `5db5d71` (`fix/uat-feedback-event-grouping-62`) **Từ Hữu Minh Vũ** — fix(uat): giới hạn lượt thích và nhận diện nhóm sự kiện theo bí danh, vị trí (#62) · *10 file(s)*
 - `2026-12-17 21:36` · `3c627b9` (`docs/ba-bo-dbt-q01`) **nghan** — docs(ba): bỏ tham chiếu dbt thelook_marts, ghi M12-M14 đang chặn theo Q-01 · *4 file(s)*
 - `2026-12-17 05:33` · `318aec6` (`docs/uat-report-62`) **nghan** — docs(uat): thêm biên bản UAT P0 + P1 phía BA và đối chiếu biên bản QA (#62) · *1 file(s)*
@@ -195,6 +201,11 @@
 - `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
 - `2026-12-17 21:51` · `5fcf6cf` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ P1-07, P1-12, BUG-05 và P1-13 theo review của Vũ, ghi FE #29 đã merge (#62) · *1 file(s)*
 - `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
+- `2026-12-17 22:08` · `8ae6968` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): ghi nhận BA sign-off (#62) · *1 file(s)*
+- `2026-12-17 22:17` · `ea69df2` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): dừng ca khi bộ kiểm tra từ chối SQL, dùng quyền và giới hạn đang cấu hình (#49) · *6 file(s)*
+- `2026-12-17 22:23` · `9703d68` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): đáp án chuẩn và mọi lượt chạy theo quyền, giới hạn đang cấu hình (#49) · *4 file(s)*
 - `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
 - `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*
 - `2026-12-17 22:48` · `1916442` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): viết lại mục giá trị kinh doanh và chi phí đầu tư theo hướng dẫn Final Demo · *2 file(s)*
+- `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
+- `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
