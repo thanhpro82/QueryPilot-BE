@@ -219,3 +219,4 @@
 - `2026-12-18 02:16` · `47201b0` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): ghi rõ số lượt đo dưới mỗi cột ở trang chi phí theo loại câu hỏi · *1 file(s)*
 - `2026-12-18 02:18` · `1ff815c` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm dải nhận xét dưới biểu đồ chi phí mỗi tháng · *1 file(s)*
 - `2026-12-18 02:21` · `17e85a2` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang đầu tư chỉ dùng số có căn cứ, thêm ngưỡng hòa vốn giờ công · *2 file(s)*
+- `2026-12-18 02:28` · `301bc8c` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): kịch bản đầu tư 1 nhân viên phân tích có nguồn, trang ROI có đồ thị hoàn vốn · *2 file(s)*
