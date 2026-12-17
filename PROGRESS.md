@@ -182,3 +182,4 @@
 - `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
 - `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
 - `2026-12-17 20:23` · `0ab2161` (`docs/final-check-62`) **maivtn-0764** — docs(uat): chạy lại UAT tối 17/12 và đưa phần P1 vào slide 8, 9, 10 (#62) · *3 file(s)*
+- `2026-12-17 20:24` · `9037f8f` (`docs/final-check-62`) **maivtn-0764** — docs(reports): cập nhật trạng thái duyệt 36 lượt trong báo cáo demo (#49) · *1 file(s)*
