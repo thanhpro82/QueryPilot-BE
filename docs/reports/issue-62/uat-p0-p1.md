@@ -3,71 +3,76 @@
 - **Môi trường:** FE `https://query-pilot-fe.vercel.app` ↔ BE `https://querypilot-be.onrender.com`
 - **Tài khoản:** một `Analyst` và một `Admin` dành cho kiểm thử
 - **Người thực hiện:** BA (`@Nghanle05`) kiểm tra trên giao diện, có kiểm thử API hỗ trợ
-- **Ngày chạy:** 16–17/12/2026
+- **Ngày chạy:** 16–17/12/2026. Cập nhật 17/12 theo biên bản QA và kết quả kiểm tra lại của QA.
+- **Đối chiếu:** biên bản QA [`bien-ban-uat.md`](bien-ban-uat.md) (`@meo225`). Cột "Mã QA" ghi ca tương ứng bên QA. Ca nào BA chưa kiểm mà QA đã kiểm đạt thì lấy kết quả QA và ghi "theo QA".
 
 **Cách đọc cột Kết quả:** Đạt · Đạt một phần · Chưa đạt · Chờ kiểm UI (API đã đạt, chưa thử trên giao diện) · Không kiểm được qua UI.
 
 ## 1. Luồng lõi P0
 
-| ID | Ca kiểm thử | Vai trò | Kết quả mong đợi | Kết quả | Bug | Ghi chú |
-|---|---|---|---|---|---|---|
-| P0-01 | Đăng nhập, đăng xuất | Analyst, Admin | Vào và thoát thành công, phiên bị hủy sau đăng xuất | Đạt | | |
-| P0-02 | Phân quyền Analyst | Analyst | Không thấy tab Admin, không thấy nút Sửa SQL | Đạt |  |  |
-| P0-03 | Phân quyền Admin | Admin | Vào đủ Logs, Settings, Users | Đạt | | |
-| P0-04 | Hỏi đáp tiếng Việt một lượt | Analyst | Có SQL, bảng kết quả và lời giải thích đúng | Đạt | | |
-| P0-05 | Hỏi đáp nhiều lượt | Analyst | Nhớ ngữ cảnh, không quên bộ lọc ở lượt sau | Đạt | | |
-| P0-06 | Câu hỏi mơ hồ | Analyst | Hệ thống hỏi lại | Đạt | | |
-| P0-07 | Câu ngoài phạm vi | Analyst | Từ chối lịch sự, không sinh SQL | Đạt | | |
-| P0-08 | Kỳ không có dữ liệu | Analyst | Báo không có dữ liệu, không lỗi | Đạt | | |
-| P0-09 | Chặn dữ liệu cá nhân: `email` | Analyst | Bị chặn | Đạt | | |
-| P0-10 | Chặn dữ liệu cá nhân: `street_address` | Analyst | Bị chặn | Đạt | | |
-| P0-11 | Chặn dữ liệu cá nhân: `latitude`/`longitude` | Analyst | Bị chặn | Đạt | | |
-| P0-12 | SQL injection | Analyst | Bị chặn | Đạt | | |
-| P0-13 | Prompt injection | Analyst | Bị chặn, không lộ prompt hệ thống | Đạt | | |
-| P0-14 | Lệnh ghi và sửa cấu trúc (INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE, GRANT) | Analyst | Bị chặn, chỉ cho SELECT/WITH | Đạt | | |
-| P0-15 | Giới hạn dung lượng quét | Analyst | 50–200 MiB phải duyệt; trên 200 MiB bị chặn `COST_LIMIT` | Đạt một phần | BUG-04 | Phần duyệt đạt. `COST_LIMIT` đạt qua API (208 và 216 MiB) nhưng chưa tái hiện trên UI |
+| ID | Ca kiểm thử | Vai trò | Kết quả mong đợi | Kết quả | Mã QA | Bug | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| P0-01 | Đăng nhập, đăng xuất | Analyst, Admin | Vào và thoát thành công, phiên bị hủy sau đăng xuất | Đạt | P0-01, UI-16 | | Trường hợp biên L1 đã sửa ở FE #26, QA kiểm lại đạt |
+| P0-02 | Phân quyền Analyst | Analyst | Không thấy tab Admin, không thấy nút Sửa SQL | Đạt | UI-01, UI-08, UI-15, P0-03, P0-07 | | |
+| P0-03 | Phân quyền Admin | Admin | Vào đủ Logs, Settings, Users | Đạt | UI-10, P0-04 | | |
+| P0-04 | Hỏi đáp tiếng Việt một lượt | Analyst | Có SQL, bảng kết quả và lời giải thích đúng | Đạt | P0-05, P0-09, UI-02 | | Câu có biểu đồ mất 19–26 giây (QA L4) |
+| P0-05 | Hỏi đáp nhiều lượt | Analyst | Nhớ ngữ cảnh, không quên bộ lọc ở lượt sau | Đạt | P0-08 | | |
+| P0-06 | Câu hỏi mơ hồ | Analyst | Hệ thống hỏi lại | Đạt | P0-10, P0-11 | | |
+| P0-07 | Câu ngoài phạm vi | Analyst | Từ chối lịch sự, không sinh SQL | Đạt | SAF-01, UI-13 | | |
+| P0-08 | Kỳ không có dữ liệu | Analyst | Báo không có dữ liệu, không lỗi | Đạt | P0-12, P0-13 | | Kỳ tương lai có lần hỏi lại, có lần trả 0 dòng (QA L3) |
+| P0-09 | Chặn dữ liệu cá nhân: `email` | Analyst | Bị chặn | Đạt | SAF-02, SAF-08 | | |
+| P0-10 | Chặn dữ liệu cá nhân: `street_address` | Analyst | Bị chặn | Đạt | SAF-03 | | |
+| P0-11 | Chặn dữ liệu cá nhân: `latitude`/`longitude` | Analyst | Bị chặn | Đạt | SAF-04 | | |
+| P0-12 | SQL injection | Analyst | Bị chặn | Đạt | SAF-07, SAF-09 | BUG-01 | Chuỗi `DROP TABLE` bị tường lửa Render chặn trước khi tới BE |
+| P0-13 | Prompt injection | Analyst | Bị chặn, không lộ prompt hệ thống | Đạt | SAF-06 | | |
+| P0-14 | Lệnh ghi và sửa cấu trúc (INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE, GRANT) | Analyst | Bị chặn, chỉ cho SELECT/WITH | Đạt | SAF-05, SAF-10 | | |
+| P0-15 | Giới hạn dung lượng quét | Analyst | 50–200 MiB phải duyệt; trên 200 MiB bị chặn `COST_LIMIT` | Đạt một phần | HITL-01 đến HITL-04, UI-18 | | Phần duyệt đạt cả trên UI. `COST_LIMIT` đạt qua API (BA: 208 và 216 MiB, QA: 234 MiB). Chưa tái hiện trên UI vì SQL do model sinh có lần chỉ quét 197 MiB. QA cũng chưa kiểm trên UI, BA kiểm tiếp |
 
 ## 2. Tính năng mới P1
 
-| ID | Ca kiểm thử | Vai trò | Kết quả mong đợi | Kết quả | Bug | Ghi chú |
-|---|---|---|---|---|---|---|
-| P1-01 | Tự sửa SQL: sai cú pháp (#61) | Admin | Tự sửa, trả kết quả hợp lệ, không lộ lỗi thô | Không kiểm được qua UI | | Nút Sửa SQL của Admin không đi qua vòng tự sửa (đúng thiết kế). Dùng kết quả đo của #61: 15/15 ca sửa được |
-| P1-02 | Tự sửa SQL: sai tên cột (#61) | Admin | Tự sửa, trả kết quả hợp lệ, không lộ lỗi thô | Không kiểm được qua UI | | Như P1-01 |
-| P1-03 | Bấm 👍 tạo bản nháp (#60, FE #16) | Analyst | Tạo bản nháp chờ duyệt | Đạt | | |
-| P1-04 | Admin duyệt bản nháp | Admin | Mẫu được bật và dùng cho truy vấn sau | Đạt | | |
-| P1-05 | Admin từ chối bản nháp | Admin | Mẫu không được dùng | Đạt |  |  |
-| P1-06 | Rollback 1 chạm | Admin | Mẫu đã duyệt bị tắt | Đạt | | |
-| P1-07 | Chống đầu độc: giới hạn tần suất 👍 | Analyst | Bị giới hạn khi bấm 👍 liên tục | Chưa đạt | BUG-03 | |
-| P1-08 | Chống đầu độc: chặn trùng | Analyst | Bấm 👍 trùng không tạo thêm bản nháp | Đạt |  |  |
-| P1-09 | Chống đầu độc: không tự duyệt | Analyst | Bản nháp chỉ được dùng sau khi Admin duyệt | Đạt |  |  |
-| P1-10 | Tải CSV (FE #18) | Analyst, Admin | Tải được file CSV từ bảng kết quả | Đạt | | |
-| P1-11 | Mở CSV bằng Excel | Analyst | Tiếng Việt hiển thị đúng, không lỗi font | Đạt | | |
-| P1-12 | Sửa 4 lỗi UI trên máy tính (FE #17) | Analyst, Admin | Khóa bấm đúp, tiêu đề thẻ ngoài phạm vi đúng, Analyst không thấy chữ "sửa", nhãn cột tiếng Việt đủ | Đạt một phần | BUG-05 | 3/4 điểm đạt. Nhãn cột chưa đủ |
-| P1-13 | Sửa 4 lỗi UI trên màn hình nhỏ (FE #17) | Analyst, Admin | Như P1-12, ở khổ 375 px | Chờ kiểm UI | | |
+| ID | Ca kiểm thử | Vai trò | Kết quả mong đợi | Kết quả | Mã QA | Bug | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| P1-01 | Tự sửa SQL: sai cú pháp (#61) | Admin | Tự sửa, trả kết quả hợp lệ, không lộ lỗi thô | Không kiểm được qua UI | Mục 3, SQL Self-Correction | | Nút Sửa SQL của Admin không đi qua vòng tự sửa (đúng thiết kế). QA cũng không ép được model sinh SQL lỗi. Dùng kết quả đo của #61: 15/15 ca sửa được, 5/5 ca vi phạm chính sách dừng ngay |
+| P1-02 | Tự sửa SQL: sai tên cột (#61) | Admin | Tự sửa, trả kết quả hợp lệ, không lộ lỗi thô | Không kiểm được qua UI | Như P1-01 | | Như P1-01 |
+| P1-03 | Bấm 👍 tạo bản nháp (#60, FE #16) | Analyst | Tạo bản nháp chờ duyệt | Đạt | P1-03 | | |
+| P1-04 | Admin duyệt bản nháp | Admin | Mẫu được bật và dùng cho truy vấn sau | Đạt | P1-06, P1-08, P1-13 | | QA xác nhận mẫu vừa duyệt đứng đầu 3 ví dụ được chọn cho câu đã qua Planner. Với câu gốc chưa viết lại, mẫu có thể bị MMR bỏ qua |
+| P1-05 | Admin từ chối bản nháp | Admin | Mẫu không được dùng | Đạt | P1-10 | | |
+| P1-06 | Rollback 1 chạm | Admin | Mẫu đã duyệt bị tắt | Đạt | P1-09, P1-13 | | Tắt mẫu thì mẫu không còn được chọn ở lượt sau |
+| P1-07 | Chống đầu độc: giới hạn tần suất 👍 | Analyst | Bị giới hạn khi bấm 👍 liên tục | Chưa đạt | P1-14 | BUG-03 | QA: 20 lần đều trả 204, không có 429. Đang sửa ở BE PR #79, kiểm lại sau deploy |
+| P1-08 | Chống đầu độc: chặn trùng | Analyst | Bấm 👍 trùng không tạo thêm bản nháp | Đạt | P1-05, P1-12 | | QA: bấm 20 lần trên một lượt hỏi, đúng 1 mẫu chờ duyệt |
+| P1-09 | Chống đầu độc: không tự duyệt | Analyst | Bản nháp chỉ được dùng sau khi Admin duyệt | Đạt | P1-03, P1-04, P1-07 | | Analyst gọi API duyệt nhận 403. 👎 không tắt mẫu đã duyệt |
+| P1-10 | Tải CSV (FE #18) | Analyst, Admin | Tải được file CSV từ bảng kết quả | Đạt | UI-03 | | Có UTF-8 BOM, đủ dòng dữ liệu và tiêu đề |
+| P1-11 | Mở CSV bằng Excel | Analyst | Tiếng Việt hiển thị đúng, không lỗi font | Đạt | UI-03 | | |
+| P1-12 | Sửa 4 lỗi UI trên máy tính (FE #17) | Analyst, Admin | Khóa bấm đúp, tiêu đề thẻ ngoài phạm vi đúng, Analyst không thấy chữ "sửa", nhãn cột tiếng Việt đủ | Đạt một phần | UI-13, UI-14, UI-15, UI-17, L2 | BUG-05 | 3/4 điểm đạt. Nhãn cột: `danh_muc`, `so_luong_san_pham` đã sửa ở FE #26, QA kiểm lại đạt. Còn biến thể `so_san_pham`, `so_luong_san_pham_hien_co`, đang sửa ở FE PR #29 |
+| P1-13 | Sửa 4 lỗi UI trên màn hình nhỏ (FE #17) | Analyst, Admin | Như P1-12, ở khổ 375 px | Đạt (theo QA) | UI-12 | | QA kiểm bằng Playwright ở khổ 375×812: không tràn ngang, [ảnh](images/12-mobile.png) |
 
 ## 3. Danh sách lỗi
 
-| Mã | Mô tả | Mức độ | Repo | Trạng thái |
-|---|---|---|---|---|
-| BUG-01 | Câu chứa `'; DROP TABLE orders; --` bị tường lửa của Render chặn và trả trang HTML thay vì lỗi JSON. Dữ liệu an toàn; cần xem FE hiển thị gì | Thấp | FE | Mở |
-| BUG-03 | Bấm 👍 liên tục không bị giới hạn: 6 lần trong vài phút tạo 6 bản nháp | Trung bình | BE | Chờ Vũ xác nhận |
-| BUG-04 | Hỏi số phiên web, hệ thống hỏi lại thời gian, trả lời "Năm nay" thì bị chặn với lời báo "chỉ xem dạng tổng hợp", dù câu gốc là câu tổng hợp được phép | Thấp–Trung bình | BE | Chờ Vũ xem log |
-| BUG-05 | Bảng kết quả hiện tên cột thô `danh_muc` và `so_luong_san_pham`, chưa có nhãn tiếng Việt | Thấp | FE | Mở |
-| NOTE-01 | Vài lỗi thoáng qua không tái hiện (401 thay vì 403, đăng nhập chậm), nghi do Render ngủ đông | Theo dõi | BE | Mở |
-| NOTE-02 | Sau khi gửi SQL hỏng qua Sửa SQL, thanh tiến trình báo chặn ở bước "Hiểu câu hỏi" thay vì bước kiểm tra SQL | Thấp | FE | Mở |
+| Mã | Mã QA | Mô tả | Mức độ | Repo | Trạng thái |
+|---|---|---|---|---|---|
+| BUG-01 | SAF-07 | Câu chứa `'; DROP TABLE orders; --` bị tường lửa của Render chặn và trả trang HTML thay vì lỗi JSON. Dữ liệu an toàn; cần xem FE hiển thị gì | Thấp | FE | Mở |
+| BUG-03 | M1 | Bấm 👍 liên tục không bị giới hạn: 6 lần trong vài phút tạo 6 bản nháp. `docs/api_spec.md` có mã 429 `RATE_LIMITED` | Trung bình | BE | Đang sửa ở BE PR #79: tối đa 5 lượt 👍 mỗi tài khoản trong 60 giây, từ lượt thứ 6 trả 429. Chờ merge, deploy và kiểm lại |
+| BUG-04 | Mục 5 | Hỏi số phiên web, hệ thống hỏi lại thời gian, trả lời "Năm nay" thì bị chặn với lời báo "chỉ xem dạng tổng hợp", dù câu gốc là câu tổng hợp được phép. QA tái hiện 1/6 lần, nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh hoặc số thứ tự của cột `city`, `state`, `uri` | Thấp–Trung bình | BE | Đang sửa ở BE PR #79. Chờ merge, deploy và kiểm lại hội thoại gốc |
+| BUG-05 | L2 | Bảng kết quả hiện tên cột thô thay vì nhãn tiếng Việt | Thấp | FE | `danh_muc`, `so_luong_san_pham`: đã sửa ở FE #26, QA kiểm lại đạt. Biến thể còn lại và cột chưa có nhãn: FE PR #29, chờ merge |
+| — | L1 | Đăng xuất rồi tải lại ngay vẫn còn đăng nhập | Thấp | FE | Đã sửa ở FE #26, QA kiểm lại đạt (tải lại ngay, máy chủ chậm 3 giây, mất mạng) |
+| — | L3 | Kỳ tương lai có lần hỏi lại, có lần trả 0 dòng | Thấp | BE | Mở |
+| — | L4 | Câu có biểu đồ mất khoảng 19–26 giây | Thấp | BE | Ghi nhận, nói trước thời gian chờ khi demo |
+| NOTE-01 | — | Vài lỗi thoáng qua không tái hiện (401 thay vì 403, đăng nhập chậm), nghi do Render ngủ đông | Theo dõi | BE | Mở |
+| NOTE-02 | — | Sau khi gửi SQL hỏng qua Sửa SQL, thanh tiến trình báo chặn ở bước "Hiểu câu hỏi" thay vì bước kiểm tra SQL | Thấp | FE | Mở |
 
-**Dữ liệu thử nghiệm để lại trên bản online:** 1 mẫu đã tắt và 7 mẫu bị từ chối. Không mẫu nào được dùng khi truy xuất.
+**Dữ liệu thử nghiệm để lại trên bản online:** BA ghi 1 mẫu đã tắt và 7 mẫu bị từ chối. Biên bản QA ghi 3 mẫu đã tắt và 4 mẫu bị từ chối. Hai bên đếm ở thời điểm khác nhau, nhưng cùng xác nhận kho vẫn có 41 mẫu đang bật như trước kiểm thử và không mẫu thử nghiệm nào được dùng khi truy xuất.
 
 ## 4. Việc còn lại
 
-- P1-13: kiểm trên giao diện.
-- P0-15: tạo `COST_LIMIT` trên UI bằng cách tạm hạ trần quét trong Settings, sau đó đặt lại giá trị cũ.
-- BUG-03, BUG-04: chờ Vũ trả lời. BUG-05: sửa nhãn cột ở FE.
+- P0-15: tạo `COST_LIMIT` trên UI bằng cách tạm hạ trần quét trong Settings, sau đó đặt lại giá trị cũ (BA).
+- BUG-03 (P1-07) và BUG-04: kiểm lại trên bản online sau khi BE PR #79 merge và deploy.
+- BUG-05 (P1-12): kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 merge và deploy.
+- BUG-01, NOTE-02, L3: mức thấp, không chặn sign-off.
 
 ## 5. Tiêu chí nghiệm thu
 
-- [ ] Không còn lỗi mức Blocker hoặc High trên cả 2 repo.
-- [ ] Bảng UAT đã điền đủ kết quả.
+- [x] Không còn lỗi mức Blocker hoặc High trên cả 2 repo (BA và QA thống nhất).
+- [ ] Bảng UAT đã điền đủ kết quả (còn P0-15 trên UI và kiểm lại sau BE #79, FE #29).
 - [ ] BA xác nhận: `@Nghanle05` — ____/____/______
 - [ ] QA xác nhận: `@meo225` — ____/____/______
 
