@@ -152,7 +152,7 @@ Trang không tràn ngang ở cả ba màn. Lượt này để lại thêm một 
 | Vai trò | Trạng thái |
 | :--- | :--- |
 | QA | Đạt, xác nhận nghiệm thu ngày 17/12/2026. Còn L3 và L4 mức thấp |
-| BA | Đồng ý không có lỗi Blocker hoặc High. FE đã sửa L1, L2. Chờ BA sign-off |
+| BA | Đồng ý không có lỗi Blocker hoặc High. FE đã sửa L1, L2. Sign-off ngày 17/12/2026 |
 
 ## Chạy lại
 
