@@ -211,3 +211,4 @@
 - `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
 - `2026-12-17 22:51` · `1bddf43` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): cập nhật EX 83,6% và số hỏi lại theo #81 đã merge · *2 file(s)*
 - `2026-12-18 01:36` · `1079b19` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm strategy canvas so với đối thủ và chuỗi công thức lợi ích · *2 file(s)*
+- `2026-12-18 01:44` · `45f49e8` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): canvas toàn khổ, bỏ trang bảng bằng chứng, bổ sung bằng chứng tra web cho đối thủ · *2 file(s)*
