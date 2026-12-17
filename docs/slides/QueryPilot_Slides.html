@@ -824,6 +824,29 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
 .iv-flow b{display:block;font-size:34px;font-weight:800;color:var(--yellow)}
 .iv-flow span{font-size:18px;color:#e6eaf0}
 .iv-flow>i{font-style:normal;font-size:24px;color:var(--muted)}
+/* Đầu tư và lợi ích, bản số thật */
+.i2-g{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.i2-r{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:7px 0;border-bottom:1px solid rgba(29,46,65,.1)}
+.i2-r span{font-size:20px;color:var(--ink);line-height:1.25}
+.i2-r span small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.i2-r b{font-size:23px;font-weight:800;color:var(--navy);white-space:nowrap;text-align:right}
+.i2-r b small{display:block;font-size:15px;font-weight:600;color:var(--muted)}
+.i2-na b{color:var(--muted);font-style:italic}
+.iv-gain .i2-r{padding:12px 0}
+.i2-tot{align-items:center}
+.i2-tot span small{display:block;font-size:16px;font-weight:600;color:var(--muted)}
+.i2-tot b{font-size:38px;text-align:right}
+.i2-tot b small{display:block;font-size:17px;font-weight:700;color:#9b3b3b}
+.i2-r em{font-style:normal;font-family:var(--mono);font-size:13px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.i2-be{background:var(--navy);border-radius:16px;padding:16px 22px;margin-top:16px;color:#fff}
+.i2-be small{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow)}
+.i2-eq{display:flex;align-items:flex-end;gap:14px;margin-top:8px}
+.i2-eq span{display:flex;flex-direction:column;font-size:15px;color:#c9d1dc}
+.i2-eq b{font-size:30px;font-weight:800;color:#fff;white-space:nowrap}
+.i2-eq b.i2-hl{color:var(--yellow)}
+.i2-eq i{font-style:normal;font-size:28px;color:#8fa0b5;padding-bottom:18px}
+.i2-be p{font-size:16px;color:#c9d1dc;margin-top:8px;line-height:1.4}
+.iv-gain .i2-r{padding:9px 0}
 /* Chi phí theo loại câu hỏi */
 .tc-row{display:grid;grid-template-columns:1060px 1fr;gap:28px;margin-top:22px}
 .tc-card{background:var(--card);border-radius:18px;padding:18px 0 4px}
@@ -1023,37 +1046,41 @@ Biểu đồ: 1.000 câu một tháng tốn khoảng $71,1, 10.000 câu khoảng
 </section>
 
 <section class="slide" data-sec="4" aria-label="Chi phí đầu tư và lợi ích kinh tế">
- <p class="iv-ban rv d1">Kịch bản minh họa · ô Giả định cần số thật của doanh nghiệp</p>
+ <p class="iv-ban rv d1">Chỉ dùng số đo thật, giá niêm yết và số tham khảo có nguồn</p>
  <h2 class="t rv d1 ed">Chi phí đầu tư và lợi ích kinh tế</h2>
- <p class="sub rv d1 ed">Ví dụ: 300 yêu cầu mỗi tháng, dùng 12 tháng</p>
+ <p class="sub rv d1 ed">Doanh nghiệp trả những khoản nào, và cần tiết kiệm bao nhiêu giờ công để bù lại</p>
  <div class="iv-two rv d2">
-  <div class="iv-col iv-cost"><h3 class="ed">Doanh nghiệp bỏ ra</h3>
-   <div class="iv-r"><span>Xây dựng và triển khai ban đầu<small>giờ công của nhóm × đơn giá giờ công; giờ công chưa đo</small></span><b>Chưa tính</b></div>
-   <div class="iv-r"><span>Hạ tầng gói trả phí <em class="iv-tk">Giá niêm yết</em><small>$70 × 12 tháng</small></span><b>21,8 triệu đ</b></div>
-   <div class="iv-r"><span>AI và BigQuery <em class="iv-dt">Đo thật</em><small>300 câu × $0,00114 × 12; BigQuery trong mức miễn phí</small></span><b>0,11 triệu đ</b></div>
-   <div class="iv-tot"><span>Vận hành năm đầu, chưa gồm xây dựng</span><b>21,9 triệu đ</b></div>
+  <div class="iv-col iv-cost"><h3 class="ed">Doanh nghiệp phải trả</h3>
+   <p class="i2-g">Một lần, khi bắt đầu</p>
+   <div class="i2-r i2-na"><span>Xây dựng và triển khai <em class="iv-gd">Chưa đo</em><small>giờ công của nhóm × đơn giá giờ công; giờ công chưa đo</small></span><b>Chưa tính<small></small></b></div>
+   <p class="i2-g">Cố định mỗi tháng, gói trả phí</p>
+   <div class="i2-r"><span>Supabase Pro <em class="iv-tk">Giá niêm yết</em><small>đăng nhập, cơ sở dữ liệu, kho ví dụ mẫu</small></span><b>650.000 đ<small>$25</small></b></div>
+   <div class="i2-r"><span>Render, 1 CPU · 2 GB <em class="iv-tk">Giá niêm yết</em><small>máy chủ Backend</small></span><b>650.000 đ<small>$25</small></b></div>
+   <div class="i2-r"><span>Vercel Pro, 1 người <em class="iv-tk">Giá niêm yết</em><small>giao diện web</small></span><b>520.000 đ<small>$20</small></b></div>
+   <p class="i2-g">Theo mỗi câu hỏi</p>
+   <div class="i2-r"><span>AI cho một câu có kết quả <em class="iv-dt">Đo thật</em><small>có cache; 63 đ nếu không có cache; câu phải hỏi lại 12 đ</small></span><b>30 đ<small>$0,00114</small></b></div>
+   <div class="i2-r"><span>BigQuery <em class="iv-dt">Tính từ số đo</em><small>miễn phí đến khoảng 68.000 câu mỗi tháng; vượt thì mỗi câu</small></span><b>0 – 2 đ<small>$0,00009</small></b></div>
+   <div class="iv-tot i2-tot"><span>Tính được<small>năm đầu, chưa gồm xây dựng</small></span><b>21,84 triệu đ<small>+ 30 đ × mỗi câu hỏi</small></b></div>
   </div>
-  <div class="iv-col iv-gain"><h3 class="ed">Doanh nghiệp nhận lại</h3>
-   <div class="iv-r"><span>Câu tự phục vụ thành công <em class="iv-dt">Đo thật</em><small>300 câu × 83,6% độ đúng; 300 câu là giả định</small></span><b>251 câu/tháng</b></div>
-   <div class="iv-r"><span>Giờ công tiết kiệm <em class="iv-gd">Giả định</em><small>251 câu × 20 phút; 20 phút chưa đo</small></span><b>84 giờ/tháng</b></div>
-   <div class="iv-r"><span>Giá trị giờ công <em class="iv-tk">Tham khảo</em><small>× 135.227 đ/giờ = lương ngành dữ liệu 23,8 triệu ÷ 176 giờ</small></span><b>11,3 triệu đ/tháng</b></div>
-   <div class="iv-r"><span>Giá trị ghi nhận, chỉ tính 50% <em class="iv-gd">Giả định</em><small>giờ công giải phóng không bằng cắt giảm người</small></span><b>5,7 triệu đ/tháng</b></div>
-   <div class="iv-tot"><span>Lợi ích kinh tế năm đầu</span><b>67,8 triệu đ</b></div>
+  <div class="iv-col iv-gain"><h3 class="ed">Lợi ích tính được</h3>
+   <div class="i2-r"><span>Đơn giá giờ công <em class="iv-tk">Tham khảo</em><small>lương ngành dữ liệu 23,8 triệu ÷ 176 giờ</small></span><b>135.227 đ/giờ<small></small></b></div>
+   <div class="i2-r"><span>Một phút công tiết kiệm <em class="iv-dt">Tính từ số đo</em><small>135.227 ÷ 60</small></span><b>2.254 đ<small></small></b></div>
+   <div class="i2-r"><span>Câu tự phục vụ thành công <em class="iv-dt">Đo thật</em><small>độ đúng 92/110 lượt, prompt đang chạy</small></span><b>84 / 100 câu<small></small></b></div>
+   <div class="i2-r"><span>Bù tiền AI mỗi câu <em class="iv-dt">Tính từ số đo</em><small>30 đ ÷ (83,6% × 2.254 đ/phút)</small></span><b>≈ 1 giây công<small></small></b></div>
+   <div class="i2-r"><span>Bù hạ tầng mỗi tháng <em class="iv-dt">Tính từ số đo</em><small>1,82 triệu đ ÷ 135.227 đ/giờ</small></span><b>13,5 giờ công<small></small></b></div>
+   <div class="i2-r i2-na"><span>Lợi ích năm đầu <em class="iv-gd">Chưa đo</em><small>cần số yêu cầu mỗi tháng và số phút làm tay mỗi yêu cầu của doanh nghiệp</small></span><b>Chưa tính<small></small></b></div>
+   <div class="i2-be"><small>Ngưỡng hòa vốn chi phí vận hành</small>
+    <div class="i2-eq"><span><b>1,82 triệu đ</b>hạ tầng mỗi tháng</span><i>÷</i><span><b>135.227 đ</b>mỗi giờ công</span><i>=</i><span><b class="i2-hl">13,5 giờ</b>công mỗi tháng</span></div>
+    <p>≈ 1,7 ngày công của một người. Tiết kiệm ít hơn mức này thì chưa bù được hạ tầng; chưa gồm chi phí xây dựng</p></div>
   </div>
  </div>
- <div class="iv-flow rv d4">
-  <div><b>300 câu</b><span>mỗi tháng <em class="iv-gd">Giả định</em></span></div><i>→</i>
-  <div><b>251 câu</b><span>tự phục vụ thành công <em class="iv-dt">Đo thật</em></span></div><i>→</i>
-  <div><b>84 giờ</b><span>công tiết kiệm <em class="iv-gd">Giả định</em></span></div><i>→</i>
-  <div><b>5,7 triệu đ</b><span>giá trị mỗi tháng <em class="iv-gd">Giả định</em></span></div>
- </div>
- <p class="roi-src ed">Đơn giá giờ công: VnEconomy 18/04/2026 dẫn Báo cáo lương IT 2025–2026 của ITviec, lương trung bình các vị trí dữ liệu 23,8–42,5 triệu đồng; chia 176 giờ (22 ngày × 8 giờ, Điều 105 Bộ luật Lao động 2019) được 135.227–241.477 đ/giờ, lấy mức thấp. Hạ tầng: supabase.com, render.com, vercel.com/pricing. Quy đổi tạm 26.000 đ/USD.</p>
+ <p class="roi-src ed">Giá: supabase.com, render.com, vercel.com/pricing, xem 18/12/2026. AI và BigQuery: trang chi phí 7 bước và chi phí mỗi tháng (product-110, issue-47). Giờ công: VnEconomy 18/04/2026 dẫn Báo cáo lương IT 2025–2026 của ITviec, lương các vị trí dữ liệu 23,8–42,5 triệu đồng, lấy mức thấp, chia 176 giờ (22 ngày × 8 giờ, Điều 105 Bộ luật Lao động 2019). Quy đổi tạm 26.000 đ/USD.</p>
  <aside class="notes">
-Đây là kịch bản minh họa để hội đồng thấy cách tính, không phải số của một doanh nghiệp thật. Ô Giả định là số nhóm đặt ra để minh họa: 300 yêu cầu mỗi tháng, 20 phút làm tay mỗi yêu cầu, ghi nhận 50% giờ công. Ô Đo thật lấy từ dự án: độ đúng 83,6% (92/110, PR #81) và chi phí AI $0,00114 mỗi câu. Ô Tham khảo lấy từ nguồn công khai.
+Trang này chỉ dùng số có căn cứ. Không đặt số yêu cầu mỗi tháng, số phút làm tay hay tỷ lệ ghi nhận, nên lợi ích năm đầu ghi “Chưa tính”.
 
-Đơn giá giờ công: VnEconomy ngày 18/04/2026 (vneconomy.vn/techconnect/nghe-phan-tich-du-lieu-tiep-tuc-hot-buoc-vao-giai-doan-chon-loc-cao-hon.htm) dẫn Báo cáo lương IT 2025–2026 của ITviec: lương trung bình các vị trí liên quan đến dữ liệu từ 23,8 đến 42,5 triệu đồng. Chia cho 176 giờ một tháng (22 ngày, 8 giờ mỗi ngày theo Điều 105 Bộ luật Lao động 2019) được khoảng 135.227 đến 241.477 đồng mỗi giờ. Nhóm lấy mức thấp cho thận trọng; chưa cộng bảo hiểm doanh nghiệp đóng. Đối chiếu thêm: Levels.fyi ghi nhận kỹ sư phần mềm FPT tại Việt Nam trung vị khoảng 307 triệu đồng một năm (32 mẫu tự khai), tức khoảng 25,6 triệu đồng một tháng, cùng khoảng với mức trên.
+Doanh nghiệp trả: một lần là chi phí xây dựng và triển khai, chưa tính vì nhóm chưa đo giờ công. Mỗi tháng là hạ tầng gói trả phí $70, tức 1,82 triệu đồng: Supabase Pro $25 (chưa gồm phần compute vượt mức), Render web service 1 CPU 2 GB $25, Vercel Pro $20 cho 1 người. Một năm là 21,84 triệu đồng. Theo câu hỏi: khoảng 30 đồng tiền AI mỗi câu có kết quả khi cache hoạt động, 63 đồng khi không có cache, 12 đồng với câu phải hỏi lại. BigQuery miễn phí đến khoảng 68.000 câu mỗi tháng, vượt thì khoảng 2 đồng mỗi câu.
 
-Cách tính: 300 × 83,6% = 250,8 câu; × 20 phút = 83,6 giờ; × 135.227 đ = 11,30 triệu đ; × 50% = 5,65 triệu đ mỗi tháng; × 12 = 67,83 triệu đ. Chi phí vận hành năm đầu 21,95 triệu đ, chưa gồm chi phí xây dựng nên chưa tính ROI.
+Lợi ích tính được: một giờ công ngành dữ liệu khoảng 135.227 đồng (mức thấp), tức 2.254 đồng mỗi phút. Với độ đúng 83,6%, mỗi câu chỉ cần tiết kiệm khoảng 1 giây công là bù được tiền AI. Hạ tầng 1,82 triệu đồng mỗi tháng được bù khi QueryPilot tiết kiệm 13,5 giờ công mỗi tháng, khoảng 1,7 ngày công của một người. Đây là ngưỡng hòa vốn chi phí vận hành, chưa gồm chi phí xây dựng.
  </aside>
 </section>
 
