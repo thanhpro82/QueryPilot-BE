@@ -189,6 +189,12 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa 11 câu theo kết quả rà soát của BA. Gộp 59 câu đã duyệt vào `eval/datasets/golden_vi.yaml`, thành benchmark 110 câu trong một file, xóa file nháp riêng, cập nhật test về phân bố 33 dễ, 33 vừa, 22 khó, 11 mơ hồ, 11 nối tiếp. | Hoàn thành | Ruff sạch, 781 pytest | 1h |
 | Nguyễn Tuấn Thành | Bổ sung `display_name` cho `/auth/me` + `PATCH /auth/me` (tự đổi tên hiển thị) + tùy chọn `display_name` ở `/admin/users`, và endpoint cảnh báo tồn kho thấp `GET /api/v1/alerts/low-stock` (cache 15 phút theo `low_stock_threshold`, giới hạn 50 MiB/lần quét, tự xóa cache khi Admin đổi ngưỡng). | 🔍 Chờ review | `src/querypilot/main.py`, `src/querypilot/alerts.py`, `src/querypilot/admin_api.py`, `src/querypilot/admin_store.py`, `docs/api_spec.md`, `tests/test_profile_and_alerts.py` | 1h |
 
+## 2026-12-15 (Ngày 13 — Sprint 3: Cập nhật bộ tài liệu Deliverables)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | [#63](https://github.com/thanhpro82/QueryPilot-BE/issues/63) Cập nhật đồng bộ bộ tài liệu Deliverables theo đúng hiện trạng Sprint 3: `README.md` (Live URL, Tech Stack thực tế FPT AI Gateway + Render + Vercel, hướng dẫn chạy local), `JOURNAL.md` (tổng kết Sprint 1, Sprint 2 và tiến độ Sprint 3), `docs/PRD.md` (chốt dataset TheLook & ghi rõ thay `dbt` bằng Business Glossary v1.3 + Few-shot RAG) và `docs/README.md`. | 🔍 Chờ review | `README.md`, `JOURNAL.md`, `docs/PRD.md`, `docs/README.md` | 0.5h |
+
 ## 2026-12-15 · Sprint 3
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
@@ -239,11 +245,23 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | Thay các slide ROI giả lập (ROI 97,6%, hoàn vốn 4,6 tháng, kịch bản 300 yêu cầu/tháng) bằng 5 slide dùng số đo thật và đơn giá chính thức: đơn giá mô hình và dịch vụ, chi phí từng bước, chi phí một câu hỏi (khoảng 52–63 đ), tổng hợp chi phí, so sánh có và không có QueryPilot. Cập nhật độ chính xác thành 80,0% trên 110 câu theo benchmark #49 | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`. Token đo trên 17 câu mẫu, giá lấy từ trang giá chính thức ngày 16/12/2026. Ghi rõ chưa tính được ROI vì thiếu số đo lợi ích | — |
 
+## 2026-12-17 · Rà soát tài liệu Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | Đồng bộ #69 sau #77 và sửa phân loại 22 ca kiểm thử SQL trong JOURNAL.md. | Chờ review | [Kết quả #61](docs/reports/issue-61/ket-qua.md) gồm 2 ca SQLGlot chuẩn hóa, 15 ca model sửa và 5 ca bị chặn. | — |
+
 ## 2026-12-17 · UAT #62 · BUG-03 và BUG-04
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Từ Hữu Minh Vũ | Giới hạn lượt thích theo tài khoản trong một worker và kiểm tra bí danh, vị trí GROUP BY trên events. | Chờ review và chạy lại online | [Spec](docs/superpowers/specs/2026-12-17-uat-62.md). Tái hiện 7 ca lỗi trước sửa. Ruff và 852 test BE đạt, FE lint, 13 test và build đạt. | — |
+
+## 2026-12-17 · Dọn tham chiếu dbt trong tài liệu BA (Q-01)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | Lớp `dbt` Semantic Model đã bỏ khỏi phạm vi (PR #69), nhưng glossary, user stories và user journey còn ghi P1 lấy M12–M14 qua `thelook_marts`. Sửa theo hướng giữ chặn giá vốn, khớp `safety_and_hitl.md`: M12–M14 và Q-01 ghi "đang chặn, chưa mở", bỏ chú giải trạng thái 🔵, đổi nguồn áp dụng D-01, D-03 và ví dụ lợi nhuận gộp. Không đổi định nghĩa và công thức chỉ số | Chờ review | `docs/business_glossary.md`, `docs/user_stories.md`, `docs/user_journey.md`. Repo không có thư mục hay model dbt nào. Chỉ sửa tài liệu | — |
 
 ## 2026-12-17 · Sprint 3 · UAT trên bản online
 

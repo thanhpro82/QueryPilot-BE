@@ -307,7 +307,7 @@
 | §4 P0.5 Ghi log & quản trị schema | US-18, US-19, US-20, US-21, US-22 |
 | §4 P0.6 Deploy online | NFR-03 |
 | §4 P1.1 Self-Correction | US-26 |
-| §4 P1.2 `dbt` Semantic Model | `business_glossary.md` (đặc tả đầu vào) |
+| §4 P1.2 `dbt` Semantic Model (đã bỏ khỏi phạm vi, thay bằng Glossary v1.3 và few-shot đã kiểm duyệt) | `business_glossary.md` (đặc tả nghiệp vụ) |
 | §4 P1.3 Eval Execution Accuracy | US-27 |
 | §4 P1.4 Tự tối ưu few-shot theo phản hồi | US-24, US-25 |
 | §5 Tiêu chí nghiệm thu | NFR-01 → NFR-04, US-15, US-16, US-17 |
@@ -319,6 +319,6 @@
 | Mã | Câu hỏi | Story bị ảnh hưởng | Người chốt | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- |
 | G-01 | Bổ sung endpoint quản lý schema & cấu hình ngưỡng vào `api_spec.md` | US-21, US-22, US-23 | Vũ | ✅ Đã giải quyết: `GET/PATCH /admin/schema`, `GET/PATCH /admin/settings` |
-| Q-01 | Chỉ số lợi nhuận (dùng giá vốn) có được phép ở dạng tổng hợp không? | US-16 (phạm vi chặn giá vốn) | Vũ, Thành | ✅ Đã chốt (PM): P0 chặn giá vốn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`; P1 qua lớp `dbt` |
+| Q-01 | Chỉ số lợi nhuận (dùng giá vốn) có được phép ở dạng tổng hợp không? | US-16 (phạm vi chặn giá vốn) | Vũ, Thành | ✅ Đã chốt (PM): Chặn giá vốn (`ACCESS_DENIED`) cho cả `Analyst` và `Admin`. Lớp `dbt` dự kiến mở ở P1 đã bỏ khỏi phạm vi nên chưa mở chỉ số tổng hợp |
 | Q-04 | Thêm khóa `low_stock_threshold` vào `system_settings` | US-23 | Vũ, Mai | ✅ Đã chốt: khóa trong `/admin/settings`, mặc định **3** (O-03) |
 | **Q-05** | Số lần tự sửa lỗi SQL tối đa: `ADR 001` và `architecture_diagram.md` ghi **1 lần**, `data_model.md` §6.2 (`max_sql_retries`) ghi **3 lần** | US-26 | Vũ, Mai | ✅ Đã chốt (PM, 06/12): tối đa **2** lần; Vũ, Mai đồng bộ ADR và `data_model.md` |
