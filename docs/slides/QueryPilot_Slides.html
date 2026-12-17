@@ -435,7 +435,12 @@ GROUP BY p.category</code>SQL rút gọn để dễ đọc; bản trong kho có 
 
 4. Kiểm tra và thực thi: chỉ cho phép câu lệnh đọc trên các cột trong allowlist. BigQuery dry-run ước tính dung lượng quét. Dưới 50 MiB chạy ngay, 50 đến 200 MiB chờ người dùng xác nhận, trên 200 MiB bị chặn.
 
-Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn động bằng vector search. Bước truy xuất chỉ dùng để chọn ví dụ, schema được đưa nguyên vào prompt.</aside>
+Tên gọi kỹ thuật: few-shot prompting với ví dụ được chọn động bằng vector search. Bước truy xuất chỉ dùng để chọn ví dụ, schema được đưa nguyên vào prompt.
+
+Phần P1 gắn vào luồng này, nói bằng lời:
+- Kho ví dụ tăng từ 28 lên 41 cặp, thêm 13 ví dụ cho 6 dạng truy vấn còn yếu.
+- Học từ phản hồi: người dùng bấm 👍 thì hệ thống tạo mẫu chờ duyệt. Admin duyệt thì mẫu mới được dùng, và có thể tắt lại bất cứ lúc nào. Bấm 👎 không tự tắt mẫu đã duyệt.
+- Tự sửa SQL: khi SQL sai cú pháp, sai cột hoặc bị dry-run từ chối, LLM viết lại tối đa 2 lần. Bản viết lại phải qua đủ bước 4. Vi phạm chính sách thì dừng ngay, không sửa.</aside>
 </section>
 <!-- ==================== END VÙNG 2b. KIẾN TRÚC HỆ THỐNG HỎI ĐÁP ==================== -->
 
