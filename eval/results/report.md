@@ -34,7 +34,7 @@ Cùng 110 lượt hỏi, ba lần mỗi lượt, 3 ví dụ, gọi đúng `Previ
 - **M03 đáng chú ý:** câu "đồ lót" ở kho Chicago chỉ trả 1 dòng thay vì 20 ở cả ba lần.
 - Phép đo chỉ gồm bước sinh SQL, chưa tính vòng tự sửa SQL của sản phẩm.
 - **Sai sót của lần chạy này:** bộ kiểm tra của sản phẩm từ chối 7 lượt nhưng runner vẫn gửi SQL sang BigQuery. 3 lượt chạy xong là H15 lượt 1, H15 lượt 2 và M28 lượt 3. 4 lượt bị BigQuery báo lỗi là H17 cả ba lượt và M21 lượt 2. Cả 7 đều là `SELECT` có cấu trúc chưa hỗ trợ, không đọc cột bị cấm, 3 lượt chạy xong quét nhiều nhất 6,5 MiB.
-- **Ảnh hưởng tới số liệu:** cả 7 lượt đã bị chấm sai nên EX vẫn là 92/110. Consistency@3 ở bảng trên đã bỏ các lượt này, số trong `summary.md` là 97/108 theo dữ liệu gốc. Runner đã sửa để dừng ca ngay khi bị từ chối, không chạy lại 330 lượt.
+- **Ảnh hưởng tới số liệu:** cả 7 lượt đã bị chấm sai nên EX vẫn là 92/110. Consistency@3 ở bảng trên đã bỏ các lượt này, số trong `summary.md` là 97/108 theo dữ liệu gốc. Runner đã sửa để dừng ca ngay khi bị từ chối, không chạy lại 330 lượt. SQL đáp án chuẩn của lần chạy này dùng trần cố định 200 MiB, nay cũng theo quyền, ngưỡng duyệt và trần quét Admin đang cấu hình. Cả 110 đáp án đều qua bộ kiểm tra của sản phẩm.
 
 ## 2. Phạm vi và cách đọc số liệu
 

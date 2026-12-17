@@ -40,7 +40,7 @@ from ..sql_policy import PolicyDenied
 from ..sql_policy import validate as product_validate
 from ..step_metrics import capture_usage
 from .golden import EvalTurn, answerable, load_golden
-from .guard import GuardError, check_readonly, configured_policy, execute
+from .guard import GuardError, check_readonly, configured_policy, execute, submit
 from .scoring import (
     context_precision,
     precision_recall_f1,
@@ -63,7 +63,6 @@ SQL_SYSTEM_PROMPT = (
 
 
 ROOT = Path(__file__).resolve().parents[3]
-LIMIT_BYTES = 200 * 1024**2
 LEAKAGE_COSINE = 0.95
 LOCAL_FIELDS = {"prompt_block", "product_block", "product_examples"}
 TRANSIENT_STATUS = {408, 429, 500, 502, 503, 504}
@@ -218,31 +217,28 @@ def product_context(context) -> str:
 
 
 class Executor:
-    def __init__(self, client: bigquery.Client):
-        self.client = client
+    """Mọi lượt chạy theo quyền và giới hạn Admin đang cấu hình, không có trần riêng."""
 
-    def run_product(
-        self, sql: str, policy: RuntimePolicy, approve_large: bool
-    ) -> tuple[int, list[tuple]]:
-        """SQL của prompt sản phẩm chỉ chạy khi qua đủ các bước chặn của sản phẩm."""
-        size, job = execute(self.client, sql, policy, approve_large=approve_large)
-        return size, [tuple(r.values()) for r in job.result(max_results=5001, timeout=90)]
+    def __init__(self, client: bigquery.Client, policy: RuntimePolicy, approve_large: bool):
+        self.client = client
+        self.policy = policy
+        self.approve_large = approve_large
 
     def run(self, sql: str) -> tuple[int, list[tuple]]:
-        dry = self.client.query(
-            sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+        """Đáp án chuẩn và SQL của prompt sản phẩm."""
+        return self._rows(
+            *execute(self.client, sql, self.policy, approve_large=self.approve_large)
         )
-        size = dry.total_bytes_processed or 0
-        if size > LIMIT_BYTES:
-            raise GuardError("COST_LIMIT")
-        job = self.client.query(
-            sql,
-            job_config=bigquery.QueryJobConfig(
-                maximum_bytes_billed=LIMIT_BYTES, job_timeout_ms=60000
-            ),
+
+    def run_checked(self, checked: str) -> tuple[int, list[tuple]]:
+        """SQL của prompt cố định đã qua check_readonly."""
+        return self._rows(
+            *submit(self.client, checked, self.policy, approve_large=self.approve_large)
         )
-        rows = [tuple(row.values()) for row in job.result(max_results=5001, timeout=90)]
-        return size, rows
+
+    @staticmethod
+    def _rows(size: int, job: bigquery.QueryJob) -> tuple[int, list[tuple]]:
+        return size, [tuple(row.values()) for row in job.result(max_results=5001, timeout=90)]
 
 
 def unique_item_ids(item_ids: list[str]) -> None:
@@ -413,7 +409,7 @@ async def retrieval_pass(
 
 async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> None:
     product = args.prompt == "product"
-    policy = configured_policy() if product else None
+    policy = configured_policy()
     records_path = out_dir / "records.jsonl"
     done = set()
     if records_path.exists():
@@ -423,14 +419,16 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
     client = bigquery.Client.from_service_account_json(
         cfg.google_application_credentials, project=cfg.bigquery_project
     )
-    executor = Executor(client)
+    executor = Executor(client, policy, args.approve_large)
     schema = schema_dict(rows, cfg.bigquery_project, cfg.bigquery_dataset)
     log("Chạy đáp án chuẩn")
     gold: dict[str, list[tuple]] = {}
     for turn in turns:
-        _, gold[turn.item_id] = await asyncio.to_thread(
-            executor.run, turn.gold_sql or ""
-        )
+        try:
+            _, gold[turn.item_id] = await asyncio.to_thread(executor.run, turn.gold_sql or "")
+        except GuardError as error:
+            # Thiếu đáp án thì không chấm được, dừng trước khi gọi mô hình.
+            raise SystemExit(f"Đáp án {turn.item_id} không được chạy: {error}") from error
     llm = Llm(cfg.llm_base_url, cfg.llm_model, cfg.llm_api_key.get_secret_value())
     product_llm = ProductLlm()
     semaphore = asyncio.Semaphore(args.concurrency)
@@ -470,12 +468,10 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                 if not isinstance(sql, str) or not sql.strip():
                     raise GuardError("NO_SQL")
                 record["sql"] = sql
-                if policy is not None:
+                if product:
                     record["product_validator_pass"] = False
                     try:
-                        size, rows_out = await asyncio.to_thread(
-                            executor.run_product, sql, policy, args.approve_large
-                        )
+                        size, rows_out = await asyncio.to_thread(executor.run, sql)
                     except GuardError as error:
                         record["product_validator_pass"] = error.code != "POLICY"
                         raise
@@ -495,7 +491,7 @@ async def generation_pass(args, cfg, rows, turns, contexts, out_dir: Path) -> No
                         dataset=cfg.bigquery_dataset,
                         schema=schema,
                     )
-                    size, rows_out = await asyncio.to_thread(executor.run, checked)
+                    size, rows_out = await asyncio.to_thread(executor.run_checked, checked)
                 record.update(
                     status="executed",
                     bytes=size,
@@ -588,7 +584,7 @@ async def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--approve-large",
         action="store_true",
-        help="với --prompt product, đồng ý chạy SQL quét từ ngưỡng duyệt đến trần",
+        help="đồng ý chạy SQL quét từ ngưỡng duyệt đến trần đang cấu hình",
     )
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=6)

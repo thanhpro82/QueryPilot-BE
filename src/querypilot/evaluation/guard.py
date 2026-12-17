@@ -4,8 +4,8 @@ Thí nghiệm cần chạy SQL trên cả 7 bảng để đo tầng truy xuất,
 Bộ chặn này giữ đúng các nguyên tắc an toàn cốt lõi: một câu SELECT hoặc WITH, chỉ đọc kho
 querypilot-data01.thelook_ecommerce_dw, không đọc cột bị chặn, kể cả qua SELECT * hoặc bí danh.
 
-Riêng phép đo bản sản phẩm dùng `execute`: đúng `sql_policy` và quyền, ngưỡng duyệt, trần quét mà
-Admin đang cấu hình.
+Đáp án chuẩn và SQL của prompt sản phẩm dùng `execute`: đúng `sql_policy` và quyền bảng, cột đang cấu
+hình. Mọi lượt chạy đều qua `submit`, áp ngưỡng duyệt và trần quét Admin đang cấu hình.
 """
 
 from __future__ import annotations
@@ -56,7 +56,13 @@ def execute(
     client: bigquery.Client, sql: str, policy: RuntimePolicy, *, approve_large: bool
 ) -> tuple[int, bigquery.QueryJob]:
     """Không tạo job thực thi khi SQL bị từ chối, vượt trần hoặc cần duyệt mà chưa duyệt."""
-    checked = authorize(sql, policy.columns)
+    return submit(client, authorize(sql, policy.columns), policy, approve_large=approve_large)
+
+
+def submit(
+    client: bigquery.Client, checked: str, policy: RuntimePolicy, *, approve_large: bool
+) -> tuple[int, bigquery.QueryJob]:
+    """Dry-run rồi áp ngưỡng duyệt và trần quét đang cấu hình cho SQL đã qua bộ chặn."""
     size = client.query(
         checked, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
     ).total_bytes_processed
