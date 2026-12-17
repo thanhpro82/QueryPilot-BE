@@ -227,6 +227,12 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | --- | --- | --- | --- | --- |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Rà 36 lượt hỏi còn ở trạng thái draft theo glossary. Bổ sung tỷ lệ chặn theo OWASP và độ trễ toàn luồng vào báo cáo. | Chờ BA xác nhận M03 | [Biên bản rà soát](docs/reports/issue-49/ra-soat-luot-draft.md), [báo cáo](eval/results/report.md). 35/36 lượt khớp, độ trễ p50 18,4 giây | — |
 
+## 2026-12-17 · Sprint 3 · UAT trên bản online
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 1 điểm mức trung bình, 4 điểm mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock | — |
+
 ## 2026-12-17 · Slide báo cáo cuối kỳ · Phần chi phí
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
