@@ -38,13 +38,13 @@
 | P1-04 | Admin duyệt bản nháp | Admin | Mẫu được bật và dùng cho truy vấn sau | Đạt | P1-06, P1-08, P1-13 | | QA xác nhận mẫu vừa duyệt đứng đầu 3 ví dụ được chọn cho câu đã qua Planner. Với câu gốc chưa viết lại, mẫu có thể bị MMR bỏ qua |
 | P1-05 | Admin từ chối bản nháp | Admin | Mẫu không được dùng | Đạt | P1-10 | | |
 | P1-06 | Rollback 1 chạm | Admin | Mẫu đã duyệt bị tắt | Đạt | P1-09, P1-13 | | Tắt mẫu thì mẫu không còn được chọn ở lượt sau |
-| P1-07 | Chống đầu độc: giới hạn tần suất 👍 | Analyst | Bị giới hạn khi bấm 👍 liên tục | Chưa đạt | P1-14 | BUG-03 | QA: 20 lần đều trả 204, không có 429. Đang sửa ở BE PR #79, kiểm lại sau deploy |
+| P1-07 | Chống đầu độc: giới hạn tần suất 👍 | Analyst | Bị giới hạn khi bấm 👍 liên tục | Chưa đạt | P1-14 | BUG-03 | QA: 20 lần đều trả 204, không có 429. BE PR #79 đã merge (`e9b59f5`), chờ QA kiểm lại trên bản online. Giữ kết quả lần kiểm trước, chưa tính Đạt |
 | P1-08 | Chống đầu độc: chặn trùng | Analyst | Bấm 👍 trùng không tạo thêm bản nháp | Đạt | P1-05, P1-12 | | QA: bấm 20 lần trên một lượt hỏi, đúng 1 mẫu chờ duyệt |
 | P1-09 | Chống đầu độc: không tự duyệt | Analyst | Bản nháp chỉ được dùng sau khi Admin duyệt | Đạt | P1-03, P1-04, P1-07 | | Analyst gọi API duyệt nhận 403. 👎 không tắt mẫu đã duyệt |
 | P1-10 | Tải CSV (FE #18) | Analyst, Admin | Tải được file CSV từ bảng kết quả | Đạt | UI-03 | | Có UTF-8 BOM, đủ dòng dữ liệu và tiêu đề |
 | P1-11 | Mở CSV bằng Excel | Analyst | Tiếng Việt hiển thị đúng, không lỗi font | Đạt | UI-03 | | |
-| P1-12 | Sửa 4 lỗi UI trên máy tính (FE #17) | Analyst, Admin | Khóa bấm đúp, tiêu đề thẻ ngoài phạm vi đúng, Analyst không thấy chữ "sửa", nhãn cột tiếng Việt đủ | Đạt một phần | UI-13, UI-14, UI-15, UI-17, L2 | BUG-05 | 3/4 điểm đạt. Nhãn cột: `danh_muc`, `so_luong_san_pham` đã sửa ở FE #26, QA kiểm lại đạt. Còn biến thể `so_san_pham`, `so_luong_san_pham_hien_co`, đang sửa ở FE PR #29 |
-| P1-13 | Sửa 4 lỗi UI trên màn hình nhỏ (FE #17) | Analyst, Admin | Như P1-12, ở khổ 375 px | Đạt một phần | UI-12 | | **Đã kiểm ở 375 px:** không tràn ngang (QA, Playwright 375×812, [ảnh](images/12-mobile.png)). **Chờ kiểm ở 375 px:** khóa bấm đúp, tiêu đề thẻ ngoài phạm vi, Analyst không thấy nút sửa SQL, nhãn cột tiếng Việt. Cả 4 điểm này đã đạt ở khổ máy tính (UI-13, UI-14, UI-15, UI-17), nhưng QA không ghi khổ màn hình riêng nên chưa tính cho 375 px |
+| P1-12 | Sửa 4 lỗi UI trên máy tính (FE #17) | Analyst, Admin | Khóa bấm đúp, tiêu đề thẻ ngoài phạm vi đúng, Analyst không thấy chữ "sửa", nhãn cột tiếng Việt đủ | Đạt một phần | UI-13, UI-14, UI-15, UI-17, L2 | BUG-05 | 3/4 điểm đạt. Nhãn cột: `danh_muc`, `so_luong_san_pham` đã sửa ở FE #26, QA kiểm lại đạt. Còn biến thể `so_san_pham`, `so_luong_san_pham_hien_co`: FE PR #29 đã merge (`c1f8785`), chờ QA kiểm nhãn trong bảng và CSV trên bản online |
+| P1-13 | Sửa 4 lỗi UI trên màn hình nhỏ (FE #17) | Analyst, Admin | Như P1-12, ở khổ 375 px | Đạt một phần | UI-12 | | **Đã kiểm ở 375 px:** không tràn ngang (QA, Playwright 375×812, [ảnh](images/12-mobile.png)). **Chờ kiểm ở 375 px:** khóa bấm đúp, tiêu đề thẻ ngoài phạm vi, Analyst không thấy nút sửa SQL, nhãn cột tiếng Việt. Bốn tiêu chí này cần kiểm riêng ở khổ 375 px, chưa tính là đạt |
 
 ## 3. Danh sách lỗi
 
@@ -53,7 +53,7 @@
 | BUG-01 | SAF-07 | Câu chứa `'; DROP TABLE orders; --` bị tường lửa của Render chặn và trả trang HTML thay vì lỗi JSON. Dữ liệu an toàn; cần xem FE hiển thị gì | Thấp | FE | Mở |
 | BUG-03 | M1 | Bấm 👍 liên tục không bị giới hạn: 6 lần trong vài phút tạo 6 bản nháp. `docs/api_spec.md` có mã 429 `RATE_LIMITED` | Trung bình | BE | Đã sửa ở BE PR #79 (merge vào `develop` tại `e9b59f5`, 17/12): tối đa 5 lượt 👍 mỗi tài khoản trong 60 giây, từ lượt thứ 6 trả 429. **Chờ QA kiểm lại trên bản online** (P1-07) |
 | BUG-04 | Mục 5 | Hỏi số phiên web, hệ thống hỏi lại thời gian, trả lời "Năm nay" thì bị chặn với lời báo "chỉ xem dạng tổng hợp", dù câu gốc là câu tổng hợp được phép. QA tái hiện 1/6 lần, nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh hoặc số thứ tự của cột `city`, `state`, `uri` | Thấp–Trung bình | BE | Đã sửa ở BE PR #79 (`e9b59f5`). **BA kiểm lại trên bản online sau deploy: đạt**, xem mục 4 |
-| BUG-05 | L2 | Bảng kết quả hiện tên cột thô thay vì nhãn tiếng Việt | Thấp | FE | `danh_muc`, `so_luong_san_pham`: đã sửa ở FE #26, QA kiểm lại đạt. Biến thể còn lại và cột chưa có nhãn: FE PR #29, chờ merge |
+| BUG-05 | L2 | Bảng kết quả hiện tên cột thô thay vì nhãn tiếng Việt | Thấp | FE | `danh_muc`, `so_luong_san_pham`: đã sửa ở FE #26, QA kiểm lại đạt. Biến thể còn lại và cột chưa có nhãn: FE PR #29 đã merge (`c1f8785`), chờ QA kiểm nhãn trong bảng và CSV trên bản online |
 | — | L1 | Đăng xuất rồi tải lại ngay vẫn còn đăng nhập | Thấp | FE | Đã sửa ở FE #26, QA kiểm lại đạt (tải lại ngay, máy chủ chậm 3 giây, mất mạng) |
 | — | L3 | Kỳ tương lai có lần hỏi lại, có lần trả 0 dòng | Thấp | BE | Mở |
 | — | L4 | Câu có biểu đồ mất khoảng 19–26 giây | Thấp | BE | Ghi nhận, nói trước thời gian chờ khi demo |
@@ -83,7 +83,7 @@ BA kiểm bằng tài khoản Admin, chỉ dừng ở bước ước tính hoặ
 | B5 | Sửa SQL: `city`, `uri` không tổng hợp | Vẫn bị chặn `ACCESS_DENIED` |
 
 Giới hạn: B2 và B3 do Admin kiểm qua Sửa SQL. Quy tắc nằm ở lớp chính sách SQL nên áp dụng cho mọi vai trò. BA không đo lại trạng thái trước #79 trên bản online mà dùng kết quả của QA.
-- BUG-05 (P1-12): QA kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 merge và deploy.
+- BUG-05 (P1-12): QA kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 (đã merge, `c1f8785`) deploy: kiểm nhãn trong bảng và CSV trên bản online.
 - BUG-01, NOTE-02, L3: mức thấp, không chặn sign-off.
 
 ## 5. Tiêu chí nghiệm thu
