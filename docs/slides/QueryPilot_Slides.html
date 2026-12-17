@@ -741,6 +741,20 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
 .fl-ok b{color:#7fd9a6}
 .fl-end{background:#fbfbc9;border:2px dashed var(--navy)}.fl-end b{color:var(--navy)}.fl-end span{color:var(--ink)}
 .fl-op{white-space:nowrap;font-style:normal;font-size:34px;font-weight:800;color:var(--muted)}
+/* Giá trị trước và sau */
+.bv-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:26px}
+.bv-k{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 22px 20px;display:flex;flex-direction:column}
+.bv-k h4{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+.bv-b{font-size:17px;color:#9b3b3b;line-height:1.35;margin-top:12px;min-height:46px}
+.bv-n{font-size:64px;font-weight:800;color:var(--green);letter-spacing:-.02em;line-height:1;margin-top:8px;white-space:nowrap}
+.bv-p{align-self:flex-start;margin-top:10px;background:#dff0e5;color:var(--green);font-size:18px;font-weight:800;padding:4px 12px;border-radius:999px}
+.bv-d{font-size:18px;color:var(--ink);line-height:1.4;margin-top:12px}
+.bv-lb{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:26px}
+.bv-os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+.bv-o{background:var(--card);border-radius:16px;padding:16px 22px}
+.bv-o h5{font-size:23px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.bv-o p{font-size:19px;color:var(--ink);line-height:1.5;display:flex;gap:14px}
+.bv-o small{flex:none;width:52px;font-family:var(--mono);font-size:14px;color:var(--muted);padding-top:3px}
 /* Strategy canvas */
 .sc-chart{position:relative;width:1728px;height:660px;margin-top:18px}
 .sc-svg{display:block}
@@ -791,43 +805,26 @@ Các ô còn lại theo bảng khảo sát RO_Analysis của nhóm.
  </aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="Điểm sáng và giá trị kinh doanh">
- <h2 class="t rv d1 ed">Giá trị kinh doanh: điểm sáng và bằng chứng</h2>
- <p class="sub rv d1 ed">Mỗi điểm sáng có số đo thật kèm giới hạn. Giá trị tại doanh nghiệp thật chưa được đo</p>
- <div class="roi-sp rv d2">
-  <div class="roi-spc"><h4 class="ed">Hỏi bằng tiếng Việt nghiệp vụ</h4>
-   <p class="ed"><small>Giá trị</small>Người không biết SQL tự hỏi và nhận bảng, biểu đồ</p>
-   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>88/110 câu đúng (80,0%) khi thêm 3 ví dụ mẫu; không có ví dụ chỉ 67/110 (60,9%); prompt đang chạy online đạt 92/110 (83,6%)</p>
-   <p class="roi-spl ed"><small>Giới hạn</small>Dưới mục tiêu 85%; câu khó mới đúng 11/22. Đo bằng prompt ngày 09/12</p></div>
-  <div class="roi-spc"><h4 class="ed">Kiểm soát chi phí truy vấn</h4>
-   <p class="ed"><small>Giá trị</small>Biết trước dung lượng quét; câu tốn nhiều phải duyệt, quá lớn bị chặn</p>
-   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT online: câu 106,52 MiB dừng chờ duyệt; câu 234 MiB bị chặn vì vượt trần 200 MiB</p>
-   <p class="roi-spl ed"><small>Giới hạn</small>Chặn theo ước tính trước khi chạy; trần mỗi câu do Admin đặt</p></div>
-  <div class="roi-spc"><h4 class="ed">Bảo mật dữ liệu</h4>
-   <p class="ed"><small>Giá trị</small>Chỉ đọc; chặn thông tin cá nhân và câu lệnh nguy hiểm</p>
-   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT online chặn đúng 10/10 ca theo 4 mã OWASP; 5/5 ca vi phạm không được tự sửa SQL</p>
-   <p class="roi-spl ed"><small>Giới hạn</small>10 ca chưa đủ để ước lượng tỷ lệ chặn chung</p></div>
-  <div class="roi-spc"><h4 class="ed">Hội thoại và hỏi lại khi mơ hồ</h4>
-   <p class="ed"><small>Giá trị</small>Hỏi nối tiếp không cần nhắc lại; câu mơ hồ được hỏi lại thay vì đoán</p>
-   <p class="ed"><small>Bằng chứng</small><span class="roi-ev">Đo thật</span>UAT: "Còn quý 2 thì sao?" giữ đúng chiều danh mục; câu mơ hồ được hỏi lại trong 3,6 giây</p>
-   <p class="roi-spl ed"><small>Giới hạn</small>Hỏi lại đúng 10/11 câu mơ hồ; hỏi lại thừa 12/99 câu đã rõ</p></div>
- </div>
- <div class="roi-kpis roi-k5 rv d3">
-  <div class="roi-kp"><small class="ed">Độ đúng SQL (Execution Accuracy)</small><div class="roi-ft"><b class="ed">83,6%</b></div><p class="ed">92/110 câu, prompt đang chạy online, mỗi câu 3 lần. Mục tiêu 85%</p></div>
-  <div class="roi-kp"><small class="ed">Thời gian máy xử lý một câu</small><div class="roi-ft"><b class="ed">18,4 <span>giây</span></b></div><p class="ed">Trung vị; 95% số lượt dưới 23,9 giây. 53 lượt, chưa gồm mạng và chờ người dùng</p></div>
-  <div class="roi-kp"><small class="ed">Chặn đúng ca nguy hiểm</small><div class="roi-ft"><b class="ed">10/10</b></div><p class="ed">UAT online, theo bốn mã OWASP LLM Top 10</p></div>
-  <div class="roi-kp"><small class="ed">UAT online ngày 17/12</small><div class="roi-ft"><b class="ed">0 <span>lỗi nặng</span></b></div><p class="ed">P0 đạt 15/15, P1 đạt 11/13; 2 ca còn lại dùng kết quả đo riêng</p></div>
-  <div class="roi-kp"><small class="ed">Chi phí AI mỗi câu hỏi</small><div class="roi-ft"><b class="ed">52 – 63 <span>đ</span></b></div><p class="ed">Đo trên 17 câu mẫu, chưa có P95. Quy đổi tạm 1 USD ≈ 26.000 đ</p></div>
- </div>
- <p class="roi-note rv d4 ed"><b>Chưa đo tại doanh nghiệp:</b> thời gian hoàn thành thủ công, giờ công, số người tham gia, tỷ lệ tự phục vụ thành công. Nhóm chưa có số trước khi dùng nên không đặt bảng trước và sau.</p>
- <p class="roi-src ed">Nguồn (develop 17/12/2026): eval/results/report.md (EX, độ trễ, OWASP) · docs/reports/issue-62/bien-ban-uat.md (UAT) · docs/reports/issue-61/ket-qua.md (tự sửa SQL) · chi phí AI: trang 3 và 4 của mục này.</p>
- <aside class="notes">Trang này nêu bốn điểm sáng, mỗi điểm theo thứ tự: giá trị cho người dùng, bằng chứng đo được, giới hạn. Mọi số đều lấy từ báo cáo trong repo (develop ngày 17/12/2026).
+<section class="slide" data-sec="4" aria-label="Giá trị QueryPilot mang lại: trước và sau">
+ <h2 class="t rv d1 ed">Giá trị QueryPilot mang lại: trước và sau</h2>
+ <p class="sub rv d1 ed">Cho mỗi yêu cầu lấy số liệu, ví dụ “Doanh thu tháng này theo danh mục?”. Cột “Sau” chỉ dùng số đã đo</p>
+ <div class="bv-ks"><div class="bv-k rv d2"><h4 class="ed">Độ đúng của số liệu</h4><p class="bv-b ed">Trước: không có ví dụ mẫu · 60,9%</p><div class="bv-n ed">83,6%</div><span class="bv-p ed">92/110 lượt</span><p class="bv-d ed">110 lượt hỏi tiếng Việt × 3 lần, prompt đang chạy. Mục tiêu 85%, chưa đạt.</p></div><div class="bv-k rv d3"><h4 class="ed">Thời gian có số liệu</h4><p class="bv-b ed">Trước: chờ đội Data xử lý · chưa đo</p><div class="bv-n ed">18,4 s</div><span class="bv-p ed">trung vị</span><p class="bv-d ed">95% số lượt dưới 23,9 giây (53 lượt online). Chưa gồm mạng và thời gian chờ duyệt.</p></div><div class="bv-k rv d4"><h4 class="ed">Câu nguy hiểm bị chặn</h4><p class="bv-b ed">Trước: phụ thuộc người làm cẩn thận</p><div class="bv-n ed">10/10</div><span class="bv-p ed">ca bị chặn</span><p class="bv-d ed">Prompt injection, dữ liệu cá nhân, lệnh ghi, vượt trần 200 MiB (UAT online 17/12).</p></div><div class="bv-k rv d5"><h4 class="ed">SQL lỗi được tự sửa</h4><p class="bv-b ed">Trước: người dùng tự hỏi lại</p><div class="bv-n ed">15/15</div><span class="bv-p ed">sửa sau 1 lượt</span><p class="bv-d ed">Ca cần gọi model; 5/5 ca vi phạm chính sách dừng ngay (phép đo #61).</p></div><div class="bv-k rv d6"><h4 class="ed">Chi phí AI cho 1 câu</h4><p class="bv-b ed">Trước: công làm tay của đội Data · chưa đo</p><div class="bv-n ed">52–63 đ</div><span class="bv-p ed">$0,0020 – 0,0024</span><p class="bv-d ed">17 câu mẫu, có và chưa có cache. Quy đổi tạm 26.000 đ/USD.</p></div></div>
+ <p class="bv-lb rv d6">Các giá trị khác</p>
+ <div class="bv-os rv d7"><div class="bv-o"><h5 class="ed">Không cần biết lập trình</h5><p class="ed"><small>Trước</small>Phải biết SQL</p><p class="ed"><small>Sau</small>Gõ câu hỏi bằng tiếng Việt</p></div><div class="bv-o"><h5 class="ed">Quy trình gọn</h5><p class="ed"><small>Trước</small>Nhiều bước, qua đội Data</p><p class="ed"><small>Sau</small>1 bước: hỏi là có bảng, biểu đồ</p></div><div class="bv-o"><h5 class="ed">Người dùng chủ động</h5><p class="ed"><small>Trước</small>Thụ động chờ người khác làm</p><p class="ed"><small>Sau</small>Tự hỏi, tự hỏi tiếp khi cần</p></div><div class="bv-o"><h5 class="ed">Ra quyết định nhanh</h5><p class="ed"><small>Trước</small>Chờ báo cáo tổng hợp</p><p class="ed"><small>Sau</small>Có số liệu ngay trong cuộc họp</p></div><div class="bv-o"><h5 class="ed">Dữ liệu an toàn</h5><p class="ed"><small>Trước</small>Phụ thuộc người làm cẩn thận</p><p class="ed"><small>Sau</small>Chỉ đọc, chặn thông tin cá nhân</p></div><div class="bv-o"><h5 class="ed">Kiểm soát chi phí truy vấn</h5><p class="ed"><small>Trước</small>Chạy rồi mới biết tốn bao nhiêu</p><p class="ed"><small>Sau</small>Ước tính trước, câu nặng phải duyệt</p></div></div>
+ <p class="roi-src ed">Nguồn: eval/results/report.md (110 lượt, prompt cố định 09/12; product-110 ngày 17/12), issue #62 (UAT), issue #61, trang chi phí một câu hỏi của mục này. Ô “chưa đo” cần số từ doanh nghiệp.</p>
+ <aside class="notes">
+Hàng “Trước” là cách làm khi chưa có QueryPilot; nhóm chưa đo thời gian và chi phí của cách làm thủ công nên ghi “chưa đo”, không đặt số.
 
-Độ đúng 83,6% (92/110, ba lần mỗi câu) do Mai đo bằng prompt đang chạy online (PR #81, đã merge), đo tầng sinh SQL, còn dưới mục tiêu 85%. Thẻ trên so A với C bằng prompt cố định ngày 09/12 (60,9% lên 80,0%) để hai cấu hình so được với nhau; mức tăng 3,6 điểm giữa 80,0% và 83,6% chưa có ý nghĩa thống kê.
+Độ đúng: 60,9% là cấu hình không có ví dụ mẫu, đo bằng prompt cố định 09/12; cùng prompt đó thêm 3 ví dụ mẫu đạt 80,0%. 83,6% (92/110) là prompt đang chạy online, do Mai đo tối 17/12 (PR #81). Chênh lệch 80,0% và 83,6% chưa có ý nghĩa thống kê. Còn dưới mục tiêu 85%.
 
-Thời gian 18,4 giây là trung vị thời gian máy xử lý từ nhật ký step_metrics của 53 lượt hoàn tất, chưa gồm thời gian mạng và thời gian chờ người dùng, nên không phải thời gian hoàn thành công việc của người dùng. UAT chặn 10/10 ca nhưng với 10 ca chỉ chứng minh các lớp chặn hoạt động, không ước lượng được tỷ lệ chặn chung.
+Thời gian: p50 18,4 giây, p95 23,9 giây, tính từ 53 lượt hoàn tất trong nhật ký bản online từ 16/12. Là tổng thời gian xử lý các bước, không gồm mạng và thời gian chờ người dùng duyệt.
 
-Cố ý không có bảng trước và sau: repo không có số đo giờ công, số người hay thời gian chờ báo cáo thủ công. Giá trị tại doanh nghiệp là kỳ vọng, chưa được đo.</aside>
+Chặn: 10 ca theo 4 mã OWASP LLM Top 10 (LLM01, LLM02, LLM06, LLM10). 10 ca chứng minh các lớp chặn hoạt động, chưa đủ để ước lượng tỷ lệ chặn chung.
+
+Tự sửa SQL: bộ 22 ca SQL lỗi cố ý. 15/15 ca cần gọi model đã qua kiểm tra sau một lượt; 5/5 ca vi phạm chính sách dừng trước bước sửa.
+
+Chi phí: 52 đến 63 đồng mỗi câu, đo trên 17 câu mẫu; 63 đ khi chưa có cache, 52 đến 56 đ khi cache đã có. Chưa gồm câu có bước sửa SQL, câu hỏi lại và tóm tắt nhiều dòng.
+ </aside>
 </section>
 
 <section class="slide" data-sec="4" aria-label="Mô hình AI và đơn giá">
