@@ -70,7 +70,7 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | P1-10 | Admin từ chối mẫu | Đạt | 200 |
 | P1-11 | Kho mẫu sau kiểm thử | Đạt | 41 mẫu đang bật, như trước kiểm thử |
 | P1-12 | Chống trùng khi bấm 👍 20 lần trên một lượt hỏi | Đạt | 20 lần thành công, đúng 1 mẫu chờ duyệt |
-| P1-14 | Giới hạn tần suất bấm 👍 | Không đạt | Cả 20 lần trả 204, không có 429, xem M1 |
+| P1-14 | Giới hạn tần suất bấm 👍 | Đạt sau BE #79 | Lần đầu cả 20 lần trả 204, không có 429, xem M1. Sau BE #79: 5 lần 204 và 15 lần 429 |
 | P1-13 | Mẫu vừa duyệt được dùng cho câu sau | Đạt | Bật mẫu thì mẫu đứng đầu 3 ví dụ được chọn, độ tương đồng 0,883. Tắt mẫu thì không còn |
 | UI-03 | Tải CSV | Đạt | Có UTF-8 BOM, đủ 26 dòng dữ liệu và tiêu đề. BA đã mở bằng Excel, tiếng Việt hiển thị đúng |
 | UI-12 | Màn hình 375 px | Đạt | Không tràn ngang, [ảnh](images/12-mobile.png) |
@@ -96,11 +96,16 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | L3 | Thấp | "Doanh thu tháng 1/2027" có lần được hỏi lại, có lần trả 0 dòng | Thống nhất một cách phản hồi cho kỳ tương lai |
 | L4 | Thấp | Câu hỏi có biểu đồ mất khoảng 19 đến 26 giây | Nói trước thời gian chờ khi demo |
 
-## 5. Phần còn mở
+## 5. Kết quả kiểm tra lại
 
+<<<<<<< HEAD
 - `COST_LIMIT` mới kiểm tra bằng API. BA sẽ kiểm tra trên giao diện.
 - **Đã sửa ở BE #79, kiểm tra lại đạt.** BUG-04 do BA phát hiện: câu tổng hợp hợp lệ về phiên web có lúc bị chặn `ACCESS_DENIED`. QA tái hiện được 1 trên 6 lần. Nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh của cột `city`, `state`, `uri`. Lượt gốc không lưu SQL nên chưa khẳng định cùng nguyên nhân. Chờ BE chọn cách sửa, [chi tiết](https://github.com/thanhpro82/QueryPilot-BE/issues/62#issuecomment-7791274298).
 - L2 còn sót: tên cột do model tự đặt nên mỗi lần có thể khác. Sau khi sửa vẫn gặp `so_san_pham` và `so_luong_san_pham_hien_co` hiện tên thô.
+=======
+- `COST_LIMIT` đã kiểm tra bằng API và trên giao diện, đạt. Phần giao diện do BA kiểm, ca P0-15 trong [biên bản BA](uat-p0-p1.md).
+- **Đã sửa ở BE #79, kiểm tra lại đạt.** BUG-04 do BA phát hiện: câu tổng hợp hợp lệ về phiên web có lúc bị chặn `ACCESS_DENIED`. QA tái hiện được 1 trên 6 lần. Nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh của cột `city`, `state`, `uri`. Lượt gốc không lưu SQL nên chưa khẳng định cùng nguyên nhân. Xem [chi tiết](https://github.com/thanhpro82/QueryPilot-BE/issues/62#issuecomment-7791274298).
+>>>>>>> docs/uat-signoff-62
 
 ### Kiểm tra lại L1 và L2 sau khi FE #26 lên online, ngày 17/12/2026
 
@@ -160,6 +165,6 @@ Trang không tràn ngang ở cả ba màn. Lượt này để lại thêm một 
 UAT_ANALYST="email:mật_khẩu" UAT_ADMIN="email:mật_khẩu" python scripts/uat_online.py --out ket-qua-uat.json
 ```
 
-Thêm `--only feedback` để chạy riêng P1-03 đến P1-14, `--only limits` để chạy riêng HITL-04. Mỗi lần chạy nhóm `feedback` để lại một mẫu đã tắt và một mẫu bị từ chối. P1-14 sẽ báo không đạt cho tới khi BE có giới hạn tần suất.
+Thêm `--only feedback` để chạy riêng P1-03 đến P1-14, `--only limits` để chạy riêng HITL-04. Mỗi lần chạy nhóm `feedback` để lại một mẫu đã tắt và một mẫu bị từ chối. P1-14 đạt sau BE #79.
 
 Phần thao tác mẫu có kiểm thử mock trong `tests/test_uat_online.py`.

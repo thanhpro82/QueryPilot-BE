@@ -204,3 +204,5 @@
 - `2026-12-17 22:08` · `8ae6968` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): ghi nhận BA sign-off (#62) · *1 file(s)*
 - `2026-12-17 22:17` · `ea69df2` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): dừng ca khi bộ kiểm tra từ chối SQL, dùng quyền và giới hạn đang cấu hình (#49) · *6 file(s)*
 - `2026-12-17 22:23` · `9703d68` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): đáp án chuẩn và mọi lượt chạy theo quyền, giới hạn đang cấu hình (#49) · *4 file(s)*
+- `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
+- `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*

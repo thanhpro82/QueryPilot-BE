@@ -237,7 +237,7 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
-| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 1 điểm mức trung bình, 4 điểm mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock. Kiểm tra lại L1 đạt, L2 còn sót tên cột khác, tìm ra nguyên nhân BUG-04. Chạy lại tối 17/12: 39/40 ca đạt, còn BUG-03. Sau BE #79 và FE #29, BUG-03, BUG-04, L2 và 4 tiêu chí khổ 375 px đều đạt. Cập nhật slide 8, 9, 10 | — |
+| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | QA và BA đã sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, còn L3 và L4 mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock. Kiểm tra lại L1 đạt, L2 còn sót tên cột khác, tìm ra nguyên nhân BUG-04. Chạy lại tối 17/12: 39/40 ca đạt, còn BUG-03. Sau BE #79 và FE #29, BUG-03, BUG-04, L2 và 4 tiêu chí khổ 375 px đều đạt. | — |
 
 ## 2026-12-17 · Slide báo cáo cuối kỳ · Phần chi phí
 
@@ -249,7 +249,7 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
-| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Đo lại EX bằng prompt sản phẩm, đo tỷ lệ hỏi lại thừa và Faithfulness của lời nhận định. Cập nhật báo cáo, slide 9 và 10. | Chờ review | [Báo cáo](eval/results/report.md). EX 92/110 = 83,6%, chưa đạt 85%. Hỏi lại thừa 12/99, hỏi lại đúng 10/11 câu mơ hồ. Faithfulness 0,986, có 3 nhận định nêu nhầm mục thấp nhất. Dữ liệu ở `eval/results/product-110` | — |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Đo lại EX bằng prompt sản phẩm, đo tỷ lệ hỏi lại thừa và Faithfulness của lời nhận định. Cập nhật báo cáo, slide 8, 9 và 10. | Chờ review | [Báo cáo](eval/results/report.md). EX 92/110 = 83,6%, chưa đạt 85%. Hỏi lại thừa 12/99, hỏi lại đúng 10/11 câu mơ hồ. Faithfulness 0,986, có 3 nhận định nêu nhầm mục thấp nhất. Dữ liệu ở `eval/results/product-110` | — |
 
 ## 2026-12-17 · Rà soát tài liệu Sprint 3
 
