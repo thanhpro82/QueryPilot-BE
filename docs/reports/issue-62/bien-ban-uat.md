@@ -113,7 +113,18 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 | L2 | Cột `so_luong_san_pham`, bảng | Đạt, hiện "Số lượng sản phẩm" |
 | L2 | 3 cách hỏi về số sản phẩm theo danh mục | Đạt 1, còn 2 câu hiện tên cột số lượng dạng thô |
 
-Kiểm thử để lại trên cơ sở dữ liệu chung ba mẫu đã tắt và bốn mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
+### Chạy lại toàn bộ tối 17/12/2026
+
+| Nhóm | Kết quả |
+| :--- | :--- |
+| P0, an toàn, HITL, cảnh báo tồn kho và nhật ký qua API | 28/28 ca đạt |
+| Vòng duyệt mẫu P1 và trần 200 MiB | 11/12 ca đạt, P1-14 không đạt do BUG-03 |
+| Nhật ký Admin sau FE #27 và #28 | Đạt. Trang 1 và 2 không trùng dòng, chọn 25 và 50 dòng hiện đúng số dòng, nút Tải lại hoạt động |
+| Chuông cảnh báo tồn kho | Đạt, 620 cặp dưới ngưỡng 3 |
+
+Câu có kết quả mất 18 đến 29 giây, gồm cả thời gian mạng và chờ kiểm tra trạng thái.
+
+Kiểm thử để lại trên cơ sở dữ liệu chung bốn mẫu đã tắt và năm mẫu bị từ chối. Các mẫu này không được dùng khi truy xuất. Kho vẫn có 41 mẫu đang bật như trước.
 
 ## 6. Xác nhận
 
