@@ -777,6 +777,48 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
 .cs-bx h5{font-size:23px;font-weight:800;color:var(--navy);margin-bottom:6px}
 .cs-bx p{font-size:19px;line-height:1.45;color:var(--ink)}
 .cs-todo{background:#fff;border:2px dashed #b9b2a5}
+/* Chi phí mỗi tháng */
+.mc-ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:22px}
+.mc-k{background:var(--navy);border-radius:18px;padding:20px 24px;color:#fff;display:flex;flex-direction:column}
+.mc-k b{font-size:58px;font-weight:800;color:var(--yellow);line-height:1.05;white-space:nowrap}
+.mc-k p{font-size:20px;line-height:1.4;color:#e6eaf0;margin-top:8px;flex:1}
+.mc-k small{font-family:var(--mono);font-size:15px;color:#aab4c2;margin-top:10px}
+.mc-ch{background:var(--card);border-radius:18px;padding:20px 28px 16px;margin-top:22px}
+.mc-h{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:20px}
+.mc-h span{display:inline-flex;align-items:center;gap:6px}
+.mc-h i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.mc-bars{display:flex;flex-direction:column;gap:18px;margin-top:18px;padding-left:180px}
+.mc-r{position:relative;height:58px}
+.mc-q{position:absolute;left:-180px;width:160px;text-align:right;top:14px;font-size:24px;font-weight:800;color:var(--navy)}
+.mc-t{display:flex;align-items:center;height:100%;gap:2px}
+.mc-i{background:var(--navy);height:100%;display:block}
+.mc-a{background:#257de0;height:100%;display:block;border-radius:0 4px 4px 0;min-width:3px}
+.mc-t b{font-size:26px;font-weight:800;color:var(--navy);margin-left:14px}
+.mc-t em{font-style:normal;font-size:18px;color:var(--muted);margin-left:14px}
+.mc-ax{position:relative;height:28px;margin:10px 0 0 180px;border-top:1.5px solid #8a8f98}
+.mc-ax span{position:absolute;top:6px;transform:translateX(-50%);font-size:17px;color:var(--muted)}
+/* Đầu tư và lợi ích, kịch bản */
+.iv-ban{display:inline-block;background:var(--yellow);color:var(--navy);font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:8px;margin-bottom:10px}
+.iv-two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.iv-col{border-radius:18px;padding:20px 30px;border:2px solid}
+.iv-cost{background:#fbf1f1;border-color:#efc9cd}.iv-gain{background:#f0f7f2;border-color:#c5e2cf}
+.iv-col h3{font-size:30px;font-weight:800;margin-bottom:6px}
+.iv-cost h3{color:#9b3b3b}.iv-gain h3{color:var(--green)}
+.iv-r{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:10px 0;border-bottom:1px solid rgba(29,46,65,.1)}
+.iv-r span{font-size:21px;color:var(--ink);line-height:1.3}
+.iv-r small{display:block;font-size:16px;color:var(--muted);margin-top:2px}
+.iv-r b{font-size:24px;font-weight:800;color:var(--navy);white-space:nowrap}
+.iv-tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px}
+.iv-tot span{font-size:22px;font-weight:800;color:var(--navy)}
+.iv-tot b{font-size:44px;font-weight:800}
+.iv-cost .iv-tot b{color:#9b3b3b}.iv-gain .iv-tot b{color:var(--green)}
+.iv-r em,.iv-flow em{font-style:normal;font-family:var(--mono);font-size:13px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.iv-gd{background:#fbf3c2;color:#7a5b00}.iv-dt{background:#dff0e5;color:var(--green)}.iv-tk{background:#e3ecf8;color:#1b4f8a}
+.iv-flow{display:flex;align-items:center;gap:12px;margin-top:20px}
+.iv-flow div{flex:1;background:var(--navy);border-radius:16px;padding:14px 20px}
+.iv-flow b{display:block;font-size:34px;font-weight:800;color:var(--yellow)}
+.iv-flow span{font-size:18px;color:#e6eaf0}
+.iv-flow>i{font-style:normal;font-size:24px;color:var(--muted)}
 /* Chi phí theo loại câu hỏi */
 .tc-row{display:grid;grid-template-columns:1060px 1fr;gap:28px;margin-top:22px}
 .tc-card{background:var(--card);border-radius:18px;padding:18px 0 4px}
@@ -948,56 +990,66 @@ Giới hạn: bước 1 không ghi token cache nên tính giá thường. Bướ
  </aside>
 </section>
 
+<section class="slide" data-sec="4" aria-label="Doanh nghiệp phải chi bao nhiêu mỗi tháng">
+ <h2 class="t rv d1 ed">Doanh nghiệp phải chi bao nhiêu mỗi tháng?</h2>
+ <p class="sub rv d1 ed">Chi phí vận hành theo số câu hỏi. Chưa gồm chi phí xây dựng (giờ công của nhóm) vì chưa đo</p>
+ <div class="mc-ks rv d2">
+  <div class="mc-k"><b class="ed">$1,1</b><p class="ed">tiền AI cho 1.000 câu hỏi có kết quả, khi cache hoạt động; $2,4 nếu không có cache</p><small>Đo thật · 330 lượt</small></div>
+  <div class="mc-k"><b class="ed">$0</b><p class="ed">BigQuery đến khoảng 68.000 câu mỗi tháng, nằm trong 1 TiB miễn phí</p><small>Từ dung lượng quét đo thật</small></div>
+  <div class="mc-k"><b class="ed">$0 → $70</b><p class="ed">hạ tầng mỗi tháng: gói miễn phí hiện tại, rồi gói trả phí khi chạy thật</p><small>Giá niêm yết</small></div>
+  <div class="mc-k"><b class="ed">$0,33</b><p class="ed">tiền AI cho một lần đo 110 lượt hỏi × 3 lần (hiểu câu hỏi và viết SQL)</p><small>Đo thật · 17/12</small></div>
+ </div>
+ <div class="mc-ch rv d3">
+  <p class="mc-h">Tổng chi phí mỗi tháng = hạ tầng $70 + AI $0,00114 × số câu <span><i class="mc-i"></i>Hạ tầng</span><span><i class="mc-a"></i>AI</span></p>
+  <div class="mc-bars"><div class="mc-r"><span class="mc-q">1.000 câu</span><div class="mc-t"><i class="mc-i" style="width:38.89%" title="Hạ tầng $70"></i><i class="mc-a" style="width:0.63%" title="AI $1,14"></i><b>$71,1</b><em>AI $1,14 · tức 1,85 triệu đ</em></div></div><div class="mc-r"><span class="mc-q">10.000 câu</span><div class="mc-t"><i class="mc-i" style="width:38.89%" title="Hạ tầng $70"></i><i class="mc-a" style="width:6.33%" title="AI $11,40"></i><b>$81,4</b><em>AI $11,4 · tức 2,12 triệu đ</em></div></div><div class="mc-r"><span class="mc-q">50.000 câu</span><div class="mc-t"><i class="mc-i" style="width:38.89%" title="Hạ tầng $70"></i><i class="mc-a" style="width:31.67%" title="AI $57,00"></i><b>$127</b><em>AI $57,0 · tức 3,30 triệu đ</em></div></div></div>
+  <div class="mc-ax"><span style="left:0.00%">$0</span><span style="left:33.33%">$60</span><span style="left:66.67%">$120</span><span style="left:100.00%">$180</span></div>
+ </div>
+ <p class="roi-src ed">AI: $0,00114 mỗi câu có cache (hiểu câu hỏi 0,00047 + tìm ví dụ 0,000002 + viết SQL 0,00052 + tóm tắt 0,00014); không cache $0,00243. BigQuery: 326 truy vấn chạy được của product-110, trung vị quét 1,6 MiB; tính tối thiểu 10 MB mỗi bảng thì trung bình 15,5 MiB mỗi câu ≈ $0,00009. Hạ tầng: Supabase Pro $25, Render 1 CPU/2 GB $25, Vercel Pro $20 (1 người), xem 18/12/2026. Số câu mỗi tháng là quy mô ví dụ.</p>
+ <aside class="notes">
+Bốn thẻ trên: AI $1,14 cho 1.000 câu khi có cache, $2,43 khi không có cache. BigQuery: trung bình mỗi câu tính phí khoảng 15,5 MiB (đã áp mức tối thiểu 10 MB mỗi bảng), nên 1 TiB miễn phí đủ khoảng 68.000 câu mỗi tháng; vượt mức thì khoảng $0,00009 mỗi câu. Hạ tầng hiện dùng gói miễn phí; khi chạy cho doanh nghiệp nên lên gói trả phí: Supabase Pro $25 (chưa gồm phần compute vượt mức), Render web service 1 CPU 2 GB $25, Vercel Pro $20 mỗi người. Một lần đo đầy đủ 330 lượt tốn khoảng $0,33 tiền AI.
+
+Biểu đồ: 1.000 câu một tháng tốn khoảng $71,1, 10.000 câu khoảng $81,4, 50.000 câu khoảng $127. Hạ tầng là khoản cố định chiếm phần lớn; tiền AI chỉ đáng kể khi số câu lên hàng chục nghìn.
+ </aside>
+</section>
+
 <section class="slide" data-sec="4" aria-label="Chi phí đầu tư và lợi ích kinh tế">
+ <p class="iv-ban rv d1">Kịch bản minh họa · ô Giả định cần số thật của doanh nghiệp</p>
  <h2 class="t rv d1 ed">Chi phí đầu tư và lợi ích kinh tế</h2>
- <p class="sub rv d1 ed">Góc nhìn doanh nghiệp dùng QueryPilot. Chỉ ghi số có căn cứ, phần còn lại ghi rõ chưa có</p>
- <div class="roi-two rv d2">
-  <div class="roi-blk roi-in">
-   <h3 class="ed">Chi phí</h3>
-   <div class="roi-gh ed">Đầu tư ban đầu</div>
-   <div class="roi-row"><span class="ed">Phát triển: BA, FE, BE, AI, QA, triển khai<small>giờ công × đơn giá giờ công; WORKLOG chỉ ghi giờ cho một phần đầu việc</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
-   <div class="roi-row"><span class="ed">Tích hợp dữ liệu, cấu hình, đào tạo<small>cần báo giá hoặc kế hoạch triển khai khách hàng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
-   <div class="roi-gh ed">Cố định mỗi tháng</div>
-   <div class="roi-row"><span class="ed">Supabase, Render, Vercel<small>gói miễn phí đang dùng; nâng gói $70 ≈ 1,8 triệu đ. Gói miễn phí chưa chắc đủ ở quy mô doanh nghiệp</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
-   <div class="roi-gh ed">Biến đổi theo số câu hỏi</div>
-   <div class="roi-row"><span class="ed">AI cho mỗi câu hỏi<small>câu có kết quả; ≈ 30 đ khi có cache, 63 đ khi không có cache</small></span><span class="roi-rv"><b>30 – 63 đ</b><em class="roi-ev">Đo thật</em></span></div>
-   <div class="roi-row"><span class="ed">BigQuery<small>miễn phí 1 TiB quét đầu mỗi tháng, vượt mức $6,25 mỗi TiB</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
-   <div class="roi-tot"><span class="ed">Tổng chi phí năm đầu</span><b class="ed">Chưa tính được</b></div>
-   <div class="roi-fx ed">= đầu tư ban đầu + 12 × (chi phí cố định + chi phí biến đổi mỗi tháng)</div>
+ <p class="sub rv d1 ed">Ví dụ: 300 yêu cầu mỗi tháng, dùng 12 tháng</p>
+ <div class="iv-two rv d2">
+  <div class="iv-col iv-cost"><h3 class="ed">Doanh nghiệp bỏ ra</h3>
+   <div class="iv-r"><span>Xây dựng và triển khai ban đầu<small>giờ công của nhóm × đơn giá giờ công; giờ công chưa đo</small></span><b>Chưa tính</b></div>
+   <div class="iv-r"><span>Hạ tầng gói trả phí <em class="iv-tk">Giá niêm yết</em><small>$70 × 12 tháng</small></span><b>21,8 triệu đ</b></div>
+   <div class="iv-r"><span>AI và BigQuery <em class="iv-dt">Đo thật</em><small>300 câu × $0,00114 × 12; BigQuery trong mức miễn phí</small></span><b>0,11 triệu đ</b></div>
+   <div class="iv-tot"><span>Vận hành năm đầu, chưa gồm xây dựng</span><b>21,9 triệu đ</b></div>
   </div>
-  <div class="roi-blk roi-out">
-   <h3 class="ed">Lợi ích</h3>
-   <div class="roi-gh ed">Đã có bằng chứng, chưa quy ra tiền</div>
-   <div class="roi-row"><span class="ed">Truy vấn vượt trần bị chặn trước khi chạy<small>UAT online: câu 234 MiB bị chặn, trần 200 MiB</small></span><span class="roi-rv"><b>234 MiB</b><em class="roi-ev">Đo thật</em></span></div>
-   <div class="roi-row"><span class="ed">Dữ liệu cá nhân và lệnh ghi bị chặn<small>UAT online theo 4 mã OWASP</small></span><span class="roi-rv"><b>10/10</b><em class="roi-ev">Đo thật</em></span></div>
-   <div class="roi-gh ed">Cần số liệu của doanh nghiệp</div>
-   <div class="roi-row"><span class="ed">Giờ công giải phóng<small>= số yêu cầu × chênh lệch giờ công mỗi yêu cầu, tính cả câu sai, kiểm tra và sửa. Chưa có số trước khi dùng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa đo</em></span></div>
-   <div class="roi-row"><span class="ed">Giá trị giờ công<small>= giờ giải phóng × đơn giá giờ công có nguồn; giờ giải phóng chưa phải tiền mặt tiết kiệm</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa xác minh</em></span></div>
-   <div class="roi-row"><span class="ed">Chi phí tránh được khác<small>cần chứng cứ riêng, không đếm trùng</small></span><span class="roi-rv"><b>—</b><em class="roi-ev roi-evn">Chưa có</em></span></div>
-   <div class="roi-tot"><span class="ed">Lợi ích kinh tế năm đầu</span><b class="ed">Chưa tính được</b></div>
-   <div class="roi-fx ed">= giá trị giờ công hiện thực hóa + chi phí khác tránh được</div>
+  <div class="iv-col iv-gain"><h3 class="ed">Doanh nghiệp nhận lại</h3>
+   <div class="iv-r"><span>Câu tự phục vụ thành công <em class="iv-dt">Đo thật</em><small>300 câu × 83,6% độ đúng; 300 câu là giả định</small></span><b>251 câu/tháng</b></div>
+   <div class="iv-r"><span>Giờ công tiết kiệm <em class="iv-gd">Giả định</em><small>251 câu × 20 phút; 20 phút chưa đo</small></span><b>84 giờ/tháng</b></div>
+   <div class="iv-r"><span>Giá trị giờ công <em class="iv-tk">Tham khảo</em><small>× 135.227 đ/giờ = lương ngành dữ liệu 23,8 triệu ÷ 176 giờ</small></span><b>11,3 triệu đ/tháng</b></div>
+   <div class="iv-r"><span>Giá trị ghi nhận, chỉ tính 50% <em class="iv-gd">Giả định</em><small>giờ công giải phóng không bằng cắt giảm người</small></span><b>5,7 triệu đ/tháng</b></div>
+   <div class="iv-tot"><span>Lợi ích kinh tế năm đầu</span><b>67,8 triệu đ</b></div>
   </div>
  </div>
- <div class="fl-row rv d5">
-  <div class="fl-c"><b>?</b><span>yêu cầu mỗi tháng</span></div><i class="fl-op">× (</i>
-  <div class="fl-c"><b>?</b><span>giờ tiết kiệm mỗi yêu cầu</span></div><i class="fl-op">×</i>
-  <div class="fl-c"><b>?</b><span>đơn giá giờ công</span></div><i class="fl-op">−</i>
-  <div class="fl-c fl-ok"><b>30 – 63 đ</b><span>chi phí AI mỗi yêu cầu</span></div><i class="fl-op">) =</i>
-  <div class="fl-c fl-end"><b>?</b><span>lợi ích ròng mỗi tháng</span></div>
+ <div class="iv-flow rv d4">
+  <div><b>300 câu</b><span>mỗi tháng <em class="iv-gd">Giả định</em></span></div><i>→</i>
+  <div><b>251 câu</b><span>tự phục vụ thành công <em class="iv-dt">Đo thật</em></span></div><i>→</i>
+  <div><b>84 giờ</b><span>công tiết kiệm <em class="iv-gd">Giả định</em></span></div><i>→</i>
+  <div><b>5,7 triệu đ</b><span>giá trị mỗi tháng <em class="iv-gd">Giả định</em></span></div>
  </div>
- <p class="roi-src ed">Nguồn giá: factory.fpt.ai/pricing · cloud.google.com/bigquery/pricing · supabase.com/pricing · render.com/pricing · vercel.com/pricing, xem 16/12/2026. Chi phí AI đo trên product-110 (17/12) và issue-47 (16/12), quy đổi tạm 1 USD ≈ 26.000 đ. Chưa gồm bước sửa SQL, hỏi lại, tóm tắt nhiều dòng và chi phí chạy bộ kiểm thử. Chi phí nhóm xây dựng bản mẫu không tính vào trang này.</p>
- <aside class="notes">Trang này tách chi phí thành ba nhóm: đầu tư ban đầu, cố định mỗi tháng, biến đổi theo số câu hỏi; và lợi ích thành phần đã có bằng chứng nhưng chưa quy ra tiền, phần cần số liệu của doanh nghiệp.
+ <p class="roi-src ed">Đơn giá giờ công: VnEconomy 18/04/2026 dẫn Báo cáo lương IT 2025–2026 của ITviec, lương trung bình các vị trí dữ liệu 23,8–42,5 triệu đồng; chia 176 giờ (22 ngày × 8 giờ, Điều 105 Bộ luật Lao động 2019) được 135.227–241.477 đ/giờ, lấy mức thấp. Hạ tầng: supabase.com, render.com, vercel.com/pricing. Quy đổi tạm 26.000 đ/USD.</p>
+ <aside class="notes">
+Đây là kịch bản minh họa để hội đồng thấy cách tính, không phải số của một doanh nghiệp thật. Ô Giả định là số nhóm đặt ra để minh họa: 300 yêu cầu mỗi tháng, 20 phút làm tay mỗi yêu cầu, ghi nhận 50% giờ công. Ô Đo thật lấy từ dự án: độ đúng 83,6% (92/110, PR #81) và chi phí AI $0,00114 mỗi câu. Ô Tham khảo lấy từ nguồn công khai.
 
-Chỉ hai khoản chi có số: AI khoảng 30 đồng mỗi câu khi cache hoạt động, 63 đồng khi không có cache và hạ tầng gói miễn phí 0 đồng theo giá niêm yết. Gói miễn phí hiện tại không bảo đảm đủ ở quy mô doanh nghiệp, giá nâng gói $70 mỗi tháng chỉ là giá niêm yết, chưa áp dụng.
+Đơn giá giờ công: VnEconomy ngày 18/04/2026 (vneconomy.vn/techconnect/nghe-phan-tich-du-lieu-tiep-tuc-hot-buoc-vao-giai-doan-chon-loc-cao-hon.htm) dẫn Báo cáo lương IT 2025–2026 của ITviec: lương trung bình các vị trí liên quan đến dữ liệu từ 23,8 đến 42,5 triệu đồng. Chia cho 176 giờ một tháng (22 ngày, 8 giờ mỗi ngày theo Điều 105 Bộ luật Lao động 2019) được khoảng 135.227 đến 241.477 đồng mỗi giờ. Nhóm lấy mức thấp cho thận trọng; chưa cộng bảo hiểm doanh nghiệp đóng. Đối chiếu thêm: Levels.fyi ghi nhận kỹ sư phần mềm FPT tại Việt Nam trung vị khoảng 307 triệu đồng một năm (32 mẫu tự khai), tức khoảng 25,6 triệu đồng một tháng, cùng khoảng với mức trên.
 
-Đầu tư ban đầu để trống vì chưa có giờ công và đơn giá giờ công được xác nhận: WORKLOG chỉ ghi thời lượng cho một phần đầu việc nên không cộng lại để suy ra chi phí phát triển. Chi phí xây dựng bản mẫu của nhóm cũng khác chi phí triển khai cho một doanh nghiệp, nên không gộp.
-
-Lợi ích bằng tiền chưa tính được vì chưa có số trước khi dùng QueryPilot, số yêu cầu mỗi tháng và đơn giá giờ công. Giờ công giải phóng không đồng nghĩa cắt giảm lương hay tiền mặt tiết kiệm. Cần xin PM và đội Data các số này.</aside>
+Cách tính: 300 × 83,6% = 250,8 câu; × 20 phút = 83,6 giờ; × 135.227 đ = 11,30 triệu đ; × 50% = 5,65 triệu đ mỗi tháng; × 12 = 67,83 triệu đ. Chi phí vận hành năm đầu 21,95 triệu đ, chưa gồm chi phí xây dựng nên chưa tính ROI.
+ </aside>
 </section>
 
 <section class="slide" data-sec="4" aria-label="ROI và thời gian hoàn vốn">
  <h2 class="t rv d1 ed">ROI và thời gian hoàn vốn: công thức và số còn thiếu</h2>
- <p class="sub rv d1 ed">Chưa đủ đầu vào để tính ROI. Nhóm không tự đặt số để lấp chỗ trống</p>
+ <p class="sub rv d1 ed">ROI thật cần số của doanh nghiệp; trang trước chỉ là kịch bản minh họa có gắn nhãn giả định</p>
  <div class="roi-g2 rv d2">
   <div class="roi-fml">
    <h4 class="ed">Công thức sẽ dùng khi đủ số</h4>
@@ -1013,7 +1065,7 @@ Lợi ích bằng tiền chưa tính được vì chưa có số trước khi d�
     <tr><td class="roi-k ed">Hạ tầng mỗi tháng</td><td class="ed">$0; nâng gói $70 <span class="roi-ev roi-evr">Giá niêm yết</span></td><td class="ed">Đã có</td></tr>
     <tr><td class="roi-k ed">Số yêu cầu mỗi tháng</td><td class="roi-na ed">Chưa có</td><td class="ed">PO, đội Data</td></tr>
     <tr><td class="roi-k ed">Số phút và số người làm tay một yêu cầu</td><td class="roi-na ed">Chưa đo</td><td class="ed">Đội Data</td></tr>
-    <tr><td class="roi-k ed">Đơn giá giờ công</td><td class="roi-na ed">Chưa có</td><td class="ed">PM</td></tr>
+    <tr><td class="roi-k ed">Đơn giá giờ công</td><td class="ed">135.227 – 241.477 đ/giờ <span class="roi-ev">Tham khảo</span></td><td class="ed">PM xác nhận</td></tr>
     <tr><td class="roi-k ed">Chi phí xây dựng, triển khai</td><td class="roi-na ed">Chưa có</td><td class="ed">PM</td></tr>
    </tbody>
   </table>
@@ -1022,7 +1074,7 @@ Lợi ích bằng tiền chưa tính được vì chưa có số trước khi d�
   <span class="roi-fm2">Yêu cầu mỗi tháng = (chi phí cố định tháng + đầu tư ban đầu ÷ số tháng mục tiêu) ÷ (lợi ích mỗi yêu cầu − chi phí biến đổi mỗi yêu cầu)</span>
   Chỉ có nghĩa khi mẫu số dương: lợi ích mỗi yêu cầu phải vượt khoảng 30 – 63 đồng tiền AI.</p>
  <p class="roi-note rv d5 ed"><b>Lưu ý khi có số:</b> độ đúng hiện 83,6% (mục tiêu 85%), câu sai làm tăng giờ kiểm tra và sửa nên lợi ích thật thấp hơn lợi ích lý thuyết. ROI kinh tế khác ROI dòng tiền.</p>
- <p class="roi-src ed">Số đo: eval/results/report.md và các trang chi phí trước (develop 16 – 17/12/2026). Giá niêm yết xem 16/12/2026. Không dùng lại các giả định của bản demo trước vì chưa xác minh.</p>
+ <p class="roi-src ed">Số đo: eval/results/report.md và các trang chi phí trước (develop 16 – 17/12/2026). Giá niêm yết xem 16/12/2026. Đơn giá giờ công tham khảo từ báo cáo lương ITviec 2025–2026 qua VnEconomy, chưa phải số của doanh nghiệp.</p>
  <aside class="notes">Trang này cố ý không có con số ROI hay thời gian hoàn vốn, vì còn thiếu bốn đầu vào: số yêu cầu mỗi tháng, số phút và số người làm tay một yêu cầu, đơn giá giờ công, và chi phí xây dựng hoặc triển khai. Hai đầu vào đã có là chi phí AI mỗi câu và hạ tầng.
 
 Ngưỡng hòa vốn là công thức: cho biết cần bao nhiêu yêu cầu mỗi tháng để bù đầu tư, khi biết lợi ích mỗi yêu cầu. Nó chỉ có nghĩa khi lợi ích mỗi yêu cầu lớn hơn chi phí biến đổi khoảng 30 đến 63 đồng, và không nói rằng nhu cầu thực tế đạt ngưỡng đó.
