@@ -197,3 +197,4 @@
 - `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
 - `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
 - `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*
+- `2026-12-17 22:46` · `8e8e154` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide 8, 9, 10 và bảng số liệu mới cho phần chi phí (#49, #62) · *2 file(s)*
