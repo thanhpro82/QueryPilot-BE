@@ -262,3 +262,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | Lớp `dbt` Semantic Model đã bỏ khỏi phạm vi (PR #69), nhưng glossary, user stories và user journey còn ghi P1 lấy M12–M14 qua `thelook_marts`. Sửa theo hướng giữ chặn giá vốn, khớp `safety_and_hitl.md`: M12–M14 và Q-01 ghi "đang chặn, chưa mở", bỏ chú giải trạng thái 🔵, đổi nguồn áp dụng D-01, D-03 và ví dụ lợi nhuận gộp. Không đổi định nghĩa và công thức chỉ số | Chờ review | `docs/business_glossary.md`, `docs/user_stories.md`, `docs/user_journey.md`. Repo không có thư mục hay model dbt nào. Chỉ sửa tài liệu | — |
+
+## 2026-12-17 · Sprint 3 · UAT trên bản online
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Lê Thị Ngọc Hân | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) · Nghiệm thu UAT P0 + P1 trên bản online (Vercel ↔ Render) với hai vai trò Analyst và Admin, đối chiếu và đồng bộ với biên bản QA. Kiểm COST_LIMIT với trần do Admin cấu hình (API và giao diện), kiểm lại BUG-04 sau BE #79. Cập nhật P1-07, P1-12, P1-13 theo kết quả QA kiểm lại sau BE #79 và FE #29, rồi sign-off phía BA | 🔍 Chờ review | [Biên bản UAT](docs/reports/issue-62/uat-p0-p1.md). P0: 15/15 Đạt. P1: 11/13 Đạt, P1-01 và P1-02 không kiểm được qua giao diện nên dùng kết quả #61 (15/15 ca sửa được). BUG-03, BUG-04, BUG-05 đã sửa và kiểm lại đạt. Không có lỗi Blocker hoặc High, còn lại mức thấp (BUG-01, NOTE-01, NOTE-02, L3, L4) | 4h |
