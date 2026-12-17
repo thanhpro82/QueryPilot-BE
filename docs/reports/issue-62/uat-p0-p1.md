@@ -60,13 +60,14 @@
 | NOTE-01 | — | Vài lỗi thoáng qua không tái hiện (401 thay vì 403, đăng nhập chậm), nghi do Render ngủ đông | Theo dõi | BE | Mở |
 | NOTE-02 | — | Sau khi gửi SQL hỏng qua Sửa SQL, thanh tiến trình báo chặn ở bước "Hiểu câu hỏi" thay vì bước kiểm tra SQL | Thấp | FE | Mở |
 
-**Dữ liệu thử nghiệm để lại trên bản online:** BA ghi 1 mẫu đã tắt và 7 mẫu bị từ chối. Biên bản QA ghi 3 mẫu đã tắt và 4 mẫu bị từ chối. Hai bên đếm ở thời điểm khác nhau, nhưng cùng xác nhận kho vẫn có 41 mẫu đang bật như trước kiểm thử và không mẫu thử nghiệm nào được dùng khi truy xuất.
+**Dữ liệu thử nghiệm để lại trên bản online:** kho vẫn có 41 mẫu đang bật như trước kiểm thử, các mẫu thử không được dùng khi truy xuất. Mỗi biên bản chỉ đếm mẫu do lượt kiểm thử của mình tạo ra, nên không gộp thành một số chung.
 
 ## 4. Việc còn lại
 
 - P0-15: tạo `COST_LIMIT` trên UI bằng cách tạm hạ trần quét trong Settings, sau đó đặt lại giá trị cũ (BA).
-- BUG-03 (P1-07) và BUG-04: kiểm lại trên bản online sau khi BE PR #79 merge và deploy.
-- BUG-05 (P1-12): kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 merge và deploy.
+- BUG-03 (P1-07): QA kiểm lại trên bản online sau khi BE PR #79 merge và deploy.
+- BUG-04: BA thử lại hội thoại gốc sau khi BE PR #79 deploy.
+- BUG-05 (P1-12): QA kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 merge và deploy.
 - BUG-01, NOTE-02, L3: mức thấp, không chặn sign-off.
 
 ## 5. Tiêu chí nghiệm thu
