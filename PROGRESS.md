@@ -149,6 +149,7 @@
 - `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
 - `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
 - `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 08:20` · `f96c681` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): cập nhật README, JOURNAL, PRD và mục lục docs theo Sprint 3 (#63) · *5 file(s)*
 - `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
 - `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
 - `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
@@ -178,6 +179,21 @@
 - `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
 - `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
 - `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
+- `2026-12-17 08:13` · `b4e0ae6` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): đồng bộ luồng LangGraph, pgvector và phạm vi Sprint 3 theo review #69 · *3 file(s)*
 - `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
 - `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
 - `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
+- `2026-12-17 19:53` · `5db5d71` (`fix/uat-feedback-event-grouping-62`) **Từ Hữu Minh Vũ** — fix(uat): giới hạn lượt thích và nhận diện nhóm sự kiện theo bí danh, vị trí (#62) · *10 file(s)*
+- `2026-12-17 21:36` · `3c627b9` (`docs/ba-bo-dbt-q01`) **nghan** — docs(ba): bỏ tham chiếu dbt thelook_marts, ghi M12-M14 đang chặn theo Q-01 · *4 file(s)*
+- `2026-12-17 05:33` · `318aec6` (`docs/uat-report-62`) **nghan** — docs(uat): thêm biên bản UAT P0 + P1 phía BA và đối chiếu biên bản QA (#62) · *1 file(s)*
+- `2026-12-17 05:46` · `df1ff87` (`docs/uat-report-62`) **nghan** — docs(uat): rút gọn biên bản UAT #62, cập nhật kết quả P0-02, P1-05, P1-08, P1-09 · *1 file(s)*
+- `2026-12-17 05:47` · `ea13def` (`docs/uat-report-62`) **nghan** — docs(worklog): ghi kết quả UAT online cho #62 · *1 file(s)*
+- `2026-12-17 20:28` · `947ad58` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ biên bản UAT BA với biên bản QA, cập nhật L1, L2, BUG-03, BUG-04 (#62) · *2 file(s)*
+- `2026-12-17 20:57` · `11a832f` (`docs/uat-report-62`) **nghan** — docs(uat): ghi ý chung về mẫu thử theo góp ý QA, phân công kiểm lại sau BE #79 và FE #29 (#62) · *1 file(s)*
+- `2026-12-17 21:02` · `7a43da4` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 kiểm COST_LIMIT với trần do Admin cấu hình trên bản online (#62) · *2 file(s)*
+- `2026-12-17 21:04` · `b39cf24` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 đạt sau khi BA xem thẻ COST_LIMIT trên giao diện (#62) · *2 file(s)*
+- `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
+- `2026-12-17 21:51` · `5fcf6cf` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ P1-07, P1-12, BUG-05 và P1-13 theo review của Vũ, ghi FE #29 đã merge (#62) · *1 file(s)*
+- `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
+- `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
+- `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*

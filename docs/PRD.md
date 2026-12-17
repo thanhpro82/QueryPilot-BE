@@ -10,7 +10,7 @@
 
 ## 1. Bối cảnh & Nỗi đau Thực tế (Problem Statement)
 
-Tại các doanh nghiệp có khối lượng giao dịch và danh mục dữ liệu lớn *(hiện nhóm đang khảo sát để chốt domain dataset cụ thể trên BigQuery như Bất động sản, Ô tô, Bán lẻ/Thương mại điện tử...)*, nhân viên nghiệp vụ và quản lý cần tra cứu số liệu bán hàng, vận hành, tồn kho hàng ngày nhưng không biết viết SQL. Mọi yêu cầu ngoài báo cáo cố định đều phải chờ đội Data xử lý mất từ **1–3 ngày**.
+Tại các doanh nghiệp có khối lượng giao dịch và danh mục dữ liệu lớn *(dự án sử dụng bộ dữ liệu thương mại điện tử `TheLook E-Commerce` gồm 7 bảng với hơn 3,2 triệu bản ghi trên Google BigQuery)*, nhân viên nghiệp vụ và quản lý cần tra cứu số liệu bán hàng, vận hành, tồn kho hàng ngày nhưng không biết viết SQL. Mọi yêu cầu ngoài báo cáo cố định đều phải chờ đội Data xử lý mất từ **1–3 ngày**.
 
 Trong khi đó, nếu cho AI tự sinh SQL chạy thẳng trên Data Warehouse quy mô lớn mà thiếu lớp kiểm soát:
 - Câu hỏi tiếng Việt đời thường hay mơ hồ, dễ sinh ra số liệu sai lệch giữa các lần hỏi.
@@ -57,7 +57,7 @@ Quỹ thời gian toàn dự án là **18 ngày (`03/12 → 21/12/2026`)**. Nhó
 
 ### 🔵 P1 — Mức Nâng cao *(Thực hiện từ `14/12 → 18/12/2026`)*
 1. **Multi-Agent Tự Sửa Lỗi SQL (Self-Correction):** Khi câu SQL chạy lỗi hoặc sai tên cột/cú pháp, nhánh Agent sửa lỗi tự động phân tích thông báo lỗi và thử viết lại câu SQL hợp lệ (giới hạn số lần thử lại để tránh lặp vô hạn).
-2. **Chuẩn hóa Chỉ số với `dbt` Semantic Model:** Xây dựng lớp dữ liệu và định nghĩa chỉ số nghiệp vụ chuẩn hóa bằng `dbt` trên BigQuery.
+2. **Chuẩn hóa Chỉ số Nghiệp vụ (Business Glossary v1.3 + Verified Few-shot RAG):** Chuẩn hóa tập công thức chỉ số kinh doanh tiếng Việt (`business_glossary.md` v1.3) kèm kho 41 ví dụ few-shot đã được BA kiểm duyệt và nhúng vào `pgvector`. *(Cập nhật Sprint 3: thay cho tầng `dbt` Semantic Model để giữ kiến trúc tinh gọn, tránh thêm tầng ETL trong quỹ thời gian 18 ngày.)*
 3. **Bộ Đánh giá Độ Chính xác Tự động (Spider-like Eval):** Xây dựng tập câu hỏi tiếng Việt mẫu kèm kết quả chuẩn để đo lường khách quan chỉ số **Execution Accuracy**.
 4. **Tự Tối ưu Prompt / Few-shot theo Phản hồi:** Thu nhận đánh giá đúng/sai của người dùng hoặc Admin để bổ sung các cặp câu hỏi – SQL tốt vào kho ví dụ mẫu.
 
@@ -80,7 +80,7 @@ Quỹ thời gian toàn dự án là **18 ngày (`03/12 → 21/12/2026`)**. Nhó
 ## 6. Đầu việc Chuyển giao cho Từng Vai trò Ngay Giai đoạn Mở màn (`03/12 – 05/12`)
 
 Tài liệu PRD này khóa **mục tiêu sản phẩm, quyền hạn và phạm vi tính năng**. Domain dữ liệu và các đặc tả chi tiết do từng thành viên phụ trách xây dựng ngay trong giai đoạn đầu:
-- **Mai (QA + Data/RAG):** Tìm kiếm, đánh giá và đề xuất bộ **Dataset lớn** phù hợp để chốt domain dự án, đẩy dữ liệu lên BigQuery, viết `docs/data_model.md`, thiết kế truy xuất `LlamaIndex` RAG và lập `docs/evaluation_plan.md`.
+- **Mai (QA + Data/RAG):** Tìm kiếm, đánh giá và đề xuất bộ **Dataset lớn** phù hợp để chốt domain dự án, đẩy dữ liệu lên BigQuery, viết `docs/data_model.md`, thiết kế tầng truy xuất Schema & Few-shot RAG (*kế hoạch ban đầu dự kiến `LlamaIndex`; triển khai thực tế dùng trực tiếp `pgvector` qua Supabase PostgREST RPC — khớp `README.md` & `docs/rag_design.md` §5.1*) và lập `docs/evaluation_plan.md`.
 - **Hân (BA + Frontend Dev):** Xây dựng trọn bộ tài liệu Phân tích Nghiệp vụ (**BA Docs**: `docs/user_stories.md` kèm Acceptance Criteria, `docs/user_journey.md` luồng hội thoại/hỏi lại/duyệt HITL, `docs/business_glossary.md` từ điển chỉ số nghiệp vụ tiếng Việt), phát triển giao diện `QueryPilot-FE` và phối hợp cùng Mai ở tầng semantic metrics.
 - **Vũ (Tech Lead + DevOps):** Thiết kế kiến trúc hệ thống trong `docs/architecture_diagram.md`, ghi nhận quyết định kỹ thuật `docs/adr/`, khóa hợp đồng JSON giữa FE–BE tại `docs/api_spec.md` và quy tắc kiểm soát an toàn tại `docs/safety_and_hitl.md`.
 - **Thành (PM):** Điều phối tiến độ 3 Sprint trên GitHub Project `#6`, kiểm soát chất lượng PR, nghiệm thu nghiệp vụ (UAT), phụ trách báo cáo/Slide/Demo và hỗ trợ gỡ nghẽn kỹ thuật cho các nhánh khi cần.

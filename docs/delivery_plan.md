@@ -27,7 +27,7 @@ flowchart LR
 
     subgraph S3["🏁 Sprint 3 (15/12 – 21/12)"]
         direction TB
-        S3_A["P1: Self-Correction SQL + dbt Semantic + Few-shot"]
+        S3_A["P1: Self-Correction SQL + Self-Learning Few-shot + Glossary v1.3 (thay dbt)"]
         S3_B["Chấm điểm Execution Accuracy (eval/) & Freeze 18/12"]
         S3_C["Đóng gói 10 Deliverables, Slide, Video & Bảo vệ 21/12"]
         S3_A --> S3_B --> S3_C
@@ -45,8 +45,8 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | **Thành** | `@thanhpro82` | **Project Manager (PM)** | - Quản trị dự án (`PRD`, `delivery_plan`, GitHub Project `#6`, theo dõi tiến độ 3 Sprint, review hợp đồng giao tiếp, Slide & Kịch bản Demo, nghiệm thu UAT).<br>- Hỗ trợ gỡ nghẽn (unblock) cho Frontend / Backend ở các mốc cao điểm. | **Vũ** (`@thmvu`) |
 | **Vũ** | `@thmvu` | **Tech Lead + DevOps + Core BE** | - Thiết kế kiến trúc (`architecture_diagram.md`, `adr/`), hợp đồng `api_spec.md` & `safety_and_hitl.md`.<br>- Dựng FastAPI, điều phối LangGraph Agent, tích hợp thực thi & `dry_run` trên BigQuery, ghi log truy vấn runtime.<br>- Thiết lập Docker, CI/CD và triển khai online (Vercel + Render/Railway). | **Mai** (`@meo225`) |
-| **Hân** | `@Nghanle05` | **BA + Frontend Dev** | - Xây dựng trọn bộ **Tài liệu BA** (`docs/user_stories.md`, `docs/user_journey.md`, `docs/business_glossary.md`).<br>- Phát triển chính repo **`QueryPilot-FE`** (Next.js + Recharts + Supabase Auth) và phối hợp cùng Mai xây dựng lớp `dbt` semantic metrics. | **Thành** (`@thanhpro82`) |
-| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot trực tiếp trên `pgvector` (Supabase PostgREST RPC, cập nhật `rag_design.md` §5.1), phối hợp `dbt` semantic model & nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
+| **Hân** | `@Nghanle05` | **BA + Frontend Dev** | - Xây dựng trọn bộ **Tài liệu BA** (`docs/user_stories.md`, `docs/user_journey.md`, `docs/business_glossary.md` v1.3).<br>- Phát triển chính repo **`QueryPilot-FE`** (Next.js + Recharts + Supabase Auth) và phối hợp cùng Mai chuẩn hóa tầng chỉ số nghiệp vụ (*kế hoạch ban đầu dự kiến `dbt`; phạm vi nghiệm thu thay bằng **Business Glossary v1.3 + 41 Verified Few-shot***). | **Thành** (`@thanhpro82`) |
+| **Mai** | `@meo225` | **QA Lead + Data/RAG Dev** | - Khảo sát, lựa chọn **Dataset quy mô lớn** (chốt domain), nạp lên **Google BigQuery** và viết `docs/data_model.md`.<br>- Xây dựng tầng truy xuất Schema & Few-shot trực tiếp trên `pgvector` (Supabase PostgREST RPC, cập nhật `rag_design.md` §5.1), xây kho 41 ví dụ few-shot đã kiểm duyệt (*thay thế cho `dbt` ở kế hoạch ban đầu*) & kiểm thử nhánh tự sửa lỗi SQL.<br>- Cầm trịch QA & Evaluation: viết `docs/evaluation_plan.md`, xây dựng bộ câu hỏi mẫu đo Execution Accuracy (`eval/results/report.md`). | **Hân** (`@Nghanle05`) |
 
 ---
 
@@ -81,7 +81,7 @@ flowchart LR
 
 - **`15/12 – 17/12` (Triển khai P1):**
   - **Mai & Vũ:** Nhánh Multi-Agent tự sửa lỗi SQL khi truy vấn thất bại (**Self-Correction** có giới hạn số vòng retry) và luồng tự học thêm few-shot từ phản hồi người dùng.
-  - **Hân & Mai:** Xây dựng `dbt` Semantic Model chuẩn hóa tập chỉ số nghiệp vụ trên BigQuery theo `business_glossary.md`.
+  - **Hân & Mai:** *(Cập nhật phạm vi nghiệm thu so với kế hoạch ban đầu dự kiến `dbt Semantic Model`)* — Thay thế bằng chuẩn hóa **Business Glossary v1.3** (29 chỉ số, 10 quyết định BA) kết hợp kho **41 ví dụ few-shot đã kiểm duyệt** trên `pgvector` và màn hình Admin duyệt mẫu tự học (`FE #23`).
 - **`17/12 – 18/12` (Đo lường Eval & Đóng băng Tính năng):**
   - **Mai:** Chạy tự động bộ đánh giá độ chính xác trên tập câu hỏi mẫu tiếng Việt (Spider-like), xuất báo cáo `eval/results/report.md`.
   - **Hết ngày `18/12` (Feature Freeze):** Ngừng thêm tính năng mới, toàn đội rà soát lỗi biên, an toàn phân quyền và ổn định bản deploy.
