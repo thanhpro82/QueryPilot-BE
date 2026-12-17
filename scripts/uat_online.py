@@ -393,6 +393,16 @@ def rate(analyst: httpx.Client, snapshot: dict, rating: str) -> int:
     return analyst.post("/feedback", json=body).status_code
 
 
+def like_after_limit(analyst: httpx.Client, snapshot: dict) -> int:
+    """Ca P1-14 đã dùng hết hạn mức 👍, nên chờ đúng Retry-After rồi gửi lại một lần."""
+    body = {"query_id": snapshot["query_id"], "rating": "up"}
+    reply = analyst.post("/feedback", json=body)
+    if reply.status_code == 429:
+        time.sleep(int(reply.headers.get("Retry-After", 60)) + 1)
+        reply = analyst.post("/feedback", json=body)
+    return reply.status_code
+
+
 def review_cases(
     r: Report,
     analyst: httpx.Client,
@@ -455,7 +465,7 @@ def review_cases(
 def reject_case(r: Report, analyst: httpx.Client, own: OwnSamples) -> None:
     question = f"{random_period()} khách nam đặt bao nhiêu đơn bị hủy?"
     s = ask(analyst, question)
-    if s["status"] != "completed" or rate(analyst, s, "up") != 204:
+    if s["status"] != "completed" or like_after_limit(analyst, s) != 204:
         raise NotOurs("không tạo được mẫu để từ chối: " + brief(s))
     sample = own.claim(s, question)
     code = own.decide(sample["id"], "reject").status_code

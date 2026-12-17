@@ -24,6 +24,7 @@ class Server:
         self.rating, self.sender, self.intruder = rating, sender, intruder
         self.turns, self.writes, self.sql = {}, [], None
         self.down = False
+        self.quota = None  # số lượt 👍 còn lại, None là không giới hạn
 
     def sample(self, key, question, sql, email, status="pending"):
         self.samples[key] = {
@@ -48,6 +49,10 @@ class Server:
         body = json.loads(request.content)
         question, sql = self.turns[body["query_id"]]
         if body["rating"] == "up":
+            if self.quota == 0:
+                return httpx.Response(429, headers={"Retry-After": "42"}, json={})
+            if self.quota:
+                self.quota -= 1
             if self.intruder:
                 self.intruder(self, question, sql)
             known = {x["sql_query"] for x in self.samples.values()}
@@ -73,9 +78,9 @@ class Server:
         return [k for k, x in self.samples.items() if x["is_verified"]]
 
 
-def run(monkeypatch, server, picked=None):
+def run(monkeypatch, server, picked=None, sleep=lambda _seconds: None):
     monkeypatch.setattr(uat, "ask", server.ask)
-    monkeypatch.setattr(uat.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(uat.time, "sleep", sleep)
     clients = [
         httpx.Client(base_url=BASE, transport=httpx.MockTransport(handler))
         for handler in (server.analyst, server.admin)
@@ -100,6 +105,22 @@ def test_happy_path_cleans_up_and_reports_missing_rate_limit(monkeypatch):
     assert all(result.values())
     assert {"P1-03", "P1-12", "P1-13", "P1-10", "P1-11"} <= result.keys()
     assert {x["status"] for x in server.samples.values()} == {"disabled", "rejected"}
+
+
+def test_rate_limit_is_recognised_and_waited_out(monkeypatch):
+    server = Server()
+    server.quota = 5
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if seconds > 42:
+            server.quota = 5
+
+    result = run(monkeypatch, server, sleep=sleep)
+    assert all(result.values())
+    assert {"P1-14", "P1-10", "P1-11"} <= result.keys()
+    assert waits.count(43) == 1
 
 
 def test_samples_sent_by_others_during_the_run_are_untouched(monkeypatch):
