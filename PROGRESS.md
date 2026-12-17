@@ -209,3 +209,4 @@
 - `2026-12-17 22:46` · `8e8e154` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide 8, 9, 10 và bảng số liệu mới cho phần chi phí (#49, #62) · *2 file(s)*
 - `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
 - `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
+- `2026-12-17 23:04` · `088471e` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung thay đổi từ P0, phương pháp đánh giá và kết quả mới nhất ở phần của Mai (#49) · *2 file(s)*
