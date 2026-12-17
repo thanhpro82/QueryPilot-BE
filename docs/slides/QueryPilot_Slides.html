@@ -741,6 +741,42 @@ Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/rep
 .fl-ok b{color:#7fd9a6}
 .fl-end{background:#fbfbc9;border:2px dashed var(--navy)}.fl-end b{color:var(--navy)}.fl-end span{color:var(--ink)}
 .fl-op{white-space:nowrap;font-style:normal;font-size:34px;font-weight:800;color:var(--muted)}
+/* Bảng đơn giá tách cột */
+.pr-tb .pr-v{font-size:30px;font-weight:800;color:var(--navy)}
+.pr-tb .pr-c{color:var(--green)}.pr-tb .pr-o{color:var(--red)}
+.pr-tb .pr-na{font-size:18px;color:var(--muted);font-style:italic}
+.pr-tb .pr-u td{background:#f7f3ea;font-size:18px;color:var(--muted);padding:8px 18px}
+/* Chi phí 7 bước */
+.cs-row{display:flex;align-items:stretch;gap:6px;margin-top:24px}
+.cs-st{flex:1;border-radius:16px;padding:16px 16px 14px;display:flex;flex-direction:column;min-height:300px}
+.cs-ai{background:var(--navy);color:#fff}
+.cs-bq{background:var(--card);color:var(--ink)}
+.cs-gd{background:#fff;border:2px dashed #b9b2a5;color:var(--ink)}
+.cs-st small{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.cs-ai small{color:var(--yellow)}.cs-bq small,.cs-gd small{color:var(--muted)}
+.cs-st h4{font-size:26px;font-weight:800;line-height:1.15;margin-top:4px}
+.cs-st p{font-family:var(--mono);font-size:17px;line-height:1.5;margin-top:14px;flex:1}
+.cs-ai p{color:#d7dde5}
+.cs-st b{font-size:36px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.cs-ai b{color:var(--yellow)}
+.cs-st em{align-self:flex-start;font-style:normal;font-family:var(--mono);font-size:14px;font-weight:700;padding:3px 8px;border-radius:6px;margin-top:8px;background:#dff0e5;color:var(--green)}
+.cs-gd em{background:#fbf3c2;color:#7a5b00}
+.cs-ar{align-self:center;font-style:normal;font-size:22px;color:var(--muted)}
+.cs-lb{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:22px}
+.cs-bar{display:flex;gap:2px;height:54px;margin-top:10px;border-radius:10px;overflow:hidden}
+.cs-sg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:800;min-width:4px}
+.cs-leg{display:flex;gap:30px;margin-top:10px;font-size:19px;color:var(--ink)}
+.cs-leg span{display:inline-flex;align-items:center;gap:8px}
+.cs-leg i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.cs-bt{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:20px;margin-top:20px}
+.cs-tot{background:var(--navy);border-radius:16px;padding:18px 24px;color:#fff}
+.cs-tot small{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow)}
+.cs-tot b{display:block;font-size:50px;font-weight:800;color:var(--yellow);line-height:1.1;margin-top:4px}
+.cs-tot p{font-size:20px;color:#d7dde5;margin-top:4px}
+.cs-bx{background:var(--card);border-radius:16px;padding:18px 24px}
+.cs-bx h5{font-size:23px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.cs-bx p{font-size:19px;line-height:1.45;color:var(--ink)}
+.cs-todo{background:#fff;border:2px dashed #b9b2a5}
 /* Giá trị trước và sau */
 .bv-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:26px}
 .bv-k{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 22px 20px;display:flex;flex-direction:column}
@@ -808,7 +844,7 @@ Các ô còn lại theo bảng khảo sát RO_Analysis của nhóm.
 <section class="slide" data-sec="4" aria-label="Giá trị QueryPilot mang lại: trước và sau">
  <h2 class="t rv d1 ed">Giá trị QueryPilot mang lại: trước và sau</h2>
  <p class="sub rv d1 ed">Cho mỗi yêu cầu lấy số liệu, ví dụ “Doanh thu tháng này theo danh mục?”. Cột “Sau” chỉ dùng số đã đo</p>
- <div class="bv-ks"><div class="bv-k rv d2"><h4 class="ed">Độ đúng của số liệu</h4><p class="bv-b ed">Trước: không có ví dụ mẫu · 60,9%</p><div class="bv-n ed">83,6%</div><span class="bv-p ed">92/110 lượt</span><p class="bv-d ed">110 lượt hỏi tiếng Việt × 3 lần, prompt đang chạy. Mục tiêu 85%, chưa đạt.</p></div><div class="bv-k rv d3"><h4 class="ed">Thời gian có số liệu</h4><p class="bv-b ed">Trước: chờ đội Data xử lý · chưa đo</p><div class="bv-n ed">18,4 s</div><span class="bv-p ed">trung vị</span><p class="bv-d ed">95% số lượt dưới 23,9 giây (53 lượt online). Chưa gồm mạng và thời gian chờ duyệt.</p></div><div class="bv-k rv d4"><h4 class="ed">Câu nguy hiểm bị chặn</h4><p class="bv-b ed">Trước: phụ thuộc người làm cẩn thận</p><div class="bv-n ed">10/10</div><span class="bv-p ed">ca bị chặn</span><p class="bv-d ed">Prompt injection, dữ liệu cá nhân, lệnh ghi, vượt trần 200 MiB (UAT online 17/12).</p></div><div class="bv-k rv d5"><h4 class="ed">SQL lỗi được tự sửa</h4><p class="bv-b ed">Trước: người dùng tự hỏi lại</p><div class="bv-n ed">15/15</div><span class="bv-p ed">sửa sau 1 lượt</span><p class="bv-d ed">Ca cần gọi model; 5/5 ca vi phạm chính sách dừng ngay (phép đo #61).</p></div><div class="bv-k rv d6"><h4 class="ed">Chi phí AI cho 1 câu</h4><p class="bv-b ed">Trước: công làm tay của đội Data · chưa đo</p><div class="bv-n ed">52–63 đ</div><span class="bv-p ed">$0,0020 – 0,0024</span><p class="bv-d ed">17 câu mẫu, có và chưa có cache. Quy đổi tạm 26.000 đ/USD.</p></div></div>
+ <div class="bv-ks"><div class="bv-k rv d2"><h4 class="ed">Độ đúng của số liệu</h4><p class="bv-b ed">Trước: không có ví dụ mẫu · 60,9%</p><div class="bv-n ed">83,6%</div><span class="bv-p ed">92/110 lượt</span><p class="bv-d ed">110 lượt hỏi tiếng Việt × 3 lần, prompt đang chạy. Mục tiêu 85%, chưa đạt.</p></div><div class="bv-k rv d3"><h4 class="ed">Thời gian có số liệu</h4><p class="bv-b ed">Trước: chờ đội Data xử lý · chưa đo</p><div class="bv-n ed">18,4 s</div><span class="bv-p ed">trung vị</span><p class="bv-d ed">95% số lượt dưới 23,9 giây (53 lượt online). Chưa gồm mạng và thời gian chờ duyệt.</p></div><div class="bv-k rv d4"><h4 class="ed">Câu nguy hiểm bị chặn</h4><p class="bv-b ed">Trước: phụ thuộc người làm cẩn thận</p><div class="bv-n ed">10/10</div><span class="bv-p ed">ca bị chặn</span><p class="bv-d ed">Prompt injection, dữ liệu cá nhân, lệnh ghi, vượt trần 200 MiB (UAT online 17/12).</p></div><div class="bv-k rv d5"><h4 class="ed">SQL lỗi được tự sửa</h4><p class="bv-b ed">Trước: người dùng tự hỏi lại</p><div class="bv-n ed">15/15</div><span class="bv-p ed">sửa sau 1 lượt</span><p class="bv-d ed">Ca cần gọi model; 5/5 ca vi phạm chính sách dừng ngay (phép đo #61).</p></div><div class="bv-k rv d6"><h4 class="ed">Chi phí AI cho 1 câu</h4><p class="bv-b ed">Trước: công làm tay của đội Data · chưa đo</p><div class="bv-n ed">≈ 30 đ</div><span class="bv-p ed">$0,0011</span><p class="bv-d ed">Một câu có kết quả, khi cache hoạt động; 63 đ nếu không có cache. Quy đổi tạm 26.000 đ/USD.</p></div></div>
  <p class="bv-lb rv d6">Các giá trị khác</p>
  <div class="bv-os rv d7"><div class="bv-o"><h5 class="ed">Không cần biết lập trình</h5><p class="ed"><small>Trước</small>Phải biết SQL</p><p class="ed"><small>Sau</small>Gõ câu hỏi bằng tiếng Việt</p></div><div class="bv-o"><h5 class="ed">Quy trình gọn</h5><p class="ed"><small>Trước</small>Nhiều bước, qua đội Data</p><p class="ed"><small>Sau</small>1 bước: hỏi là có bảng, biểu đồ</p></div><div class="bv-o"><h5 class="ed">Người dùng chủ động</h5><p class="ed"><small>Trước</small>Thụ động chờ người khác làm</p><p class="ed"><small>Sau</small>Tự hỏi, tự hỏi tiếp khi cần</p></div><div class="bv-o"><h5 class="ed">Ra quyết định nhanh</h5><p class="ed"><small>Trước</small>Chờ báo cáo tổng hợp</p><p class="ed"><small>Sau</small>Có số liệu ngay trong cuộc họp</p></div><div class="bv-o"><h5 class="ed">Dữ liệu an toàn</h5><p class="ed"><small>Trước</small>Phụ thuộc người làm cẩn thận</p><p class="ed"><small>Sau</small>Chỉ đọc, chặn thông tin cá nhân</p></div><div class="bv-o"><h5 class="ed">Kiểm soát chi phí truy vấn</h5><p class="ed"><small>Trước</small>Chạy rồi mới biết tốn bao nhiêu</p><p class="ed"><small>Sau</small>Ước tính trước, câu nặng phải duyệt</p></div></div>
  <p class="roi-src ed">Nguồn: eval/results/report.md (110 lượt, prompt cố định 09/12; product-110 ngày 17/12), issue #62 (UAT), issue #61, trang chi phí một câu hỏi của mục này. Ô “chưa đo” cần số từ doanh nghiệp.</p>
@@ -823,20 +859,21 @@ Chặn: 10 ca theo 4 mã OWASP LLM Top 10 (LLM01, LLM02, LLM06, LLM10). 10 ca ch
 
 Tự sửa SQL: bộ 22 ca SQL lỗi cố ý. 15/15 ca cần gọi model đã qua kiểm tra sau một lượt; 5/5 ca vi phạm chính sách dừng trước bước sửa.
 
-Chi phí: 52 đến 63 đồng mỗi câu, đo trên 17 câu mẫu; 63 đ khi chưa có cache, 52 đến 56 đ khi cache đã có. Chưa gồm câu có bước sửa SQL, câu hỏi lại và tóm tắt nhiều dòng.
+Chi phí: khoảng 30 đồng ($0,0011) cho một câu có kết quả khi cache hoạt động, 63 đồng nếu không có cache. Bước hiểu câu hỏi và viết SQL là trung bình 330 lượt (product-110, 17/12); tìm ví dụ và tóm tắt đo 1 lượt (issue-47). Chưa gồm bước sửa SQL và tóm tắt nhiều dòng. Chi tiết ở trang 7 bước.
  </aside>
 </section>
 
 <section class="slide" data-sec="4" aria-label="Mô hình AI và đơn giá">
  <h2 class="t rv d1 ed">Mô hình AI đang dùng và đơn giá</h2>
  <p class="sub rv d1 ed">Đơn giá lấy từ trang giá chính thức của nhà cung cấp, xem ngày 16/12/2026</p>
- <table class="roi-tb rv d2">
-  <thead><tr><th>Việc cần làm</th><th>Mô hình / dịch vụ</th><th>Cách tính tiền</th><th class="n">Đơn giá</th></tr></thead>
+ <table class="roi-tb pr-tb rv d2">
+  <thead><tr><th>Việc cần làm</th><th>Mô hình / dịch vụ</th><th class="n">Token vào</th><th class="n">Token vào<br/>từ cache</th><th class="n">Token ra</th></tr></thead>
   <tbody>
-   <tr><td class="roi-k ed">Hiểu câu hỏi, viết và sửa SQL, tóm tắt kết quả</td><td class="ed"><b>gpt-5.6-luna</b><small>qua cổng FPT AI Factory</small></td><td class="ed">Theo token. Phần AI đọc vào tính một giá, phần đọc lại từ bộ nhớ đệm rẻ hơn 10 lần, phần AI viết ra đắt hơn</td><td class="n ed">Vào $0,20<br/>Vào từ bộ nhớ đệm $0,02<br/>Ra $1,20<br/><small>mỗi 1 triệu token</small></td></tr>
-   <tr><td class="roi-k ed">Tìm ví dụ mẫu gần với câu hỏi</td><td class="ed"><b>Qwen3.7-Text-Embedding</b><small>qua cổng FPT AI Factory</small></td><td class="ed">Theo token của câu hỏi, không tính phần ra</td><td class="n ed">$0,07<br/><small>mỗi 1 triệu token</small></td></tr>
-   <tr><td class="roi-k ed">Kho dữ liệu doanh nghiệp</td><td class="ed"><b>Google BigQuery</b></td><td class="ed">Theo dung lượng dữ liệu quét. Miễn phí 1 TiB đầu mỗi tháng</td><td class="n ed">$6,25<br/><small>mỗi TiB</small></td></tr>
-   <tr><td class="roi-k ed">Đăng nhập, lưu trữ, máy chủ, giao diện</td><td class="ed"><b>Supabase, Render, Vercel</b></td><td class="ed">Gói miễn phí đang dùng</td><td class="n ed">$0<br/><small>mỗi tháng</small></td></tr>
+   <tr><td class="roi-k ed">Hiểu câu hỏi, viết và sửa SQL, tóm tắt kết quả</td><td class="ed"><b>gpt-5.6-luna</b><small>qua cổng FPT AI Factory</small></td><td class="n pr-v ed">$0,20</td><td class="n pr-v pr-c ed">$0,02</td><td class="n pr-v pr-o ed">$1,20</td></tr>
+   <tr><td class="roi-k ed">Tìm ví dụ mẫu gần với câu hỏi</td><td class="ed"><b>Qwen3.7-Text-Embedding</b><small>qua cổng FPT AI Factory</small></td><td class="n pr-v ed">$0,07</td><td class="n pr-na ed">không áp dụng</td><td class="n pr-na ed">không tính</td></tr>
+   <tr class="pr-u"><td colspan="5" class="ed">Đơn giá token tính <b>mỗi 1 triệu token</b>. Cache rẻ hơn token vào thường 10 lần; token ra đắt gấp 6 lần token vào</td></tr>
+   <tr><td class="roi-k ed">Kho dữ liệu doanh nghiệp</td><td class="ed"><b>Google BigQuery</b></td><td colspan="3" class="n ed"><b>$6,25 mỗi TiB quét</b><small>miễn phí 1 TiB đầu mỗi tháng; tối thiểu 10 MB mỗi bảng được truy vấn</small></td></tr>
+   <tr><td class="roi-k ed">Đăng nhập, lưu trữ, máy chủ, giao diện</td><td class="ed"><b>Supabase, Render, Vercel</b></td><td colspan="3" class="n ed"><b>$0 mỗi tháng</b><small>gói miễn phí đang dùng</small></td></tr>
   </tbody>
  </table>
  <p class="roi-note rv d4 ed"><b>Token</b> là đơn vị nhà cung cấp dùng để tính tiền: chữ gửi cho AI và chữ AI trả về càng dài thì càng nhiều token. <b>Bộ nhớ đệm</b> là phần đầu câu lệnh lặp lại giữa các lần hỏi, được nhà cung cấp đọc lại với giá bằng một phần mười.</p>
@@ -846,47 +883,28 @@ Chi phí: 52 đến 63 đồng mỗi câu, đo trên 17 câu mẫu; 63 đ khi ch
 Chỉ đưa đơn giá đã xác nhận trên trang giá chính thức. Trang giá Azure OpenAI không hiển thị giá nên không dùng.</aside>
 </section>
 
-<section class="slide" data-sec="4" aria-label="Token và chi phí đo thật từng bước">
- <h2 class="t rv d1 ed">Chi phí đo thật cho từng bước xử lý một câu hỏi</h2>
- <p class="sub rv d1 ed">Số token đo trên hệ thống, nhân với đơn giá chính thức. Chi phí ghi USD, trong ngoặc là đồng (quy đổi tạm 1 USD ≈ 26.000 đ)</p>
- <table class="roi-tb rv d2">
-  <thead><tr><th>Bước xử lý cho 1 câu hỏi</th><th class="n">Token vào<br/>giá thường</th><th class="n">Token vào từ<br/>bộ nhớ đệm<br/>(giá 1/10)</th><th class="n">Token ra<br/>(AI viết)</th><th class="n">Chi phí cho<br/>1 câu hỏi<br/>USD (đồng)</th><th>Mức bằng chứng</th></tr></thead>
-  <tbody>
-   <tr class="roi-grp"><td colspan="6" class="ed">Hiểu câu hỏi và viết SQL (hai lần gọi AI gộp lại, trung bình trên 17 câu hỏi mẫu)</td></tr>
-   <tr><td class="ed">Lần hỏi đầu, chưa có cache</td><td class="n ed">8.993</td><td class="n ed">0</td><td class="n ed">402</td><td class="n roi-hi ed">0,00228 (59 đ)</td><td class="ed"><span class="roi-ev">Đo thật</span></td></tr>
-   <tr><td class="ed">Các lần hỏi sau, cache đã có<small>chỉ tính cache phần hiểu câu hỏi; phần viết SQL chưa đo</small></td><td class="n ed">7.455</td><td class="n ed">1.538</td><td class="n ed">402</td><td class="n roi-hi ed">0,00200 (52 đ)</td><td class="ed"><span class="roi-ev">Đo thật</span></td></tr>
-   <tr class="roi-grp"><td colspan="6" class="ed">Các bước còn lại</td></tr>
-   <tr><td class="ed">Tóm tắt kết quả (kết quả 1 dòng)</td><td class="n ed">346</td><td class="n ed">0</td><td class="n ed">61</td><td class="n ed">0,00014 (4 đ)</td><td class="ed"><span class="roi-ev">Đo thật (1 câu)</span></td></tr>
-   <tr><td class="ed">Tìm ví dụ mẫu (embedding)</td><td class="n ed">32</td><td class="n ed">0</td><td class="n ed">0</td><td class="n ed">0,0000022 (0,06 đ)</td><td class="ed"><span class="roi-ev">Đo thật (1 câu)</span></td></tr>
-  </tbody>
- </table>
- <p class="roi-note rv d4 ed"><b>Cách đọc:</b> mỗi con số chi phí là cho <b>một câu hỏi</b> của người dùng ở bước đó. Bộ nhớ đệm (cache) là phần đầu câu lệnh lặp lại giữa các lần hỏi, được nhà cung cấp đọc lại với giá bằng một phần mười. "Lần hỏi đầu" là lần đầu hoặc sau một quãng nghỉ; "các lần hỏi sau" là khi vài phút gần đây đã có người hỏi.</p>
- <p class="roi-src ed">Token đo trên 17 câu hỏi mẫu (một lượt mỗi câu, chưa phải bộ kiểm thử độc lập) và 1 câu có kết quả 1 dòng. Đơn giá $0,20 · $0,02 · $1,20 mỗi 1 triệu token vào, vào từ cache, ra. Tỷ giá quy đổi là giá trị tạm. Chưa gồm bước sửa SQL và tóm tắt nhiều dòng vì chưa đo.</p>
- <aside class="notes">Mỗi con số chi phí là cho một câu hỏi của người dùng. Bước hiểu câu hỏi và viết SQL là hai lần gọi AI, gộp lại và lấy trung bình trên 17 câu hỏi mẫu. Số token lấy từ hệ thống hiện tại (develop ngày 16/12, đã gồm rút gọn prompt).
+<section class="slide" data-sec="4" aria-label="Một câu hỏi đi qua 7 bước: chi phí AI từng bước">
+ <h2 class="t rv d1 ed">Một câu hỏi đi qua 7 bước: bước nào tốn tiền AI?</h2>
+ <p class="sub rv d1 ed">Bước 1, 3: trung bình 330 lượt benchmark (17/12). Bước 2, 7: đo 1 lượt thật (16/12). Token tính cho một câu hỏi</p>
+ <div class="cs-row rv d2"><div class="cs-st cs-ai"><small class="ed">1 · gpt-5.6-luna</small><h4 class="ed">Hiểu câu hỏi</h4><p class="ed">vào 1.594<br/>ra 127</p><b class="ed">$0,00047</b><em class="ed">Đo thật · 330 lượt</em></div><i class="cs-ar">→</i><div class="cs-st cs-ai"><small class="ed">2 · Qwen</small><h4 class="ed">Tìm ví dụ mẫu</h4><p class="ed">vào 32</p><b class="ed">$0,000002</b><em class="ed">Đo thật · 1 lượt</em></div><i class="cs-ar">→</i><div class="cs-st cs-ai"><small class="ed">3 · gpt-5.6-luna</small><h4 class="ed">Viết SQL</h4><p class="ed">vào 7.384<br/>97% từ cache<br/>ra 282</p><b class="ed">$0,00052</b><em class="ed">Đo thật · 330 lượt</em></div><i class="cs-ar">→</i><div class="cs-st cs-gd"><small class="ed">4 · khi SQL lỗi</small><h4 class="ed">Tự sửa SQL</h4><p class="ed">≤ 2 vòng<br/>≈ 1 lần viết SQL<br/>mỗi vòng</p><b class="ed">≈ $0,0005</b><em class="ed">Giả định</em></div><i class="cs-ar">→</i><div class="cs-st cs-bq"><small class="ed">5 · BigQuery</small><h4 class="ed">Ước tính dry-run</h4><p class="ed">59.016 byte<br/>không tính phí</p><b class="ed">$0</b><em class="ed">Đo thật</em></div><i class="cs-ar">→</i><div class="cs-st cs-bq"><small class="ed">6 · BigQuery</small><h4 class="ed">Chạy truy vấn</h4><p class="ed">tối thiểu 10 MB<br/>trong 1 TiB miễn phí</p><b class="ed">$0</b><em class="ed">Giá niêm yết</em></div><i class="cs-ar">→</i><div class="cs-st cs-ai"><small class="ed">7 · gpt-5.6-luna</small><h4 class="ed">Tóm tắt kết quả</h4><p class="ed">vào 346<br/>ra 61</p><b class="ed">$0,00014</b><em class="ed">Đo thật · 1 lượt</em></div></div>
+ <p class="cs-lb rv d3">Mỗi 100 đồng tiền AI của một câu hỏi đi vào đâu</p>
+ <div class="cs-bar rv d3"><div class="cs-sg" style="flex:41.4;background:#257de0" title="Hiểu câu hỏi 41,4%">41%</div><div class="cs-sg" style="flex:0.2;background:#f2a600" title="Tìm ví dụ 0,2%"></div><div class="cs-sg" style="flex:46.0;background:#1d2e41" title="Viết SQL 46,0%">46%</div><div class="cs-sg" style="flex:12.5;background:#00b894" title="Tóm tắt 12,5%">12%</div></div>
+ <div class="cs-leg rv d3"><span><i style="background:#257de0"></i>Hiểu câu hỏi 41,4%</span><span><i style="background:#f2a600"></i>Tìm ví dụ 0,2%</span><span><i style="background:#1d2e41"></i>Viết SQL 46,0%</span><span><i style="background:#00b894"></i>Tóm tắt 12,5%</span></div>
+ <div class="cs-bt rv d4">
+  <div class="cs-tot"><small>Tổng một câu hỏi có kết quả</small><b class="ed">$0,0011</b><p class="ed">khoảng 30 đồng khi cache hoạt động · 4 lần gọi AI</p></div>
+  <div class="cs-bx"><h5 class="ed">Nếu không có cache</h5><p class="ed">Bước viết SQL lên ≈ $0,0018, tổng ≈ $0,0024 (63 đồng). Câu bị chặn hoặc phải hỏi lại chỉ tốn bước 1, ≈ 12 đồng.</p></div>
+  <div class="cs-bx cs-todo"><h5 class="ed">Cần đo thêm</h5><p class="ed">Token của bước tự sửa SQL và tóm tắt kết quả nhiều dòng. Nhờ BE đo từ nhật ký Admin.</p></div>
+ </div>
+ <p class="roi-src ed">Số đo: eval/results/product-110 (bước 1: clarify.jsonl, bước 3: records.jsonl), docs/reports/issue-47/runtime.md (bước 2, 5, 7). Đơn giá: factory.fpt.ai/pricing, cloud.google.com/bigquery/pricing. Quy đổi tạm 26.000 đ/USD.</p>
+ <aside class="notes">
+Bốn lần gọi AI cho một câu hỏi có kết quả: hiểu câu hỏi, tìm ví dụ mẫu (embedding), viết SQL, tóm tắt. Hai bước BigQuery không tốn tiền AI: dry-run không tính phí, truy vấn thật nằm trong 1 TiB miễn phí mỗi tháng.
 
-Dòng cache đã có: phần hiểu câu hỏi đo được cache khoảng 1.540 token mỗi lượt. Phần viết SQL chưa ai đo cache nên không tính, số thật có thể còn thấp hơn.
+Bước 1 và 3 lấy trung bình 330 lượt của lần đo product-110 ngày 17/12 (110 lượt hỏi × 3 lần, prompt đang chạy). Bước 3 có 97% token vào đọc từ cache vì phần schema và ví dụ lặp lại giữa các câu. Bước 1 không ghi số token cache nên tính theo giá thường; số thật có thể thấp hơn. Bước 2 và 7 chỉ có 1 lượt đo ngày 16/12 (câu E01, kết quả 1 dòng).
 
-Tỷ giá 26.000 đồng mỗi USD là giá trị tạm, chưa lấy từ nguồn chính thức.</aside>
-</section>
+Cách tính: bước 1 = 1.594 × $0,20 + 127 × $1,20 trên 1 triệu token = $0,00047. Bước 3 = 207 × $0,20 + 7.177 × $0,02 + 282 × $1,20 trên 1 triệu = $0,00052. Bước 7 = 346 × $0,20 + 61 × $1,20 trên 1 triệu = $0,00014. Tổng $0,00114, khoảng 30 đồng.
 
-<section class="slide" data-sec="4" aria-label="Chi phí đo thật cho một câu hỏi">
- <h2 class="t rv d1 ed">Chi phí đo thật cho một câu hỏi</h2>
- <p class="sub rv d1 ed">Cộng các bước đã đo ở trang trước. USD, trong ngoặc là đồng (1 USD ≈ 26.000 đ, tạm)</p>
- <table class="roi-tb rv d2">
-  <thead><tr><th>Tình huống</th><th class="n">Lần hỏi đầu<br/>chưa có cache</th><th class="n">Các lần hỏi sau<br/>cache đã có</th></tr></thead>
-  <tbody>
-   <tr><td class="ed">Một câu hỏi, AI viết SQL rồi dừng chờ duyệt<small>hiểu câu hỏi + viết SQL + tìm ví dụ mẫu</small></td><td class="n roi-hi ed">0,00228 (59 đ)</td><td class="n roi-hi ed">0,00201 (52 đ)</td></tr>
-   <tr><td class="ed">Một câu hỏi chạy thẳng, kết quả 1 dòng<small>thêm bước tóm tắt kết quả</small></td><td class="n roi-hi ed">0,00243 (63 đ)</td><td class="n roi-hi ed">0,00215 (56 đ)</td></tr>
-   <tr class="roi-grp"><td colspan="3" class="ed">Quy ra 1.000 câu hỏi chạy thẳng, kết quả 1 dòng</td></tr>
-   <tr><td class="ed">Chi phí AI</td><td class="n roi-hi ed">$2,43 (63 nghìn đ)</td><td class="n roi-hi ed">$2,15 (56 nghìn đ)</td></tr>
-   <tr><td class="ed">Chi phí BigQuery và hạ tầng</td><td class="n ed" colspan="2">Trong mức miễn phí và gói miễn phí hiện dùng: $0 (đơn giá ở trang đầu)</td></tr>
-  </tbody>
- </table>
- <p class="roi-note rv d4 ed"><b>Cách đọc:</b> "cache đã có" là khi vài phút gần đây đã có người hỏi nên phần đầu câu lệnh được đọc lại với giá rẻ; "chưa có cache" là lần hỏi đầu tiên hoặc sau một quãng nghỉ. Mỗi câu hỏi tốn khoảng 52 đến 63 đồng tiền AI.</p>
- <p class="roi-src ed">Chỉ gồm các bước đã đo. Chưa gồm câu hỏi có bước sửa SQL, câu hỏi cần hỏi lại người dùng và tóm tắt kết quả nhiều dòng vì chưa có số đo. Tỷ giá quy đổi là giá trị tạm.</p>
- <aside class="notes">Trang này cộng các bước đã đo ở trang trước. Hàng thứ nhất là câu hỏi dừng ở bước chờ duyệt, không chạy truy vấn nên không có tóm tắt. Hàng thứ hai là câu chạy thẳng, kết quả 1 dòng.
-
-Mỗi câu hỏi khoảng 52 đến 63 đồng; 1.000 câu hỏi khoảng 56 đến 63 nghìn đồng. BigQuery nằm trong mức miễn phí 1 TiB mỗi tháng và hạ tầng dùng gói miễn phí nên không tính vào. Số liệu lấy từ bản đã merge vào develop ngày 16/12, chưa chắc đã có trên bản online.</aside>
+Bước tự sửa SQL chưa đo token. Mỗi vòng sửa gọi lại model với độ dài gần bằng một lần viết SQL, nên ghi giả định khoảng $0,0005 mỗi vòng, tối đa 2 vòng. Không cộng vào tổng.
+ </aside>
 </section>
 
 <section class="slide" data-sec="4" aria-label="Chi phí đầu tư và lợi ích kinh tế">
@@ -901,7 +919,7 @@ Mỗi câu hỏi khoảng 52 đến 63 đồng; 1.000 câu hỏi khoảng 56 đ�
    <div class="roi-gh ed">Cố định mỗi tháng</div>
    <div class="roi-row"><span class="ed">Supabase, Render, Vercel<small>gói miễn phí đang dùng; nâng gói $70 ≈ 1,8 triệu đ. Gói miễn phí chưa chắc đủ ở quy mô doanh nghiệp</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
    <div class="roi-gh ed">Biến đổi theo số câu hỏi</div>
-   <div class="roi-row"><span class="ed">AI cho mỗi câu hỏi<small>câu chạy thẳng, kết quả 1 dòng; 17 câu mẫu</small></span><span class="roi-rv"><b>56 – 63 đ</b><em class="roi-ev">Đo thật</em></span></div>
+   <div class="roi-row"><span class="ed">AI cho mỗi câu hỏi<small>câu có kết quả; ≈ 30 đ khi có cache, 63 đ khi không có cache</small></span><span class="roi-rv"><b>30 – 63 đ</b><em class="roi-ev">Đo thật</em></span></div>
    <div class="roi-row"><span class="ed">BigQuery<small>miễn phí 1 TiB quét đầu mỗi tháng, vượt mức $6,25 mỗi TiB</small></span><span class="roi-rv"><b>$0</b><em class="roi-ev roi-evr">Giá niêm yết</em></span></div>
    <div class="roi-tot"><span class="ed">Tổng chi phí năm đầu</span><b class="ed">Chưa tính được</b></div>
    <div class="roi-fx ed">= đầu tư ban đầu + 12 × (chi phí cố định + chi phí biến đổi mỗi tháng)</div>
@@ -923,13 +941,13 @@ Mỗi câu hỏi khoảng 52 đến 63 đồng; 1.000 câu hỏi khoảng 56 đ�
   <div class="fl-c"><b>?</b><span>yêu cầu mỗi tháng</span></div><i class="fl-op">× (</i>
   <div class="fl-c"><b>?</b><span>giờ tiết kiệm mỗi yêu cầu</span></div><i class="fl-op">×</i>
   <div class="fl-c"><b>?</b><span>đơn giá giờ công</span></div><i class="fl-op">−</i>
-  <div class="fl-c fl-ok"><b>56 – 63 đ</b><span>chi phí AI mỗi yêu cầu</span></div><i class="fl-op">) =</i>
+  <div class="fl-c fl-ok"><b>30 – 63 đ</b><span>chi phí AI mỗi yêu cầu</span></div><i class="fl-op">) =</i>
   <div class="fl-c fl-end"><b>?</b><span>lợi ích ròng mỗi tháng</span></div>
  </div>
- <p class="roi-src ed">Nguồn giá: factory.fpt.ai/pricing · cloud.google.com/bigquery/pricing · supabase.com/pricing · render.com/pricing · vercel.com/pricing, xem 16/12/2026. Chi phí AI đo trên develop 16/12/2026, quy đổi tạm 1 USD ≈ 26.000 đ. Chưa gồm bước sửa SQL, hỏi lại, tóm tắt nhiều dòng và chi phí chạy bộ kiểm thử. Chi phí nhóm xây dựng bản mẫu không tính vào trang này.</p>
+ <p class="roi-src ed">Nguồn giá: factory.fpt.ai/pricing · cloud.google.com/bigquery/pricing · supabase.com/pricing · render.com/pricing · vercel.com/pricing, xem 16/12/2026. Chi phí AI đo trên product-110 (17/12) và issue-47 (16/12), quy đổi tạm 1 USD ≈ 26.000 đ. Chưa gồm bước sửa SQL, hỏi lại, tóm tắt nhiều dòng và chi phí chạy bộ kiểm thử. Chi phí nhóm xây dựng bản mẫu không tính vào trang này.</p>
  <aside class="notes">Trang này tách chi phí thành ba nhóm: đầu tư ban đầu, cố định mỗi tháng, biến đổi theo số câu hỏi; và lợi ích thành phần đã có bằng chứng nhưng chưa quy ra tiền, phần cần số liệu của doanh nghiệp.
 
-Chỉ hai khoản chi có số: AI 56 đến 63 đồng mỗi câu (đo trên 17 câu mẫu) và hạ tầng gói miễn phí 0 đồng theo giá niêm yết. Gói miễn phí hiện tại không bảo đảm đủ ở quy mô doanh nghiệp, giá nâng gói $70 mỗi tháng chỉ là giá niêm yết, chưa áp dụng.
+Chỉ hai khoản chi có số: AI khoảng 30 đồng mỗi câu khi cache hoạt động, 63 đồng khi không có cache và hạ tầng gói miễn phí 0 đồng theo giá niêm yết. Gói miễn phí hiện tại không bảo đảm đủ ở quy mô doanh nghiệp, giá nâng gói $70 mỗi tháng chỉ là giá niêm yết, chưa áp dụng.
 
 Đầu tư ban đầu để trống vì chưa có giờ công và đơn giá giờ công được xác nhận: WORKLOG chỉ ghi thời lượng cho một phần đầu việc nên không cộng lại để suy ra chi phí phát triển. Chi phí xây dựng bản mẫu của nhóm cũng khác chi phí triển khai cho một doanh nghiệp, nên không gộp.
 
@@ -950,7 +968,7 @@ Lợi ích bằng tiền chưa tính được vì chưa có số trước khi d�
   <table class="roi-tb">
    <thead><tr><th>Đầu vào</th><th>Hiện có</th><th>Ai xác nhận</th></tr></thead>
    <tbody>
-    <tr><td class="roi-k ed">Chi phí AI mỗi câu</td><td class="ed">56 – 63 đ <span class="roi-ev">Đo thật</span></td><td class="ed">Đã có</td></tr>
+    <tr><td class="roi-k ed">Chi phí AI mỗi câu</td><td class="ed">30 – 63 đ <span class="roi-ev">Đo thật</span></td><td class="ed">Đã có</td></tr>
     <tr><td class="roi-k ed">Hạ tầng mỗi tháng</td><td class="ed">$0; nâng gói $70 <span class="roi-ev roi-evr">Giá niêm yết</span></td><td class="ed">Đã có</td></tr>
     <tr><td class="roi-k ed">Số yêu cầu mỗi tháng</td><td class="roi-na ed">Chưa có</td><td class="ed">PO, đội Data</td></tr>
     <tr><td class="roi-k ed">Số phút và số người làm tay một yêu cầu</td><td class="roi-na ed">Chưa đo</td><td class="ed">Đội Data</td></tr>
@@ -961,12 +979,12 @@ Lợi ích bằng tiền chưa tính được vì chưa có số trước khi d�
  </div>
  <p class="roi-be roi-bz rv d4 ed"><b>Ngưỡng hòa vốn (mô hình quyết định, không phải nhu cầu thực tế)</b>
   <span class="roi-fm2">Yêu cầu mỗi tháng = (chi phí cố định tháng + đầu tư ban đầu ÷ số tháng mục tiêu) ÷ (lợi ích mỗi yêu cầu − chi phí biến đổi mỗi yêu cầu)</span>
-  Chỉ có nghĩa khi mẫu số dương: lợi ích mỗi yêu cầu phải vượt khoảng 56 – 63 đồng tiền AI.</p>
+  Chỉ có nghĩa khi mẫu số dương: lợi ích mỗi yêu cầu phải vượt khoảng 30 – 63 đồng tiền AI.</p>
  <p class="roi-note rv d5 ed"><b>Lưu ý khi có số:</b> độ đúng hiện 83,6% (mục tiêu 85%), câu sai làm tăng giờ kiểm tra và sửa nên lợi ích thật thấp hơn lợi ích lý thuyết. ROI kinh tế khác ROI dòng tiền.</p>
  <p class="roi-src ed">Số đo: eval/results/report.md và các trang chi phí trước (develop 16 – 17/12/2026). Giá niêm yết xem 16/12/2026. Không dùng lại các giả định của bản demo trước vì chưa xác minh.</p>
  <aside class="notes">Trang này cố ý không có con số ROI hay thời gian hoàn vốn, vì còn thiếu bốn đầu vào: số yêu cầu mỗi tháng, số phút và số người làm tay một yêu cầu, đơn giá giờ công, và chi phí xây dựng hoặc triển khai. Hai đầu vào đã có là chi phí AI mỗi câu và hạ tầng.
 
-Ngưỡng hòa vốn là công thức: cho biết cần bao nhiêu yêu cầu mỗi tháng để bù đầu tư, khi biết lợi ích mỗi yêu cầu. Nó chỉ có nghĩa khi lợi ích mỗi yêu cầu lớn hơn chi phí biến đổi khoảng 56 đến 63 đồng, và không nói rằng nhu cầu thực tế đạt ngưỡng đó.
+Ngưỡng hòa vốn là công thức: cho biết cần bao nhiêu yêu cầu mỗi tháng để bù đầu tư, khi biết lợi ích mỗi yêu cầu. Nó chỉ có nghĩa khi lợi ích mỗi yêu cầu lớn hơn chi phí biến đổi khoảng 30 đến 63 đồng, và không nói rằng nhu cầu thực tế đạt ngưỡng đó.
 
 Không vẽ đường tích lũy vì chưa có dữ liệu; vẽ đường đi lên lúc này sẽ khiến người xem hiểu là kết quả thật. Khi PM và đội Data cung cấp số, điền vào công thức, nên làm ba kịch bản thận trọng, cơ sở, tích cực với giả định có nguồn.
 
