@@ -213,3 +213,4 @@
 - `2026-12-18 06:09` · `c993d69` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide P1 20 trang, cập nhật phần đánh giá của Mai kèm link nguồn trên develop (#49) · *1 file(s)*
 - `2026-12-18 06:12` · `51356b8` (`docs/slides-html`) **maivtn-0764** — docs(slides): kẻ bảng metric 5 cột cho slide phương pháp và chỉ số ngoài độ chính xác, kèm link nguồn (#49) · *1 file(s)*
 - `2026-12-18 06:16` · `18b8021` (`docs/slides-html`) **maivtn-0764** — docs(slides): phần của Mai chỉ trình bày thay đổi sau P0 ngày 10/12, bỏ slide thực nghiệm P0 và cách đo đã trình bày (#49) · *1 file(s)*
+- `2026-12-18 06:19` · `d5fecae` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ nút xem script ở slide của Mai (#49) · *1 file(s)*
