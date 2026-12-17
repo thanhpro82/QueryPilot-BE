@@ -1,0 +1,1253 @@
+{
+  "source": "docs/data_model.md mục 3.3, giá trị mẫu đo bằng seeds/sample_values_check.sql",
+  "verified_at": "2026-12-08",
+  "rows": [
+    {
+      "table_name": "orders",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Đơn hàng",
+      "description_vi": "Mỗi dòng là một đơn đặt hàng. Không có cột tiền, doanh thu lấy từ order_items. Đếm đơn bằng COUNT(DISTINCT order_id). Đơn vị bản ghi: Mỗi dòng tương ứng với một đơn đặt hàng của khách hàng.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "order_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã đơn hàng",
+      "description_vi": "Mã định danh duy nhất của đơn hàng. Khóa: PK, NOT NULL. Số nguyên dương tăng dần",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "user_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã khách hàng",
+      "description_vi": "Mã khách hàng đặt đơn. Khóa: FK tới users.id. Liên kết sang bảng users",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "status",
+      "data_type": "STRING",
+      "business_name_vi": "Trạng thái đơn hàng",
+      "description_vi": "Trạng thái xử lý đơn hàng. 'Complete', 'Processing', 'Shipped', 'Cancelled', 'Returned'",
+      "sample_values": [
+        {
+          "value": "Complete",
+          "label_vi": "hoàn tất, đã giao, thành công"
+        },
+        {
+          "value": "Processing",
+          "label_vi": "đang xử lý, chờ xử lý"
+        },
+        {
+          "value": "Shipped",
+          "label_vi": "đang giao, đã gửi hàng"
+        },
+        {
+          "value": "Cancelled",
+          "label_vi": "đã hủy, đơn hủy"
+        },
+        {
+          "value": "Returned",
+          "label_vi": "hoàn trả, trả hàng"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "gender",
+      "data_type": "STRING",
+      "business_name_vi": "Giới tính người đặt",
+      "description_vi": "Giới tính người đặt hàng. 'M' là nam, 'F' là nữ",
+      "sample_values": [
+        {
+          "value": "M",
+          "label_vi": "khách nam"
+        },
+        {
+          "value": "F",
+          "label_vi": "khách nữ"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "created_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm đặt hàng",
+      "description_vi": "Thời điểm khởi tạo đơn hàng theo giờ UTC. Ví dụ 2025-08-15 10:23:00 UTC",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "created_ym",
+      "data_type": "INT64",
+      "business_name_vi": "Tháng đặt hàng",
+      "description_vi": "Tháng tạo đơn dạng YYYYMM, dùng làm khóa phân vùng. Ví dụ 202508, dùng để lọc cắt tỉa phân vùng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "returned_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm hoàn trả",
+      "description_vi": "Thời điểm khách hoàn trả đơn hàng. Nhận giá trị NULL nếu đơn không hoàn trả",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "shipped_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm xuất kho",
+      "description_vi": "Thời điểm xuất kho bàn giao vận chuyển. Nhận giá trị NULL nếu đơn chưa giao hoặc đã hủy",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "delivered_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm giao hàng",
+      "description_vi": "Thời điểm giao hàng thành công cho khách. Chỉ có giá trị khi đơn đã giao tới khách",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "orders",
+      "column_name": "num_of_item",
+      "data_type": "INT64",
+      "business_name_vi": "Số sản phẩm trong đơn",
+      "description_vi": "Tổng số lượng sản phẩm trong đơn hàng. Thường từ 1 đến 4",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Chi tiết đơn hàng",
+      "description_vi": "Mỗi dòng là một đơn vị sản phẩm trong đơn hàng. Bảng nguồn bắt buộc khi tính doanh thu, GMV, AOV, số sản phẩm bán ra, tỷ lệ hoàn trả. Đơn vị bản ghi: Mỗi dòng tương ứng với một đơn vị sản phẩm cụ thể nằm trong đơn hàng. Đây là bảng nguồn bắt buộc khi tính doanh thu.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã dòng chi tiết đơn",
+      "description_vi": "Mã định danh dòng chi tiết đơn hàng. Khóa: PK, NOT NULL. Số nguyên duy nhất",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "order_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã đơn hàng",
+      "description_vi": "Mã đơn hàng gốc chứa mặt hàng này. Khóa: FK tới orders.order_id. Dùng khi gom nhóm theo đơn hàng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "user_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã khách hàng mua",
+      "description_vi": "Mã khách hàng mua sản phẩm. Khóa: FK tới users.id. Đồng nhất với orders.user_id",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "product_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã sản phẩm",
+      "description_vi": "Mã danh mục sản phẩm. Khóa: FK tới products.id. Dùng liên kết sang bảng products",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "inventory_item_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã đơn vị tồn kho đã bán",
+      "description_vi": "Mã đơn vị hàng tồn kho vật lý đã xuất bán. Khóa: FK tới inventory_items.id. Quan hệ một đối một với đơn vị hàng đã bán",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "status",
+      "data_type": "STRING",
+      "business_name_vi": "Trạng thái dòng sản phẩm",
+      "description_vi": "Trạng thái của từng dòng sản phẩm. 'Complete', 'Processing', 'Shipped', 'Cancelled', 'Returned'",
+      "sample_values": [
+        {
+          "value": "Complete",
+          "label_vi": "hoàn tất, đã giao, thành công"
+        },
+        {
+          "value": "Processing",
+          "label_vi": "đang xử lý, chờ xử lý"
+        },
+        {
+          "value": "Shipped",
+          "label_vi": "đang giao, đã gửi hàng"
+        },
+        {
+          "value": "Cancelled",
+          "label_vi": "đã hủy, đơn hủy"
+        },
+        {
+          "value": "Returned",
+          "label_vi": "hoàn trả, trả hàng"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "created_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm đặt hàng",
+      "description_vi": "Thời điểm ghi nhận dòng chi tiết đơn hàng theo UTC. Dùng khi lọc chi tiết tới cấp ngày hoặc giờ",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "created_ym",
+      "data_type": "INT64",
+      "business_name_vi": "Tháng đặt hàng",
+      "description_vi": "Tháng phát sinh dạng YYYYMM, dùng làm khóa phân vùng. Ví dụ quý 3 năm 2025 lọc từ 202507 đến 202509",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "shipped_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm xuất kho",
+      "description_vi": "Thời điểm xuất kho giao vận. NULL nếu chưa xuất kho",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "delivered_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm giao hàng",
+      "description_vi": "Thời điểm giao hàng thành công. Dùng tính thời gian giao hàng thực tế",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "returned_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm hoàn trả",
+      "description_vi": "Thời điểm hoàn trả mặt hàng. Có giá trị khi status = 'Returned'",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "order_items",
+      "column_name": "sale_price",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Giá bán thực tế, doanh thu",
+      "description_vi": "Giá bán thực tế của mặt hàng tính bằng USD. Cột chuẩn duy nhất để tính doanh thu bán hàng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Hàng tồn kho vật lý",
+      "description_vi": "Mỗi dòng là một đơn vị hàng vật lý nhập vào kho phân phối. sold_at IS NULL là hàng còn tồn. Dùng cho tồn kho, sắp hết hàng, giá trị tồn, tuổi tồn kho. Đơn vị bản ghi: Mỗi dòng tương ứng với một đơn vị sản phẩm vật lý được nhập vào trung tâm phân phối.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã đơn vị tồn kho",
+      "description_vi": "Mã định danh đơn vị tồn kho vật lý. Khóa: PK, NOT NULL. Số nguyên duy nhất",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã sản phẩm",
+      "description_vi": "Mã danh mục sản phẩm tương ứng. Khóa: FK tới products.id. Liên kết sang products",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "created_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm nhập kho",
+      "description_vi": "Thời điểm nhập đơn vị hàng vào kho theo UTC. Dùng tính tuổi lưu kho của hàng hóa",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "created_ym",
+      "data_type": "INT64",
+      "business_name_vi": "Tháng nhập kho",
+      "description_vi": "Tháng nhập kho dạng YYYYMM, dùng làm khóa phân vùng. Ví dụ 202509",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "sold_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm bán ra",
+      "description_vi": "Thời điểm đơn vị hàng được bán ra khỏi kho. Giá trị IS NULL biểu thị hàng vẫn đang tồn trong kho",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "cost",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Giá vốn đơn vị hàng",
+      "description_vi": "Giá vốn nhập kho của đơn vị hàng tính bằng USD. Dùng để tính giá vốn hàng bán và lợi nhuận gộp",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_category",
+      "data_type": "STRING",
+      "business_name_vi": "Danh mục sản phẩm tồn kho",
+      "description_vi": "Danh mục sản phẩm lưu dư thừa để tăng tốc truy vấn. 'Jeans', 'Tops & Tees', 'Sweaters'",
+      "sample_values": [
+        {
+          "value": "Accessories",
+          "label_vi": "phụ kiện"
+        },
+        {
+          "value": "Active",
+          "label_vi": "đồ thể thao"
+        },
+        {
+          "value": "Blazers & Jackets",
+          "label_vi": "áo blazer, áo khoác vest"
+        },
+        {
+          "value": "Clothing Sets",
+          "label_vi": "bộ quần áo, set đồ"
+        },
+        {
+          "value": "Dresses",
+          "label_vi": "váy, đầm"
+        },
+        {
+          "value": "Fashion Hoodies & Sweatshirts",
+          "label_vi": "áo hoodie, áo nỉ"
+        },
+        {
+          "value": "Intimates",
+          "label_vi": "đồ lót, nội y"
+        },
+        {
+          "value": "Jeans",
+          "label_vi": "quần jean, quần bò"
+        },
+        {
+          "value": "Jumpsuits & Rompers",
+          "label_vi": "áo liền quần, jumpsuit"
+        },
+        {
+          "value": "Leggings",
+          "label_vi": "quần legging"
+        },
+        {
+          "value": "Maternity",
+          "label_vi": "đồ bầu"
+        },
+        {
+          "value": "Outerwear & Coats",
+          "label_vi": "áo khoác, áo choàng"
+        },
+        {
+          "value": "Pants",
+          "label_vi": "quần dài"
+        },
+        {
+          "value": "Pants & Capris",
+          "label_vi": "quần dài và quần lửng"
+        },
+        {
+          "value": "Plus",
+          "label_vi": "đồ ngoại cỡ, big size"
+        },
+        {
+          "value": "Shorts",
+          "label_vi": "quần short, quần đùi"
+        },
+        {
+          "value": "Skirts",
+          "label_vi": "chân váy"
+        },
+        {
+          "value": "Sleep & Lounge",
+          "label_vi": "đồ ngủ, đồ mặc nhà"
+        },
+        {
+          "value": "Socks",
+          "label_vi": "tất, vớ"
+        },
+        {
+          "value": "Socks & Hosiery",
+          "label_vi": "tất và vớ da"
+        },
+        {
+          "value": "Suits",
+          "label_vi": "bộ vest"
+        },
+        {
+          "value": "Suits & Sport Coats",
+          "label_vi": "vest và áo khoác thể thao"
+        },
+        {
+          "value": "Sweaters",
+          "label_vi": "áo len"
+        },
+        {
+          "value": "Swim",
+          "label_vi": "đồ bơi"
+        },
+        {
+          "value": "Tops & Tees",
+          "label_vi": "áo thun, áo phông"
+        },
+        {
+          "value": "Underwear",
+          "label_vi": "quần lót, đồ lót nam"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_name",
+      "data_type": "STRING",
+      "business_name_vi": "Tên sản phẩm tồn kho",
+      "description_vi": "Tên sản phẩm lưu dư thừa. Cho phép thống kê tồn kho nhanh không cần nối bảng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_brand",
+      "data_type": "STRING",
+      "business_name_vi": "Thương hiệu sản phẩm tồn kho",
+      "description_vi": "Thương hiệu sản phẩm lưu dư thừa. 'Calvin Klein', 'Carhartt', 'Levi''s'",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_retail_price",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Giá niêm yết sản phẩm tồn kho",
+      "description_vi": "Giá bán lẻ niêm yết lưu dư thừa tính bằng USD. Giá niêm yết gốc của sản phẩm",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_department",
+      "data_type": "STRING",
+      "business_name_vi": "Ngành hàng sản phẩm tồn kho",
+      "description_vi": "Ngành hàng theo giới tính lưu dư thừa. 'Men', 'Women'",
+      "sample_values": [
+        {
+          "value": "Men",
+          "label_vi": "thời trang nam, đồ nam"
+        },
+        {
+          "value": "Women",
+          "label_vi": "thời trang nữ, đồ nữ"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_sku",
+      "data_type": "STRING",
+      "business_name_vi": "Mã SKU sản phẩm tồn kho",
+      "description_vi": "Mã quản lý sản phẩm lưu dư thừa. Chuỗi định danh 32 ký tự",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "inventory_items",
+      "column_name": "product_distribution_center_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã kho đang giữ hàng",
+      "description_vi": "Mã trung tâm phân phối đang lưu giữ mặt hàng. Khóa: FK tới distribution_centers.id. Nhận giá trị từ 1 đến 10",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Danh mục sản phẩm",
+      "description_vi": "Mỗi dòng là một mã sản phẩm. Dùng để lấy danh mục, ngành hàng, thương hiệu, tên sản phẩm và kho phụ trách khi phân tích bán hàng. Đơn vị bản ghi: Mỗi dòng tương ứng với một mã sản phẩm trong danh mục kinh doanh.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã sản phẩm",
+      "description_vi": "Mã định danh sản phẩm. Khóa: PK, NOT NULL. Từ 1 đến 29120",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "cost",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Giá vốn sản phẩm",
+      "description_vi": "Giá vốn tiêu chuẩn của sản phẩm tính bằng USD. Số thực dương",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "products",
+      "column_name": "category",
+      "data_type": "STRING",
+      "business_name_vi": "Danh mục sản phẩm",
+      "description_vi": "Nhóm danh mục mặt hàng gồm 26 phân loại. 'Intimates', 'Jeans', 'Tops & Tees', 'Outerwear & Coats', 'Dresses', 'Active'",
+      "sample_values": [
+        {
+          "value": "Accessories",
+          "label_vi": "phụ kiện"
+        },
+        {
+          "value": "Active",
+          "label_vi": "đồ thể thao"
+        },
+        {
+          "value": "Blazers & Jackets",
+          "label_vi": "áo blazer, áo khoác vest"
+        },
+        {
+          "value": "Clothing Sets",
+          "label_vi": "bộ quần áo, set đồ"
+        },
+        {
+          "value": "Dresses",
+          "label_vi": "váy, đầm"
+        },
+        {
+          "value": "Fashion Hoodies & Sweatshirts",
+          "label_vi": "áo hoodie, áo nỉ"
+        },
+        {
+          "value": "Intimates",
+          "label_vi": "đồ lót, nội y"
+        },
+        {
+          "value": "Jeans",
+          "label_vi": "quần jean, quần bò"
+        },
+        {
+          "value": "Jumpsuits & Rompers",
+          "label_vi": "áo liền quần, jumpsuit"
+        },
+        {
+          "value": "Leggings",
+          "label_vi": "quần legging"
+        },
+        {
+          "value": "Maternity",
+          "label_vi": "đồ bầu"
+        },
+        {
+          "value": "Outerwear & Coats",
+          "label_vi": "áo khoác, áo choàng"
+        },
+        {
+          "value": "Pants",
+          "label_vi": "quần dài"
+        },
+        {
+          "value": "Pants & Capris",
+          "label_vi": "quần dài và quần lửng"
+        },
+        {
+          "value": "Plus",
+          "label_vi": "đồ ngoại cỡ, big size"
+        },
+        {
+          "value": "Shorts",
+          "label_vi": "quần short, quần đùi"
+        },
+        {
+          "value": "Skirts",
+          "label_vi": "chân váy"
+        },
+        {
+          "value": "Sleep & Lounge",
+          "label_vi": "đồ ngủ, đồ mặc nhà"
+        },
+        {
+          "value": "Socks",
+          "label_vi": "tất, vớ"
+        },
+        {
+          "value": "Socks & Hosiery",
+          "label_vi": "tất và vớ da"
+        },
+        {
+          "value": "Suits",
+          "label_vi": "bộ vest"
+        },
+        {
+          "value": "Suits & Sport Coats",
+          "label_vi": "vest và áo khoác thể thao"
+        },
+        {
+          "value": "Sweaters",
+          "label_vi": "áo len"
+        },
+        {
+          "value": "Swim",
+          "label_vi": "đồ bơi"
+        },
+        {
+          "value": "Tops & Tees",
+          "label_vi": "áo thun, áo phông"
+        },
+        {
+          "value": "Underwear",
+          "label_vi": "quần lót, đồ lót nam"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "name",
+      "data_type": "STRING",
+      "business_name_vi": "Tên sản phẩm",
+      "description_vi": "Tên thương mại đầy đủ của sản phẩm. Chuỗi mô tả sản phẩm",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "brand",
+      "data_type": "STRING",
+      "business_name_vi": "Thương hiệu",
+      "description_vi": "Thương hiệu thời trang. Gồm hơn 2.700 thương hiệu",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "retail_price",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Giá niêm yết",
+      "description_vi": "Giá bán lẻ niêm yết tính bằng USD. Không dùng trực tiếp thay cho sale_price khi tính doanh thu thực",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "department",
+      "data_type": "STRING",
+      "business_name_vi": "Ngành hàng nam nữ",
+      "description_vi": "Ngành hàng chính theo đối tượng khách hàng. 'Men', 'Women'",
+      "sample_values": [
+        {
+          "value": "Men",
+          "label_vi": "thời trang nam, đồ nam"
+        },
+        {
+          "value": "Women",
+          "label_vi": "thời trang nữ, đồ nữ"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "sku",
+      "data_type": "STRING",
+      "business_name_vi": "Mã SKU",
+      "description_vi": "Mã định danh quản lý hàng hóa SKU. Chuỗi ký tự duy nhất theo mặt hàng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "products",
+      "column_name": "distribution_center_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã kho phụ trách",
+      "description_vi": "Mã kho phân phối phụ trách chính của sản phẩm. Khóa: FK tới distribution_centers.id. Nhận giá trị từ 1 đến 10",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "distribution_centers",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Trung tâm phân phối",
+      "description_vi": "Mỗi dòng là một trung tâm phân phối tại Hoa Kỳ, 10 kho. Dùng khi hỏi theo kho. Đơn vị bản ghi: Mỗi dòng tương ứng với một trung tâm kho vận tại Hoa Kỳ.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "distribution_centers",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã kho phân phối",
+      "description_vi": "Mã định danh trung tâm phân phối. Khóa: PK, NOT NULL. Từ 1 đến 10",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "distribution_centers",
+      "column_name": "name",
+      "data_type": "STRING",
+      "business_name_vi": "Tên kho phân phối",
+      "description_vi": "Tên trung tâm phân phối kèm bang đặt kho. 'Memphis TN', 'Chicago IL', 'Houston TX', 'Los Angeles CA', 'New Orleans LA', 'Port Authority of New York/New Jersey NY/NJ', 'Philadelphia PA', 'Mobile AL', 'Charleston SC', 'Savannah GA'",
+      "sample_values": [
+        {
+          "value": "Memphis TN",
+          "label_vi": "kho Memphis"
+        },
+        {
+          "value": "Chicago IL",
+          "label_vi": "kho Chicago"
+        },
+        {
+          "value": "Houston TX",
+          "label_vi": "kho Houston"
+        },
+        {
+          "value": "Los Angeles CA",
+          "label_vi": "kho Los Angeles"
+        },
+        {
+          "value": "New Orleans LA",
+          "label_vi": "kho New Orleans"
+        },
+        {
+          "value": "Philadelphia PA",
+          "label_vi": "kho Philadelphia"
+        },
+        {
+          "value": "Mobile AL",
+          "label_vi": "kho Mobile"
+        },
+        {
+          "value": "Charleston SC",
+          "label_vi": "kho Charleston"
+        },
+        {
+          "value": "Savannah GA",
+          "label_vi": "kho Savannah"
+        },
+        {
+          "value": "Port Authority of New York/New Jersey NY/NJ",
+          "label_vi": "kho New York, New Jersey"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "distribution_centers",
+      "column_name": "latitude",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Vĩ độ kho",
+      "description_vi": "Vĩ độ địa lý của kho hàng. Tọa độ thực tế",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "distribution_centers",
+      "column_name": "longitude",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Kinh độ kho",
+      "description_vi": "Kinh độ địa lý của kho hàng. Khi truyền vào hàm ST_GEOGPOINT cần đặt kinh độ trước vĩ độ",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Hồ sơ khách hàng",
+      "description_vi": "Mỗi dòng là một tài khoản khách hàng. Dùng cho khách hàng mới, quốc gia, giới tính, độ tuổi, nguồn đăng ký. Đơn vị bản ghi: Mỗi dòng tương ứng với một tài khoản khách hàng đã đăng ký trên hệ thống.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã khách hàng",
+      "description_vi": "Mã định danh khách hàng. Khóa: PK, NOT NULL. Từ 1 đến 100000",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "first_name",
+      "data_type": "STRING",
+      "business_name_vi": "Tên khách hàng",
+      "description_vi": "Tên gọi của khách hàng. Thuộc nhóm thông tin định danh cá nhân cần hạn chế truy vấn trực tiếp",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "last_name",
+      "data_type": "STRING",
+      "business_name_vi": "Họ khách hàng",
+      "description_vi": "Họ của khách hàng. Thuộc nhóm thông tin định danh cá nhân cần hạn chế truy vấn trực tiếp",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "email",
+      "data_type": "STRING",
+      "business_name_vi": "Email khách hàng",
+      "description_vi": "Địa chỉ thư điện tử. Chặn truy xuất trong luồng hỏi đáp thông thường theo chính sách an toàn",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "age",
+      "data_type": "INT64",
+      "business_name_vi": "Tuổi khách hàng",
+      "description_vi": "Độ tuổi của khách hàng. Phổ biến từ 12 đến 70",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "gender",
+      "data_type": "STRING",
+      "business_name_vi": "Giới tính khách hàng",
+      "description_vi": "Giới tính khách hàng. 'M', 'F'",
+      "sample_values": [
+        {
+          "value": "M",
+          "label_vi": "khách nam"
+        },
+        {
+          "value": "F",
+          "label_vi": "khách nữ"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "state",
+      "data_type": "STRING",
+      "business_name_vi": "Bang của khách hàng",
+      "description_vi": "Bang hoặc tỉnh thành cư trú. 'California', 'Texas', 'Guangdong'",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "street_address",
+      "data_type": "STRING",
+      "business_name_vi": "Địa chỉ khách hàng",
+      "description_vi": "Địa chỉ chi tiết nơi ở. Chặn truy xuất trực tiếp để bảo vệ dữ liệu cá nhân",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "postal_code",
+      "data_type": "STRING",
+      "business_name_vi": "Mã bưu chính khách hàng",
+      "description_vi": "Mã bưu chính khu vực. Chuỗi ký tự mã vùng",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "city",
+      "data_type": "STRING",
+      "business_name_vi": "Thành phố của khách hàng",
+      "description_vi": "Thành phố cư trú. Tên thành phố tiếng Anh",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "country",
+      "data_type": "STRING",
+      "business_name_vi": "Quốc gia của khách hàng",
+      "description_vi": "Quốc gia cư trú. 'China', 'United States', 'Brasil', 'South Korea', 'France', 'United Kingdom', 'Germany', 'Spain', 'Japan'",
+      "sample_values": [
+        {
+          "value": "China",
+          "label_vi": "Trung Quốc"
+        },
+        {
+          "value": "United States",
+          "label_vi": "Mỹ, Hoa Kỳ"
+        },
+        {
+          "value": "Brasil",
+          "label_vi": "Brazil"
+        },
+        {
+          "value": "South Korea",
+          "label_vi": "Hàn Quốc"
+        },
+        {
+          "value": "France",
+          "label_vi": "Pháp"
+        },
+        {
+          "value": "United Kingdom",
+          "label_vi": "Anh"
+        },
+        {
+          "value": "Germany",
+          "label_vi": "Đức"
+        },
+        {
+          "value": "Spain",
+          "label_vi": "Tây Ban Nha"
+        },
+        {
+          "value": "Japan",
+          "label_vi": "Nhật Bản"
+        },
+        {
+          "value": "Australia",
+          "label_vi": "Úc"
+        },
+        {
+          "value": "Belgium",
+          "label_vi": "Bỉ"
+        },
+        {
+          "value": "Poland",
+          "label_vi": "Ba Lan"
+        },
+        {
+          "value": "Colombia",
+          "label_vi": "Colombia"
+        },
+        {
+          "value": "Austria",
+          "label_vi": "Áo"
+        },
+        {
+          "value": "España",
+          "label_vi": "Tây Ban Nha, ghi bằng tiếng bản địa"
+        },
+        {
+          "value": "Deutschland",
+          "label_vi": "Đức, ghi bằng tiếng bản địa"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "latitude",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Vĩ độ khách hàng",
+      "description_vi": "Vĩ độ khu vực khách hàng. Tọa độ địa lý",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "longitude",
+      "data_type": "FLOAT64",
+      "business_name_vi": "Kinh độ khách hàng",
+      "description_vi": "Kinh độ khu vực khách hàng. Tọa độ địa lý",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "users",
+      "column_name": "traffic_source",
+      "data_type": "STRING",
+      "business_name_vi": "Nguồn đăng ký của khách",
+      "description_vi": "Kênh tiếp thị thu hút khách đăng ký ban đầu. 'Search', 'Organic', 'Facebook', 'Email', 'Display'",
+      "sample_values": [
+        {
+          "value": "Search",
+          "label_vi": "tìm kiếm, Google"
+        },
+        {
+          "value": "Organic",
+          "label_vi": "tự nhiên"
+        },
+        {
+          "value": "Facebook",
+          "label_vi": "Facebook"
+        },
+        {
+          "value": "Email",
+          "label_vi": "email"
+        },
+        {
+          "value": "Display",
+          "label_vi": "quảng cáo hiển thị, banner"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm đăng ký",
+      "description_vi": "Thời điểm tạo tài khoản theo UTC. Dùng phân tích tăng trưởng khách hàng mới",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_ym",
+      "data_type": "INT64",
+      "business_name_vi": "Tháng đăng ký",
+      "description_vi": "Tháng đăng ký dạng YYYYMM, dùng làm khóa phân vùng. Ví dụ 202509",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": null,
+      "data_type": null,
+      "business_name_vi": "Nhật ký hành vi người dùng trên web",
+      "description_vi": "Mỗi dòng là một sự kiện xem trang hoặc tương tác web. Bảng lớn nhất, luôn lọc created_ym. Đếm phiên bằng COUNT(DISTINCT session_id). Dùng cho lượt truy cập, chuyển đổi, phễu, bỏ giỏ. Đơn vị bản ghi: Mỗi dòng tương ứng với một thao tác xem trang hoặc tương tác trong phiên truy cập web.",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã sự kiện",
+      "description_vi": "Mã định danh sự kiện. Khóa: PK, NOT NULL. Số nguyên duy nhất",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "user_id",
+      "data_type": "INT64",
+      "business_name_vi": "Mã khách hàng truy cập",
+      "description_vi": "Mã khách hàng thực hiện thao tác. Khóa: FK tới users.id, NULLABLE. Nhận giá trị NULL đối với khách vãng lai chưa đăng nhập",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "sequence_number",
+      "data_type": "INT64",
+      "business_name_vi": "Thứ tự bước trong phiên",
+      "description_vi": "Thứ tự bước thao tác trong cùng một phiên truy cập. Bắt đầu từ 1 tăng dần",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "session_id",
+      "data_type": "STRING",
+      "business_name_vi": "Mã phiên truy cập",
+      "description_vi": "Mã định danh phiên làm việc trên trình duyệt. Dùng COUNT(DISTINCT session_id) khi tính số phiên truy cập",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "created_at",
+      "data_type": "TIMESTAMP",
+      "business_name_vi": "Thời điểm sự kiện",
+      "description_vi": "Thời điểm phát sinh sự kiện theo UTC. Dấu thời gian chi tiết của hành vi",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "created_ym",
+      "data_type": "INT64",
+      "business_name_vi": "Tháng sự kiện",
+      "description_vi": "Tháng phát sinh dạng YYYYMM, dùng làm khóa phân vùng. Khuyến nghị luôn lọc theo cột này để giảm dung lượng quét",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "ip_address",
+      "data_type": "STRING",
+      "business_name_vi": "Địa chỉ IP",
+      "description_vi": "Địa chỉ mạng của thiết bị truy cập. Chặn truy xuất trực tiếp theo quy tắc bảo mật thông tin",
+      "sample_values": [],
+      "is_allowed": false
+    },
+    {
+      "table_name": "events",
+      "column_name": "city",
+      "data_type": "STRING",
+      "business_name_vi": "Thành phố truy cập",
+      "description_vi": "Thành phố ghi nhận từ kết nối truy cập. Tên thành phố",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "state",
+      "data_type": "STRING",
+      "business_name_vi": "Bang truy cập",
+      "description_vi": "Bang hoặc tỉnh thành ghi nhận khi truy cập. Tên bang hoặc tỉnh",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "postal_code",
+      "data_type": "STRING",
+      "business_name_vi": "Mã bưu chính truy cập",
+      "description_vi": "Mã bưu chính ghi nhận khi truy cập. Mã vùng",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "browser",
+      "data_type": "STRING",
+      "business_name_vi": "Trình duyệt",
+      "description_vi": "Trình duyệt người dùng sử dụng. 'Chrome', 'Safari', 'Firefox', 'IE', 'Other'",
+      "sample_values": [
+        {
+          "value": "Chrome",
+          "label_vi": "Chrome"
+        },
+        {
+          "value": "Firefox",
+          "label_vi": "Firefox"
+        },
+        {
+          "value": "Safari",
+          "label_vi": "Safari"
+        },
+        {
+          "value": "IE",
+          "label_vi": "Internet Explorer"
+        },
+        {
+          "value": "Other",
+          "label_vi": "khác"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "traffic_source",
+      "data_type": "STRING",
+      "business_name_vi": "Nguồn truy cập của phiên",
+      "description_vi": "Nguồn dẫn lưu lượng của phiên truy cập. 'Adwords', 'Email', 'Facebook', 'Organic', 'YouTube'",
+      "sample_values": [
+        {
+          "value": "Email",
+          "label_vi": "email"
+        },
+        {
+          "value": "Adwords",
+          "label_vi": "quảng cáo tìm kiếm, Google"
+        },
+        {
+          "value": "YouTube",
+          "label_vi": "YouTube"
+        },
+        {
+          "value": "Facebook",
+          "label_vi": "Facebook"
+        },
+        {
+          "value": "Organic",
+          "label_vi": "tự nhiên"
+        }
+      ],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "uri",
+      "data_type": "STRING",
+      "business_name_vi": "Đường dẫn trang",
+      "description_vi": "Đường dẫn trang được mở. Ví dụ '/product/123', '/cart', '/purchase'",
+      "sample_values": [],
+      "is_allowed": true
+    },
+    {
+      "table_name": "events",
+      "column_name": "event_type",
+      "data_type": "STRING",
+      "business_name_vi": "Loại sự kiện web",
+      "description_vi": "Loại sự kiện trong phễu mua sắm. 'home', 'department', 'product', 'cart', 'purchase', 'cancel'",
+      "sample_values": [
+        {
+          "value": "home",
+          "label_vi": "vào trang chủ"
+        },
+        {
+          "value": "department",
+          "label_vi": "xem ngành hàng"
+        },
+        {
+          "value": "product",
+          "label_vi": "xem sản phẩm"
+        },
+        {
+          "value": "cart",
+          "label_vi": "thêm vào giỏ"
+        },
+        {
+          "value": "purchase",
+          "label_vi": "mua hàng, thanh toán"
+        },
+        {
+          "value": "cancel",
+          "label_vi": "hủy trên web"
+        }
+      ],
+      "is_allowed": true
+    }
+  ]
+}

@@ -36,3 +36,6 @@ dbt/logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Lưu đệm embedding và đáp án của bộ đánh giá
+eval/.cache/

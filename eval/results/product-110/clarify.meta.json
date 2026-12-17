@@ -1,0 +1,6 @@
+{
+ "llm_model": "Azure:gpt-5.6-luna",
+ "gold_sha256": "eb4732f9db488565cb50e440c40b329ced462b21fa722076ac038525b186145a",
+ "prompt_sha256": "3f7a0b0cab676c714b5e22338e98fedfed9aea4a1f546be6d9e59fc97cf36c87",
+ "runs": 3
+}

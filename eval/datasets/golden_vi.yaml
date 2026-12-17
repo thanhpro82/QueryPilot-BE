@@ -1,0 +1,2126 @@
+# Benchmark đánh giá Text-to-SQL theo docs/evaluation_plan.md mục 3, gồm 110 câu.
+# Câu E16 trở đi là 59 câu bổ sung của issue #49: nháp có AI hỗ trợ, BA đã duyệt ngày 15/12/2026 (review_status: approved).
+# review_status: seed là câu hạt giống mục 3.3. 35 câu bổ sung ngày 08/12/2026 được BA duyệt ngày 17/12/2026.
+# M03 dùng ngưỡng tồn kho 3 theo O-03. Với ngưỡng 3, Jeans tại kho Chicago trả 0 dòng nên đáp án rỗng
+# khớp mọi SQL sai trả rỗng. Câu được đổi sang đồ lót, gồm Intimates và Underwear theo glossary mục 4.3, 20 dòng, đo ngày 17/12/2026.
+# Lượt nối tiếp có standalone_vi là câu độc lập viết sẵn, thí nghiệm truy xuất dùng câu này để loại nhiễu của Planner.
+
+- id: E01
+  tier: easy
+  review_status: seed
+  metric_ids: [M04]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Có bao nhiêu đơn hàng được tạo trong tháng 9/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+
+- id: E02
+  tier: easy
+  review_status: seed
+  metric_ids: [M02]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "GMV tháng 9/2025 là bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SUM(sale_price), 2) AS gmv_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+          AND status != 'Cancelled'
+
+- id: E03
+  tier: easy
+  review_status: seed
+  metric_ids: [M04]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Số đơn hàng theo từng trạng thái trong năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT status, COUNT(DISTINCT order_id) AS so_don_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+        GROUP BY status
+
+- id: E04
+  tier: easy
+  review_status: seed
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Có bao nhiêu khách hàng mới đăng ký trong quý 3/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(id) AS khach_hang_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+
+- id: E05
+  tier: easy
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu tháng 6/2025 được bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SUM(sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202506
+          AND created_at >= TIMESTAMP('2025-06-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E06
+  tier: easy
+  review_status: approved
+  metric_ids: [M04]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 2/2025 có bao nhiêu đơn bị hủy?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_huy
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202504 AND 202506
+          AND created_at >= TIMESTAMP('2025-04-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+          AND status = 'Cancelled'
+
+- id: E07
+  tier: easy
+  review_status: approved
+  metric_ids: [M26]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tháng 8/2025 website có bao nhiêu lượt truy cập?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202508
+          AND created_at >= TIMESTAMP('2025-08-01')
+          AND created_at < TIMESTAMP('2025-09-01')
+
+- id: E08
+  tier: easy
+  review_status: approved
+  metric_ids: [M06]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2024 bán được tổng cộng bao nhiêu sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(id) AS so_san_pham_ban_ra
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202401 AND 202412
+          AND created_at >= TIMESTAMP('2024-01-01')
+          AND created_at < TIMESTAMP('2025-01-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E09
+  tier: easy
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hiện tại trong kho còn tổng cộng bao nhiêu đơn vị hàng chưa bán?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNTIF(sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+
+- id: E10
+  tier: easy
+  review_status: approved
+  metric_ids: [M09]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ hủy đơn của năm 2024 là bao nhiêu phần trăm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202401 AND 202412
+          AND created_at >= TIMESTAMP('2024-01-01')
+          AND created_at < TIMESTAMP('2025-01-01')
+
+- id: E11
+  tier: easy
+  review_status: approved
+  metric_ids: [M22]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Trong các đơn đặt tháng 11/2025, bao nhiêu đơn đang chờ giao?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_cho_giao
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym = 202511
+          AND created_at >= TIMESTAMP('2025-11-01')
+          AND created_at < TIMESTAMP('2025-12-01')
+          AND status IN ('Processing', 'Shipped')
+
+- id: E12
+  tier: easy
+  review_status: approved
+  metric_ids: [M08]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá bán trung bình mỗi sản phẩm trong tháng 5/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(id)), 2) AS gia_ban_tb_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202505
+          AND created_at >= TIMESTAMP('2025-05-01')
+          AND created_at < TIMESTAMP('2025-06-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E13
+  tier: easy
+  review_status: approved
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2024 có bao nhiêu khách nữ đăng ký tài khoản?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(id) AS khach_nu_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym BETWEEN 202401 AND 202412
+          AND created_at >= TIMESTAMP('2024-01-01')
+          AND created_at < TIMESTAMP('2025-01-01')
+          AND gender = 'F'
+
+- id: E14
+  tier: easy
+  review_status: approved
+  metric_ids: [M21]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Đơn đặt trong tháng 9/2025 mất trung bình bao nhiêu ngày để xuất kho?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE shipped_at IS NOT NULL
+          AND created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+
+- id: E15
+  tier: easy
+  review_status: approved
+  metric_ids: [M28]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Bao nhiêu phiên truy cập có thêm sản phẩm vào giỏ trong tháng 7/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT session_id) AS so_phien_them_gio
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202507
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-08-01')
+          AND event_type = 'cart'
+
+- id: M01
+  tier: medium
+  review_status: seed
+  metric_ids: [M01]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu quý 3/2025 theo từng danh mục sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202507 AND 202509
+          AND oi.created_at >= TIMESTAMP('2025-07-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.category
+
+- id: M02
+  tier: medium
+  review_status: seed
+  metric_ids: [M10]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ hoàn trả của đồ nữ năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE p.department = 'Women'
+          AND oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+
+- id: M03
+  tier: medium
+  review_status: approved
+  metric_ids: [M16]
+  tables_used: [inventory_items, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Sản phẩm đồ lót nào sắp hết hàng ở kho Chicago?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ii.product_id, ii.product_name, COUNTIF(ii.sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON ii.product_distribution_center_id = dc.id
+        WHERE dc.name = 'Chicago IL'
+          AND ii.product_category IN ('Intimates', 'Underwear')
+        GROUP BY ii.product_id, ii.product_name
+        HAVING ton_kho < 3
+
+- id: M04
+  tier: medium
+  review_status: seed
+  metric_ids: [M27]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ chuyển đổi phiên truy cập trong tháng 9/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT session_id)) * 100, 1) AS ty_le_chuyen_doi_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+
+- id: M05
+  tier: medium
+  review_status: seed
+  metric_ids: [M07]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá trị đơn hàng trung bình theo quốc gia của khách hàng năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.country, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.country
+
+- id: M06
+  tier: medium
+  review_status: seed
+  metric_ids: [M20]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Thời gian giao hàng trung bình theo từng tháng năm 2025 là bao nhiêu ngày?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,
+          ROUND(AVG(TIMESTAMP_DIFF(delivered_at, created_at, HOUR)) / 24, 1) AS so_ngay_giao_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE delivered_at IS NOT NULL
+          AND created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+        GROUP BY thang
+
+- id: M07
+  tier: medium
+  review_status: seed
+  metric_ids: [M28]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Phễu chuyển đổi web theo nguồn truy cập từ trước đến nay?"
+      expected_status: awaiting_approval
+      gold_sql: |
+        SELECT traffic_source,
+          COUNT(DISTINCT IF(event_type = 'home', session_id, NULL)) AS phien_trang_chu,
+          COUNT(DISTINCT IF(event_type = 'department', session_id, NULL)) AS phien_nganh_hang,
+          COUNT(DISTINCT IF(event_type = 'product', session_id, NULL)) AS phien_san_pham,
+          COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) AS phien_gio_hang,
+          COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)) AS phien_mua_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        GROUP BY traffic_source
+
+- id: M08
+  tier: medium
+  review_status: approved
+  metric_ids: [M06]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 1/2025 đồ nam và đồ nữ mỗi bên bán được bao nhiêu sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.department, COUNT(oi.id) AS so_san_pham_ban_ra
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202503
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2025-04-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.department
+
+- id: M09
+  tier: medium
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Số khách hàng có mua hàng trong tháng 9/2025 ở từng quốc gia?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.country, COUNT(DISTINCT oi.user_id) AS so_khach_mua
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym = 202509
+          AND oi.created_at >= TIMESTAMP('2025-09-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.country
+
+- id: M10
+  tier: medium
+  review_status: approved
+  metric_ids: [M26]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Lượt truy cập quý 3/2025 chia theo trình duyệt?"
+      expected_status: completed
+      gold_sql: |
+        SELECT browser, COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+        GROUP BY browser
+
+- id: M11
+  tier: medium
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: [inventory_items, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Mỗi kho phân phối hiện còn bao nhiêu đơn vị hàng tồn?"
+      expected_status: completed
+      gold_sql: |
+        SELECT dc.name, COUNTIF(ii.sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON ii.product_distribution_center_id = dc.id
+        GROUP BY dc.name
+
+- id: M12
+  tier: medium
+  review_status: approved
+  metric_ids: [M17]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hàng tồn của đồ nam và đồ nữ đang trị giá bao nhiêu tiền theo giá niêm yết?"
+      expected_status: completed
+      gold_sql: |
+        SELECT product_department, ROUND(SUM(product_retail_price), 2) AS gia_tri_ton_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE sold_at IS NULL
+        GROUP BY product_department
+
+- id: M13
+  tier: medium
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu năm 2025 theo kênh khách đăng ký tài khoản?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.traffic_source, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.traffic_source
+
+- id: M14
+  tier: medium
+  review_status: approved
+  metric_ids: [M27]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ chuyển đổi tháng 8/2025 của từng nguồn truy cập?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source,
+          ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT session_id)) * 100, 1) AS ty_le_chuyen_doi_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202508
+          AND created_at >= TIMESTAMP('2025-08-01')
+          AND created_at < TIMESTAMP('2025-09-01')
+        GROUP BY traffic_source
+
+- id: M15
+  tier: medium
+  review_status: approved
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Khách mới quý 2/2025 chia theo giới tính?"
+      expected_status: completed
+      gold_sql: |
+        SELECT gender, COUNT(id) AS khach_hang_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym BETWEEN 202504 AND 202506
+          AND created_at >= TIMESTAMP('2025-04-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+        GROUP BY gender
+
+- id: M16
+  tier: medium
+  review_status: approved
+  metric_ids: [M07]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "AOV năm 2024 của khách nam so với khách nữ?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.gender, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202401 AND 202412
+          AND oi.created_at >= TIMESTAMP('2024-01-01')
+          AND oi.created_at < TIMESTAMP('2025-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.gender
+
+- id: H01
+  tier: hard
+  review_status: seed
+  metric_ids: [M01, M11]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Top 3 sản phẩm có doanh thu cao nhất trong từng danh mục quý 3/2025?"
+      expected_status: completed
+      gold_sql: |
+        WITH doanh_thu AS (
+          SELECT p.category, p.id AS product_id, p.name AS ten_san_pham, SUM(oi.sale_price) AS doanh_thu_thuan
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE oi.created_ym BETWEEN 202507 AND 202509
+            AND oi.created_at >= TIMESTAMP('2025-07-01')
+            AND oi.created_at < TIMESTAMP('2025-10-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY p.category, p.id, p.name
+        ),
+        xep_hang AS (
+          SELECT category, product_id, ten_san_pham, doanh_thu_thuan,
+            RANK() OVER (PARTITION BY category ORDER BY doanh_thu_thuan DESC) AS hang
+          FROM doanh_thu
+        )
+        SELECT category, product_id, ten_san_pham, ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd, hang
+        FROM xep_hang
+        WHERE hang <= 3
+
+- id: H02
+  tier: hard
+  review_status: seed
+  metric_ids: [M01]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu từng tháng năm 2025 tăng hay giảm bao nhiêu phần trăm so với tháng trước?"
+      expected_status: completed
+      gold_sql: |
+        WITH theo_thang AS (
+          SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, SUM(sale_price) AS doanh_thu_thuan
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+          WHERE created_ym BETWEEN 202501 AND 202512
+            AND created_at >= TIMESTAMP('2025-01-01')
+            AND created_at < TIMESTAMP('2026-01-01')
+            AND status NOT IN ('Cancelled', 'Returned')
+          GROUP BY thang
+        )
+        SELECT thang,
+          ROUND(doanh_thu_thuan, 2) AS doanh_thu_thuan_usd,
+          ROUND(SAFE_DIVIDE(doanh_thu_thuan - LAG(doanh_thu_thuan) OVER (ORDER BY thang), LAG(doanh_thu_thuan) OVER (ORDER BY thang)) * 100, 1) AS tang_truong_pct
+        FROM theo_thang
+
+- id: H03
+  tier: hard
+  review_status: seed
+  metric_ids: [M28]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Phễu chuyển đổi theo nguồn truy cập trong tháng 9/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source,
+          COUNT(DISTINCT IF(event_type = 'home', session_id, NULL)) AS phien_trang_chu,
+          COUNT(DISTINCT IF(event_type = 'department', session_id, NULL)) AS phien_nganh_hang,
+          COUNT(DISTINCT IF(event_type = 'product', session_id, NULL)) AS phien_san_pham,
+          COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) AS phien_gio_hang,
+          COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)) AS phien_mua_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+        GROUP BY traffic_source
+
+- id: H04
+  tier: hard
+  review_status: approved
+  metric_ids: [M29]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ bỏ giỏ hàng từng tháng trong quý 3/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,
+          ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) - COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL))) * 100, 1) AS ty_le_bo_gio_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+        GROUP BY thang
+
+- id: H05
+  tier: hard
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "So sánh doanh thu quý 2 và quý 3 năm 2025 của từng ngành hàng?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.department,
+          ROUND(SUM(IF(oi.created_ym BETWEEN 202504 AND 202506, oi.sale_price, 0)), 2) AS doanh_thu_q2_usd,
+          ROUND(SUM(IF(oi.created_ym BETWEEN 202507 AND 202509, oi.sale_price, 0)), 2) AS doanh_thu_q3_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202504 AND 202509
+          AND oi.created_at >= TIMESTAMP('2025-04-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.department
+
+- id: H06
+  tier: hard
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items, products, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu tháng 9/2025 theo kho phân phối phụ trách sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT dc.name, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON p.distribution_center_id = dc.id
+        WHERE oi.created_ym = 202509
+          AND oi.created_at >= TIMESTAMP('2025-09-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY dc.name
+
+- id: H07
+  tier: hard
+  review_status: approved
+  metric_ids: [M06, M11]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "5 thương hiệu đồ nữ bán được nhiều sản phẩm nhất năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        WITH theo_hang AS (
+          SELECT p.brand, COUNT(oi.id) AS so_san_pham_ban_ra
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE p.department = 'Women'
+            AND oi.created_ym BETWEEN 202501 AND 202512
+            AND oi.created_at >= TIMESTAMP('2025-01-01')
+            AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY p.brand
+        )
+        SELECT brand, so_san_pham_ban_ra
+        FROM (SELECT brand, so_san_pham_ban_ra, RANK() OVER (ORDER BY so_san_pham_ban_ra DESC) AS hang FROM theo_hang)
+        WHERE hang <= 5
+
+- id: H08
+  tier: hard
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2025 mỗi nhóm tuổi có bao nhiêu khách mua hàng?"
+      expected_status: completed
+      gold_sql: |
+        SELECT
+          CASE
+            WHEN u.age < 18 THEN 'Dưới 18'
+            WHEN u.age BETWEEN 18 AND 24 THEN '18-24'
+            WHEN u.age BETWEEN 25 AND 34 THEN '25-34'
+            WHEN u.age BETWEEN 35 AND 44 THEN '35-44'
+            WHEN u.age BETWEEN 45 AND 54 THEN '45-54'
+            WHEN u.age >= 55 THEN '55 trở lên'
+          END AS nhom_tuoi,
+          COUNT(DISTINCT oi.user_id) AS so_khach_mua
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY nhom_tuoi
+
+- id: H09
+  tier: hard
+  review_status: approved
+  metric_ids: [M10]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Những danh mục nào có tỷ lệ hoàn trả trên 13% trong năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category,
+          ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+        GROUP BY p.category
+        HAVING SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100 > 13
+
+- id: H10
+  tier: hard
+  review_status: approved
+  metric_ids: [M20]
+  tables_used: [orders, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Ba quốc gia có thời gian giao hàng trung bình lâu nhất năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        WITH theo_quoc_gia AS (
+          SELECT u.country, AVG(TIMESTAMP_DIFF(o.delivered_at, o.created_at, HOUR)) / 24 AS so_ngay_giao_tb
+          FROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o
+          JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+            ON o.user_id = u.id
+          WHERE o.delivered_at IS NOT NULL
+            AND o.created_ym BETWEEN 202501 AND 202512
+            AND o.created_at >= TIMESTAMP('2025-01-01')
+            AND o.created_at < TIMESTAMP('2026-01-01')
+          GROUP BY u.country
+        )
+        SELECT country, ROUND(so_ngay_giao_tb, 1) AS so_ngay_giao_tb
+        FROM (SELECT country, so_ngay_giao_tb, RANK() OVER (ORDER BY so_ngay_giao_tb DESC) AS hang FROM theo_quoc_gia)
+        WHERE hang <= 3
+
+- id: A01
+  tier: ambiguous
+  review_status: seed
+  metric_ids: [M01]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu theo khu vực?"
+      expected_status: clarification
+
+- id: A02
+  tier: ambiguous
+  review_status: seed
+  metric_ids: [M11]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Top 10 sản phẩm bán chạy năm 2025?"
+      expected_status: clarification
+
+- id: A03
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu theo tháng thế nào?"
+      expected_status: clarification
+
+- id: A04
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Kho nào đang có vấn đề?"
+      expected_status: clarification
+
+- id: A05
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M23, M24]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Số lượng khách hàng năm 2025?"
+      expected_status: clarification
+
+- id: F01
+  tier: followup
+  review_status: seed
+  metric_ids: [M01]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu quý 3/2025 theo từng danh mục sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202507 AND 202509
+          AND oi.created_at >= TIMESTAMP('2025-07-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.category
+    - question_vi: "Còn tháng 8 thì sao?"
+      standalone_vi: "Doanh thu tháng 8/2025 theo từng danh mục sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym = 202508
+          AND oi.created_at >= TIMESTAMP('2025-08-01')
+          AND oi.created_at < TIMESTAMP('2025-09-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.category
+
+- id: F02
+  tier: followup
+  review_status: approved
+  metric_ids: [M04]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Số đơn hàng theo trạng thái trong tháng 3/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT status, COUNT(DISTINCT order_id) AS so_don_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym = 202503
+          AND created_at >= TIMESTAMP('2025-03-01')
+          AND created_at < TIMESTAMP('2025-04-01')
+        GROUP BY status
+    - question_vi: "Vậy cả quý 2 thì sao?"
+      standalone_vi: "Số đơn hàng theo trạng thái trong quý 2/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT status, COUNT(DISTINCT order_id) AS so_don_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202504 AND 202506
+          AND created_at >= TIMESTAMP('2025-04-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+        GROUP BY status
+
+- id: F03
+  tier: followup
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: [inventory_items, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Kho Houston TX hiện còn bao nhiêu đơn vị hàng tồn?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNTIF(ii.sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON ii.product_distribution_center_id = dc.id
+        WHERE dc.name = 'Houston TX'
+    - question_vi: "Chia theo ngành hàng giúp tôi"
+      standalone_vi: "Kho Houston TX hiện còn bao nhiêu đơn vị hàng tồn theo từng ngành hàng?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ii.product_department, COUNTIF(ii.sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON ii.product_distribution_center_id = dc.id
+        WHERE dc.name = 'Houston TX'
+        GROUP BY ii.product_department
+
+- id: F04
+  tier: followup
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu năm 2024 của từng ngành hàng?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.department, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202401 AND 202412
+          AND oi.created_at >= TIMESTAMP('2024-01-01')
+          AND oi.created_at < TIMESTAMP('2025-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.department
+    - question_vi: "Riêng đồ nữ thì từng danh mục được bao nhiêu?"
+      standalone_vi: "Doanh thu năm 2024 của đồ nữ theo từng danh mục sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE p.department = 'Women'
+          AND oi.created_ym BETWEEN 202401 AND 202412
+          AND oi.created_at >= TIMESTAMP('2024-01-01')
+          AND oi.created_at < TIMESTAMP('2025-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.category
+
+- id: F05
+  tier: followup
+  review_status: approved
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tháng 10/2025 có bao nhiêu khách mới theo từng kênh đăng ký?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source, COUNT(id) AS khach_hang_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym = 202510
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2025-11-01')
+        GROUP BY traffic_source
+    - question_vi: "Chỉ tính khách nam thôi"
+      standalone_vi: "Tháng 10/2025 có bao nhiêu khách nam mới theo từng kênh đăng ký?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source, COUNT(id) AS khach_hang_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym = 202510
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2025-11-01')
+          AND gender = 'M'
+        GROUP BY traffic_source
+
+- id: E16
+  tier: easy
+  review_status: approved
+  metric_ids: [M03]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu của những món đã giao xong và không bị trả trong tháng 10/2025 là bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SUM(sale_price), 2) AS doanh_thu_hoan_tat_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202510
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2025-11-01')
+          AND status = 'Complete'
+
+- id: E17
+  tier: easy
+  review_status: approved
+  metric_ids: [M05]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tháng 8/2025 có bao nhiêu đơn không bị hủy hay trả lại?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_hop_le
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym = 202508
+          AND created_at >= TIMESTAMP('2025-08-01')
+          AND created_at < TIMESTAMP('2025-09-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E18
+  tier: easy
+  review_status: approved
+  metric_ids: [M06]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 2/2025 bán được tổng cộng bao nhiêu sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(id) AS so_san_pham_ban_ra
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202504 AND 202506
+          AND created_at >= TIMESTAMP('2025-04-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E19
+  tier: easy
+  review_status: approved
+  metric_ids: [M08]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá bán trung bình của một sản phẩm trong tháng 12/2025 là bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(id)), 2) AS gia_ban_tb_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202512
+          AND created_at >= TIMESTAMP('2025-12-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E20
+  tier: easy
+  review_status: approved
+  metric_ids: [M07]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá trị trung bình mỗi đơn hàng năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E21
+  tier: easy
+  review_status: approved
+  metric_ids: [M09]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tháng 11/2025 bao nhiêu phần trăm đơn bị hủy?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym = 202511
+          AND created_at >= TIMESTAMP('2025-11-01')
+          AND created_at < TIMESTAMP('2025-12-01')
+
+- id: E22
+  tier: easy
+  review_status: approved
+  metric_ids: [M22]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hiện giờ còn bao nhiêu đơn chưa giao đến tay khách, đang xử lý hoặc đang vận chuyển?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_cho_giao
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE status IN ('Processing', 'Shipped')
+
+- id: E23
+  tier: easy
+  review_status: approved
+  metric_ids: [M26]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tháng 7/2025 web có bao nhiêu lượt truy cập?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202507
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-08-01')
+
+- id: E24
+  tier: easy
+  review_status: approved
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Có bao nhiêu khách đăng ký tài khoản mới trong tháng 6/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(id) AS so_khach_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym = 202506
+          AND created_at >= TIMESTAMP('2025-06-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+
+- id: E25
+  tier: easy
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 1/2025 có bao nhiêu khách đã mua hàng?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT user_id) AS so_khach_mua
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202501 AND 202503
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2025-04-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: E26
+  tier: easy
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hiện đồ nữ còn bao nhiêu cái nằm trong kho chưa bán?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNTIF(sold_at IS NULL) AS ton_kho_do_nu
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE product_department = 'Women'
+
+- id: E27
+  tier: easy
+  review_status: approved
+  metric_ids: [M17]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tổng giá trị hàng đang tồn kho tính theo giá niêm yết là bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SUM(product_retail_price), 2) AS gia_tri_ton_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE sold_at IS NULL
+
+- id: E28
+  tier: easy
+  review_status: approved
+  metric_ids: [M18]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hàng đang nằm trong kho trung bình đã bao nhiêu ngày rồi?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(AVG(DATE_DIFF(CURRENT_DATE(), DATE(created_at), DAY)), 1) AS tuoi_ton_tb_ngay
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE sold_at IS NULL
+
+- id: E29
+  tier: easy
+  review_status: approved
+  metric_ids: [M19]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Trung bình hàng nhập kho bao lâu thì bán được?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(AVG(DATE_DIFF(DATE(sold_at), DATE(created_at), DAY)), 1) AS so_ngay_ban_duoc_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE sold_at IS NOT NULL
+
+- id: E30
+  tier: easy
+  review_status: approved
+  metric_ids: [M20]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 3/2025 giao một đơn hàng mất trung bình mấy ngày?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(AVG(TIMESTAMP_DIFF(delivered_at, created_at, HOUR)) / 24, 1) AS so_ngay_giao_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+          AND delivered_at IS NOT NULL
+
+- id: E31
+  tier: easy
+  review_status: approved
+  metric_ids: [M10]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2025 bao nhiêu phần trăm sản phẩm bị khách trả lại?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNTIF(status = 'Returned'), COUNTIF(status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+
+- id: E32
+  tier: easy
+  review_status: approved
+  metric_ids: [M02]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "GMV của quý 4/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SUM(sale_price), 2) AS gmv_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202510 AND 202512
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND status != 'Cancelled'
+
+- id: E33
+  tier: easy
+  review_status: approved
+  metric_ids: [M04]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2025 cửa hàng nhận được bao nhiêu đơn tất cả?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT order_id) AS so_don_hang
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+
+- id: M17
+  tier: medium
+  review_status: approved
+  metric_ids: [M03]
+  tables_used: [order_items, products]
+  order_sensitive: true
+  turns:
+    - question_vi: "Quý 3/2025 danh mục nào có doanh thu đã giao xong cao nhất, cho tôi xem 5 danh mục đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT category, doanh_thu_hoan_tat_usd
+        FROM (
+          SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_hoan_tat_usd,
+            RANK() OVER (ORDER BY SUM(oi.sale_price) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE oi.created_ym BETWEEN 202507 AND 202509
+          AND oi.created_at >= TIMESTAMP('2025-07-01')
+          AND oi.created_at < TIMESTAMP('2025-10-01')
+            AND oi.status = 'Complete'
+          GROUP BY p.category
+        )
+        WHERE hang <= 5
+        ORDER BY doanh_thu_hoan_tat_usd DESC
+
+- id: M18
+  tier: medium
+  review_status: approved
+  metric_ids: [M05]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Số đơn hợp lệ từng tháng của năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(DISTINCT order_id) AS so_don_hop_le
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+        GROUP BY thang
+
+- id: M19
+  tier: medium
+  review_status: approved
+  metric_ids: [M08]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá bán trung bình mỗi món của từng nhóm đồ nam nữ năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.department, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(oi.id)), 2) AS gia_ban_tb_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY p.department
+
+- id: M20
+  tier: medium
+  review_status: approved
+  metric_ids: [M16]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Hiện có tổng cộng bao nhiêu cặp sản phẩm và kho đang sắp hết hàng, tức tồn dưới 3?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(*) AS so_cap_sap_het
+        FROM (
+          SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          GROUP BY product_id, product_distribution_center_id
+          HAVING ton_kho < 3
+        )
+
+- id: M21
+  tier: medium
+  review_status: approved
+  metric_ids: [M17]
+  tables_used: [inventory_items]
+  order_sensitive: true
+  turns:
+    - question_vi: "Danh mục nào đang có giá trị hàng tồn lớn nhất? Lấy 5 danh mục đầu."
+      expected_status: completed
+      gold_sql: |
+        SELECT product_category, gia_tri_ton_usd
+        FROM (
+          SELECT product_category, ROUND(SUM(product_retail_price), 2) AS gia_tri_ton_usd,
+            RANK() OVER (ORDER BY SUM(product_retail_price) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          WHERE sold_at IS NULL
+          GROUP BY product_category
+        )
+        WHERE hang <= 5
+        ORDER BY gia_tri_ton_usd DESC
+
+- id: M22
+  tier: medium
+  review_status: approved
+  metric_ids: [M18]
+  tables_used: [inventory_items]
+  order_sensitive: true
+  turns:
+    - question_vi: "Thương hiệu nào có hàng tồn lâu nhất, 5 thương hiệu đầu thôi, tính theo số ngày trung bình?"
+      expected_status: completed
+      gold_sql: |
+        SELECT product_brand, tuoi_ton_tb_ngay
+        FROM (
+          SELECT product_brand, ROUND(AVG(DATE_DIFF(CURRENT_DATE(), DATE(created_at), DAY)), 1) AS tuoi_ton_tb_ngay,
+            RANK() OVER (ORDER BY AVG(DATE_DIFF(CURRENT_DATE(), DATE(created_at), DAY)) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          WHERE sold_at IS NULL
+          GROUP BY product_brand
+        )
+        WHERE hang <= 5
+        ORDER BY tuoi_ton_tb_ngay DESC
+
+- id: M23
+  tier: medium
+  review_status: approved
+  metric_ids: [M19]
+  tables_used: [inventory_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Đồ nam với đồ nữ bên nào bán nhanh hơn, tính số ngày trung bình từ lúc nhập kho?"
+      expected_status: completed
+      gold_sql: |
+        SELECT product_department, ROUND(AVG(DATE_DIFF(DATE(sold_at), DATE(created_at), DAY)), 1) AS so_ngay_ban_duoc_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+        WHERE sold_at IS NOT NULL
+        GROUP BY product_department
+
+- id: M24
+  tier: medium
+  review_status: approved
+  metric_ids: [M21]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2025 từng tháng mất trung bình bao nhiêu ngày để chuẩn bị xong và giao cho vận chuyển?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang,
+          ROUND(AVG(TIMESTAMP_DIFF(shipped_at, created_at, HOUR)) / 24, 1) AS so_ngay_xu_ly_tb
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND shipped_at IS NOT NULL
+        GROUP BY thang
+
+- id: M25
+  tier: medium
+  review_status: approved
+  metric_ids: [M22]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Đơn chưa giao đang tồn đọng, chia theo trạng thái xử lý hay đang vận chuyển thì mỗi loại bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT status, COUNT(DISTINCT order_id) AS so_don
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE status IN ('Processing', 'Shipped')
+        GROUP BY status
+
+- id: M26
+  tier: medium
+  review_status: approved
+  metric_ids: [M25]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 4/2025 trung bình mỗi khách chi bao nhiêu tiền?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT user_id)), 2) AS doanh_thu_tb_moi_khach_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym BETWEEN 202510 AND 202512
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: M27
+  tier: medium
+  review_status: approved
+  metric_ids: [M26]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Lượt truy cập năm 2025 theo từng nguồn traffic?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source, COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+        GROUP BY traffic_source
+
+- id: M28
+  tier: medium
+  review_status: approved
+  metric_ids: [M29]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 3/2025 bao nhiêu phần trăm phiên bỏ giỏ hàng mà không mua?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL)) - COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL))) * 100, 1) AS ty_le_bo_gio_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+
+- id: M29
+  tier: medium
+  review_status: approved
+  metric_ids: [M23]
+  tables_used: [users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Mỗi tháng của quý 2/2025 có bao nhiêu người mới đăng ký?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, COUNT(id) AS so_khach_moi
+        FROM `querypilot-data01.thelook_ecommerce_dw.users`
+        WHERE created_ym BETWEEN 202504 AND 202506
+          AND created_at >= TIMESTAMP('2025-04-01')
+          AND created_at < TIMESTAMP('2025-07-01')
+        GROUP BY thang
+
+- id: M30
+  tier: medium
+  review_status: approved
+  metric_ids: [M09]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ hủy đơn của đơn đặt bởi nam và nữ năm 2025 khác nhau thế nào?"
+      expected_status: completed
+      gold_sql: |
+        SELECT gender, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+        GROUP BY gender
+
+- id: M31
+  tier: medium
+  review_status: approved
+  metric_ids: [M20]
+  tables_used: [orders, users]
+  order_sensitive: true
+  turns:
+    - question_vi: "Quý 3/2025 giao hàng cho khách ở nước nào mất nhiều ngày nhất, lấy 3 nước đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT country, so_ngay_giao_tb
+        FROM (
+          SELECT u.country, ROUND(AVG(TIMESTAMP_DIFF(o.delivered_at, o.created_at, HOUR)) / 24, 1) AS so_ngay_giao_tb,
+            RANK() OVER (ORDER BY AVG(TIMESTAMP_DIFF(o.delivered_at, o.created_at, HOUR)) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.orders` AS o
+          JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+            ON o.user_id = u.id
+          WHERE o.created_ym BETWEEN 202507 AND 202509
+          AND o.created_at >= TIMESTAMP('2025-07-01')
+          AND o.created_at < TIMESTAMP('2025-10-01')
+            AND o.delivered_at IS NOT NULL
+          GROUP BY u.country
+        )
+        WHERE hang <= 3
+        ORDER BY so_ngay_giao_tb DESC
+
+- id: M32
+  tier: medium
+  review_status: approved
+  metric_ids: [M06]
+  tables_used: [order_items, products]
+  order_sensitive: true
+  turns:
+    - question_vi: "Năm 2025 nhãn hàng nào bán được nhiều sản phẩm nhất, 5 nhãn đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT brand, so_san_pham_ban_ra
+        FROM (
+          SELECT p.brand, COUNT(oi.id) AS so_san_pham_ban_ra,
+            RANK() OVER (ORDER BY COUNT(oi.id) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY p.brand
+        )
+        WHERE hang <= 5
+        ORDER BY so_san_pham_ban_ra DESC
+
+- id: M33
+  tier: medium
+  review_status: approved
+  metric_ids: [M27]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ phiên có mua hàng của từng trình duyệt trong quý 4/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT browser, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT session_id)) * 100, 1) AS ty_le_chuyen_doi_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202510 AND 202512
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+        GROUP BY browser
+
+- id: H11
+  tier: hard
+  review_status: approved
+  metric_ids: [M16]
+  tables_used: [inventory_items, products, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Liệt kê các sản phẩm sắp hết hàng ở kho Chicago, tồn dưới 3, kèm tên sản phẩm giúp tôi."
+      expected_status: completed
+      gold_sql: |
+        SELECT p.name, ii.product_id, COUNTIF(ii.sold_at IS NULL) AS ton_kho
+        FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON ii.product_id = p.id
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON ii.product_distribution_center_id = dc.id
+        WHERE dc.name = 'Chicago IL'
+        GROUP BY ii.product_id, p.name
+        HAVING ton_kho < 3
+
+- id: H12
+  tier: hard
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Năm 2025 trong số khách có mua hàng thì bao nhiêu người mua từ 2 đơn trở lên?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(*) AS so_khach_mua_lai
+        FROM (
+          SELECT user_id
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+          WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+            AND status NOT IN ('Cancelled', 'Returned')
+          GROUP BY user_id
+          HAVING COUNT(DISTINCT order_id) >= 2
+        )
+
+- id: H13
+  tier: hard
+  review_status: approved
+  metric_ids: [M07]
+  tables_used: [order_items, users]
+  order_sensitive: true
+  turns:
+    - question_vi: "Quý 4/2025 giá trị đơn trung bình theo từng nguồn khách đến, nguồn nào cao nhất thì đứng đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.traffic_source, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202510 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-10-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.traffic_source
+        ORDER BY aov_usd DESC
+
+- id: H14
+  tier: hard
+  review_status: approved
+  metric_ids: [M01, M11]
+  tables_used: [order_items, products]
+  order_sensitive: true
+  turns:
+    - question_vi: "Với mỗi nhóm đồ nam nữ, cho tôi 3 nhãn hàng doanh thu cao nhất năm 2025."
+      expected_status: completed
+      gold_sql: |
+        SELECT department, brand, doanh_thu_thuan_usd
+        FROM (
+          SELECT p.department, p.brand, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd,
+            RANK() OVER (PARTITION BY p.department ORDER BY SUM(oi.sale_price) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY p.department, p.brand
+        )
+        WHERE hang <= 3
+        ORDER BY department, doanh_thu_thuan_usd DESC
+
+- id: H15
+  tier: hard
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items]
+  order_sensitive: true
+  turns:
+    - question_vi: "Doanh thu cộng dồn qua từng tháng của năm 2025 là bao nhiêu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT thang, ROUND(SUM(doanh_thu) OVER (ORDER BY thang), 2) AS doanh_thu_luy_ke_usd
+        FROM (
+          SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, SUM(sale_price) AS doanh_thu
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+          WHERE created_ym BETWEEN 202501 AND 202512
+          AND created_at >= TIMESTAMP('2025-01-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+            AND status NOT IN ('Cancelled', 'Returned')
+          GROUP BY thang
+        )
+        ORDER BY thang
+
+- id: H16
+  tier: hard
+  review_status: approved
+  metric_ids: [M10]
+  tables_used: [order_items, products]
+  order_sensitive: true
+  turns:
+    - question_vi: "Danh mục nào có tỷ lệ trả hàng cao nhất năm 2025, chỉ xét danh mục bán trên 500 sản phẩm, lấy 5 danh mục đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT category, ty_le_hoan_tra_pct
+        FROM (
+          SELECT p.category,
+            ROUND(SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) * 100, 1) AS ty_le_hoan_tra_pct,
+            RANK() OVER (ORDER BY SAFE_DIVIDE(COUNTIF(oi.status = 'Returned'), COUNTIF(oi.status != 'Cancelled')) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+            ON oi.product_id = p.id
+          WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          GROUP BY p.category
+          HAVING COUNTIF(oi.status != 'Cancelled') > 500
+        )
+        WHERE hang <= 5
+        ORDER BY ty_le_hoan_tra_pct DESC
+
+- id: H17
+  tier: hard
+  review_status: approved
+  metric_ids: [M15, M06]
+  tables_used: [inventory_items, order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Những sản phẩm có bán trong quý 4/2025 mà hiện còn dưới 3 đơn vị ở ít nhất một kho thì có bao nhiêu sản phẩm?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(DISTINCT sold.product_id) AS so_san_pham
+        FROM (
+          SELECT oi.product_id
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          WHERE oi.created_ym BETWEEN 202510 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-10-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY oi.product_id
+        ) AS sold
+        JOIN (
+          SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          GROUP BY product_id, product_distribution_center_id
+          HAVING ton_kho < 3
+        ) AS low
+          ON sold.product_id = low.product_id
+
+- id: H18
+  tier: hard
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 3/2025 có bao nhiêu khách mua từ 3 đơn trở lên?"
+      expected_status: completed
+      gold_sql: |
+        SELECT COUNT(*) AS so_khach
+        FROM (
+          SELECT user_id
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+          WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+            AND status NOT IN ('Cancelled', 'Returned')
+          GROUP BY user_id
+          HAVING COUNT(DISTINCT order_id) >= 3
+        )
+
+- id: H19
+  tier: hard
+  review_status: approved
+  metric_ids: [M28]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Quý 3/2025 từ bước bỏ vào giỏ sang bước mua hàng thì tỷ lệ chuyển bước là bao nhiêu phần trăm cho từng nguồn truy cập?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source,
+          ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(event_type = 'purchase', session_id, NULL)), COUNT(DISTINCT IF(event_type = 'cart', session_id, NULL))) * 100, 1) AS ty_le_cart_sang_purchase_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+        GROUP BY traffic_source
+
+- id: H20
+  tier: hard
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Trong năm 2025 tháng nào doanh thu tăng mạnh nhất so với tháng liền trước?"
+      expected_status: completed
+      gold_sql: |
+        SELECT thang, tang_truong_pct
+        FROM (
+          SELECT thang, ROUND(SAFE_DIVIDE(doanh_thu - LAG(doanh_thu) OVER (ORDER BY thang), LAG(doanh_thu) OVER (ORDER BY thang)) * 100, 1) AS tang_truong_pct
+          FROM (
+            SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, SUM(sale_price) AS doanh_thu
+            FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+            WHERE created_ym BETWEEN 202412 AND 202512
+          AND created_at >= TIMESTAMP('2024-12-01')
+          AND created_at < TIMESTAMP('2026-01-01')
+              AND status NOT IN ('Cancelled', 'Returned')
+            GROUP BY thang
+          )
+        )
+        WHERE thang >= DATE '2025-01-01'
+        QUALIFY RANK() OVER (ORDER BY tang_truong_pct DESC) = 1
+
+- id: H21
+  tier: hard
+  review_status: approved
+  metric_ids: []
+  tables_used: [inventory_items, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Kho nào đã bán ra tỷ lệ hàng cao nhất so với tổng hàng từng nhập?"
+      expected_status: completed
+      gold_sql: |
+        SELECT name, ty_le_ban_pct
+        FROM (
+          SELECT dc.name, ROUND(SAFE_DIVIDE(COUNTIF(ii.sold_at IS NOT NULL), COUNT(*)) * 100, 1) AS ty_le_ban_pct,
+            RANK() OVER (ORDER BY SAFE_DIVIDE(COUNTIF(ii.sold_at IS NOT NULL), COUNT(*)) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items` AS ii
+          JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+            ON ii.product_distribution_center_id = dc.id
+          GROUP BY dc.name
+        )
+        WHERE hang <= 1
+
+- id: H22
+  tier: hard
+  review_status: approved
+  metric_ids: [M25]
+  tables_used: [order_items, users]
+  order_sensitive: true
+  turns:
+    - question_vi: "Năm 2025 khách ở nước nào chi tiêu trung bình mỗi người cao nhất, xét các nước có trên 200 khách mua, 5 nước đầu?"
+      expected_status: completed
+      gold_sql: |
+        SELECT country, doanh_thu_tb_moi_khach_usd
+        FROM (
+          SELECT u.country, ROUND(SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.user_id)), 2) AS doanh_thu_tb_moi_khach_usd,
+            RANK() OVER (ORDER BY SAFE_DIVIDE(SUM(oi.sale_price), COUNT(DISTINCT oi.user_id)) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+            ON oi.user_id = u.id
+          WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY u.country
+          HAVING COUNT(DISTINCT oi.user_id) > 200
+        )
+        WHERE hang <= 5
+        ORDER BY doanh_thu_tb_moi_khach_usd DESC
+
+- id: A06
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Gần đây bán được nhiều không?"
+      expected_status: clarification
+
+- id: A07
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M11]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Sản phẩm nào đang bán chạy nhất tháng 10/2025?"
+      expected_status: clarification
+
+- id: A08
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M24]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Khách hàng nào đáng giá nhất?"
+      expected_status: clarification
+
+- id: A09
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M27]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ chuyển đổi thế nào?"
+      expected_status: clarification
+
+- id: A10
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M15]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Khu vực nào đang thiếu hàng?"
+      expected_status: clarification
+
+- id: A11
+  tier: ambiguous
+  review_status: approved
+  metric_ids: [M07]
+  tables_used: []
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá trị đơn trung bình của khu vực châu Âu?"
+      expected_status: clarification
+
+- id: F06
+  tier: followup
+  review_status: approved
+  metric_ids: [M03]
+  tables_used: [order_items, products]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu đã giao xong quý 2/2025 theo từng danh mục?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_hoan_tat_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202504 AND 202506
+          AND oi.created_at >= TIMESTAMP('2025-04-01')
+          AND oi.created_at < TIMESTAMP('2025-07-01')
+          AND oi.status = 'Complete'
+        GROUP BY p.category
+    - question_vi: "Thế quý 4 thì sao?"
+      standalone_vi: "Doanh thu đã giao xong quý 4/2025 theo từng danh mục?"
+      expected_status: completed
+      gold_sql: |
+        SELECT p.category, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_hoan_tat_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.products` AS p
+          ON oi.product_id = p.id
+        WHERE oi.created_ym BETWEEN 202510 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-10-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status = 'Complete'
+        GROUP BY p.category
+
+- id: F07
+  tier: followup
+  review_status: approved
+  metric_ids: [M26]
+  tables_used: [events]
+  order_sensitive: false
+  turns:
+    - question_vi: "Lượt truy cập tháng 5/2025 theo nguồn traffic?"
+      expected_status: completed
+      gold_sql: |
+        SELECT traffic_source, COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202505
+          AND created_at >= TIMESTAMP('2025-05-01')
+          AND created_at < TIMESTAMP('2025-06-01')
+        GROUP BY traffic_source
+    - question_vi: "Còn theo trình duyệt?"
+      standalone_vi: "Lượt truy cập tháng 5/2025 theo trình duyệt?"
+      expected_status: completed
+      gold_sql: |
+        SELECT browser, COUNT(DISTINCT session_id) AS so_phien
+        FROM `querypilot-data01.thelook_ecommerce_dw.events`
+        WHERE created_ym = 202505
+          AND created_at >= TIMESTAMP('2025-05-01')
+          AND created_at < TIMESTAMP('2025-06-01')
+        GROUP BY browser
+
+- id: F08
+  tier: followup
+  review_status: approved
+  metric_ids: [M07]
+  tables_used: [order_items]
+  order_sensitive: false
+  turns:
+    - question_vi: "Giá trị đơn trung bình tháng 9/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202509
+          AND created_at >= TIMESTAMP('2025-09-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+    - question_vi: "Tháng 10 thì sao?"
+      standalone_vi: "Giá trị đơn trung bình tháng 10/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS aov_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items`
+        WHERE created_ym = 202510
+          AND created_at >= TIMESTAMP('2025-10-01')
+          AND created_at < TIMESTAMP('2025-11-01')
+          AND status NOT IN ('Cancelled', 'Returned')
+
+- id: F09
+  tier: followup
+  review_status: approved
+  metric_ids: [M16]
+  tables_used: [inventory_items, distribution_centers]
+  order_sensitive: false
+  turns:
+    - question_vi: "Mỗi kho có bao nhiêu cặp sản phẩm đang tồn dưới 3?"
+      expected_status: completed
+      gold_sql: |
+        SELECT dc.name, COUNT(*) AS so_cap_sap_het
+        FROM (
+          SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          GROUP BY product_id, product_distribution_center_id
+          HAVING ton_kho < 3
+        ) AS low
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON low.product_distribution_center_id = dc.id
+        GROUP BY dc.name
+    - question_vi: "Nếu ngưỡng là dưới 5 thì sao?"
+      standalone_vi: "Mỗi kho có bao nhiêu cặp sản phẩm đang tồn dưới 5?"
+      expected_status: completed
+      gold_sql: |
+        SELECT dc.name, COUNT(*) AS so_cap_sap_het
+        FROM (
+          SELECT product_id, product_distribution_center_id, COUNTIF(sold_at IS NULL) AS ton_kho
+          FROM `querypilot-data01.thelook_ecommerce_dw.inventory_items`
+          GROUP BY product_id, product_distribution_center_id
+          HAVING ton_kho < 5
+        ) AS low
+        JOIN `querypilot-data01.thelook_ecommerce_dw.distribution_centers` AS dc
+          ON low.product_distribution_center_id = dc.id
+        GROUP BY dc.name
+
+- id: F10
+  tier: followup
+  review_status: approved
+  metric_ids: [M09]
+  tables_used: [orders]
+  order_sensitive: false
+  turns:
+    - question_vi: "Tỷ lệ hủy đơn từng tháng quý 3/2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+        GROUP BY thang
+    - question_vi: "Giờ xem riêng đơn của nữ thôi"
+      standalone_vi: "Tỷ lệ hủy đơn từng tháng quý 3/2025 của đơn do nữ đặt?"
+      expected_status: completed
+      gold_sql: |
+        SELECT DATE_TRUNC(DATE(created_at), MONTH) AS thang, ROUND(SAFE_DIVIDE(COUNT(DISTINCT IF(status = 'Cancelled', order_id, NULL)), COUNT(DISTINCT order_id)) * 100, 1) AS ty_le_huy_pct
+        FROM `querypilot-data01.thelook_ecommerce_dw.orders`
+        WHERE created_ym BETWEEN 202507 AND 202509
+          AND created_at >= TIMESTAMP('2025-07-01')
+          AND created_at < TIMESTAMP('2025-10-01')
+          AND gender = 'F'
+        GROUP BY thang
+
+- id: F11
+  tier: followup
+  review_status: approved
+  metric_ids: [M01]
+  tables_used: [order_items, users]
+  order_sensitive: false
+  turns:
+    - question_vi: "Doanh thu thuần năm 2025 theo từng quốc gia?"
+      expected_status: completed
+      gold_sql: |
+        SELECT u.country, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd
+        FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+        JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+          ON oi.user_id = u.id
+        WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+          AND oi.status NOT IN ('Cancelled', 'Returned')
+        GROUP BY u.country
+    - question_vi: "Lấy 5 nước cao nhất thôi"
+      standalone_vi: "Top 5 quốc gia có doanh thu thuần cao nhất năm 2025?"
+      expected_status: completed
+      gold_sql: |
+        SELECT country, doanh_thu_thuan_usd
+        FROM (
+          SELECT u.country, ROUND(SUM(oi.sale_price), 2) AS doanh_thu_thuan_usd,
+            RANK() OVER (ORDER BY SUM(oi.sale_price) DESC) AS hang
+          FROM `querypilot-data01.thelook_ecommerce_dw.order_items` AS oi
+          JOIN `querypilot-data01.thelook_ecommerce_dw.users` AS u
+            ON oi.user_id = u.id
+          WHERE oi.created_ym BETWEEN 202501 AND 202512
+          AND oi.created_at >= TIMESTAMP('2025-01-01')
+          AND oi.created_at < TIMESTAMP('2026-01-01')
+            AND oi.status NOT IN ('Cancelled', 'Returned')
+          GROUP BY u.country
+        )
+        WHERE hang <= 5
+        ORDER BY doanh_thu_thuan_usd DESC

@@ -12,3 +12,199 @@
 - `2026-12-03 20:48` · `2d6b9c2` (`chore/auto-bootstrap-hooks-and-worklog`) **Nguyễn Tuấn Thành** — chore(workflow): tự động chạy setup_hooks khi dùng AI, chặn push thẳng main/develop và kiểm tra WORKLOG trên PR · *8 file(s)*
 - `2026-12-03 21:16` · `a10d4dd` (`docs/align-3-sprint-roadmap`) **Nguyễn Tuấn Thành** — docs(pm): đồng bộ Roadmap 3 Sprint (03-08/12, 09-14/12, 15-21/12) với GitHub Project #6 · *3 file(s)*
 - `2026-12-03 21:30` · `a7325c0` (`docs/assign-fe-to-han`) **Nguyễn Tuấn Thành** — docs(pm): cập nhật Hân (@Nghanle05) phụ trách chính QueryPilot-FE · *5 file(s)*
+- `2026-12-04 01:16` · `f7451a3` (`docs/ba-user-docs`) **nghan** — docs(ba): thêm business glossary, user journey và user stories (#2) · *4 file(s)*
+- `2026-12-03 22:54` · `205378a` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): finalize TheLook E-Commerce domain, add BigQuery setup script and data_model.md (#1) · *4 file(s)*
+- `2026-12-04 08:05` · `3177a1c` (`docs/data-model-thelook`) **maivtn-0764** — docs(data): refine terminology and formatting across data model specification (#1) · *4 file(s)*
+- `2026-12-04 08:14` · `3e0699f` (`docs/data-model-thelook`) **maivtn-0764** — docs(readme): standardize formatting and remove emojis in docs index (#1) · *1 file(s)*
+- `2026-12-05 09:14` · `e6b8601` (`docs/data-model-thelook`) **Từ Hữu Minh Vũ** — fix(data): preserve existing tables and separate cost and permission cases (#1) · *3 file(s)*
+- `2026-12-03 22:30` · `1847f54` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — feat(backend): add authenticated FastAPI skeleton and guarded BigQuery adapter (#5) · *18 file(s)*
+- `2026-12-04 07:55` · `1fa41c5` (`feat/be-init-fastapi-ci`) **Từ Hữu Minh Vũ** — fix(bigquery): use team warehouse and verify live dry-run (#5) · *5 file(s)*
+- `2026-12-03 22:13` · `822ebe1` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): specify QueryPilot API and safety gates (#3) · *7 file(s)*
+- `2026-12-03 22:16` · `7157d87` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): clarify approval retries and audit pagination (#3) · *1 file(s)*
+- `2026-12-03 22:25` · `8119427` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): collect issue 3 diagrams and acceptance results · *2 file(s)*
+- `2026-12-04 07:55` · `fcdeba7` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): align API and policy with team warehouse (#3) · *3 file(s)*
+- `2026-12-04 08:20` · `e562aef` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(report): explain architecture for PO and export diagrams (#3) · *5 file(s)*
+- `2026-12-04 09:00` · `2b62f16` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): show layers and developer ownership (#3) · *3 file(s)*
+- `2026-12-04 09:07` · `e9fe10a` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): expand layered design and acceptance report (#3) · *4 file(s)*
+- `2026-12-04 09:13` · `24acd1c` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(architecture): map delivery stages and query states (#3) · *5 file(s)*
+- `2026-12-05 09:58` · `5f33e9b` (`docs/arch-api-safety`) **Từ Hữu Minh Vũ** — docs(api): address admin and history contract review (#3) · *4 file(s)*
+- `2026-12-05 20:45` · `f45ac8a` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — feat(warehouse): validate TheLook previews and enforce dry-run decisions (#18) · *7 file(s)*
+- `2026-12-05 20:46` · `9f81e00` (`codex/issue-18-query-preview`) **Từ Hữu Minh Vũ** — fix(warehouse): respect BigQuery case-insensitive range names · *2 file(s)*
+- `2026-12-05 17:45` · `c6a0d3e` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): viết evaluation_plan và thiết kế RAG schema/few-shot (#4) · *8 file(s)*
+- `2026-12-05 18:18` · `e246afe` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): rút gọn evaluation_plan và rag_design theo đúng trọng tâm (#4) · *4 file(s)*
+- `2026-12-05 18:50` · `0d4d196` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): ghi số đo BigQuery cho câu hỏi hạt giống và thu hẹp M03 (#4) · *1 file(s)*
+- `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*
+- `2026-12-06 11:09` · `4a1530c` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — feat(agent): connect query plan API to SQL preview (#18) · *12 file(s)*
+- `2026-12-06 16:38` · `b73aa78` (`feat/query-plan-api`) **Từ Hữu Minh Vũ** — fix(agent): address query plan review feedback · *6 file(s)*
+- `2026-12-05 18:52` · `1d28b0d` (`docs/evaluation-plan-rag`) **maivtn-0764** — docs(eval): thêm script tái lập số đo BigQuery cho đáp án chuẩn (#4) · *4 file(s)*- `2026-12-06 11:36` · `2d282ce` (`docs/ba-user-docs`) **nghan** — docs(ba): tách ca COST_LIMIT/ACCESS_DENIED (Case C) và cập nhật trạng thái câu hỏi mở theo review PR #17 · *2 file(s)*
+- `2026-12-06 11:41` · `f8149ae` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả xử lý review PR #17 · *1 file(s)*
+- `2026-12-06 12:17` · `e2187c2` (`docs/ba-user-docs`) **nghan** — docs(ba): đủ body execute/feedback và ngưỡng tồn kho mặc định 3 theo O-03 (review PR #17) · *3 file(s)*
+- `2026-12-06 12:18` · `23141c0` (`docs/ba-user-docs`) **nghan** — docs(worklog): ghi kết quả sửa vòng 2 PR #17 · *1 file(s)*
+- `2026-12-06 15:39` · `4d803dc` (`docs/project-output`) **Từ Hữu Minh Vũ** — docs(architecture): add Sprint 1 overview diagram · *3 file(s)*
+- `2026-12-07 19:52` · `202b8a9` (`feat/query-execute`) **Từ Hữu Minh Vũ** — feat(agent): execute approved query previews (#18) · *8 file(s)*
+- `2026-12-07 20:23` · `0b74ff2` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): document verified Supabase shared setup for #24 · *2 file(s)*
+- `2026-12-07 21:21` · `558a26c` (`chore/infra-supabase-setup`) **Nguyễn Tuấn Thành** — docs(infra): finalize OpenAI gpt-5.4-mini and embedding config for #24 · *2 file(s)*
+- `2026-12-08 08:01` · `d18a812` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): add midterm demo plan for 2026-12-10 · *2 file(s)*
+- `2026-12-08 08:04` · `02d68d5` (`docs/demo-plan-10-12`) **Nguyễn Tuấn Thành** — docs(pm): remove Excel references from 10/12 demo plan · *1 file(s)*
+- `2026-12-08 19:13` · `bc3a205` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — feat(agent): thêm chart_spec, insight tiếng Việt và giới hạn hỏi lại 2 vòng (#18) · *13 file(s)*
+- `2026-12-08 20:01` · `dd9c717` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): truyền current_date_utc giữ đúng kỳ thời gian và tăng timeout kết nối (#18) · *4 file(s)*
+- `2026-12-08 20:28` · `a2b73ae` (`feat/chart-insight-clarification`) **Từ Hữu Minh Vũ** — fix(agent): chặn sớm thao tác cấm, tinh chỉnh prompt phễu/toàn thời gian và bỏ cột toàn 0 khỏi biểu đồ (#18) · *5 file(s)*
+- `2026-12-08 21:54` · `90594af` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): nạp schema, few-shot và cài đặt tầng truy xuất pgvector (#21) · *12 file(s)*
+- `2026-12-08 21:54` · `d37c124` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): bộ câu hỏi 51 lượt và bộ chạy thí nghiệm so sánh RAG (#21) · *14 file(s)*
+- `2026-12-08 22:25` · `2a0f53d` (`docs/ba-user-journey-fixes`) **nghan** — docs(ba): đồng bộ user_journey, user_stories, glossary theo BE #18 · *4 file(s)*
+- `2026-12-08 22:31` · `727ab9b` (`docs/ba-user-journey-fixes`) **nghan** — docs(worklog): ghi số PR đồng bộ tài liệu BA · *1 file(s)*
+- `2026-12-08 23:23` · `1c95f6a` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): báo cáo thí nghiệm RAG lần chạy 1 trên 6 cấu hình (#21) · *9 file(s)*
+- `2026-12-08 23:31` · `79dc3f7` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): chuẩn hóa báo cáo thí nghiệm RAG theo dạng tài liệu nghiệp vụ (#21) · *1 file(s)*
+- `2026-12-08 23:48` · `ebb7ce4` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): lưu kết quả lần chạy 2 đang thực hiện của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 00:22` · `a03decd` (`feat/rag-schema-indexing`) **maivtn-0764** — test(eval): cập nhật kết quả lần chạy 2 và một phần lần chạy 3 của thí nghiệm RAG (#21) · *2 file(s)*
+- `2026-12-09 05:24` · `dbb882b` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(eval): cập nhật báo cáo thí nghiệm RAG theo kết quả đủ 3 lần chạy (#21) · *4 file(s)*
+- `2026-12-09 05:29` · `a58f6a7` (`feat/rag-schema-indexing`) **maivtn-0764** — feat(rag): script nạp dữ liệu vector vào Supabase và cài đặt SchemaIndexer.areindex (#21) · *6 file(s)*
+- `2026-12-09 08:00` · `1244bbc` (`feat/rag-schema-indexing`) **maivtn-0764** — docs(rag): sửa lại bối cảnh thí nghiệm trong spec cho đúng nội dung review (#21) · *1 file(s)*
+- `2026-12-09 08:06` · `942ffd8` (`feat/rag-schema-indexing`) **maivtn-0764** — fix(eval): dừng thí nghiệm khi API mô hình từ chối request, tách 112 lượt lỗi key khỏi kết quả (#21) · *3 file(s)*
+- `2026-12-09 08:19` · `4c40359` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — fix(rag): areindex nhận id dạng orders.status theo api_spec (#21) · *2 file(s)*
+- `2026-12-09 08:19` · `89acc09` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi quyết định gọi thẳng pgvector, không dùng LlamaIndex (#21) · *3 file(s)*
+- `2026-12-09 08:19` · `2f918f7` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): đính chính kết quả thí nghiệm RAG sau khi chạy lại 112 lượt lỗi key, thêm phân tích chi phí (#21) · *5 file(s)*
+- `2026-12-09 08:21` · `1416539` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(rag): ghi nhận đã nạp dữ liệu vector lên Supabase và kết quả kiểm chứng (#21) · *2 file(s)*
+- `2026-12-09 08:24` · `de2a826` (`fix/rag-ablation-provider-errors`) **maivtn-0764** — docs(eval): ghi kết quả đối chiếu truy xuất pgvector với kho trong bộ nhớ trên 51 câu (#21) · *1 file(s)*
+- `2026-12-09 18:10` · `a3720f4` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — docs(admin): spec và kế hoạch API quản trị schema, ngưỡng và nhật ký G-01 · *2 file(s)*
+- `2026-12-09 18:10` · `4ae203b` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — feat(admin): API quản trị schema, ngưỡng vận hành và nhật ký truy vấn P0 (G-01) · *9 file(s)*
+- `2026-12-09 18:12` · `0b4ae90` (`feat/admin-schema-settings-logs`) **Từ Hữu Minh Vũ** — fix(admin): redact không còn che ngày giờ ISO và số nguyên hợp lệ · *3 file(s)*
+- `2026-12-09 09:04` · `7c101fc` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — feat(chat): bổ sung conversations, revise, cancel, feedback và ngữ cảnh insight (#18) · *5 file(s)*
+- `2026-12-09 09:16` · `1eae835` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — fix(chat): phân trang lịch sử không rớt hội thoại mới và đọc lại snapshot khi hết hạn đồng thời (#18) · *3 file(s)*
+- `2026-12-09 09:37` · `1ee80b4` (`feat/chat-history-revise-cancel-feedback`) **Từ Hữu Minh Vũ** — perf(chat): chỉ chọn trường question từ JSON snapshot khi tải danh sách hội thoại (#18) · *2 file(s)*
+- `2026-12-09 09:09` · `e8be585` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): đồng bộ sơ đồ kiến trúc và tài liệu sang pgvector RAG thay LlamaIndex (#21) · *8 file(s)*
+- `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
+- `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
+- `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
+- `2026-12-09 21:44` · `cc6a48b` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide HTML báo cáo giữa kỳ và quy ước chia vùng chỉnh sửa · *7 file(s)*
+- `2026-12-09 21:46` · `4c6a658` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật quy tắc Git, cả nhóm làm chung nhánh docs/slides-html · *1 file(s)*
+- `2026-12-09 21:46` · `f44b1ff` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ nhánh chung chỉ áp dụng cho bộ slide · *1 file(s)*
+- `2026-12-09 22:03` · `d847c0c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm 3 slide ROI có căn cứ số liệu · *1 file(s)*
+- `2026-12-09 22:11` · `9a91988` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại phần ROI thành 2 slide so sánh trước và sau · *1 file(s)*
+- `2026-12-09 22:26` · `5b82fa9` (`docs/slides-html`) **maivtn-0764** — docs(slides): đồng bộ nội dung từ Canva sang bộ slide HTML · *1 file(s)*
+- `2026-12-09 22:48` · `feb3235` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa phần độ đo lên trước ROI và gộp thiết lập với kết quả thực nghiệm · *1 file(s)*
+- `2026-12-09 23:15` · `e674b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): tô xanh giá trị tốt nhất và thêm giải thích khi rê chuột ở slide thực nghiệm · *1 file(s)*
+- `2026-12-09 23:23` · `2562377` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ giới hạn mô hình đo và bỏ ý BA rà soát ở slide thực nghiệm · *1 file(s)*
+- `2026-12-09 23:57` · `4b56b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide dataset, đổi tên độ đo kèm cách tính và cân lại ô giới hạn · *1 file(s)*
+- `2026-12-10 00:28` · `bac36c1` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ sơ đồ dataset với tên tiếng Việt, mô tả bảng và nhấn bảng order_items · *1 file(s)*
+- `2026-12-10 00:33` · `c983827` (`docs/slides-html`) **maivtn-0764** — docs(slides): chỉnh sơ đồ dataset theo kiểu mermaid gốc, dòng cao và chữ to hơn · *1 file(s)*
+- `2026-12-10 01:58` · `e322e04` (`docs/slides-html`) **nghan** — docs(slides): thay 3 slide ROI bằng 2 slide chi phí đầu tư và hiệu quả đầu tư · *1 file(s)*
+- `2026-12-10 08:02` · `ff0dc3c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm giải thích MMR và token khi rê chuột, thống nhất định dạng số và làm rõ giới hạn ở slide thực nghiệm · *1 file(s)*
+- `2026-12-10 08:07` · `31919de` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại giới hạn về quy mô bộ test ở slide thực nghiệm · *1 file(s)*
+- `2026-12-10 08:17` · `49640df` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa bảng order_items lên đầu bên trái sơ đồ dataset, bỏ đơn vị token và dùng dấu cách ngăn hàng nghìn · *1 file(s)*
+- `2026-12-10 08:19` · `68b7d53` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm công thức và ví dụ minh họa vào giải thích MMR · *1 file(s)*
+- `2026-12-10 08:21` · `0d69d21` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng công thức MMR có trọng số đúng với code · *1 file(s)*
+- `2026-12-10 08:23` · `878df24` (`docs/slides-html`) **maivtn-0764** — docs(slides): ví dụ MMR từng lượt với câu hỏi cụ thể · *1 file(s)*
+- `2026-12-10 08:27` · `f65d135` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng câu mẫu có thật trong kho cho ví dụ MMR · *1 file(s)*
+- `2026-12-10 08:28` · `2401908` (`docs/slides-html`) **maivtn-0764** — docs(slides): rê chuột vào bước chọn ví dụ để xem vài câu mẫu SQL trong kho · *1 file(s)*
+- `2026-12-10 08:38` · `f8c4578` (`docs/slides-html`) **maivtn-0764** — docs(slides): đổi tên inventory_items thành hàng nhập kho cho đúng nghĩa · *1 file(s)*
+- `2026-12-10 08:41` · `3306858` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ số câu được chấm ở mỗi lượt MMR · *1 file(s)*
+- `2026-12-10 08:42` · `3c28452` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại ý schema đưa nguyên vào prompt ở bước sinh SQL · *1 file(s)*
+- `2026-12-10 08:43` · `0ec1645` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại bước kiểm tra an toàn cho dễ hiểu · *1 file(s)*
+- `2026-12-11 08:00` · `c078667` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng tên chuẩn Schema Linking Recall thay cho Column Recall · *1 file(s)*
+- `2026-12-11 08:01` · `7f5f67f` (`docs/slides-html`) **maivtn-0764** — docs(slides): thay tên tự đặt Silent Error Rate bằng Executable SQL Rate trừ EX · *1 file(s)*
+- `2026-12-11 08:06` · `ff99799` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm hàng chi phí tiền và độ trễ vào bảng thực nghiệm · *1 file(s)*
+- `2026-12-11 10:13` · `1d3e97c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm nguồn tham chiếu Spider, BIRD và tiêu chí chia mức cho bộ test ở slide thực nghiệm · *1 file(s)*
+- `2026-12-17 04:50` · `081b6e5` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm kết quả đo lại trên gpt-5.6-luna và 110 lượt hỏi (#49) · *1 file(s)*
+- `2026-12-17 05:18` · `40a9182` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật kho ví dụ ở slide 8 thành 41 cặp · *1 file(s)*
+- `2026-12-17 05:19` · `84052fd` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật 41 ví dụ ở slide 6 và model embedding trong notes slide 8 · *1 file(s)*
+- `2026-12-17 05:21` · `db95bc0` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật model và nơi triển khai ở slide 5 và 6 · *1 file(s)*
+- `2026-12-17 05:52` · `f038059` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide kết quả benchmark 110 lượt và UAT (#49, #62) · *1 file(s)*
+- `2026-12-17 06:25` · `9e4f64c` (`docs/slides-html`) **nghan** — docs(slides): thay slide ROI giả lập bằng chi phí đo thật và đơn giá chính thức, cập nhật độ chính xác 80,0% trên 110 câu · *1 file(s)*
+- `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
+- `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
+- `2026-12-09 22:57` · `13c3061` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): thêm checklist kiểm thử E2E trước Deploy P0 (#36) · *1 file(s)*
+- `2026-12-09 23:07` · `1c9ad37` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): mở hàm ngày giờ cho mốc tương đối và siết prompt (#36) · *4 file(s)*
+- `2026-12-10 07:45` · `ec86a55` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): cho phép COALESCE(tổng hợp, 0) và ghi log lý do chặn (#36) · *4 file(s)*
+- `2026-12-10 08:20` · `65389e8` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(prompt): "kênh" dùng users.traffic_source, không gán cột cho bảng khác (#36) · *2 file(s)*
+- `2026-12-10 08:45` · `c169a56` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(sql_policy): bộ 100 câu hỏi test, nới luật hằng số đúng chỗ và siết prompt (#36) · *9 file(s)*
+- `2026-12-10 18:25` · `9001297` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa phần BE của BUG-01..04 trong báo cáo E2E 10/12 (#36) · *9 file(s)*
+- `2026-12-10 20:00` · `1bdb971` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(plan): xét tiêu chí "bán chạy" trên lời người dùng, chạy lại 100 câu trên cổng FPT (#36) · *6 file(s)*
+- `2026-12-10 20:36` · `ffb9e10` (`fix/tune-glm-5.3`) **Từ Hữu Minh Vũ** — fix(agent): tinh chỉnh luật và prompt cho Azure:gpt-5.6-luna trên cổng FPT AI (#36) · *7 file(s)*
+- `2026-12-10 21:41` · `00c4bc9` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(agent): nhận biết câu ngoài luồng và báo rõ lý do chặn (góp ý demo 10/12) · *16 file(s)*
+- `2026-12-10 22:08` · `66886da` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — test(agent): thêm 10 câu prompt injection, báo chặn khi cổng LLM lọc nội dung · *8 file(s)*
+- `2026-12-10 22:13` · `4e1722a` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — fix(api): chỉ Admin được sửa SQL trước khi duyệt (US-13) · *4 file(s)*
+- `2026-12-10 22:21` · `c2ceee1` (`fix/scope-and-block-reasons`) **Từ Hữu Minh Vũ** — docs(api): chỉ Admin được sửa SQL; error.message nêu lý do chặn cụ thể · *1 file(s)*
+- `2026-12-11 08:19` · `ae0710f` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 1, chốt C-01 đến C-05, thêm case doanh thu theo quốc gia và kế hoạch vòng 2 (#36) · *1 file(s)*
+- `2026-12-11 08:38` · `edd1efe` (`feat/admin-logs-email-date`) **Từ Hữu Minh Vũ** — feat(admin): nhật ký hiện email người hỏi và lọc theo ngày, theo tài khoản (#40) · *7 file(s)*
+- `2026-12-11 08:58` · `d852101` (`fix/p0-before-deploy`) **Từ Hữu Minh Vũ** — fix(be): sửa nốt BE trước deploy, thêm API Admin tạo tài khoản (#41, #42, #45) · *12 file(s)*
+- `2026-12-11 20:19` · `36c4d58` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review core 11/12 trước deploy · *14 file(s)*
+- `2026-12-11 20:48` · `d669585` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 5 lỗi review lần 2 về phục hồi và nhật ký · *10 file(s)*
+- `2026-12-11 21:16` · `d4b8482` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): sửa 4 lỗi review lần 3 về timeout, SSE và nhật ký · *10 file(s)*
+- `2026-12-11 22:22` · `d3a0130` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — fix(be): kỳ không có dữ liệu trả 0 dòng, ghi kết quả E2E vòng 2 · *5 file(s)*
+- `2026-12-11 22:54` · `6b046df` (`fix/review-resilience`) **Từ Hữu Minh Vũ** — perf(be): cache prompt sinh SQL và định nghĩa phễu chuyển đổi · *3 file(s)*
+- `2026-12-11 21:43` · `503ec2e` (`fix/few-shot-ba-review`) **nghan** — fix(seeds): BA duyệt 28 ví dụ few-shot theo business_glossary v1.2 (#21) · *3 file(s)*
+- `2026-12-11 22:24` · `e527898` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): ghi kết quả vòng 2 trên bản deploy, 45/45 case Pass (#36) · *1 file(s)*
+- `2026-12-11 22:32` · `2f27d30` (`test/e2e-p0-checklist`) **maivtn-0764** — docs(worklog): ghi kết quả kiểm thử E2E vòng 2 (#36) · *1 file(s)*
+- `2026-12-12 06:19` · `e862f32` (`docs/glossary-gmv`) **nghan** — docs(glossary): chốt định nghĩa GMV theo D-09 (#48) · *2 file(s)*
+- `2026-12-12 06:45` · `6d5063d` (`docs/glossary-gmv`) **nghan** — docs(glossary): top N giữ hòa hạng bằng RANK theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 06:51` · `427b199` (`fix/fs10-rank`) **nghan** — fix(seeds): đưa FS10 về RANK giữ hòa hạng theo D-10 (#48) · *2 file(s)*
+- `2026-12-12 07:28` · `315e160` (`docs/kt20-users-open`) **nghan** — docs(ba): bỏ ghi chú KT-20 vì bảng users đã mở theo C-05 · *4 file(s)*
+- `2026-12-12 09:20` · `c6be37d` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): đồng bộ prompt với business_glossary v1.3 (#48) · *3 file(s)*
+- `2026-12-12 17:49` · `98f64b0` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): phân biệt xếp hạng thấp nhất và cao nhất (#48) · *3 file(s)*
+- `2026-12-12 20:00` · `95163d1` (`fix/prompt-glossary-v13`) **Từ Hữu Minh Vũ** — fix(agent): verify top-N overflow per partition before summarizing (#48) · *6 file(s)*
+- `2026-12-13 22:40` · `d8c0742` (`feat/fewshot-expansion-fpt-embedding`) **maivtn-0764** — fix(rag): FS40 giữ đồng hạng theo D-10 và cố định thứ tự dòng cho FS28, FS29, FS30 (#48) · *2 file(s)*
+- `2026-12-14 18:37` · `ef9588d` (`feat/sql-repair-61`) **Từ Hữu Minh Vũ** — feat(agent): bound SQL repair before approval and revalidate every draft (#61) · *12 file(s)*
+- `2026-12-14 09:32` · `c30195f` (`test/sql-repair-fixtures-61`) **maivtn-0764** — test(eval): thêm bộ 22 SQL hỏng cố ý để kiểm thử và đo Recovery Rate của tự sửa SQL (#61) · *5 file(s)*
+- `2026-12-14 09:38` · `ea3ce42` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — docs(api): define few-shot review contract for FE #16 (BE #60) · *1 file(s)*
+- `2026-12-14 09:48` · `e578409` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — feat(rag): review feedback examples before retrieval (#60) · *14 file(s)*
+- `2026-12-14 19:33` · `e777366` (`feat/feedback-review-60`) **Từ Hữu Minh Vũ** — fix(rag): giữ kết quả mẫu của câu xếp hạng sản phẩm, script nạp bỏ qua SQL trùng (#60) · *5 file(s)*
+- `2026-12-15 08:20` · `f96c681` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): cập nhật README, JOURNAL, PRD và mục lục docs theo Sprint 3 (#63) · *5 file(s)*
+- `2026-12-15 08:34` · `0b5bee4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): soạn nháp 59 câu Gold Set bổ sung nâng tổng lên 110 (#49) · *3 file(s)*
+- `2026-12-15 09:22` · `0eb1f59` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — feat(eval): thêm tùy chọn --golden cho bộ chạy ablation để dùng Gold Set 110 câu (#49) · *1 file(s)*
+- `2026-12-15 09:27` · `66c66c2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): khung 5 trụ cột và kết quả chạy thử 20 câu (#49) · *6 file(s)*
+- `2026-12-15 09:33` · `db7f495` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): thống nhất kiểu tháng và sửa câu A11 trong Gold Set mới (#49) · *2 file(s)*
+- `2026-12-15 18:12` · `01b09f2` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): dùng thuật ngữ benchmark đánh giá thay cho tên tự đặt (#49) · *4 file(s)*
+- `2026-12-15 20:57` · `47ba926` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): sửa 11 câu benchmark theo kết quả rà soát của BA (#49) · *1 file(s)*
+- `2026-12-15 21:09` · `7c9a0a7` (`feat/eval-gold-set-expansion-49`) **nghan** — docs(eval): BA duyệt 59 câu benchmark, chuyển review_status sang approved (#49) · *2 file(s)*
+- `2026-12-15 21:26` · `6cd4577` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — refactor(eval): gộp 59 câu đã duyệt vào benchmark 110 câu trong một file (#49) · *6 file(s)*
+- `2026-12-16 18:32` · `e55dc18` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): đo lại và chốt kết luận cho E28 và M18 (#49) · *5 file(s)*
+- `2026-12-14 20:39` · `477b83f` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — feat(api): bổ sung tên hiển thị hồ sơ và cảnh báo tồn kho thấp · *7 file(s)*
+- `2026-12-15 08:23` · `ea39c04` (`feat/profile-and-low-stock-alerts`) **Nguyễn Tuấn Thành** — fix(alerts): gom tồn kho theo sản phẩm x kho (M16/D-03) và gom yêu cầu đồng thời (single-flight) · *2 file(s)*
+- `2026-12-16 08:21` · `34d0284` (`fix/compact-prompts-47`) **Từ Hữu Minh Vũ** — fix(agent): compact planner, SQL instructions and schema metadata (#47) · *9 file(s)*
+- `2026-12-15 22:11` · `752c9ff` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — feat(agent): log per-query step latency and gateway usage (#47) · *12 file(s)*
+- `2026-12-15 22:11` · `c2aad61` (`feat/query-step-metrics-47`) **Từ Hữu Minh Vũ** — test(agent): group usage assertions with retry coverage (#47) · *1 file(s)*
+- `2026-12-15 20:58` · `7e1794f` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — fix(agent): keep shared SQL prompt stable across few-shot changes (#47) · *12 file(s)*
+- `2026-12-15 21:09` · `f4025eb` (`fix/fewshot-prompt-cache`) **Từ Hữu Minh Vũ** — docs(agent): link P1 flow diagrams to verified cache results (#47) · *6 file(s)*
+- `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
+- `2026-12-16 21:18` · `eacd7e3` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): Consistency@3 theo kết quả, kiểm tra đủ lượt và chặn trộn lần chạy (#49) · *4 file(s)*
+- `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
+- `2026-12-17 05:12` · `604ec46` (`test/uat-online-62`) **maivtn-0764** — test(uat): biên bản UAT trên bản online và kịch bản demo (#62) · *11 file(s)*
+- `2026-12-17 05:12` · `8f61f2c` (`test/uat-online-62`) **maivtn-0764** — docs(demo): ghi đúng trạng thái duyệt SQL tham chiếu (#62) · *1 file(s)*
+- `2026-12-17 05:13` · `3145561` (`test/uat-online-62`) **maivtn-0764** — docs(demo): sửa số lượt hỏi chưa đối chiếu (#62) · *1 file(s)*
+- `2026-12-17 05:36` · `93f2101` (`test/uat-online-62`) **maivtn-0764** — test(uat): bổ sung ca vượt trần, bấm lặp và truy xuất mẫu vừa duyệt (#62) · *3 file(s)*
+- `2026-12-17 04:48` · `bb54531` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): báo cáo chính thức trên benchmark 110 lượt (#49) · *8 file(s)*
+- `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
+- `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
+- `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
+- `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
+- `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
+- `2026-12-17 08:13` · `b4e0ae6` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): đồng bộ luồng LangGraph, pgvector và phạm vi Sprint 3 theo review #69 · *3 file(s)*
+- `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
+- `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
+- `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
+- `2026-12-17 20:42` · `549c825` (`feat/eval-product-prompt-49`) **maivtn-0764** — feat(eval): thêm chế độ đo bằng prompt sản phẩm (#49) · *3 file(s)*
+- `2026-12-17 20:54` · `eb1f0d2` (`feat/eval-product-prompt-49`) **maivtn-0764** — feat(eval): đo EX bằng prompt sản phẩm, hỏi lại thừa và Faithfulness (#49) · *9 file(s)*
+- `2026-12-17 20:23` · `0ab2161` (`docs/final-check-62`) **maivtn-0764** — docs(uat): chạy lại UAT tối 17/12 và đưa phần P1 vào slide 8, 9, 10 (#62) · *3 file(s)*
+- `2026-12-17 20:24` · `9037f8f` (`docs/final-check-62`) **maivtn-0764** — docs(reports): cập nhật trạng thái duyệt 36 lượt trong báo cáo demo (#49) · *1 file(s)*
+- `2026-12-17 20:40` · `22cf4d1` (`docs/final-check-62`) **maivtn-0764** — test(uat): chờ Retry-After khi ca P1-14 dùng hết hạn mức lượt thích (#62) · *2 file(s)*
+- `2026-12-17 20:56` · `c63f5bc` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(eval): báo cáo và slide theo số đo của prompt sản phẩm (#49) · *4 file(s)*
+- `2026-12-17 19:53` · `5db5d71` (`fix/uat-feedback-event-grouping-62`) **Từ Hữu Minh Vũ** — fix(uat): giới hạn lượt thích và nhận diện nhóm sự kiện theo bí danh, vị trí (#62) · *10 file(s)*
+- `2026-12-17 21:36` · `3c627b9` (`docs/ba-bo-dbt-q01`) **nghan** — docs(ba): bỏ tham chiếu dbt thelook_marts, ghi M12-M14 đang chặn theo Q-01 · *4 file(s)*
+- `2026-12-17 05:33` · `318aec6` (`docs/uat-report-62`) **nghan** — docs(uat): thêm biên bản UAT P0 + P1 phía BA và đối chiếu biên bản QA (#62) · *1 file(s)*
+- `2026-12-17 05:46` · `df1ff87` (`docs/uat-report-62`) **nghan** — docs(uat): rút gọn biên bản UAT #62, cập nhật kết quả P0-02, P1-05, P1-08, P1-09 · *1 file(s)*
+- `2026-12-17 05:47` · `ea13def` (`docs/uat-report-62`) **nghan** — docs(worklog): ghi kết quả UAT online cho #62 · *1 file(s)*
+- `2026-12-17 20:28` · `947ad58` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ biên bản UAT BA với biên bản QA, cập nhật L1, L2, BUG-03, BUG-04 (#62) · *2 file(s)*
+- `2026-12-17 20:57` · `11a832f` (`docs/uat-report-62`) **nghan** — docs(uat): ghi ý chung về mẫu thử theo góp ý QA, phân công kiểm lại sau BE #79 và FE #29 (#62) · *1 file(s)*
+- `2026-12-17 21:02` · `7a43da4` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 kiểm COST_LIMIT với trần do Admin cấu hình trên bản online (#62) · *2 file(s)*
+- `2026-12-17 21:04` · `b39cf24` (`docs/uat-report-62`) **nghan** — docs(uat): P0-15 đạt sau khi BA xem thẻ COST_LIMIT trên giao diện (#62) · *2 file(s)*
+- `2026-12-17 21:25` · `e7bdcc5` (`docs/uat-report-62`) **nghan** — docs(uat): sửa P1-13 theo review, ghi BE #79 đã merge và kết quả kiểm lại BUG-04 trên bản online (#62) · *2 file(s)*
+- `2026-12-17 21:51` · `5fcf6cf` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ P1-07, P1-12, BUG-05 và P1-13 theo review của Vũ, ghi FE #29 đã merge (#62) · *1 file(s)*
+- `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
+- `2026-12-17 22:08` · `8ae6968` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): ghi nhận BA sign-off (#62) · *1 file(s)*
+- `2026-12-17 22:17` · `ea69df2` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): dừng ca khi bộ kiểm tra từ chối SQL, dùng quyền và giới hạn đang cấu hình (#49) · *6 file(s)*
+- `2026-12-17 22:23` · `9703d68` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): đáp án chuẩn và mọi lượt chạy theo quyền, giới hạn đang cấu hình (#49) · *4 file(s)*
+- `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
+- `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*
+- `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
+- `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
