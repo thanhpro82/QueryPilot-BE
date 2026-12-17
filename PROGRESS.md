@@ -143,4 +143,6 @@
 - `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
 - `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
 - `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
+- `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
 - `2026-12-17 08:13` · `b4e0ae6` (`docs/update-deliverables-sprint3`) **Nguyễn Tuấn Thành** — docs(deliverables): đồng bộ luồng LangGraph, pgvector và phạm vi Sprint 3 theo review #69 · *3 file(s)*
+- `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
