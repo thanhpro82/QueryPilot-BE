@@ -218,3 +218,4 @@
 - `2026-12-18 06:23` · `528f05c` (`docs/slides-html`) **maivtn-0764** — docs(slides): nút script chỉ hiện dấu ? (#49) · *1 file(s)*
 - `2026-12-18 06:27` · `9d14d4e` (`docs/slides-html`) **maivtn-0764** — docs(slides): rút gọn 4 slide của Mai, chỉ giữ ý chính, viết lại script theo từng nội dung trên slide (#49) · *1 file(s)*
 - `2026-12-18 06:34` · `ee4f711` (`docs/slides-html`) **maivtn-0764** — docs(slides): slide độ chính xác so P0 51 lượt với bản hiện tại 110 lượt, nhấn 83,6% trên web (#49) · *1 file(s)*
+- `2026-12-18 06:36` · `0d43c6f` (`docs/slides-html`) **maivtn-0764** — docs(slides): đặt lại tiêu đề 4 slide của Mai (#49) · *1 file(s)*
