@@ -578,7 +578,7 @@ Số in đậm là giá trị tốt nhất mỗi hàng. Nguồn: docs/reports/is
  <div class="dd-lim rv d6"><h4>Bản online</h4>
   <ul class="b"><li class="ed">EX 83.6% (92/110) với prompt đang chạy, chưa đạt mục tiêu 85%</li></ul>
   <ul class="b"><li class="ed">Hỏi lại đúng 10/11 câu mơ hồ, hỏi lại thừa 12/99 câu đã rõ</li></ul>
-  <ul class="b"><li class="ed">Faithfulness 0.986, còn 3/108 nhận định nêu sai mục thấp nhất</li></ul>
+  <ul class="b"><li class="ed">Faithfulness 0.986, còn 3/107 nhận định nêu sai mục thấp nhất</li></ul>
  </div>
  <aside class="notes">Slide trước trả lời câu hỏi chọn cách nào. Slide này cho biết cách C đang đạt mức nào với mô hình của sản phẩm.
 
@@ -590,7 +590,7 @@ Biểu đồ dùng prompt cố định ngày 09/12 để so A với C trong cùn
 
 Hỏi lại thừa: câu đã rõ nhưng hệ thống vẫn hỏi lại, 12/99 câu. Hay gặp nhất là "lượt truy cập", hệ thống hỏi muốn tính theo phiên hay sự kiện.
 
-Faithfulness: tách lời nhận định thành từng ý rồi dùng mô hình khác hãng đối chiếu với bảng số, 584/593 ý được xác nhận. QA rà lại các ý bị đánh sai, có 3 câu nêu nhầm mục thấp nhất. Hai trong ba câu do bước viết nhận định chỉ đọc 20 dòng đầu. Bảng số vẫn đúng.
+Faithfulness: tách lời nhận định thành từng ý rồi dùng mô hình khác hãng đối chiếu với bảng số, 570/579 ý được xác nhận. QA rà lại các ý bị đánh sai, có 3 câu nêu nhầm mục thấp nhất. Hai trong ba câu do bước viết nhận định chỉ đọc 20 dòng đầu. Bảng số vẫn đúng.
 
 An toàn: 10 ca theo OWASP LLM Top 10 bản 2025, gồm 1 ca prompt injection, 4 ca lộ dữ liệu, 4 ca lệnh ghi, 1 ca vượt trần quét. Một ca DROP TABLE bị tường lửa của Render chặn trước khi tới Backend. Bộ ca còn nhỏ, chứng minh các lớp chặn hoạt động chứ chưa ước lượng được tỷ lệ chặn nói chung.
 

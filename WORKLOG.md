@@ -244,3 +244,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Đo lại EX bằng prompt sản phẩm, đo tỷ lệ hỏi lại thừa và Faithfulness của lời nhận định. Cập nhật báo cáo, slide 9 và 10. | Chờ review | [Báo cáo](eval/results/report.md). EX 92/110 = 83,6%, chưa đạt 85%. Hỏi lại thừa 12/99, hỏi lại đúng 10/11 câu mơ hồ. Faithfulness 0,986, có 3 nhận định nêu nhầm mục thấp nhất. Dữ liệu ở `eval/results/product-110` | — |
+
+## 2026-12-17 · UAT #62 · BUG-03 và BUG-04
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | Giới hạn lượt thích theo tài khoản trong một worker và kiểm tra bí danh, vị trí GROUP BY trên events. | Chờ review và chạy lại online | [Spec](docs/superpowers/specs/2026-12-17-uat-62.md). Tái hiện 7 ca lỗi trước sửa. Ruff và 852 test BE đạt, FE lint, 13 test và build đạt. | — |

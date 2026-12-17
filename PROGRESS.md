@@ -187,3 +187,4 @@
 - `2026-12-17 20:24` · `9037f8f` (`docs/final-check-62`) **maivtn-0764** — docs(reports): cập nhật trạng thái duyệt 36 lượt trong báo cáo demo (#49) · *1 file(s)*
 - `2026-12-17 20:40` · `22cf4d1` (`docs/final-check-62`) **maivtn-0764** — test(uat): chờ Retry-After khi ca P1-14 dùng hết hạn mức lượt thích (#62) · *2 file(s)*
 - `2026-12-17 20:56` · `c63f5bc` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(eval): báo cáo và slide theo số đo của prompt sản phẩm (#49) · *4 file(s)*
+- `2026-12-17 19:53` · `5db5d71` (`fix/uat-feedback-event-grouping-62`) **Từ Hữu Minh Vũ** — fix(uat): giới hạn lượt thích và nhận diện nhóm sự kiện theo bí danh, vị trí (#62) · *10 file(s)*

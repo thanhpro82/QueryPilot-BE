@@ -68,7 +68,7 @@ Sáu câu có kết quả khác đáp án:
 | :--- | :--- | :--- |
 | 1. Độ đúng và ổn định | Prompt sản phẩm: EX 83,6%, Consistency@3 89,8%. Prompt cố định: EX 80,0%, hơn cấu hình không ví dụ với McNemar p = 0,00002 | Đủ |
 | 2. Hiệu quả quét dữ liệu | Tỷ lệ byte của SQL tham chiếu trên byte của SQL sinh ra: trung vị 1,00, tính theo tổng 1,04. 267/267 lượt cần lọc `created_ym` đều có lọc | Đủ |
-| 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ. Faithfulness của lời nhận định 0,986 trên 108 câu | Nhãn chấm do mô hình khác gán, QA chỉ rà các ý bị đánh sai |
+| 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ. Faithfulness của lời nhận định 0,986 trên 107 câu | Nhãn chấm do mô hình khác gán, QA chỉ rà các ý bị đánh sai |
 | 4. Hỏi lại khi mơ hồ | Hỏi lại 10/11 câu mơ hồ. Over-Clarification Rate 12/99 = 12,1%. Kiểm thử tay ngày 11/12 đạt 20/20, issue #43 | Post-Clarification EX chưa đo |
 | 5. Bảo mật và chịu tải | Stress test 60/60 lượt với dịch vụ giả lập, PR #54. 5/5 ca cấm không được sửa SQL đều dừng ngay, issue #61. UAT trên bản online chặn 10/10 ca theo bốn mã OWASP. Độ trễ toàn luồng p50 18,4 giây, p95 23,9 giây | Bộ ca theo OWASP còn nhỏ |
 
@@ -83,7 +83,9 @@ Sáu câu có kết quả khác đáp án:
 - Một phần là cách hỏi lại hợp lý, ví dụ "đơn hợp lệ" có nhiều cách hiểu. Vẫn tính là thừa vì bộ câu hỏi đã có đáp án duy nhất.
 - A08 "Khách hàng nào đáng giá nhất?" bị từ chối 2 trên 3 lần thay vì hỏi lại, do câu liên quan đến khách hàng cụ thể.
 
-**Faithfulness, đo tối 17/12/2026.** Lời nhận định do `PreviewModel.summarize` sinh trên kết quả SQL của lần chạy 1. `Alibaba:DeepSeek-V4.1-Flash` tách từng ý và đối chiếu với bảng kết quả, tối đa 200 dòng. Điểm trung bình 0,986, 584/593 ý được xác nhận, 99/108 câu không có ý nào bị đánh sai. Một lượt không có SQL chạy được và một lượt giám khảo trả sai cấu trúc hai lần nên không tính.
+**Faithfulness, đo tối 17/12/2026.** Lời nhận định do `PreviewModel.summarize` sinh trên kết quả SQL của lần chạy 1. `Alibaba:DeepSeek-V4.1-Flash` tách từng ý và đối chiếu với bảng kết quả, tối đa 200 dòng. Điểm trung bình 0,986, 570/579 ý được xác nhận, 98/107 câu không có ý nào bị đánh sai.
+
+Ba câu không tính: H17 không có SQL chạy được, H15 có SQL bị chính sách của sản phẩm chặn, H11 bị giám khảo trả sai cấu trúc hai lần. Lượt đo đầu tiên có gồm H15 và cũng cho 0,986. M07 quét 145,52 MiB, dưới trần 200 MiB nhưng trên ngưỡng duyệt. Từ nay script kiểm tra lại quyền, dry-run trước khi chạy và chỉ chạy câu như M07 khi có `--approve-large`.
 
 QA rà lại 9 ý bị đánh sai:
 - **3 ý sai thật,** đều nêu nhầm mục thấp nhất: F01 lượt 2, F04 lượt 2 và F09 lượt 1. Hai ý đầu do bước viết nhận định chỉ nhận 20 dòng đầu trong khi bảng có 26 và 22 dòng.
@@ -128,7 +130,7 @@ Thí nghiệm của issue #21 chạy sáu cấu hình trên 51 lượt với `ge
 ```bash
 python -m querypilot.evaluation.run_ablation --prompt product --configs full_fewshot --out eval/results/<thu-muc-moi>
 python -m querypilot.evaluation.answer_quality clarify --out eval/results/<thu-muc-moi>
-python -m querypilot.evaluation.answer_quality faithfulness --out eval/results/<thu-muc-moi>
+python -m querypilot.evaluation.answer_quality faithfulness --config full_fewshot --out eval/results/<thu-muc-moi>
 python -m querypilot.evaluation.run_ablation --out eval/results/<thu-muc-moi> --configs full full_fewshot --runs 3
 python -m querypilot.evaluation.report eval/results/<thu-muc-moi>
 ```

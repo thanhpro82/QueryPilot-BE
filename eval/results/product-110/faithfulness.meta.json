@@ -1,0 +1,10 @@
+{
+ "llm_model": "Azure:gpt-5.6-luna",
+ "gold_sha256": "eb4732f9db488565cb50e440c40b329ced462b21fa722076ac038525b186145a",
+ "prompt_sha256": "3f7a0b0cab676c714b5e22338e98fedfed9aea4a1f546be6d9e59fc97cf36c87",
+ "config": "full_fewshot",
+ "run": 1,
+ "judge": "Alibaba:DeepSeek-V4.1-Flash",
+ "judge_prompt_sha256": "a19449954be7c7169179836967a69139c6c2bd9bb1d468e77bf24e80ff344aa7",
+ "sql_sha256": "7e29db6f0827040b459e10ed8fef977513377dee1659220c0db59fad22994ebc"
+}
