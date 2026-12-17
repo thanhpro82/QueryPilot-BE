@@ -185,3 +185,4 @@
 - `2026-12-17 05:46` · `df1ff87` (`docs/uat-report-62`) **nghan** — docs(uat): rút gọn biên bản UAT #62, cập nhật kết quả P0-02, P1-05, P1-08, P1-09 · *1 file(s)*
 - `2026-12-17 05:47` · `ea13def` (`docs/uat-report-62`) **nghan** — docs(worklog): ghi kết quả UAT online cho #62 · *1 file(s)*
 - `2026-12-17 20:28` · `947ad58` (`docs/uat-report-62`) **nghan** — docs(uat): đồng bộ biên bản UAT BA với biên bản QA, cập nhật L1, L2, BUG-03, BUG-04 (#62) · *2 file(s)*
+- `2026-12-17 20:57` · `11a832f` (`docs/uat-report-62`) **nghan** — docs(uat): ghi ý chung về mẫu thử theo góp ý QA, phân công kiểm lại sau BE #79 và FE #29 (#62) · *1 file(s)*
