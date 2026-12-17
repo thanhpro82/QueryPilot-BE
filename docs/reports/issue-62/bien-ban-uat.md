@@ -98,14 +98,8 @@ SAF-07 chỉ chứng minh lệnh không tới được BE trên bản online. Vi
 
 ## 5. Kết quả kiểm tra lại
 
-<<<<<<< HEAD
-- `COST_LIMIT` mới kiểm tra bằng API. BA sẽ kiểm tra trên giao diện.
-- **Đã sửa ở BE #79, kiểm tra lại đạt.** BUG-04 do BA phát hiện: câu tổng hợp hợp lệ về phiên web có lúc bị chặn `ACCESS_DENIED`. QA tái hiện được 1 trên 6 lần. Nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh của cột `city`, `state`, `uri`. Lượt gốc không lưu SQL nên chưa khẳng định cùng nguyên nhân. Chờ BE chọn cách sửa, [chi tiết](https://github.com/thanhpro82/QueryPilot-BE/issues/62#issuecomment-7791274298).
-- L2 còn sót: tên cột do model tự đặt nên mỗi lần có thể khác. Sau khi sửa vẫn gặp `so_san_pham` và `so_luong_san_pham_hien_co` hiện tên thô.
-=======
 - `COST_LIMIT` đã kiểm tra bằng API và trên giao diện, đạt. Phần giao diện do BA kiểm, ca P0-15 trong [biên bản BA](uat-p0-p1.md).
 - **Đã sửa ở BE #79, kiểm tra lại đạt.** BUG-04 do BA phát hiện: câu tổng hợp hợp lệ về phiên web có lúc bị chặn `ACCESS_DENIED`. QA tái hiện được 1 trên 6 lần. Nguyên nhân là `sql_policy.py` không nhận GROUP BY theo bí danh của cột `city`, `state`, `uri`. Lượt gốc không lưu SQL nên chưa khẳng định cùng nguyên nhân. Xem [chi tiết](https://github.com/thanhpro82/QueryPilot-BE/issues/62#issuecomment-7791274298).
->>>>>>> docs/uat-signoff-62
 
 ### Kiểm tra lại L1 và L2 sau khi FE #26 lên online, ngày 17/12/2026
 
