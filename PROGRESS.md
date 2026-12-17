@@ -179,3 +179,4 @@
 - `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
 - `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
 - `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
+- `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
