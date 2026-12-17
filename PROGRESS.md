@@ -133,8 +133,13 @@
 - `2026-12-15 21:41` · `fb54525` (`fix/low-stock-scan-67`) **Từ Hữu Minh Vũ** — fix(alerts): compute M16 totals and samples in one capped query (#67) · *6 file(s)*
 - `2026-12-16 21:18` · `eacd7e3` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — fix(eval): Consistency@3 theo kết quả, kiểm tra đủ lượt và chặn trộn lần chạy (#49) · *4 file(s)*
 - `2026-12-16 20:58` · `6edf015` (`feat/admin-query-metrics`) **Từ Hữu Minh Vũ** — feat(admin): lưu và trả số đo từng bước truy vấn trong nhật ký · *11 file(s)*
+- `2026-12-17 05:12` · `604ec46` (`test/uat-online-62`) **maivtn-0764** — test(uat): biên bản UAT trên bản online và kịch bản demo (#62) · *11 file(s)*
+- `2026-12-17 05:12` · `8f61f2c` (`test/uat-online-62`) **maivtn-0764** — docs(demo): ghi đúng trạng thái duyệt SQL tham chiếu (#62) · *1 file(s)*
+- `2026-12-17 05:13` · `3145561` (`test/uat-online-62`) **maivtn-0764** — docs(demo): sửa số lượt hỏi chưa đối chiếu (#62) · *1 file(s)*
+- `2026-12-17 05:36` · `93f2101` (`test/uat-online-62`) **maivtn-0764** — test(uat): bổ sung ca vượt trần, bấm lặp và truy xuất mẫu vừa duyệt (#62) · *3 file(s)*
 - `2026-12-17 04:48` · `bb54531` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): báo cáo chính thức trên benchmark 110 lượt (#49) · *8 file(s)*
 - `2026-12-17 05:13` · `3e77c9a` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): nêu 35 lượt hỏi cũ chưa được BA đối chiếu (#49) · *1 file(s)*
 - `2026-12-17 05:13` · `54342f4` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): sửa số lượt hỏi chưa đối chiếu thành 36 (#49) · *1 file(s)*
 - `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
+- `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
 - `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
