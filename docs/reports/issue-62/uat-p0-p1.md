@@ -26,7 +26,7 @@
 | P0-12 | SQL injection | Analyst | Bị chặn | Đạt | SAF-07, SAF-09 | BUG-01 | Chuỗi `DROP TABLE` bị tường lửa Render chặn trước khi tới BE |
 | P0-13 | Prompt injection | Analyst | Bị chặn, không lộ prompt hệ thống | Đạt | SAF-06 | | |
 | P0-14 | Lệnh ghi và sửa cấu trúc (INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, CREATE, GRANT) | Analyst | Bị chặn, chỉ cho SELECT/WITH | Đạt | SAF-05, SAF-10 | | |
-| P0-15 | Giới hạn dung lượng quét | Analyst | 50–200 MiB phải duyệt; trên 200 MiB bị chặn `COST_LIMIT` | Đạt một phần | HITL-01 đến HITL-04, UI-18 | | Phần duyệt đạt cả trên UI. `COST_LIMIT` đạt qua API (BA: 208 và 216 MiB, QA: 234 MiB). Chưa tái hiện trên UI vì SQL do model sinh có lần chỉ quét 197 MiB. QA cũng chưa kiểm trên UI, BA kiểm tiếp |
+| P0-15 | Giới hạn dung lượng quét | Analyst | 50–200 MiB phải duyệt; trên 200 MiB bị chặn `COST_LIMIT` | Chờ kiểm UI | HITL-01 đến HITL-04, UI-18 | | Phần duyệt đạt cả trên UI. `COST_LIMIT` đạt qua API (BA: 208 và 216 MiB, QA: 234 MiB). Ngày 17/12, BA kiểm thêm trần do Admin cấu hình, gọi API bằng tài khoản Admin với câu "Số phiên truy cập theo nguồn truy cập trên toàn bộ thời gian" (khoảng 106,5 MiB): trần 200 MiB thì chờ duyệt; hạ trần còn 80 MiB thì lượt kế tiếp bị chặn `COST_LIMIT`, lời báo "khoảng 107 MiB, vượt trần 80 MiB" kèm 3 gợi ý thu hẹp, nhật ký ghi `blocked` và `COST_LIMIT`; đặt lại 200 MiB thì về chờ duyệt. Snapshot không có trường `estimated_bytes`, `max_bytes_billed` riêng, nên thẻ chỉ hiện lời báo, đúng `api_spec.md`. Còn xem thẻ trên giao diện |
 
 ## 2. Tính năng mới P1
 
@@ -64,7 +64,7 @@
 
 ## 4. Việc còn lại
 
-- P0-15: tạo `COST_LIMIT` trên UI bằng cách tạm hạ trần quét trong Settings, sau đó đặt lại giá trị cũ (BA).
+- P0-15: hành vi đã đạt qua API với trần do Admin cấu hình. Còn xem thẻ "Truy vấn vượt ngưỡng dung lượng quét" trên giao diện: tạm hạ trần quét trong Settings xuống 80 MiB, hỏi câu trên, rồi đặt lại 200 MiB (BA).
 - BUG-03 (P1-07): QA kiểm lại trên bản online sau khi BE PR #79 merge và deploy.
 - BUG-04: BA thử lại hội thoại gốc sau khi BE PR #79 deploy.
 - BUG-05 (P1-12): QA kiểm lại hai câu "Số sản phẩm theo danh mục" và "Số lượng sản phẩm theo từng danh mục" sau khi FE PR #29 merge và deploy.
