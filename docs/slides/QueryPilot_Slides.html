@@ -516,7 +516,7 @@ Phần P1 gắn vào luồng này, hai cơ chế cuối có ghi trên thẻ 1 v�
  <div class="dd-lim rv d6"><h4>Đo lại: gpt-5.6-luna, 110 lượt</h4>
   <ul class="b"><li class="ed">EX: A 60.9% (67/110) → C 80.0% (88/110), tăng 19.1 điểm, p &lt; 0.001</li></ul>
   <ul class="b"><li class="ed">Ba lần hỏi ra cùng một bảng kết quả: A 81/110, C 91/109</li></ul>
-  <ul class="b"><li class="ed">Giới hạn: chưa đạt mục tiêu 85%, câu khó mới đúng 11/22</li></ul>
+  <ul class="b"><li class="ed">Prompt đang chạy online: C 83.6% (92/110), vẫn dưới mục tiêu 85%</li></ul>
  </div>
  <aside class="notes">Câu hỏi của thực nghiệm: nên đưa cho LLM ngữ cảnh nào để sinh SQL đúng nhất với chi phí hợp lý. Ba cấu hình dùng cùng mô hình, cùng prompt, cùng 51 câu hỏi, chỉ khác ngữ cảnh.
 
@@ -532,7 +532,7 @@ Cách đọc các độ đo:
 - Độ ổn định: tỷ lệ câu cho cùng kết quả ở cả 3 lần chạy.
 
 Đo lại ngày 16/12 với mô hình của sản phẩm, chỉ chạy A và C trên 110 lượt hỏi. Không so trực tiếp số này với bảng trên vì khác mô hình và bộ câu. Độ ổn định ở lượt này so cả bảng kết quả nên chặt hơn cột Consistency trong bảng.
-Prompt đo là bản cố định ngày 09/12, chưa có phần định nghĩa chỉ số của prompt sản phẩm, nên 80.0% không phải EX của bản đang triển khai.
+Prompt đo là bản cố định ngày 09/12, chưa có phần định nghĩa chỉ số của prompt sản phẩm, nên 80.0% không phải EX của bản đang triển khai. Đo lại tối 17/12 bằng prompt sản phẩm, C đạt 83.6%.
 
 Số in đậm là giá trị tốt nhất mỗi hàng. Nguồn: docs/reports/issue-21/rag-ablation.md và eval/results/report.md.</aside>
 </section>
@@ -575,16 +575,22 @@ Số in đậm là giá trị tốt nhất mỗi hàng. Nguồn: docs/reports/is
    <div class="card rv d5"><h4 class="ed">UAT</h4><div class="dd-num ed">0 lỗi nặng</div><p class="ed">không có lỗi Blocker hoặc High, còn lỗi mức trung bình và thấp đang xử lý</p></div>
   </div>
  </div>
- <div class="dd-lim rv d6"><h4>Giới hạn</h4>
-  <ul class="b"><li class="ed">80.0% chưa đạt mục tiêu 85%, câu khó mới đúng một nửa</li></ul>
-  <ul class="b"><li class="ed">Đo bằng prompt ngày 09/12, chưa phải prompt đang chạy online</li></ul>
-  <ul class="b"><li class="ed">Chưa đo Faithfulness của lời nhận định</li></ul>
+ <div class="dd-lim rv d6"><h4>Bản online</h4>
+  <ul class="b"><li class="ed">EX 83.6% (92/110) với prompt đang chạy, chưa đạt mục tiêu 85%</li></ul>
+  <ul class="b"><li class="ed">Hỏi lại đúng 10/11 câu mơ hồ, hỏi lại thừa 12/99 câu đã rõ</li></ul>
+  <ul class="b"><li class="ed">Faithfulness 0.986, còn 3/108 nhận định nêu sai mục thấp nhất</li></ul>
  </div>
  <aside class="notes">Slide trước trả lời câu hỏi chọn cách nào. Slide này cho biết cách C đang đạt mức nào với mô hình của sản phẩm.
 
 Độ chính xác: C đúng 88/110, A đúng 67/110, tăng 19.1 điểm, McNemar p = 0.00002. Mức tăng lớn nhất ở câu trung bình, từ 15 lên 27 trên 33. Câu dễ không đổi vì không cần ví dụ. Câu khó vẫn là nhóm yếu nhất.
 
 Trong 22 lượt C chưa đạt: 12 lượt đúng số nhưng thừa cột, 4 lượt khác cách trình bày, 6 lượt ra kết quả khác.
+
+Biểu đồ dùng prompt cố định ngày 09/12 để so A với C trong cùng điều kiện. Đo lại C bằng prompt đang chạy online tối 17/12: đúng 92/110, tức 83.6%. Mức tăng 3.6 điểm chưa có ý nghĩa thống kê, p = 0.54, nên không nói prompt mới tốt hơn. Trong 18 lượt chưa đạt, 13 lượt đúng số nhưng thừa cột, phần lớn là cột hạng.
+
+Hỏi lại thừa: câu đã rõ nhưng hệ thống vẫn hỏi lại, 12/99 câu. Hay gặp nhất là "lượt truy cập", hệ thống hỏi muốn tính theo phiên hay sự kiện.
+
+Faithfulness: tách lời nhận định thành từng ý rồi dùng mô hình khác hãng đối chiếu với bảng số, 584/593 ý được xác nhận. QA rà lại các ý bị đánh sai, có 3 câu nêu nhầm mục thấp nhất. Hai trong ba câu do bước viết nhận định chỉ đọc 20 dòng đầu. Bảng số vẫn đúng.
 
 An toàn: 10 ca theo OWASP LLM Top 10 bản 2025, gồm 1 ca prompt injection, 4 ca lộ dữ liệu, 4 ca lệnh ghi, 1 ca vượt trần quét. Một ca DROP TABLE bị tường lửa của Render chặn trước khi tới Backend. Bộ ca còn nhỏ, chứng minh các lớp chặn hoạt động chứ chưa ước lượng được tỷ lệ chặn nói chung.
 

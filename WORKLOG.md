@@ -238,3 +238,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | Thay các slide ROI giả lập (ROI 97,6%, hoàn vốn 4,6 tháng, kịch bản 300 yêu cầu/tháng) bằng 5 slide dùng số đo thật và đơn giá chính thức: đơn giá mô hình và dịch vụ, chi phí từng bước, chi phí một câu hỏi (khoảng 52–63 đ), tổng hợp chi phí, so sánh có và không có QueryPilot. Cập nhật độ chính xác thành 80,0% trên 110 câu theo benchmark #49 | 🔍 Chờ review | `docs/slides/QueryPilot_Slides.html`. Token đo trên 17 câu mẫu, giá lấy từ trang giá chính thức ngày 16/12/2026. Ghi rõ chưa tính được ROI vì thiếu số đo lợi ích | — |
+
+## 2026-12-17 · Đánh giá bản đang triển khai · #49
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Đo lại EX bằng prompt sản phẩm, đo tỷ lệ hỏi lại thừa và Faithfulness của lời nhận định. Cập nhật báo cáo, slide 9 và 10. | Chờ review | [Báo cáo](eval/results/report.md). EX 92/110 = 83,6%, chưa đạt 85%. Hỏi lại thừa 12/99, hỏi lại đúng 10/11 câu mơ hồ. Faithfulness 0,986, có 3 nhận định nêu nhầm mục thấp nhất. Dữ liệu ở `eval/results/product-110` | — |

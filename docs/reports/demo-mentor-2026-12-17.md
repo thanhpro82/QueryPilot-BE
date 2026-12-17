@@ -31,7 +31,7 @@ Bước 7 có thể không hiện mẫu mới nếu SQL trùng với mẫu đã 
 - Benchmark có 110 lượt hỏi, mỗi lượt chạy 3 lần. BA đã duyệt SQL tham chiếu của 59 lượt bổ sung, 36 lượt cũ đã được QA rà và BA duyệt ngày 17/12/2026.
 - Execution Accuracy tăng từ 60,9% lên 80,0% khi thêm ví dụ few-shot. McNemar p = 0,00002.
 - Mục tiêu là 85%, hiện chưa đạt. Trong 22 câu chưa đạt, 12 câu đúng số nhưng thừa cột, 4 câu khác cách trình bày, 6 câu ra kết quả khác.
-- Phép đo dùng prompt cố định ngày 09/12, chưa phải prompt đang chạy trên bản online.
+- Hai số trên dùng prompt cố định ngày 09/12. Đo lại bằng prompt đang chạy trên bản online tối 17/12 đạt 83,6%, tức 92/110.
 
 Chi tiết nằm trong `eval/results/report.md` của PR #74.
 
