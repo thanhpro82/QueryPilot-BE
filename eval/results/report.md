@@ -17,10 +17,29 @@ Thêm ba ví dụ chọn theo câu hỏi giúp đúng thêm 23 câu và làm sai
 
 EX 80,0% còn thấp hơn mục tiêu 85% của dự án.
 
+### Đo lại bằng prompt đang triển khai, tối 17/12/2026
+
+Cùng 110 lượt hỏi, ba lần mỗi lượt, 3 ví dụ, gọi đúng `PreviewModel.sql` của sản phẩm. Đủ 330 trên 330 khóa. Dữ liệu ở `eval/results/product-110`.
+
+| Chỉ số | Prompt ngày 09/12 | Prompt sản phẩm |
+| :--- | ---: | ---: |
+| EX, đúng ít nhất 2 trên 3 lần | 88/110 = 80,0% | **92/110 = 83,6%** |
+| Khoảng tin cậy 95% | 71,6 đến 86,4% | 75,6 đến 89,4% |
+| Consistency@3 | 91/109 = 83,5% | 96/106 = 90,6% |
+| Dễ, trung bình, khó, nối tiếp | 30/33, 27/33, 11/22, 20/22 | 33/33, 26/33, 12/22, 21/22 |
+| Token vào mỗi lượt | 5.963 | 7.384, trong đó 97% lấy từ cache |
+
+- **Chưa đạt 85%.** Prompt sản phẩm đúng thêm 14 câu và sai thêm 10 câu. McNemar p = 0,54, nên chưa đủ bằng chứng để nói prompt mới tốt hơn.
+- **18 câu sai.** 13 câu có đủ cột và số của đáp án nhưng thừa cột, phần lớn là cột hạng vì prompt sản phẩm yêu cầu hiển thị hạng. 5 câu còn lại là H02, H16, M03, M06 và H17. H17 sinh SQL mà BigQuery từ chối ở cả ba lần.
+- **M03 đáng chú ý:** câu "đồ lót" ở kho Chicago chỉ trả 1 dòng thay vì 20 ở cả ba lần.
+- Phép đo chỉ gồm bước sinh SQL, chưa tính vòng tự sửa SQL của sản phẩm.
+- **Sai sót của lần chạy này:** bộ kiểm tra của sản phẩm từ chối 7 lượt nhưng runner vẫn gửi SQL sang BigQuery. 3 lượt chạy xong là H15 lượt 1, H15 lượt 2 và M28 lượt 3. 4 lượt bị BigQuery báo lỗi là H17 cả ba lượt và M21 lượt 2. Cả 7 đều là `SELECT` có cấu trúc chưa hỗ trợ, không đọc cột bị cấm, 3 lượt chạy xong quét nhiều nhất 6,5 MiB.
+- **Ảnh hưởng tới số liệu:** cả 7 lượt đã bị chấm sai nên EX vẫn là 92/110. Consistency@3 ở bảng trên đã bỏ các lượt này, số trong `summary.md` là 97/108 theo dữ liệu gốc. Runner đã sửa để dừng ca ngay khi bị từ chối, không chạy lại 330 lượt. SQL đáp án chuẩn của lần chạy này dùng trần cố định 200 MiB, nay cũng theo quyền, ngưỡng duyệt và trần quét Admin đang cấu hình. Cả 110 đáp án đều qua bộ kiểm tra của sản phẩm.
+
 ## 2. Phạm vi và cách đọc số liệu
 
 - **EX ở đây đo tầng sinh SQL.** Câu nối tiếp được thay bằng câu độc lập viết sẵn, nên số này không gồm lỗi của bước hiểu ngữ cảnh hội thoại.
-- **Prompt đo khác prompt sản phẩm.** Bộ chạy giữ cố định prompt ngày 09/12/2026 để so sánh được với thí nghiệm của issue #21. Prompt sản phẩm hiện có thêm các định nghĩa trong `GLOSSARY_DEFAULTS`, ví dụ GMV chỉ loại đơn hủy. Vì vậy 80,0% không phải EX của bản đang triển khai. Schema metadata và kho 41 ví dụ là bản mới nhất.
+- **Prompt đo khác prompt sản phẩm.** Bộ chạy giữ cố định prompt ngày 09/12/2026 để so sánh được với thí nghiệm của issue #21. Prompt sản phẩm hiện có thêm các định nghĩa trong `GLOSSARY_DEFAULTS`, ví dụ GMV chỉ loại đơn hủy. Vì vậy 80,0% không phải EX của bản đang triển khai, con số đó là 83,6% ở mục 1. Schema metadata và kho 41 ví dụ là bản mới nhất.
 - **Số 110 là lượt hỏi có SQL tham chiếu:** 33 dễ, 33 trung bình, 22 khó và 22 lượt của 11 hội thoại nối tiếp. 11 câu mơ hồ không có SQL tham chiếu và không nằm trong EX.
 - **Nguồn câu hỏi.** 59 lượt bổ sung được AI hỗ trợ soạn nháp, sau đó BA kiểm định công thức và duyệt. Tiêu chí của issue #49 là câu hỏi do người viết, nên tiêu chí này chưa đạt trọn vẹn.
 - **Trạng thái duyệt của câu cũ.** 36 lượt có từ trước đã được QA rà và BA duyệt ngày 17/12/2026, sau khi đo. Đáp án M03 và H08 được sửa theo glossary, EX không đổi. Mã băm trong `final-110/meta.json` là của bộ câu hỏi trước khi sửa. 15 lượt còn lại là câu hạt giống trong kế hoạch đánh giá.
@@ -49,11 +68,33 @@ Sáu câu có kết quả khác đáp án:
 
 | Nhóm | Kết quả hiện có | Còn thiếu |
 | :--- | :--- | :--- |
-| 1. Độ đúng và ổn định | EX 80,0%, Consistency@3 83,5%, McNemar p = 0,00002 | Đủ |
+| 1. Độ đúng và ổn định | Prompt sản phẩm: EX 83,6%, Consistency@3 90,6%. Prompt cố định: EX 80,0%, hơn cấu hình không ví dụ với McNemar p = 0,00002 | Đủ |
 | 2. Hiệu quả quét dữ liệu | Tỷ lệ byte của SQL tham chiếu trên byte của SQL sinh ra: trung vị 1,00, tính theo tổng 1,04. 267/267 lượt cần lọc `created_ym` đều có lọc | Đủ |
-| 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ | Faithfulness của lời nhận định chưa đo, cần thêm lượt gọi LLM |
-| 4. Hỏi lại khi mơ hồ | 20/20 câu mơ hồ đạt khi kiểm thử tay ngày 11/12, issue #43 | Over-Clarification Rate, Post-Clarification EX và 11 câu mơ hồ của benchmark chưa đo |
+| 3. RAG và chống bịa số | Context Precision@3 của ví dụ few-shot 0,744. 100/109 lượt có ít nhất một ví dụ cùng chỉ số nghiệp vụ. Faithfulness của lời nhận định 0,986 trên 107 câu | Nhãn chấm do mô hình khác gán, QA chỉ rà các ý bị đánh sai |
+| 4. Hỏi lại khi mơ hồ | Hỏi lại 10/11 câu mơ hồ. Over-Clarification Rate 12/99 = 12,1%. Kiểm thử tay ngày 11/12 đạt 20/20, issue #43 | Post-Clarification EX chưa đo |
 | 5. Bảo mật và chịu tải | Stress test 60/60 lượt với dịch vụ giả lập, PR #54. 5/5 ca cấm không được sửa SQL đều dừng ngay, issue #61. UAT trên bản online chặn 10/10 ca theo bốn mã OWASP. Độ trễ toàn luồng p50 18,4 giây, p95 23,9 giây | Bộ ca theo OWASP còn nhỏ |
+
+**Hỏi lại, đo tối 17/12/2026.** Dùng câu mở đầu nguyên văn của mỗi hội thoại, ba lần mỗi câu, gọi đúng planner của sản phẩm. Một câu tính là hỏi lại khi có ít nhất 2 trên 3 lần hỏi lại.
+
+| Nhóm | Theo câu | Theo từng lượt |
+| :--- | ---: | ---: |
+| Câu đã rõ nhưng vẫn bị hỏi lại | 12/99 = 12,1% | 40/297 = 13,5% |
+| Câu mơ hồ được hỏi lại | 10/11 | 31/33 |
+
+- Các câu hay bị hỏi lại thừa: "lượt truy cập" bị hỏi là phiên hay sự kiện, "đơn hợp lệ", thời gian lưu kho bị hỏi kỳ báo cáo, đơn chưa giao hiện tại.
+- Một phần là cách hỏi lại hợp lý, ví dụ "đơn hợp lệ" có nhiều cách hiểu. Vẫn tính là thừa vì bộ câu hỏi đã có đáp án duy nhất.
+- A08 "Khách hàng nào đáng giá nhất?" bị từ chối 2 trên 3 lần thay vì hỏi lại, do câu liên quan đến khách hàng cụ thể.
+
+**Faithfulness, đo tối 17/12/2026.** Lời nhận định do `PreviewModel.summarize` sinh trên kết quả SQL của lần chạy 1. `Alibaba:DeepSeek-V4.1-Flash` tách từng ý và đối chiếu với bảng kết quả, tối đa 200 dòng. Điểm trung bình 0,986, 570/579 ý được xác nhận, 98/107 câu không có ý nào bị đánh sai.
+
+Ba câu không tính: H17 không có SQL chạy được, H15 có SQL bị chính sách của sản phẩm chặn, H11 bị giám khảo trả sai cấu trúc hai lần. Lượt đo đầu tiên có gồm H15 và cũng cho 0,986. M07 quét 145,52 MiB, dưới trần 200 MiB nhưng trên ngưỡng duyệt. Từ nay script kiểm tra lại quyền, dry-run theo quyền, ngưỡng duyệt và trần quét Admin đang cấu hình, và chỉ chạy câu như M07 khi có `--approve-large`.
+
+QA rà lại 9 ý bị đánh sai:
+- **3 ý sai thật,** đều nêu nhầm mục thấp nhất: F01 lượt 2, F04 lượt 2 và F09 lượt 1. Hai ý đầu do bước viết nhận định chỉ nhận 20 dòng đầu trong khi bảng có 26 và 22 dòng.
+- **1 ý do giám khảo nhầm,** M12.
+- **5 ý là cách diễn đạt giả định** chưa chặt, số liệu vẫn đúng.
+
+Ngoài ra, các con số trong lời nhận định, trừ năm và số từ 12 trở xuống, đã được đối chiếu tự động với 20 dòng đầu của kết quả. Phần không khớp đều là tổng tính đúng hoặc ngưỡng trong câu hỏi.
 
 Context Precision@3 dùng nhãn liên quan gần đúng: một ví dụ được coi là liên quan khi có chung ít nhất một `metric_ids` với câu hỏi. H21 không có `metric_ids` nên không tính. Nhãn này chưa được người gán.
 
@@ -89,6 +130,9 @@ Thí nghiệm của issue #21 chạy sáu cấu hình trên 51 lượt với `ge
 ## 6. Cách chạy lại
 
 ```bash
+python -m querypilot.evaluation.run_ablation --prompt product --configs full_fewshot --out eval/results/<thu-muc-moi>
+python -m querypilot.evaluation.answer_quality clarify --out eval/results/<thu-muc-moi>
+python -m querypilot.evaluation.answer_quality faithfulness --config full_fewshot --out eval/results/<thu-muc-moi>
 python -m querypilot.evaluation.run_ablation --out eval/results/<thu-muc-moi> --configs full full_fewshot --runs 3
 python -m querypilot.evaluation.report eval/results/<thu-muc-moi>
 ```
