@@ -203,3 +203,4 @@
 - `2026-12-17 22:05` · `8ad584f` (`docs/uat-report-62`) **nghan** — docs(uat): cập nhật P1-07, P1-12, P1-13 theo QA kiểm lại sau BE #79 và FE #29, sign-off BA (#62) · *2 file(s)*
 - `2026-12-17 22:08` · `8ae6968` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): ghi nhận BA sign-off (#62) · *1 file(s)*
 - `2026-12-17 22:17` · `ea69df2` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): dừng ca khi bộ kiểm tra từ chối SQL, dùng quyền và giới hạn đang cấu hình (#49) · *6 file(s)*
+- `2026-12-17 22:23` · `9703d68` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): đáp án chuẩn và mọi lượt chạy theo quyền, giới hạn đang cấu hình (#49) · *4 file(s)*
