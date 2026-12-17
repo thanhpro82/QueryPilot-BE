@@ -76,6 +76,41 @@
 - `2026-12-09 09:17` · `b010262` (`docs/sync-pgvector-rag-diagrams`) **Từ Hữu Minh Vũ** — docs(arch): mô tả chính xác schema_mode=full + RPC few-shot trong ADR 001 và cập nhật delivery_plan (#21) · *2 file(s)*
 - `2026-12-09 08:41` · `35b692d` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — feat(rag): nối RagContextRetriever vào query_plan và mở rộng sql_policy cho 7 bảng không PII (#18) · *6 file(s)*
 - `2026-12-09 09:16` · `d3ddbad` (`feat/integrate-rag-retriever`) **Từ Hữu Minh Vũ** — fix(security): chặn gửi nhầm LLM key sang host embedding khác và siết PII trên events (#18) · *3 file(s)*
+- `2026-12-09 21:44` · `cc6a48b` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide HTML báo cáo giữa kỳ và quy ước chia vùng chỉnh sửa · *7 file(s)*
+- `2026-12-09 21:46` · `4c6a658` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật quy tắc Git, cả nhóm làm chung nhánh docs/slides-html · *1 file(s)*
+- `2026-12-09 21:46` · `f44b1ff` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ nhánh chung chỉ áp dụng cho bộ slide · *1 file(s)*
+- `2026-12-09 22:03` · `d847c0c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm 3 slide ROI có căn cứ số liệu · *1 file(s)*
+- `2026-12-09 22:11` · `9a91988` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại phần ROI thành 2 slide so sánh trước và sau · *1 file(s)*
+- `2026-12-09 22:26` · `5b82fa9` (`docs/slides-html`) **maivtn-0764** — docs(slides): đồng bộ nội dung từ Canva sang bộ slide HTML · *1 file(s)*
+- `2026-12-09 22:48` · `feb3235` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa phần độ đo lên trước ROI và gộp thiết lập với kết quả thực nghiệm · *1 file(s)*
+- `2026-12-09 23:15` · `e674b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): tô xanh giá trị tốt nhất và thêm giải thích khi rê chuột ở slide thực nghiệm · *1 file(s)*
+- `2026-12-09 23:23` · `2562377` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ giới hạn mô hình đo và bỏ ý BA rà soát ở slide thực nghiệm · *1 file(s)*
+- `2026-12-09 23:57` · `4b56b39` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide dataset, đổi tên độ đo kèm cách tính và cân lại ô giới hạn · *1 file(s)*
+- `2026-12-10 00:28` · `bac36c1` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ sơ đồ dataset với tên tiếng Việt, mô tả bảng và nhấn bảng order_items · *1 file(s)*
+- `2026-12-10 00:33` · `c983827` (`docs/slides-html`) **maivtn-0764** — docs(slides): chỉnh sơ đồ dataset theo kiểu mermaid gốc, dòng cao và chữ to hơn · *1 file(s)*
+- `2026-12-10 01:58` · `e322e04` (`docs/slides-html`) **nghan** — docs(slides): thay 3 slide ROI bằng 2 slide chi phí đầu tư và hiệu quả đầu tư · *1 file(s)*
+- `2026-12-10 08:02` · `ff0dc3c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm giải thích MMR và token khi rê chuột, thống nhất định dạng số và làm rõ giới hạn ở slide thực nghiệm · *1 file(s)*
+- `2026-12-10 08:07` · `31919de` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại giới hạn về quy mô bộ test ở slide thực nghiệm · *1 file(s)*
+- `2026-12-10 08:17` · `49640df` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa bảng order_items lên đầu bên trái sơ đồ dataset, bỏ đơn vị token và dùng dấu cách ngăn hàng nghìn · *1 file(s)*
+- `2026-12-10 08:19` · `68b7d53` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm công thức và ví dụ minh họa vào giải thích MMR · *1 file(s)*
+- `2026-12-10 08:21` · `0d69d21` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng công thức MMR có trọng số đúng với code · *1 file(s)*
+- `2026-12-10 08:23` · `878df24` (`docs/slides-html`) **maivtn-0764** — docs(slides): ví dụ MMR từng lượt với câu hỏi cụ thể · *1 file(s)*
+- `2026-12-10 08:27` · `f65d135` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng câu mẫu có thật trong kho cho ví dụ MMR · *1 file(s)*
+- `2026-12-10 08:28` · `2401908` (`docs/slides-html`) **maivtn-0764** — docs(slides): rê chuột vào bước chọn ví dụ để xem vài câu mẫu SQL trong kho · *1 file(s)*
+- `2026-12-10 08:38` · `f8c4578` (`docs/slides-html`) **maivtn-0764** — docs(slides): đổi tên inventory_items thành hàng nhập kho cho đúng nghĩa · *1 file(s)*
+- `2026-12-10 08:41` · `3306858` (`docs/slides-html`) **maivtn-0764** — docs(slides): ghi rõ số câu được chấm ở mỗi lượt MMR · *1 file(s)*
+- `2026-12-10 08:42` · `3c28452` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại ý schema đưa nguyên vào prompt ở bước sinh SQL · *1 file(s)*
+- `2026-12-10 08:43` · `0ec1645` (`docs/slides-html`) **maivtn-0764** — docs(slides): diễn đạt lại bước kiểm tra an toàn cho dễ hiểu · *1 file(s)*
+- `2026-12-11 08:00` · `c078667` (`docs/slides-html`) **maivtn-0764** — docs(slides): dùng tên chuẩn Schema Linking Recall thay cho Column Recall · *1 file(s)*
+- `2026-12-11 08:01` · `7f5f67f` (`docs/slides-html`) **maivtn-0764** — docs(slides): thay tên tự đặt Silent Error Rate bằng Executable SQL Rate trừ EX · *1 file(s)*
+- `2026-12-11 08:06` · `ff99799` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm hàng chi phí tiền và độ trễ vào bảng thực nghiệm · *1 file(s)*
+- `2026-12-11 10:13` · `1d3e97c` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm nguồn tham chiếu Spider, BIRD và tiêu chí chia mức cho bộ test ở slide thực nghiệm · *1 file(s)*
+- `2026-12-17 04:50` · `081b6e5` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm kết quả đo lại trên gpt-5.6-luna và 110 lượt hỏi (#49) · *1 file(s)*
+- `2026-12-17 05:18` · `40a9182` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật kho ví dụ ở slide 8 thành 41 cặp · *1 file(s)*
+- `2026-12-17 05:19` · `84052fd` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật 41 ví dụ ở slide 6 và model embedding trong notes slide 8 · *1 file(s)*
+- `2026-12-17 05:21` · `db95bc0` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật model và nơi triển khai ở slide 5 và 6 · *1 file(s)*
+- `2026-12-17 05:52` · `f038059` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm slide kết quả benchmark 110 lượt và UAT (#49, #62) · *1 file(s)*
+- `2026-12-17 06:25` · `9e4f64c` (`docs/slides-html`) **nghan** — docs(slides): thay slide ROI giả lập bằng chi phí đo thật và đơn giá chính thức, cập nhật độ chính xác 80,0% trên 110 câu · *1 file(s)*
 - `2026-12-10 07:56` · `ddc00c9` (`docs/sync-low-stock-threshold`) **Từ Hữu Minh Vũ** — docs(api_spec): đồng bộ mặc định low_stock_threshold = 3 theo O-03 (#36 C-01) · *5 file(s)*
 - `2026-12-09 22:37` · `141570e` (`fix/e2e-p0-bugs`) **Từ Hữu Minh Vũ** — fix(e2e): sửa 3 lỗi BE từ đợt test E2E 09/12 (#36) · *8 file(s)*
 - `2026-12-09 22:57` · `13c3061` (`test/e2e-p0-checklist`) **maivtn-0764** — test(e2e): thêm checklist kiểm thử E2E trước Deploy P0 (#36) · *1 file(s)*
@@ -143,4 +178,6 @@
 - `2026-12-17 05:35` · `fc36457` (`feat/eval-gold-set-expansion-49`) **maivtn-0764** — docs(eval): rà soát 36 lượt draft, bổ sung nhóm chỉ số bảo mật và độ trễ (#49) · *3 file(s)*
 - `2026-12-17 06:09` · `d4067ef` (`test/uat-online-62`) **maivtn-0764** — fix(uat): chỉ ghi lên mẫu của chính lượt test và tách ca giới hạn tần suất (#62) · *4 file(s)*
 - `2026-12-17 06:26` · `9fcafbc` (`docs/benchmark-ba-approval-49`) **maivtn-0764** — docs(eval): sửa đáp án M03, H08 và chuyển 35 câu sang approved theo xác nhận của BA (#49) · *5 file(s)*
+- `2026-12-17 06:30` · `7c85afb` (`docs/slides-html`) **nghan** — docs(worklog): ghi phần slide chi phí của BA · *1 file(s)*
+- `2026-12-17 08:29` · `e53cfe1` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung nội dung P1 vào notes slide 8 · *1 file(s)*
 - `2026-12-17 08:18` · `502eba9` (`docs/uat-recheck-62`) **maivtn-0764** — docs(uat): kết quả kiểm tra lại L1, L2 và nguyên nhân BUG-04, sửa diễn giải M03 (#62) · *3 file(s)*
