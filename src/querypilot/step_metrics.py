@@ -2,8 +2,8 @@
 
 import json
 import logging
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from time import perf_counter
@@ -59,6 +59,17 @@ class _Usage:
 
 
 _current: ContextVar[_Usage | None] = ContextVar("query_step_usage", default=None)
+
+
+@contextmanager
+def capture_usage() -> Iterator[_Usage]:
+    """Collect token counts outside the query graph, for offline evaluation."""
+    usage = _Usage()
+    token = _current.set(usage)
+    try:
+        yield usage
+    finally:
+        _current.reset(token)
 
 
 def gateway_attempt() -> None:
