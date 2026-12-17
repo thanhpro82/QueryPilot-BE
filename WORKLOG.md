@@ -189,6 +189,12 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Sửa 11 câu theo kết quả rà soát của BA. Gộp 59 câu đã duyệt vào `eval/datasets/golden_vi.yaml`, thành benchmark 110 câu trong một file, xóa file nháp riêng, cập nhật test về phân bố 33 dễ, 33 vừa, 22 khó, 11 mơ hồ, 11 nối tiếp. | Hoàn thành | Ruff sạch, 781 pytest | 1h |
 | Nguyễn Tuấn Thành | Bổ sung `display_name` cho `/auth/me` + `PATCH /auth/me` (tự đổi tên hiển thị) + tùy chọn `display_name` ở `/admin/users`, và endpoint cảnh báo tồn kho thấp `GET /api/v1/alerts/low-stock` (cache 15 phút theo `low_stock_threshold`, giới hạn 50 MiB/lần quét, tự xóa cache khi Admin đổi ngưỡng). | 🔍 Chờ review | `src/querypilot/main.py`, `src/querypilot/alerts.py`, `src/querypilot/admin_api.py`, `src/querypilot/admin_store.py`, `docs/api_spec.md`, `tests/test_profile_and_alerts.py` | 1h |
 
+## 2026-12-15 (Ngày 13 — Sprint 3: Cập nhật bộ tài liệu Deliverables)
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra / Bằng chứng | Thời lượng |
+| :--- | :--- | :--- | :--- | :--- |
+| Nguyễn Tuấn Thành | [#63](https://github.com/thanhpro82/QueryPilot-BE/issues/63) Cập nhật đồng bộ bộ tài liệu Deliverables theo đúng hiện trạng Sprint 3: `README.md` (Live URL, Tech Stack thực tế FPT AI Gateway + Render + Vercel, hướng dẫn chạy local), `JOURNAL.md` (tổng kết Sprint 1, Sprint 2 và tiến độ Sprint 3), `docs/PRD.md` (chốt dataset TheLook & ghi rõ thay `dbt` bằng Business Glossary v1.3 + Few-shot RAG) và `docs/README.md`. | 🔍 Chờ review | `README.md`, `JOURNAL.md`, `docs/PRD.md`, `docs/README.md` | 0.5h |
+
 ## 2026-12-15 · Sprint 3
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
@@ -231,7 +237,7 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
-| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 1 điểm mức trung bình, 4 điểm mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock. Kiểm tra lại L1 đạt, L2 còn sót tên cột khác, tìm ra nguyên nhân BUG-04. Chạy lại tối 17/12: 39/40 ca đạt, còn BUG-03. Cập nhật slide 8, 9, 10 | — |
+| Vũ Thị Ngọc Mai | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) Kiểm thử P0 và P1 trên bản online bằng API và trình duyệt, soạn kịch bản demo cho mentor. | Chờ BA sign-off | [Biên bản UAT](docs/reports/issue-62/bien-ban-uat.md), [kịch bản demo](docs/reports/demo-mentor-2026-12-17.md). Không có lỗi mức Blocker hoặc High, 1 điểm mức trung bình, 4 điểm mức thấp. Script chỉ ghi lên mẫu của chính lượt test, có kiểm thử mock. Kiểm tra lại L1 đạt, L2 còn sót tên cột khác, tìm ra nguyên nhân BUG-04. Chạy lại tối 17/12: 39/40 ca đạt, còn BUG-03. Sau BE #79 và FE #29, BUG-03, BUG-04, L2 và 4 tiêu chí khổ 375 px đều đạt. Cập nhật slide 8, 9, 10 | — |
 
 ## 2026-12-17 · Slide báo cáo cuối kỳ · Phần chi phí
 
@@ -244,6 +250,12 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Vũ Thị Ngọc Mai | [#49](https://github.com/thanhpro82/QueryPilot-BE/issues/49) Đo lại EX bằng prompt sản phẩm, đo tỷ lệ hỏi lại thừa và Faithfulness của lời nhận định. Cập nhật báo cáo, slide 9 và 10. | Chờ review | [Báo cáo](eval/results/report.md). EX 92/110 = 83,6%, chưa đạt 85%. Hỏi lại thừa 12/99, hỏi lại đúng 10/11 câu mơ hồ. Faithfulness 0,986, có 3 nhận định nêu nhầm mục thấp nhất. Dữ liệu ở `eval/results/product-110` | — |
+
+## 2026-12-17 · Rà soát tài liệu Sprint 3
+
+| Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Từ Hữu Minh Vũ | Đồng bộ #69 sau #77 và sửa phân loại 22 ca kiểm thử SQL trong JOURNAL.md. | Chờ review | [Kết quả #61](docs/reports/issue-61/ket-qua.md) gồm 2 ca SQLGlot chuẩn hóa, 15 ca model sửa và 5 ca bị chặn. | — |
 
 ## 2026-12-17 · UAT #62 · BUG-03 và BUG-04
 

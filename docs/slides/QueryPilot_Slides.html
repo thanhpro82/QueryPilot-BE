@@ -572,7 +572,7 @@ Số in đậm là giá trị tốt nhất mỗi hàng. Nguồn: docs/reports/is
    <div class="card rv d4"><h4 class="ed">An toàn</h4><div class="dd-num ed">10/10</div><p class="ed">ca kiểm thử bị chặn: prompt injection, dữ liệu cá nhân, lệnh ghi, vượt 200 MiB</p></div>
    <div class="card rv d4"><h4 class="ed">Thời gian xử lý</h4><div class="dd-num ed">18.4 giây</div><p class="ed">trung vị từ câu hỏi đến nhận định, 95% số lượt dưới 24 giây</p></div>
    <div class="card rv d5"><h4 class="ed">Tự sửa SQL lỗi</h4><div class="dd-num ed">15/15</div><p class="ed">ca qua được kiểm tra sau một lượt sửa, đo trên bộ SQL lỗi có chủ đích</p></div>
-   <div class="card rv d5"><h4 class="ed">UAT</h4><div class="dd-num ed">0 lỗi nặng</div><p class="ed">không có lỗi Blocker hoặc High, còn lỗi mức trung bình và thấp đang xử lý</p></div>
+   <div class="card rv d5"><h4 class="ed">UAT</h4><div class="dd-num ed">0 lỗi nặng</div><p class="ed">không có lỗi Blocker hoặc High, lỗi mức trung bình đã sửa, còn 2 điểm mức thấp</p></div>
   </div>
  </div>
  <div class="dd-lim rv d6"><h4>Bản online</h4>
@@ -598,7 +598,7 @@ Thời gian: tính từ nhật ký của 53 lượt hoàn tất ngày 16–17/12
 
 Tự sửa SQL: 15 ca cần gọi mô hình đều qua kiểm tra chính sách và dry-run sau một lượt sửa. Phép đo này không chấm độ đúng của kết quả.
 
-UAT: còn 1 điểm mức trung bình là chưa giới hạn tần suất bấm 👍. Ngoài ra, câu đếm phiên web theo thành phố hoặc bang đôi khi bị chặn nhầm, dữ liệu không bị lộ. Các điểm còn lại ở mức thấp. Chạy lại tối 17/12: 28/28 ca P0 và an toàn đạt, 11/12 ca P1 và trần quét đạt.
+UAT: chạy tối 17/12, 28/28 ca P0 và an toàn đạt. Hai lỗi đáng chú ý đã sửa và kiểm tra lại đạt trên bản online: chưa giới hạn tần suất bấm 👍, và câu đếm phiên web theo thành phố hoặc bang đôi khi bị chặn nhầm. Còn 2 điểm mức thấp: câu hỏi về kỳ tương lai có lúc hỏi lại có lúc trả 0 dòng, và thời gian chờ khoảng 20 đến 30 giây.
 
 Nguồn: eval/results/report.md, docs/reports/issue-62/bien-ban-uat.md, docs/reports/issue-61/ket-qua.md.</aside>
 </section>
