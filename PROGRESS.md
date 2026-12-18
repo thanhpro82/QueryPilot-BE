@@ -225,3 +225,4 @@
 - `2026-12-18 02:59` · `683fd6f` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chức năng nâng cao P1 ở đầu mục giá trị kinh doanh · *2 file(s)*
 - `2026-12-18 03:02` · `5885171` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ phụ đề trang P1 · *1 file(s)*
 - `2026-12-18 03:05` · `83365ae` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): giãn thẻ trang P1 sau khi bỏ phụ đề · *1 file(s)*
+- `2026-12-18 08:10` · `acafc6e` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): sửa số vòng duyệt mẫu 11/11 và tách 80,0% với 83,6% theo review #85 · *2 file(s)*
