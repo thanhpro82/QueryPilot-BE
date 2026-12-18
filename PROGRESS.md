@@ -206,5 +206,49 @@
 - `2026-12-17 22:23` · `9703d68` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): đáp án chuẩn và mọi lượt chạy theo quyền, giới hạn đang cấu hình (#49) · *4 file(s)*
 - `2026-12-17 22:17` · `78a7de8` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): biên bản kiểm tra lại trên bản online và xác nhận nghiệm thu (#62) · *5 file(s)*
 - `2026-12-17 22:23` · `5b6d0b3` (`docs/uat-signoff-62`) **maivtn-0764** — docs(uat): bỏ các câu trạng thái cũ trong biên bản (#62) · *2 file(s)*
+- `2026-12-17 22:48` · `1916442` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): viết lại mục giá trị kinh doanh và chi phí đầu tư theo hướng dẫn Final Demo · *2 file(s)*
 - `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
 - `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
+- `2026-12-17 22:51` · `1bddf43` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): cập nhật EX 83,6% và số hỏi lại theo #81 đã merge · *2 file(s)*
+- `2026-12-18 01:36` · `1079b19` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm strategy canvas so với đối thủ và chuỗi công thức lợi ích · *2 file(s)*
+- `2026-12-18 01:44` · `45f49e8` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): canvas toàn khổ, bỏ trang bảng bằng chứng, bổ sung bằng chứng tra web cho đối thủ · *2 file(s)*
+- `2026-12-18 01:51` · `771002d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thay trang điểm sáng bằng trang giá trị trước và sau, số đã đối chiếu · *2 file(s)*
+- `2026-12-18 02:00` · `a888773` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): tách cột đơn giá token, trang chi phí 7 bước, cập nhật chi phí mỗi câu · *2 file(s)*
+- `2026-12-18 02:03` · `a2fafde` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chi phí theo loại câu hỏi · *2 file(s)*
+- `2026-12-18 02:12` · `85cc7d4` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang chi phí mỗi tháng và kịch bản đầu tư, lợi ích có nguồn đơn giá giờ công · *2 file(s)*
+- `2026-12-18 02:16` · `47201b0` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): ghi rõ số lượt đo dưới mỗi cột ở trang chi phí theo loại câu hỏi · *1 file(s)*
+- `2026-12-18 02:18` · `1ff815c` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm dải nhận xét dưới biểu đồ chi phí mỗi tháng · *1 file(s)*
+- `2026-12-18 02:21` · `17e85a2` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang đầu tư chỉ dùng số có căn cứ, thêm ngưỡng hòa vốn giờ công · *2 file(s)*
+- `2026-12-18 02:28` · `301bc8c` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): kịch bản đầu tư 1 nhân viên phân tích có nguồn, trang ROI có đồ thị hoàn vốn · *2 file(s)*
+- `2026-12-18 02:39` · `cf44db9` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): đầu tư theo chi phí vận hành 1.000 câu, trang ROI 4 ô số và biểu đồ cộng dồn, bỏ dòng nguồn ghi thư mục · *2 file(s)*
+- `2026-12-18 02:52` · `2e6e141` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí xây dựng từ WORKLOG, tính phí BigQuery, ROI theo lãi ròng mỗi tháng và mốc hoàn vốn · *2 file(s)*
+- `2026-12-18 02:59` · `683fd6f` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm trang chức năng nâng cao P1 ở đầu mục giá trị kinh doanh · *2 file(s)*
+- `2026-12-18 03:02` · `5885171` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ phụ đề trang P1 · *1 file(s)*
+- `2026-12-18 03:05` · `83365ae` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): giãn thẻ trang P1 sau khi bỏ phụ đề · *1 file(s)*
+- `2026-12-18 08:10` · `acafc6e` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): sửa số vòng duyệt mẫu 11/11 và tách 80,0% với 83,6% theo review #85 · *2 file(s)*
+- `2026-12-17 22:46` · `8e8e154` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide 8, 9, 10 và bảng số liệu mới cho phần chi phí (#49, #62) · *2 file(s)*
+- `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
+- `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
+- `2026-12-17 23:04` · `088471e` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung thay đổi từ P0, phương pháp đánh giá và kết quả mới nhất ở phần của Mai (#49) · *2 file(s)*
+- `2026-12-18 06:09` · `c993d69` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide P1 20 trang, cập nhật phần đánh giá của Mai kèm link nguồn trên develop (#49) · *1 file(s)*
+- `2026-12-18 06:12` · `51356b8` (`docs/slides-html`) **maivtn-0764** — docs(slides): kẻ bảng metric 5 cột cho slide phương pháp và chỉ số ngoài độ chính xác, kèm link nguồn (#49) · *1 file(s)*
+- `2026-12-18 06:16` · `18b8021` (`docs/slides-html`) **maivtn-0764** — docs(slides): phần của Mai chỉ trình bày thay đổi sau P0 ngày 10/12, bỏ slide thực nghiệm P0 và cách đo đã trình bày (#49) · *1 file(s)*
+- `2026-12-18 06:19` · `d5fecae` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ nút xem script ở slide của Mai (#49) · *1 file(s)*
+- `2026-12-18 06:22` · `a617435` (`docs/slides-html`) **maivtn-0764** — docs(slides): sửa dòng kho ví dụ, phép đo 60,9 lên 80,0% không so kho 28 với 41 (#49) · *1 file(s)*
+- `2026-12-18 06:23` · `528f05c` (`docs/slides-html`) **maivtn-0764** — docs(slides): nút script chỉ hiện dấu ? (#49) · *1 file(s)*
+- `2026-12-18 06:27` · `9d14d4e` (`docs/slides-html`) **maivtn-0764** — docs(slides): rút gọn 4 slide của Mai, chỉ giữ ý chính, viết lại script theo từng nội dung trên slide (#49) · *1 file(s)*
+- `2026-12-18 06:34` · `ee4f711` (`docs/slides-html`) **maivtn-0764** — docs(slides): slide độ chính xác so P0 51 lượt với bản hiện tại 110 lượt, nhấn 83,6% trên web (#49) · *1 file(s)*
+- `2026-12-18 06:36` · `0d43c6f` (`docs/slides-html`) **maivtn-0764** — docs(slides): đặt lại tiêu đề 4 slide của Mai (#49) · *1 file(s)*
+- `2026-12-18 06:45` · `492ff90` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích rõ thay đổi sau P0, bối cảnh ca hoàn trả, tên chỉ số tiếng Anh kèm chú giải khi rê chuột (#49) · *1 file(s)*
+- `2026-12-18 08:11` · `0b882ee` (`docs/slides-html`) **maivtn-0764** — docs(slides): script slide 10 nói rõ nguồn các câu sai, bỏ phần embedding khỏi lời nói (#49) · *1 file(s)*
+- `2026-12-18 08:17` · `ab0a438` (`docs/slides-html`) **maivtn-0764** — docs(slides): script tự nhiên cho 4 slide của Mai trong nút xem script (#49) · *1 file(s)*
+- `2026-12-18 08:23` · `fd8814b` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa sơ đồ kiến trúc RAG từ slide cũ sang slide mới, bổ sung bước hỏi lại câu mơ hồ (#49) · *1 file(s)*
+- `2026-12-18 08:27` · `36846f7` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide cũ của Mai theo develop, thêm link nguồn md và nút xem script, giải thích tỷ lệ trên dữ liệu web (#49) · *2 file(s)*
+- `2026-12-18 08:25` · `58d98d6` (`docs/slides-html`) **Từ Hữu Minh Vũ** — docs(slides): bỏ trang prompt caching và nối phần duyệt mẫu với RAG (#62) · *2 file(s)*
+- `2026-12-18 08:20` · `46aa17d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chuyển mục giá trị và chi phí sang bộ P1-17, thay số chi phí bằng phép đo 330 lượt · *2 file(s)*
+- `2026-12-18 08:25` · `ab58e8a` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chi phí theo nhật ký 86 lượt (30–68 đ/câu), cập nhật ROI và trạng thái BUG-03, BUG-04 trong bộ P1-17 · *2 file(s)*
+- `2026-12-18 08:31` · `49d6321` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích bộ kiểm thử lỗi có chủ đích bằng khung hover và script ở cả hai bộ slide (#49) · *2 file(s)*
+- `2026-12-18 08:29` · `0a1afa5` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí AI theo loại câu hỏi ở trang chi phí bộ P1-17 (có cache và chưa có cache) · *1 file(s)*
+- `2026-12-18 08:37` · `1d81739` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại script slide 14 nghiệm thu cho dễ truyền đạt (#62) · *1 file(s)*
+- `2026-12-18 08:46` · `721e39b` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang 14 bộ P1-17 thêm dòng kiểm tra lại BUG-03, BUG-04 đạt sau BE #79, sửa script theo biên bản QA · *1 file(s)*
+- `2026-12-18 08:49` · `6b1ad26` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ dòng kiểm tra lại BUG-03, BUG-04 khỏi bảng trang 14, giữ kết quả đạt ở chú thích · *1 file(s)*
