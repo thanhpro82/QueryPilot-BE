@@ -251,3 +251,4 @@
 - `2026-12-18 08:29` · `0a1afa5` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí AI theo loại câu hỏi ở trang chi phí bộ P1-17 (có cache và chưa có cache) · *1 file(s)*
 - `2026-12-18 08:37` · `1d81739` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại script slide 14 nghiệm thu cho dễ truyền đạt (#62) · *1 file(s)*
 - `2026-12-18 08:46` · `721e39b` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): trang 14 bộ P1-17 thêm dòng kiểm tra lại BUG-03, BUG-04 đạt sau BE #79, sửa script theo biên bản QA · *1 file(s)*
+- `2026-12-18 08:49` · `6b1ad26` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ dòng kiểm tra lại BUG-03, BUG-04 khỏi bảng trang 14, giữ kết quả đạt ở chú thích · *1 file(s)*
