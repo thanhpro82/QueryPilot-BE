@@ -243,6 +243,7 @@
 - `2026-12-18 08:11` · `0b882ee` (`docs/slides-html`) **maivtn-0764** — docs(slides): script slide 10 nói rõ nguồn các câu sai, bỏ phần embedding khỏi lời nói (#49) · *1 file(s)*
 - `2026-12-18 08:17` · `ab0a438` (`docs/slides-html`) **maivtn-0764** — docs(slides): script tự nhiên cho 4 slide của Mai trong nút xem script (#49) · *1 file(s)*
 - `2026-12-18 08:23` · `fd8814b` (`docs/slides-html`) **maivtn-0764** — docs(slides): đưa sơ đồ kiến trúc RAG từ slide cũ sang slide mới, bổ sung bước hỏi lại câu mơ hồ (#49) · *1 file(s)*
+- `2026-12-18 08:27` · `36846f7` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide cũ của Mai theo develop, thêm link nguồn md và nút xem script, giải thích tỷ lệ trên dữ liệu web (#49) · *2 file(s)*
 - `2026-12-18 08:25` · `58d98d6` (`docs/slides-html`) **Từ Hữu Minh Vũ** — docs(slides): bỏ trang prompt caching và nối phần duyệt mẫu với RAG (#62) · *2 file(s)*
 - `2026-12-18 08:20` · `46aa17d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chuyển mục giá trị và chi phí sang bộ P1-17, thay số chi phí bằng phép đo 330 lượt · *2 file(s)*
 - `2026-12-18 08:25` · `ab58e8a` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chi phí theo nhật ký 86 lượt (30–68 đ/câu), cập nhật ROI và trạng thái BUG-03, BUG-04 trong bộ P1-17 · *2 file(s)*
