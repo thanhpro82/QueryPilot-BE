@@ -226,3 +226,18 @@
 - `2026-12-18 03:02` · `5885171` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): bỏ phụ đề trang P1 · *1 file(s)*
 - `2026-12-18 03:05` · `83365ae` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): giãn thẻ trang P1 sau khi bỏ phụ đề · *1 file(s)*
 - `2026-12-18 08:10` · `acafc6e` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): sửa số vòng duyệt mẫu 11/11 và tách 80,0% với 83,6% theo review #85 · *2 file(s)*
+- `2026-12-17 22:46` · `8e8e154` (`docs/slides-html`) **maivtn-0764** — docs(slides): cập nhật slide 8, 9, 10 và bảng số liệu mới cho phần chi phí (#49, #62) · *2 file(s)*
+- `2026-12-17 22:25` · `1024949` (`feat/eval-product-prompt-49`) **maivtn-0764** — docs(uat): gỡ dấu conflict còn sót trong biên bản (#62) · *1 file(s)*
+- `2026-12-17 22:33` · `7da8e3e` (`feat/eval-product-prompt-49`) **maivtn-0764** — fix(eval): --report-only lấy thông tin mô hình từ lần đo đã lưu (#49) · *2 file(s)*
+- `2026-12-17 23:04` · `088471e` (`docs/slides-html`) **maivtn-0764** — docs(slides): bổ sung thay đổi từ P0, phương pháp đánh giá và kết quả mới nhất ở phần của Mai (#49) · *2 file(s)*
+- `2026-12-18 06:09` · `c993d69` (`docs/slides-html`) **maivtn-0764** — docs(slides): thêm bộ slide P1 20 trang, cập nhật phần đánh giá của Mai kèm link nguồn trên develop (#49) · *1 file(s)*
+- `2026-12-18 06:12` · `51356b8` (`docs/slides-html`) **maivtn-0764** — docs(slides): kẻ bảng metric 5 cột cho slide phương pháp và chỉ số ngoài độ chính xác, kèm link nguồn (#49) · *1 file(s)*
+- `2026-12-18 06:16` · `18b8021` (`docs/slides-html`) **maivtn-0764** — docs(slides): phần của Mai chỉ trình bày thay đổi sau P0 ngày 10/12, bỏ slide thực nghiệm P0 và cách đo đã trình bày (#49) · *1 file(s)*
+- `2026-12-18 06:19` · `d5fecae` (`docs/slides-html`) **maivtn-0764** — docs(slides): làm rõ nút xem script ở slide của Mai (#49) · *1 file(s)*
+- `2026-12-18 06:22` · `a617435` (`docs/slides-html`) **maivtn-0764** — docs(slides): sửa dòng kho ví dụ, phép đo 60,9 lên 80,0% không so kho 28 với 41 (#49) · *1 file(s)*
+- `2026-12-18 06:23` · `528f05c` (`docs/slides-html`) **maivtn-0764** — docs(slides): nút script chỉ hiện dấu ? (#49) · *1 file(s)*
+- `2026-12-18 06:27` · `9d14d4e` (`docs/slides-html`) **maivtn-0764** — docs(slides): rút gọn 4 slide của Mai, chỉ giữ ý chính, viết lại script theo từng nội dung trên slide (#49) · *1 file(s)*
+- `2026-12-18 06:34` · `ee4f711` (`docs/slides-html`) **maivtn-0764** — docs(slides): slide độ chính xác so P0 51 lượt với bản hiện tại 110 lượt, nhấn 83,6% trên web (#49) · *1 file(s)*
+- `2026-12-18 06:36` · `0d43c6f` (`docs/slides-html`) **maivtn-0764** — docs(slides): đặt lại tiêu đề 4 slide của Mai (#49) · *1 file(s)*
+- `2026-12-18 06:45` · `492ff90` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích rõ thay đổi sau P0, bối cảnh ca hoàn trả, tên chỉ số tiếng Anh kèm chú giải khi rê chuột (#49) · *1 file(s)*
+- `2026-12-18 08:11` · `0b882ee` (`docs/slides-html`) **maivtn-0764** — docs(slides): script slide 10 nói rõ nguồn các câu sai, bỏ phần embedding khỏi lời nói (#49) · *1 file(s)*
