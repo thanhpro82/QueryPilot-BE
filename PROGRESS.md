@@ -242,3 +242,4 @@
 - `2026-12-18 06:45` · `492ff90` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích rõ thay đổi sau P0, bối cảnh ca hoàn trả, tên chỉ số tiếng Anh kèm chú giải khi rê chuột (#49) · *1 file(s)*
 - `2026-12-18 08:11` · `0b882ee` (`docs/slides-html`) **maivtn-0764** — docs(slides): script slide 10 nói rõ nguồn các câu sai, bỏ phần embedding khỏi lời nói (#49) · *1 file(s)*
 - `2026-12-18 08:20` · `46aa17d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chuyển mục giá trị và chi phí sang bộ P1-17, thay số chi phí bằng phép đo 330 lượt · *2 file(s)*
+- `2026-12-18 08:25` · `ab58e8a` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chi phí theo nhật ký 86 lượt (30–68 đ/câu), cập nhật ROI và trạng thái BUG-03, BUG-04 trong bộ P1-17 · *2 file(s)*
