@@ -250,3 +250,4 @@
 - `2026-12-18 08:31` · `49d6321` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích bộ kiểm thử lỗi có chủ đích bằng khung hover và script ở cả hai bộ slide (#49) · *2 file(s)*
 - `2026-12-18 08:29` · `0a1afa5` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí AI theo loại câu hỏi ở trang chi phí bộ P1-17 (có cache và chưa có cache) · *1 file(s)*
 - `2026-12-18 08:37` · `1d81739` (`docs/slides-html`) **maivtn-0764** — docs(slides): viết lại script slide 14 nghiệm thu cho dễ truyền đạt (#62) · *1 file(s)*
+- `2026-12-18 08:50` · `7c4c3ef` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích kỹ hơn các độ đo khi rê chuột ở slide độ chính xác và chỉ số bổ sung (#49) · *1 file(s)*
