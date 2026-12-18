@@ -221,3 +221,4 @@
 - `2026-12-18 06:36` · `0d43c6f` (`docs/slides-html`) **maivtn-0764** — docs(slides): đặt lại tiêu đề 4 slide của Mai (#49) · *1 file(s)*
 - `2026-12-18 06:45` · `492ff90` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích rõ thay đổi sau P0, bối cảnh ca hoàn trả, tên chỉ số tiếng Anh kèm chú giải khi rê chuột (#49) · *1 file(s)*
 - `2026-12-18 08:11` · `0b882ee` (`docs/slides-html`) **maivtn-0764** — docs(slides): script slide 10 nói rõ nguồn các câu sai, bỏ phần embedding khỏi lời nói (#49) · *1 file(s)*
+- `2026-12-18 08:17` · `ab0a438` (`docs/slides-html`) **maivtn-0764** — docs(slides): script tự nhiên cho 4 slide của Mai trong nút xem script (#49) · *1 file(s)*
