@@ -248,3 +248,4 @@
 - `2026-12-18 08:20` · `46aa17d` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chuyển mục giá trị và chi phí sang bộ P1-17, thay số chi phí bằng phép đo 330 lượt · *2 file(s)*
 - `2026-12-18 08:25` · `ab58e8a` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): chi phí theo nhật ký 86 lượt (30–68 đ/câu), cập nhật ROI và trạng thái BUG-03, BUG-04 trong bộ P1-17 · *2 file(s)*
 - `2026-12-18 08:31` · `49d6321` (`docs/slides-html`) **maivtn-0764** — docs(slides): giải thích bộ kiểm thử lỗi có chủ đích bằng khung hover và script ở cả hai bộ slide (#49) · *2 file(s)*
+- `2026-12-18 08:29` · `0a1afa5` (`docs/slides-gia-tri-chi-phi`) **nghan** — docs(slides): thêm chi phí AI theo loại câu hỏi ở trang chi phí bộ P1-17 (có cache và chưa có cache) · *1 file(s)*
