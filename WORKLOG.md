@@ -274,3 +274,9 @@ Vũ bổ sung [bản SVG tổng quan](docs/reports/sprint-1/po-2026-12-07/kien-t
 | Thành viên | Công việc thực hiện | Trạng thái | Đầu ra và bằng chứng | Thời lượng |
 | --- | --- | --- | --- | --- |
 | Lê Thị Ngọc Hân | [#62](https://github.com/thanhpro82/QueryPilot-BE/issues/62) · Nghiệm thu UAT P0 + P1 trên bản online (Vercel ↔ Render) với hai vai trò Analyst và Admin, đối chiếu và đồng bộ với biên bản QA. Kiểm COST_LIMIT với trần do Admin cấu hình (API và giao diện), kiểm lại BUG-04 sau BE #79. Cập nhật P1-07, P1-12, P1-13 theo kết quả QA kiểm lại sau BE #79 và FE #29, rồi sign-off phía BA | 🔍 Chờ review | [Biên bản UAT](docs/reports/issue-62/uat-p0-p1.md). P0: 15/15 Đạt. P1: 11/13 Đạt, P1-01 và P1-02 không kiểm được qua giao diện nên dùng kết quả #61 (15/15 ca sửa được). BUG-03, BUG-04, BUG-05 đã sửa và kiểm lại đạt. Không có lỗi Blocker hoặc High, còn lại mức thấp (BUG-01, NOTE-01, NOTE-02, L3, L4) | 4h |
+
+## 2026-12-18 · Nghiệm thu P1
+
+| Thành viên | Công việc | Trạng thái | Bằng chứng | Thời lượng |
+| --- | --- | --- | --- | --- |
+| Vũ | #62 · Bỏ trang Prompt Caching vì thử nghiệm chỉ gồm 6 câu. Nối phần duyệt mẫu với sơ đồ RAG của Mai. | Đã kiểm tra | [Slide P1](docs/slides/QueryPilot-P1-17.html) · Edge kiểm tra 18 trang, lời thoại, menu, phím Home/End và nút xem kịch bản. | — |
